@@ -1,15 +1,16 @@
 "use server";
 
-import { auth } from "./auth";
+import { auth, requireAuth } from "./auth";
 import { prisma } from "./prisma";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { randomUUID } from "node:crypto";
 import * as argon2 from "argon2";
-import { loginSchema, signupSchema } from "@/lib/validation/user";
+import { changePasswordSchema, loginSchema, signupSchema } from "@/lib/validation/user";
 import { isSignupEnabled } from "./site-config";
 
-export type ActionResult = { error: string } | void;
+export type ActionResult = { error?: string; success?: boolean } | void;
 
 export async function signup(_prev: unknown, formData: FormData): Promise<ActionResult> {
   const signupAllowed = await isSignupEnabled();
@@ -98,4 +99,43 @@ export async function login(_prev: unknown, formData: FormData): Promise<ActionR
   );
 
   redirect("/dashboard");
+}
+
+export async function changePassword(
+  _prev: unknown,
+  formData: FormData
+): Promise<ActionResult> {
+  const user = await requireAuth();
+
+  const parsed = changePasswordSchema.safeParse({
+    currentPassword: formData.get("currentPassword"),
+    newPassword: formData.get("newPassword"),
+    confirmPassword: formData.get("confirmPassword"),
+  });
+
+  if (!parsed.success) {
+    return { error: parsed.error.errors[0]?.message ?? "Invalid input" };
+  }
+
+  const dbUser = await prisma.user.findUnique({ where: { id: user.id } });
+  if (!dbUser) {
+    return { error: "User not found" };
+  }
+
+  const validPassword = await argon2.verify(dbUser.passwordHash, parsed.data.currentPassword);
+  if (!validPassword) {
+    return { error: "Current password is incorrect" };
+  }
+
+  const passwordHash = await argon2.hash(parsed.data.newPassword, {
+    type: argon2.argon2id,
+  });
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { passwordHash },
+  });
+
+  revalidatePath("/dashboard/settings");
+  return { success: true };
 }

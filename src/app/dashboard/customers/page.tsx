@@ -1,6 +1,7 @@
 "use client";
 
-import { useTable } from "@refinedev/core";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import Link from "next/link";
 import {
   Table,
@@ -14,15 +15,43 @@ import {
 import { Plus, Pencil } from "lucide-react";
 import type { Customer } from "@/lib/validation/customer";
 
+const PAGE_SIZE = 10;
+
+async function fetchCustomers(
+  page: number,
+  sort: string,
+  order: "asc" | "desc"
+): Promise<{ data: Customer[]; total: number }> {
+  const start = (page - 1) * PAGE_SIZE;
+  const end = start + PAGE_SIZE;
+  const params = new URLSearchParams({
+    _start: String(start),
+    _end: String(end),
+    _sort: sort,
+    _order: order,
+  });
+  const res = await fetch(`/api/customers?${params}`);
+  if (!res.ok) {
+    throw new Error("Failed to fetch customers");
+  }
+  const data = (await res.json()) as Customer[];
+  const total = parseInt(res.headers.get("x-total-count") ?? "0", 10);
+  return { data, total };
+}
+
 export default function CustomerListPage() {
-  const { tableQuery, result, currentPage, setCurrentPage, pageCount } = useTable<Customer>({
-    resource: "customers",
-    pagination: { pageSize: 10 },
-    sorters: { initial: [{ field: "createdAt", order: "desc" }] },
+  const [currentPage, setCurrentPage] = useState(1);
+  const sort = "createdAt";
+  const order = "desc" as const;
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["customers", currentPage, sort, order],
+    queryFn: () => fetchCustomers(currentPage, sort, order),
   });
 
-  const { isLoading } = tableQuery;
-  const customers = result?.data ?? [];
+  const customers = data?.data ?? [];
+  const total = data?.total ?? 0;
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
     <div className="space-y-6">
@@ -83,7 +112,7 @@ export default function CustomerListPage() {
 
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
-          Showing {customers.length} of {result?.total ?? 0} customers
+          Showing {customers.length} of {total} customers
         </p>
         <div className="flex gap-2">
           <Button

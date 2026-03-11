@@ -4,18 +4,18 @@ This is a [Next.js](https://nextjs.org) SaaS boilerplate with authentication, da
 
 - **Auth**: Login, signup, logout with Lucia + Argon2. Role-based access (admin, user, editor, approval1, approval2)
 - **Dashboard**: Vercel-style layout with sidebar, navbar, metric cards, activity table
-- **Customer CRUD**: Refine-powered CRUD for customers (name, city, email, company name)
+- **Customer CRUD**: Zod + React Hook Form CRUD for customers (name, city, email, company name)
 - **External API**: Server-side fetch from configurable REST API with optional Bearer token
 - **Sample pages**: Protected routes for any user, editor-only, approval1-only
 
 ## Getting Started
 
 1. Copy `.env.example` to `.env` and configure `DATABASE_URL`
-2. Run migrations:
+2. Run migrations and seed (creates default admin in development):
 
 ```bash
-npx prisma generate
-npx prisma db push
+npm run db:setup
+# or: npx prisma generate && npx prisma db push && npm run db:seed
 ```
 
 3. Start the dev server:
@@ -24,7 +24,9 @@ npx prisma db push
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Sign up at `/signup` to create an account.
+Open [http://localhost:3000](http://localhost:3000).
+
+**Development**: A default admin is created when you run `npm run db:seed` (with `NODE_ENV=development`). Login with `admin@admin.com` / `admin123`. Change it via Dashboard → Administrator.
 
 ## External API Token
 

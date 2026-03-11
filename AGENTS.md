@@ -29,7 +29,8 @@ These rules ensure:
 Frontend / Framework
 
 * Next.js (App Router)
-* Refine
+* TanStack Query
+* React Hook Form
 
 UI System
 

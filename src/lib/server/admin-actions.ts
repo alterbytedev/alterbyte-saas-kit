@@ -4,7 +4,7 @@ import { prisma } from "./prisma";
 import { requireRole } from "./auth";
 import { getSiteConfig } from "./site-config";
 import { updateSiteConfigSchema } from "@/lib/validation/site-config";
-import { roleSchema, signupSchema } from "@/lib/validation/user";
+import { adminUpdatePasswordSchema, roleSchema, signupSchema } from "@/lib/validation/user";
 import * as argon2 from "argon2";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
@@ -121,6 +121,37 @@ export async function deleteUser(userId: string): Promise<AdminActionResult> {
 
   await prisma.user.delete({
     where: { id: userId },
+  });
+
+  revalidatePath("/dashboard/admin");
+}
+
+export async function updateUserPassword(
+  userId: string,
+  formData: FormData
+): Promise<AdminActionResult> {
+  await requireRole(["admin"]);
+
+  const parsed = adminUpdatePasswordSchema.safeParse({
+    newPassword: formData.get("newPassword"),
+  });
+
+  if (!parsed.success) {
+    return { error: parsed.error.errors[0]?.message ?? "Invalid input" };
+  }
+
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) {
+    return { error: "User not found" };
+  }
+
+  const passwordHash = await argon2.hash(parsed.data.newPassword, {
+    type: argon2.argon2id,
+  });
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: { passwordHash },
   });
 
   revalidatePath("/dashboard/admin");

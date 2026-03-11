@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { RefineProvider } from "@/components/providers/refine-provider";
+import { QueryProvider } from "@/components/providers/query-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,7 +15,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased">
-        <RefineProvider>{children}</RefineProvider>
+        <QueryProvider>{children}</QueryProvider>
       </body>
     </html>
   );

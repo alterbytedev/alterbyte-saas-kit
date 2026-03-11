@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Shield,
+  Settings,
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui";
@@ -27,6 +28,7 @@ const baseNavItems = [
 ];
 
 const adminNavItem = { href: "/dashboard/admin", label: "Administrator", icon: Shield };
+const settingsNavItem = { href: "/dashboard/settings", label: "Settings", icon: Settings };
 
 export function Sidebar({ userRole }: SidebarProps) {
   const pathname = usePathname();
@@ -62,6 +64,7 @@ export function Sidebar({ userRole }: SidebarProps) {
         {[
           ...baseNavItems,
           ...(userRole === "admin" ? [adminNavItem] : []),
+          settingsNavItem,
         ].map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.href || pathname.startsWith(item.href + "/");

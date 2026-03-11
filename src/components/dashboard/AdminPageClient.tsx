@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef, useState } from "react";
 import {
   Table,
   TableBody,
@@ -18,11 +18,12 @@ import {
   Label,
   Switch,
 } from "@/components/ui";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, KeyRound } from "lucide-react";
 import {
   addUser,
   updateSiteConfig,
   updateUserRole,
+  updateUserPassword,
   deleteUser,
 } from "@/lib/server/admin-actions";
 import { ROLES } from "@/lib/validation/user";
@@ -84,7 +85,7 @@ export function AdminPageClient({
             />
             <Switch
               id="signup-enabled"
-              defaultChecked={siteConfig.signupEnabled}
+              checked={siteConfig.signupEnabled ?? false}
               onCheckedChange={(checked) => {
                 const form = document.getElementById("config-form");
                 const input = document.getElementById("signup-toggle-value") as HTMLInputElement;
@@ -190,11 +191,17 @@ export function AdminPageClient({
                         />
                       </TableCell>
                       <TableCell className="text-right">
-                        <DeleteUserButton
-                          userId={user.id}
-                          userEmail={user.email}
-                          disabled={user.id === currentUserId}
-                        />
+                        <div className="flex items-center justify-end gap-1">
+                          <ChangePasswordButton
+                            userId={user.id}
+                            userEmail={user.email}
+                          />
+                          <DeleteUserButton
+                            userId={user.id}
+                            userEmail={user.email}
+                            disabled={user.id === currentUserId}
+                          />
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))
@@ -205,6 +212,74 @@ export function AdminPageClient({
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+function ChangePasswordButton({
+  userId,
+  userEmail,
+}: {
+  userId: string;
+  userEmail: string;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSubmit(formData: FormData) {
+    setError(null);
+    const result = await updateUserPassword(userId, formData);
+    if (result?.error) {
+      setError(result.error);
+      return;
+    }
+    dialogRef.current?.close();
+  }
+
+  return (
+    <>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => dialogRef.current?.showModal()}
+        aria-label={`Change password for ${userEmail}`}
+      >
+        <KeyRound className="size-4" />
+      </Button>
+      <dialog
+        ref={dialogRef}
+        className="rounded-lg border border-border bg-background p-6 shadow-lg backdrop:bg-black/50"
+        onClose={() => setError(null)}
+      >
+        <form action={handleSubmit} className="space-y-4 min-w-[280px]">
+          <div>
+            <h3 className="font-semibold">Change password</h3>
+            <p className="text-sm text-muted-foreground mt-0.5">{userEmail}</p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor={`new-password-${userId}`}>New password</Label>
+            <Input
+              id={`new-password-${userId}`}
+              name="newPassword"
+              type="password"
+              placeholder="••••••••"
+              minLength={8}
+              required
+            />
+          </div>
+          {error && <p className="text-sm text-destructive">{error}</p>}
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => dialogRef.current?.close()}
+            >
+              Cancel
+            </Button>
+            <Button type="submit">Update</Button>
+          </div>
+        </form>
+      </dialog>
+    </>
   );
 }
 
