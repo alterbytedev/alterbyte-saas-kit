@@ -1,24 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+This is a [Next.js](https://nextjs.org) SaaS boilerplate with authentication, dashboard, and CRUD features.
+
+## Features
+
+- **Auth**: Login, signup, logout with Lucia + Argon2. Role-based access (admin, user, editor, approval1, approval2)
+- **Dashboard**: Vercel-style layout with sidebar, navbar, metric cards, activity table
+- **Customer CRUD**: Refine-powered CRUD for customers (name, city, email, company name)
+- **External API**: Server-side fetch from configurable REST API with optional Bearer token
+- **Sample pages**: Protected routes for any user, editor-only, approval1-only
 
 ## Getting Started
 
-First, run the development server:
+1. Copy `.env.example` to `.env` and configure `DATABASE_URL`
+2. Run migrations:
+
+```bash
+npx prisma generate
+npx prisma db push
+```
+
+3. Start the dev server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Sign up at `/signup` to create an account.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## External API Token
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+For the external data page, see [docs/EXTERNAL_API_TOKEN.md](docs/EXTERNAL_API_TOKEN.md) for safe token storage instructions.
+
+## Testing
+
+```bash
+# Unit tests
+npm test
+
+# E2E tests (requires: npx playwright install)
+npm run test:e2e
+```
+
+This project uses [Geist](https://vercel.com/font) for typography.
 
 ## Learn More
 

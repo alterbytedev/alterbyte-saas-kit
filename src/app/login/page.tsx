@@ -1,0 +1,41 @@
+import Link from "next/link";
+import { LoginForm } from "@/components/auth/login-form";
+import { AuthPageLayout } from "@/components/auth/auth-page-layout";
+import { isSignupEnabled } from "@/lib/server/site-config";
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const signupEnabled = await isSignupEnabled();
+  const params = await searchParams;
+
+  return (
+    <AuthPageLayout
+      title="Sign in"
+      description="Enter your credentials to access your account."
+      footer={
+        <p className="w-full text-center text-sm text-muted-foreground">
+          {signupEnabled ? (
+            <>
+              Don&apos;t have an account?{" "}
+              <Link href="/signup" className="text-primary underline-offset-4 hover:underline">
+                Sign up
+              </Link>
+            </>
+          ) : (
+            "Contact an administrator to create an account."
+          )}
+        </p>
+      }
+    >
+      {params.error === "signup_disabled" && (
+        <p className="mb-4 text-center text-sm text-muted-foreground">
+          Signup is currently disabled. Contact an administrator for access.
+        </p>
+      )}
+      <LoginForm />
+    </AuthPageLayout>
+  );
+}
