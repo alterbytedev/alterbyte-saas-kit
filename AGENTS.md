@@ -1,0 +1,474 @@
+# Project Identity
+
+This repository is a **Next.js SaaS boilerplate** designed for modern full-stack web applications.
+
+The goal is to produce **enterprise-grade SaaS software** with architecture similar to modern production systems.
+
+Example quality targets:
+
+* Vercel dashboard
+* Linear
+* Stripe dashboard
+* GitHub
+
+AI agents contributing to this repository must follow the rules defined in this file.
+
+These rules ensure:
+
+* consistent architecture
+* predictable folder structure
+* high UI quality
+* secure backend patterns
+* maintainable code
+* maintenance .gitignore
+
+---
+
+# Technology Stack
+
+Frontend / Framework
+
+* Next.js (App Router)
+* Refine
+
+UI System
+
+* TailwindCSS
+* shadcn/ui
+
+Backend
+
+* PostgreSQL
+* Prisma ORM
+
+Authentication
+
+* Lucia
+* Argon2 password hashing
+
+Validation
+
+* Zod
+
+File Storage
+
+* Cloudflare R2
+
+Deployment
+
+* Render.com
+
+---
+
+# Architecture Principles
+
+## 1. Server-First Architecture
+
+Prefer **server-side logic**.
+
+Use:
+
+* Server Components
+* Server Actions
+* Route Handlers
+
+Avoid unnecessary `"use client"` usage.
+
+Client components must only be used for:
+
+* interactivity
+* browser APIs
+* complex UI interactions.
+
+---
+
+## 2. Folder Structure Contract
+
+The following folder structure **must be respected**.
+
+```
+src/
+
+app/
+  home/
+  login/
+  dashboard/
+  api/
+
+components/
+
+lib/
+  server/
+  validation/
+
+tests/
+  unit/
+  component/
+  e2e/
+```
+
+Agents must **not introduce new root-level folders** without strong justification.
+
+---
+
+## 3. Server Code Isolation
+
+All server-only logic must live in:
+
+```
+src/lib/server/
+```
+
+Examples:
+
+```
+src/lib/server/prisma.ts
+src/lib/server/auth.ts
+src/lib/server/r2.ts
+```
+
+Server code must **never be imported inside client components**.
+
+---
+
+## 4. Database Access
+
+Database access must use **Prisma ORM**.
+
+There must be only **one Prisma client instance**.
+
+Location:
+
+```
+src/lib/server/prisma.ts
+```
+
+Agents must not instantiate Prisma clients inside route handlers or components.
+
+---
+
+## 5. Authentication System
+
+Authentication must use:
+
+* Lucia
+* Argon2 password hashing
+
+Password rules:
+
+* never store plaintext passwords
+* always hash using Argon2
+* never log credentials
+
+---
+
+## 6. Validation Layer
+
+All validation must use **Zod**.
+
+Schemas must live in:
+
+```
+src/lib/validation/
+```
+
+Example:
+
+```
+src/lib/validation/user.ts
+src/lib/validation/project.ts
+```
+
+---
+
+## 7. File Upload System
+
+All file uploads must use **Cloudflare R2**.
+
+Upload logic must live in:
+
+```
+src/lib/server/r2.ts
+```
+
+API routes handling uploads must live in:
+
+```
+src/app/api/
+```
+
+Example:
+
+```
+src/app/api/upload/route.ts
+```
+
+---
+
+## 8. API Routes
+
+API endpoints must use **Next.js Route Handlers**.
+
+Example:
+
+```
+src/app/api/projects/route.ts
+```
+
+Prefer **Server Actions** over APIs when possible.
+
+---
+
+# UI Architecture
+
+## Component Locations
+
+Reusable UI components must live in:
+
+```
+src/components/
+```
+
+Example components:
+
+```
+Sidebar.tsx
+Navbar.tsx
+MetricCard.tsx
+ActivityTable.tsx
+```
+
+Avoid duplicating UI logic inside pages.
+
+---
+
+## shadcn/ui Usage
+
+Use shadcn/ui components whenever possible.
+
+Recommended structure:
+
+```
+components/
+  ui/
+  layout/
+  dashboard/
+```
+
+* `ui` → primitive components
+* `layout` → structural components
+* `dashboard` → domain components
+
+---
+
+# UI/UX Quality Standards
+
+This project must produce **enterprise-grade SaaS UI**.
+
+Acceptable design references:
+
+* Vercel
+* Linear
+* Stripe
+* GitHub
+
+Generated UI must not feel like:
+
+* generic templates
+* AI-generated dashboards
+* overly symmetric layouts.
+
+---
+
+# Design Principles
+
+1. Minimal and intentional
+2. Clear visual hierarchy
+3. Clean spacing system
+4. Professional typography
+5. Accessible interactions
+6. Consistent design system
+
+---
+
+# Layout Patterns
+
+Dashboards must follow this structure:
+
+```
+Sidebar
+Top Navigation Bar
+Main Content Area
+```
+
+Spacing rhythm:
+
+```
+8px
+12px
+16px
+24px
+32px
+48px
+```
+
+Whitespace is intentional.
+
+---
+
+# Component Quality Rules
+
+Components must ensure:
+
+* consistent padding
+* consistent border radius
+* proper alignment
+* readable spacing
+* subtle hover states
+
+Avoid:
+
+* inconsistent spacing
+* random Tailwind classes
+* excessive shadows
+* oversized UI elements.
+
+---
+
+# Tables
+
+Tables must follow professional SaaS patterns.
+
+Requirements:
+
+* aligned columns
+* subtle row separators
+* hover highlights
+* readable density
+
+Table design should resemble:
+
+* Vercel
+* Stripe
+* GitHub.
+
+---
+
+# Interaction Design
+
+Interactive elements must support:
+
+* hover states
+* focus states
+* keyboard navigation
+* accessible roles.
+
+---
+
+# Dark Mode
+
+Dark mode must avoid:
+
+* pure black backgrounds
+* low contrast text
+* unreadable UI elements.
+
+Prefer modern SaaS dark palettes.
+
+---
+
+# Code Style Rules
+
+Agents must:
+
+* prefer composition over large components
+* keep files under ~200 lines when possible
+* use clear naming conventions
+* use Tailwind utility classes.
+
+Avoid inline styles.
+
+---
+
+# Security Rules
+
+Never:
+
+* commit `.env` files
+* expose secrets
+* log passwords
+* store plaintext credentials.
+
+Passwords must always be hashed using **Argon2**.
+
+---
+
+# Performance Rules
+
+Prefer:
+
+* Server Components
+* Server Actions
+* SSR data loading
+
+Avoid unnecessary client-side fetching.
+
+---
+
+# Testing
+
+Testing stack:
+
+* Vitest
+* Testing Library
+* Playwright
+
+Tests must live in:
+
+```
+tests/
+  unit/
+  component/
+  e2e/
+```
+
+---
+
+# Commit Guidelines
+
+Use **conventional commits**.
+
+Examples:
+
+```
+feat: add login page UI
+fix: dashboard layout hydration issue
+refactor: improve sidebar component
+chore: update eslint configuration
+```
+
+---
+
+# File Size Rule
+
+Files should remain under **200–300 lines**.
+
+Large components must be split into smaller modules.
+
+---
+
+# Agent Behavior Contract
+
+AI agents contributing code must follow these rules:
+
+1. Follow the existing architecture.
+2. Avoid introducing new frameworks.
+3. Prefer minimal dependencies.
+4. Maintain production-grade UI quality.
+5. Keep code maintainable and predictable.
+
+If uncertain, prioritize:
+
+simplicity
+clarity
+maintainability.
