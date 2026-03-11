@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/server/prisma";
-import { requireAuth } from "@/lib/server/auth";
+import { withAuth, parseBody } from "@/lib/server/api-helpers";
 import { customerSchema } from "@/lib/validation/customer";
 
 const ALLOWED_SORT_FIELDS = ["createdAt", "name", "email", "city", "companyName"] as const;
@@ -14,13 +14,7 @@ function isAllowedOrder(order: string): order is (typeof ORDER_VALUES)[number] {
   return ORDER_VALUES.includes(order as (typeof ORDER_VALUES)[number]);
 }
 
-export async function GET(request: NextRequest) {
-  try {
-    await requireAuth();
-  } catch {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
+export const GET = withAuth(async (request: NextRequest) => {
   const { searchParams } = new URL(request.url);
   const _start = searchParams.get("_start");
   const _end = searchParams.get("_end");
@@ -52,24 +46,15 @@ export async function GET(request: NextRequest) {
       { status: 500 }
     );
   }
-}
+});
 
-export async function POST(request: NextRequest) {
-  try {
-    await requireAuth();
-  } catch {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
+export const POST = withAuth(async (request: NextRequest) => {
   try {
     const body = await request.json();
-    const parsed = customerSchema.safeParse(body);
+    const parsed = parseBody(customerSchema, body);
 
     if (!parsed.success) {
-      return NextResponse.json(
-        { error: parsed.error.errors[0]?.message ?? "Validation failed" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
 
     const customer = await prisma.customer.create({
@@ -83,4 +68,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
-}
+});

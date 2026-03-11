@@ -3,36 +3,23 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import {
-  LayoutDashboard,
-  Users,
-  ExternalLink,
-  FileText,
-  ChevronLeft,
-  ChevronRight,
-  Shield,
-  Settings,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui";
+import { dashboardNavItems } from "@/config/nav";
 
 interface SidebarProps {
   userRole?: string;
 }
 
-const baseNavItems = [
-  { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-  { href: "/dashboard/customers", label: "Customers", icon: Users },
-  { href: "/dashboard/external-data", label: "External Data", icon: ExternalLink },
-  { href: "/dashboard/samples/any-user", label: "Samples", icon: FileText },
-];
-
-const adminNavItem = { href: "/dashboard/admin", label: "Administrator", icon: Shield };
-const settingsNavItem = { href: "/dashboard/settings", label: "Settings", icon: Settings };
-
 export function Sidebar({ userRole }: SidebarProps) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+
+  const visibleItems = dashboardNavItems.filter((item) => {
+    if (!item.roles) return true;
+    return item.roles.includes(userRole ?? "");
+  });
 
   return (
     <aside
@@ -61,11 +48,7 @@ export function Sidebar({ userRole }: SidebarProps) {
         </Button>
       </div>
       <nav className="flex-1 space-y-1 p-3">
-        {[
-          ...baseNavItems,
-          ...(userRole === "admin" ? [adminNavItem] : []),
-          settingsNavItem,
-        ].map((item) => {
+        {visibleItems.map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
           return (

@@ -2,7 +2,7 @@
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Input, Label } from "@/components/ui";
+import { Button, Input, FormField } from "@/components/ui";
 import Link from "next/link";
 import { customerSchema, type CustomerInput } from "@/lib/validation/customer";
 import type { Customer } from "@/lib/validation/customer";
@@ -36,34 +36,18 @@ export function CustomerForm({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="max-w-md space-y-4">
-      <div className="space-y-2">
-        <Label htmlFor="name">Name</Label>
+      <FormField id="name" label="Name" error={errors.name?.message}>
         <Input id="name" {...register("name")} />
-        {errors.name && (
-          <p className="text-sm text-destructive">{errors.name.message}</p>
-        )}
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+      </FormField>
+      <FormField id="email" label="Email" error={errors.email?.message}>
         <Input id="email" type="email" {...register("email")} />
-        {errors.email && (
-          <p className="text-sm text-destructive">{errors.email.message}</p>
-        )}
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="city">City</Label>
+      </FormField>
+      <FormField id="city" label="City" error={errors.city?.message}>
         <Input id="city" {...register("city")} />
-        {errors.city && (
-          <p className="text-sm text-destructive">{errors.city.message}</p>
-        )}
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="companyName">Company Name</Label>
+      </FormField>
+      <FormField id="companyName" label="Company Name" error={errors.companyName?.message}>
         <Input id="companyName" {...register("companyName")} />
-        {errors.companyName && (
-          <p className="text-sm text-destructive">{errors.companyName.message}</p>
-        )}
-      </div>
+      </FormField>
       <div className="flex gap-2">
         <Button type="submit" disabled={formLoading}>
           {formLoading ? (mode === "create" ? "Creating..." : "Saving...") : mode === "create" ? "Create" : "Save"}

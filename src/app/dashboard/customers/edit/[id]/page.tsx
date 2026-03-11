@@ -1,88 +1,55 @@
 "use client";
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRouter, useParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import { Button } from "@/components/ui";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { CustomerForm } from "@/components/dashboard/CustomerForm";
+import { CrudPageLayout } from "@/components/dashboard/crud-page-layout";
+import { useCrudSingle, useCrudUpdate } from "@/hooks";
 import type { Customer, CustomerInput } from "@/lib/validation/customer";
 
-async function fetchCustomer(id: string): Promise<Customer | null> {
-  const res = await fetch(`/api/customers/${id}`);
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error("Failed to fetch customer");
-  return res.json();
-}
-
 export default function CustomerEditPage() {
-  const router = useRouter();
   const params = useParams();
-  const id = params.id as string;
-  const queryClient = useQueryClient();
+  const id = (params.id as string) ?? null;
 
-  const { data: customer, isLoading } = useQuery({
-    queryKey: ["customers", id],
-    queryFn: () => fetchCustomer(id),
-    enabled: !!id,
-  });
-
-  const mutation = useMutation({
-    mutationFn: async (values: CustomerInput) => {
-      const res = await fetch(`/api/customers/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error ?? "Failed to update customer");
-      }
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["customers"] });
-      router.push("/dashboard/customers");
-    },
+  const { data: customer, isLoading, isError } = useCrudSingle<Customer>("customers", id);
+  const mutation = useCrudUpdate<CustomerInput>("customers", id ?? "", {
+    redirectTo: "/dashboard/customers",
   });
 
   if (isLoading && !customer) {
     return (
-      <div className="space-y-6">
-        <h1 className="text-2xl font-semibold">Edit Customer</h1>
+      <CrudPageLayout title="Edit Customer" backHref="/dashboard/customers">
         <p className="text-muted-foreground">Loading...</p>
-      </div>
+      </CrudPageLayout>
     );
   }
 
-  if (!customer) {
+  if ((!customer && !isLoading) || isError) {
     return (
-      <div className="space-y-6">
-        <h1 className="text-2xl font-semibold">Edit Customer</h1>
+      <CrudPageLayout title="Edit Customer" backHref="/dashboard/customers">
         <p className="text-muted-foreground">Customer not found.</p>
         <Link href="/dashboard/customers">
           <Button>Back to list</Button>
         </Link>
-      </div>
+      </CrudPageLayout>
     );
   }
 
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <Link href="/dashboard/customers">
-          <Button variant="ghost" size="icon">
-            <ArrowLeft className="size-4" />
-          </Button>
-        </Link>
-        <h1 className="text-2xl font-semibold">Edit Customer</h1>
-      </div>
+  if (!customer) return null;
 
-      {mutation.error && (
-        <p className="text-sm text-destructive">
-          {mutation.error instanceof Error ? mutation.error.message : "Failed to update customer"}
-        </p>
-      )}
+  return (
+    <CrudPageLayout
+      title="Edit Customer"
+      backHref="/dashboard/customers"
+      error={
+        mutation.error instanceof Error
+          ? mutation.error.message
+          : mutation.error
+            ? "Failed to update customer"
+            : null
+      }
+    >
       <CustomerForm
         mode="edit"
         defaultValues={{
@@ -94,6 +61,6 @@ export default function CustomerEditPage() {
         onSubmit={(values) => mutation.mutate(values)}
         formLoading={mutation.isPending}
       />
-    </div>
+    </CrudPageLayout>
   );
 }

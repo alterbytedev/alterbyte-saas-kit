@@ -44,6 +44,12 @@ export {
   SelectTrigger,
   SelectValue,
 } from "./select";
+export { DataTable } from "./data-table";
+export type { DataTableColumn, DataTableProps } from "./data-table";
+export { FormField } from "./form-field";
+export type { FormFieldProps } from "./form-field";
+export { Pagination } from "./pagination";
+export type { PaginationProps } from "./pagination";
 export {
   DropdownMenu,
   DropdownMenuPortal,

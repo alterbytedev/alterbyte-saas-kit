@@ -1,54 +1,32 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
-import { Button } from "@/components/ui";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { CustomerForm } from "@/components/dashboard/CustomerForm";
+import { CrudPageLayout } from "@/components/dashboard/crud-page-layout";
+import { useCrudCreate } from "@/hooks";
 import type { CustomerInput } from "@/lib/validation/customer";
 
 export default function CustomerCreatePage() {
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const [formLoading, setFormLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function handleSubmit(values: CustomerInput) {
-    setFormLoading(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/customers", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error ?? "Failed to create customer");
-      }
-      await queryClient.invalidateQueries({ queryKey: ["customers"] });
-      router.push("/dashboard/customers");
-    } catch (err) {
-      setFormLoading(false);
-      setError(err instanceof Error ? err.message : "Failed to create customer");
-    }
-  }
+  const mutation = useCrudCreate<CustomerInput>("customers", {
+    redirectTo: "/dashboard/customers",
+  });
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <Link href="/dashboard/customers">
-          <Button variant="ghost" size="icon">
-            <ArrowLeft className="size-4" />
-          </Button>
-        </Link>
-        <h1 className="text-2xl font-semibold">Create Customer</h1>
-      </div>
-
-      {error && <p className="text-sm text-destructive">{error}</p>}
-      <CustomerForm mode="create" onSubmit={handleSubmit} formLoading={formLoading} />
-    </div>
+    <CrudPageLayout
+      title="Create Customer"
+      backHref="/dashboard/customers"
+      error={
+        mutation.error instanceof Error
+          ? mutation.error.message
+          : mutation.error
+            ? "Failed to create customer"
+            : null
+      }
+    >
+      <CustomerForm
+        mode="create"
+        onSubmit={(values) => mutation.mutate(values)}
+        formLoading={mutation.isPending}
+      />
+    </CrudPageLayout>
   );
 }

@@ -22,7 +22,7 @@ This is a **Next.js SaaS boilerplate** designed for modern full-stack web applic
 |-------|------------|
 | Framework | Next.js 16 (App Router) |
 | UI | React 19, TailwindCSS, shadcn/ui |
-| Data / CRUD | Refine, TanStack Query |
+| Data / CRUD | TanStack Query, Route Handlers |
 | Auth | Lucia, Argon2 |
 | Database | PostgreSQL, Prisma ORM |
 | Validation | Zod |
@@ -71,7 +71,7 @@ const id = params.id as string;  // params.id might be string | string[]
 Generics let you pass a type into a function or hook. Think of them as "type parameters":
 
 ```ts
-useTable<Customer>({ resource: "customers", ... });  // Table rows are Customer[]
+useCrudList<Customer>("customers", { page, sort, order });  // data is Customer[]
 useQuery<ExternalPost[]>({ queryKey: ["posts"], ... });  // data is ExternalPost[]
 ```
 
@@ -162,22 +162,28 @@ Open [http://localhost:3000](http://localhost:3000). Sign up at `/signup` to cre
 ```
 src/
 ├── app/                    # Routes and pages
-│   ├── (dashboard)/        # Dashboard layout group
+│   ├── dashboard/          # Dashboard pages (layout has requireAuth)
 │   │   └── layout.tsx      # Sidebar + Navbar, requireAuth
-│   ├── dashboard/          # Dashboard pages
 │   ├── home/               # Marketing home
 │   ├── login/              # Login page
 │   ├── signup/             # Signup page
 │   └── api/                # API route handlers
 ├── components/
-│   ├── ui/                 # shadcn primitives (Button, Input, etc.)
+│   ├── ui/                 # shadcn primitives (Button, Input, DataTable, etc.)
 │   ├── layout/             # Sidebar, Navbar
 │   ├── dashboard/          # Dashboard-specific components
-│   └── providers/          # RefineProvider
+│   └── providers/          # QueryProvider
+├── config/
+│   └── nav.ts              # Sidebar nav items (config-driven)
+├── hooks/                  # useCrudList, useCrudSingle, useCrudCreate, etc.
 └── lib/
-    ├── server/             # Server-only code (auth, prisma, r2)
+    ├── server/             # Server-only (auth, prisma, api-helpers, r2)
     ├── validation/         # Zod schemas
+    ├── api.ts              # apiFetch, apiFetchList (client)
     └── utils.ts            # Utilities (cn, formatRelativeTime)
+
+scripts/
+└── generate-resource.ts    # Scaffold new CRUD resources
 ```
 
 ### Key Files
@@ -186,8 +192,9 @@ src/
 |------|---------|
 | `src/lib/server/auth.ts` | Lucia auth, `validateRequest`, `requireAuth`, `requireRole` |
 | `src/lib/server/prisma.ts` | Single Prisma client instance |
-| `src/components/providers/refine-provider.tsx` | Refine config, data provider, resources |
-| `src/app/(dashboard)/layout.tsx` | Dashboard layout with auth check |
+| `src/lib/server/api-helpers.ts` | `withAuth`, `parseBody` for API routes |
+| `src/config/nav.ts` | Dashboard sidebar nav items |
+| `src/app/dashboard/layout.tsx` | Dashboard layout with auth check |
 
 For full architecture rules, see [AGENTS.md](./AGENTS.md).
 
@@ -203,7 +210,7 @@ For full architecture rules, see [AGENTS.md](./AGENTS.md).
 
 1. Create the page at `src/app/dashboard/my-feature/page.tsx`
 2. Call `requireRole(["editor", "admin"])` at the top
-3. Optionally add a sidebar link in `src/components/layout/Sidebar.tsx`
+3. Add a sidebar link in `src/config/nav.ts`
 
 **Code:**
 
@@ -344,324 +351,54 @@ export default async function MyDataPage() {
 
 ---
 
-### Example 3: Full CRUD with Refine (New Resource)
+### Example 3: Full CRUD (New Resource)
 
-**Goal:** Add a new resource (e.g. "Projects") with list, create, and edit pages.
+**Goal:** Add a new resource (e.g. "Products") with list, create, and edit pages.
 
-**Steps (in order):**
-
-#### Step 1: Add Prisma model
-
-Edit `prisma/schema.prisma`:
-
-```prisma
-model Project {
-  id          String   @id @default(cuid())
-  name        String
-  description String?
-  status      String   @default("active")
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
-```
-
-Then run:
+**Fastest way – use the generator:**
 
 ```bash
+npm run generate:resource product
+npx prisma generate
 npx prisma db push
 ```
 
-#### Step 2: Create validation schema
+This creates the Prisma model, Zod schema, API routes, pages, form component, and nav entry. Customize the generated files as needed.
 
-Create `src/lib/validation/project.ts`:
+**Manual way – use the CRUD hooks and components:**
 
-```ts
-import { z } from "zod";
-import type { BaseRecord } from "@refinedev/core";
-
-export const projectSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  description: z.string().optional(),
-  status: z.string().min(1, "Status is required"),
-});
-
-export type ProjectInput = z.infer<typeof projectSchema>;
-
-export interface Project extends BaseRecord {
-  id: string;
-  name: string;
-  description?: string;
-  status: string;
-}
-```
-
-#### Step 3: Create API routes
-
-**List and create** (`src/app/api/projects/route.ts`):
-
-```ts
-import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/server/prisma";
-import { requireAuth } from "@/lib/server/auth";
-import { projectSchema } from "@/lib/validation/project";
-
-export async function GET(request: NextRequest) {
-  try {
-    await requireAuth();
-
-    const { searchParams } = new URL(request.url);
-    const _start = searchParams.get("_start");
-    const _end = searchParams.get("_end");
-    const _sort = searchParams.get("_sort") ?? "createdAt";
-    const _order = searchParams.get("_order") ?? "desc";
-
-    const skip = _start ? parseInt(_start, 10) : 0;
-    const take = _end ? parseInt(_end, 10) - skip : 10;
-
-    const [projects, total] = await Promise.all([
-      prisma.project.findMany({
-        skip,
-        take,
-        orderBy: { [_sort]: _order as "asc" | "desc" },
-      }),
-      prisma.project.count(),
-    ]);
-
-    const response = NextResponse.json(projects);
-    response.headers.set("x-total-count", String(total));
-    return response;
-  } catch {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-}
-
-export async function POST(request: NextRequest) {
-  try {
-    await requireAuth();
-
-    const body = await request.json();
-    const parsed = projectSchema.safeParse(body);
-
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: parsed.error.errors[0]?.message ?? "Validation failed" },
-        { status: 400 }
-      );
-    }
-
-    const project = await prisma.project.create({
-      data: parsed.data,
-    });
-
-    return NextResponse.json(project);
-  } catch {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-}
-```
-
-**Get, update, delete** (`src/app/api/projects/[id]/route.ts`):
-
-```ts
-import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/server/prisma";
-import { requireAuth } from "@/lib/server/auth";
-import { projectSchema } from "@/lib/validation/project";
-
-export async function GET(
-  _request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    await requireAuth();
-    const { id } = await params;
-
-    const project = await prisma.project.findUnique({ where: { id } });
-    if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
-
-    return NextResponse.json(project);
-  } catch {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-}
-
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    await requireAuth();
-    const { id } = await params;
-    const body = await request.json();
-    const parsed = projectSchema.safeParse(body);
-
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: parsed.error.errors[0]?.message ?? "Validation failed" },
-        { status: 400 }
-      );
-    }
-
-    const project = await prisma.project.update({
-      where: { id },
-      data: parsed.data,
-    });
-
-    return NextResponse.json(project);
-  } catch (e) {
-    if (e && typeof e === "object" && "code" in e && e.code === "P2025") {
-      return NextResponse.json({ error: "Not found" }, { status: 404 });
-    }
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-}
-
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  return PUT(request, { params });
-}
-
-export async function DELETE(
-  _request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    await requireAuth();
-    const { id } = await params;
-
-    await prisma.project.delete({ where: { id } });
-    return NextResponse.json({});
-  } catch (e) {
-    if (e && typeof e === "object" && "code" in e && e.code === "P2025") {
-      return NextResponse.json({ error: "Not found" }, { status: 404 });
-    }
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-}
-```
-
-#### Step 4: Register Refine resource
-
-Edit `src/components/providers/refine-provider.tsx` and add to the `resources` array:
-
-```tsx
-{
-  name: "projects",
-  list: "/dashboard/projects",
-  create: "/dashboard/projects/create",
-  edit: "/dashboard/projects/edit/:id",
-  meta: { label: "Projects" },
-},
-```
-
-#### Step 5: Create pages and form component
-
-Create the list page (`src/app/dashboard/projects/page.tsx`), create page (`src/app/dashboard/projects/create/page.tsx`), edit page (`src/app/dashboard/projects/edit/[id]/page.tsx`), and `ProjectForm.tsx`. Follow the same structure as the existing `customers` pages and `CustomerForm.tsx`.
-
-#### Step 6: Add sidebar link
-
-Edit `src/components/layout/Sidebar.tsx` and add to `baseNavItems`:
-
-```ts
-{ href: "/dashboard/projects", label: "Projects", icon: FolderKanban },
-```
-
-(Import `FolderKanban` from `lucide-react` if needed.)
+1. Add Prisma model, validation schema, and API routes (see [docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md)).
+2. Create the list page with `useCrudList`, `DataTable`, and `Pagination`.
+3. Create page: `useCrudCreate` with `CrudPageLayout` and your form.
+4. Edit page: `useCrudSingle` + `useCrudUpdate` with `CrudPageLayout`.
+5. Add nav entry in `src/config/nav.ts`.
 
 ---
 
-### Example 4: Custom Row Action in Refine Table
+### Example 4: Delete Button in Table Row
 
-**Goal:** Add a Delete button (or custom action like "Send Email") in each table row.
-
-#### Delete button using `useDelete`
-
-Refine's `useDelete` hook calls your API's `DELETE` method and invalidates the table cache.
+**Goal:** Add a Delete button using `useCrudDelete`.
 
 ```tsx
-"use client";
+const { mutate: deleteOne } = useCrudDelete("customers");
+const { refetch } = useCrudList<Customer>("customers", { ... });
 
-import { useTable, useDelete } from "@refinedev/core";
-import { Button } from "@/components/ui";
-import { Pencil, Trash2 } from "lucide-react";
-
-export default function CustomerListPage() {
-  const { tableQuery, result, currentPage, setCurrentPage, pageCount } = useTable({
-    resource: "customers",
-    pagination: { pageSize: 10 },
-    sorters: { initial: [{ field: "createdAt", order: "desc" }] },
-  });
-
-  const { mutate: deleteOne } = useDelete();
-  const customers = result?.data ?? [];
-
-  return (
-    // ... table header ...
-    <TableBody>
-      {customers.map((customer) => (
-        <TableRow key={customer.id}>
-          {/* ... other cells ... */}
-          <TableCell className="text-right">
-            <Link href={`/dashboard/customers/edit/${customer.id}`}>
-              <Button variant="ghost" size="sm">
-                <Pencil className="size-4" />
-              </Button>
-            </Link>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() =>
-                deleteOne(
-                  { resource: "customers", id: customer.id },
-                  { onSuccess: () => tableQuery.refetch() }
-                )
-              }
-            >
-              <Trash2 className="size-4 text-destructive" />
-            </Button>
-          </TableCell>
-        </TableRow>
-      ))}
-    </TableBody>
-  );
-}
-```
-
-#### Custom action (e.g. "Send Email")
-
-For actions that call a custom API (not standard CRUD), use `useCustomMutation`. It requires `url`, `method`, and `values`:
-
-```tsx
-import { useTable, useCustomMutation } from "@refinedev/core";
-
-// Inside component:
-const { mutate: sendEmail } = useCustomMutation();
-const { tableQuery } = useTable({ ... });
-
-// In Actions cell:
-<Button
-  variant="ghost"
-  size="sm"
-  onClick={() =>
-    sendEmail(
-      {
-        url: `customers/${customer.id}/send-email`,
-        method: "post",
-        values: {},
-      },
-      {
-        onSuccess: () => tableQuery.refetch(),
-      }
-    )
-  }
->
-  Send Email
+// In DataTable actions:
+<Button onClick={() => deleteOne(customer.id, { onSuccess: () => refetch() })}>
+  <Trash2 className="size-4 text-destructive" />
 </Button>
 ```
 
-Create the API route `src/app/api/customers/[id]/send-email/route.ts` that handles the custom logic. The `url` is relative to your API base (e.g. `NEXT_PUBLIC_API_URL` or `/api`).
+---
+
+### Developer Experience
+
+- **Generator:** `npm run generate:resource product` – scaffolds full CRUD
+- **Hooks:** `useCrudList`, `useCrudSingle`, `useCrudCreate`, `useCrudUpdate`, `useCrudDelete`
+- **Components:** `DataTable`, `FormField`, `CrudPageLayout`, `Pagination`
+- **Nav:** `src/config/nav.ts` – add items, use `roles` for role-gated links
+
+See [docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md) for details.
 
 ---
 
@@ -723,9 +460,9 @@ if (!parsed.success) {
 | Auth check (any user) | `requireAuth()` from `@/lib/server/auth` |
 | Role check | `requireRole(["admin", "editor"])` |
 | Add API route | `src/app/api/[name]/route.ts` |
-| Add Refine resource | `src/components/providers/refine-provider.tsx` |
+| Generate CRUD resource | `npm run generate:resource <name>` |
 | Add validation schema | `src/lib/validation/[name].ts` |
-| Add sidebar link | `src/components/layout/Sidebar.tsx` |
+| Add sidebar link | `src/config/nav.ts` |
 | Add Prisma model | `prisma/schema.prisma` then `npx prisma db push` |
 
 ---
@@ -733,5 +470,6 @@ if (!parsed.success) {
 ## 8. Where to Go Next
 
 - **[AGENTS.md](./AGENTS.md)** – Architecture rules and conventions for this project
+- **[docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md)** – How to add CRUD resources and protected pages
 - **Existing examples** – Study `dashboard/customers`, `dashboard/external-data`, `dashboard/samples/`, `dashboard/admin`
-- **Documentation** – [Refine](https://refine.dev/docs), [Prisma](https://www.prisma.io/docs), [Next.js App Router](https://nextjs.org/docs/app)
+- **Documentation** – [Prisma](https://www.prisma.io/docs), [Next.js App Router](https://nextjs.org/docs/app)

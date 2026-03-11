@@ -38,8 +38,16 @@ model Customer {
   updatedAt   DateTime @updatedAt
 }
 
+
 model SiteConfig {
   id            String   @id @default(cuid())
   signupEnabled Boolean  @default(true) @map("signup_enabled")
   updatedAt     DateTime @updatedAt
+}
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
