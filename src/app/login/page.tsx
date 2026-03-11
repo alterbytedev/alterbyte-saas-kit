@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { LoginForm } from "@/components/auth/login-form";
 import { AuthPageLayout } from "@/components/auth/auth-page-layout";
 import { isSignupEnabled } from "@/lib/server/site-config";
+
+export const metadata: Metadata = {
+  title: "Sign in",
+  description: "Sign in to your account",
+};
 
 export default async function LoginPage({
   searchParams,

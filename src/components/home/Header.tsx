@@ -26,6 +26,12 @@ export function Header({ signupEnabled = true }: HeaderProps) {
           >
             Benefits
           </Link>
+          <Link
+            href="/dashboard"
+            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Member Area
+          </Link>
         </nav>
         <div className="flex items-center gap-3">
           <Link href="/login" className={cn(buttonVariants({ variant: "ghost" }))}>

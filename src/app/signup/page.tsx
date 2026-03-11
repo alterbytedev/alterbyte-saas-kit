@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SignupForm } from "@/components/auth/signup-form";
 import { AuthPageLayout } from "@/components/auth/auth-page-layout";
 import { isSignupEnabled } from "@/lib/server/site-config";
+
+export const metadata: Metadata = {
+  title: "Create account",
+  description: "Create a new account to get started",
+};
 
 export default async function SignupPage() {
   const signupAllowed = await isSignupEnabled();

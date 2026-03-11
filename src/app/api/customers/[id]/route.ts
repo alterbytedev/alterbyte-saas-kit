@@ -3,15 +3,28 @@ import { prisma } from "@/lib/server/prisma";
 import { requireAuth } from "@/lib/server/auth";
 import { customerSchema } from "@/lib/validation/customer";
 
+function isPrismaNotFoundError(e: unknown): boolean {
+  return (
+    e !== null &&
+    typeof e === "object" &&
+    "code" in e &&
+    (e as { code: string }).code === "P2025"
+  );
+}
+
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     await requireAuth();
+  } catch {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
-    const { id } = await params;
+  const { id } = await params;
 
+  try {
     const customer = await prisma.customer.findUnique({
       where: { id },
     });
@@ -22,7 +35,10 @@ export async function GET(
 
     return NextResponse.json(customer);
   } catch {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json(
+      { error: "Failed to fetch customer" },
+      { status: 500 }
+    );
   }
 }
 
@@ -32,8 +48,13 @@ export async function PUT(
 ) {
   try {
     await requireAuth();
+  } catch {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
-    const { id } = await params;
+  const { id } = await params;
+
+  try {
     const body = await request.json();
     const parsed = customerSchema.safeParse(body);
 
@@ -51,10 +72,13 @@ export async function PUT(
 
     return NextResponse.json(customer);
   } catch (e) {
-    if (e && typeof e === "object" && "code" in e && e.code === "P2025") {
+    if (isPrismaNotFoundError(e)) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json(
+      { error: "Failed to update customer" },
+      { status: 500 }
+    );
   }
 }
 
@@ -66,23 +90,30 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     await requireAuth();
+  } catch {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
-    const { id } = await params;
+  const { id } = await params;
 
+  try {
     await prisma.customer.delete({
       where: { id },
     });
 
     return NextResponse.json({});
   } catch (e) {
-    if (e && typeof e === "object" && "code" in e && e.code === "P2025") {
+    if (isPrismaNotFoundError(e)) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json(
+      { error: "Failed to delete customer" },
+      { status: 500 }
+    );
   }
 }

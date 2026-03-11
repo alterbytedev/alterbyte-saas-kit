@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import { prisma } from "@/lib/server/prisma";
 import { MetricCard } from "@/components/dashboard/MetricCard";
 import { ActivityTable } from "@/components/dashboard/ActivityTable";
 import { formatRelativeTime } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  title: "Overview",
+  description: "Dashboard overview and recent activity",
+};
 
 export default async function DashboardPage() {
   const [customerCount, userCount, recentCustomers] = await Promise.all([
@@ -18,7 +24,7 @@ export default async function DashboardPage() {
     }),
   ]);
 
-  const activityItems = recentCustomers.map((c: { id: string; name: string; createdAt: Date }) => ({
+  const activityItems = recentCustomers.map((c) => ({
     id: c.id,
     name: c.name,
     action: "Customer created",
