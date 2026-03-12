@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   Lock,
   Gauge,
@@ -6,13 +7,14 @@ import {
   Database,
   Wrench,
 } from "lucide-react";
+import { GithubIcon } from "@/components/ui/github-icon";
 
 const features = [
   {
     icon: Lock,
     title: "Role-based auth",
     description:
-      "Lucia + Argon2. Five roles (admin, user, editor, approval1, approval2), protected routes, and session management. No plaintext passwords.",
+      "Lucia + Argon2. Five roles (admin, user, editor, approval1, approval2) or maybe you want create your own roles such as (supervisor,agent,etc.), protected routes, and session management. No plaintext passwords.",
   },
   {
     icon: Gauge,
@@ -83,6 +85,17 @@ export function Features() {
               </div>
             );
           })}
+        </div>
+        <div className="mt-16 flex justify-center">
+          <Link
+            href="https://github.com/ramadlana/nextjs-saas-boilerplate-ts"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-[var(--home-accent)]/30 hover:bg-[var(--home-accent-muted)]/50"
+          >
+            <GithubIcon className="size-5" style={{ color: "var(--home-accent)" }} />
+            View on GitHub
+          </Link>
         </div>
       </div>
     </section>

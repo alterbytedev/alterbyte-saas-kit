@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GithubIcon } from "@/components/ui/github-icon";
 import { buttonVariants } from "@/lib/button-variants";
 import { cn } from "@/lib/utils";
 
@@ -48,6 +49,15 @@ export function Header({ signupEnabled = true }: HeaderProps) {
           </Link>
         </nav>
         <div className="flex items-center gap-3">
+          <Link
+            href="https://github.com/ramadlana/nextjs-saas-boilerplate-ts"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-muted-foreground transition-colors hover:text-foreground"
+            aria-label="View on GitHub"
+          >
+            <GithubIcon className="size-5" />
+          </Link>
           <Link
             href="/login"
             className={cn(buttonVariants({ variant: "ghost" }))}

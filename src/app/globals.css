@@ -50,8 +50,8 @@
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
-  --home-accent: oklch(0.55 0.14 195);
-  --home-accent-muted: oklch(0.55 0.14 195 / 0.08);
+  --home-accent: #005597;
+  --home-accent-muted: rgb(0 85 151 / 0.08);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
@@ -87,8 +87,8 @@
 .dark {
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
-  --home-accent: oklch(0.75 0.12 195);
-  --home-accent-muted: oklch(0.75 0.12 195 / 0.12);
+  --home-accent: #005597;
+  --home-accent-muted: rgb(0 85 151 / 0.12);
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
