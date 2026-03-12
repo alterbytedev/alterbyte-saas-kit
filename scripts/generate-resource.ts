@@ -62,6 +62,7 @@ console.log(`✓ Added Prisma model ${Pascal}`);
 // 2. Zod schema
 const validationPath = join(root, "src", "lib", "validation", `${singular}.ts`);
 const validationContent = `import { z } from "zod";
+import type { Prisma } from "@/generated/prisma";
 
 export const ${camel}Schema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -69,14 +70,7 @@ export const ${camel}Schema = z.object({
 });
 
 export type ${Pascal}Input = z.infer<typeof ${camel}Schema>;
-
-export interface ${Pascal} {
-  id: string;
-  name: string;
-  description?: string | null;
-  createdAt?: string;
-  updatedAt?: string;
-}
+export type ${Pascal} = Prisma.${Pascal}GetPayload<{}>;
 `;
 writeFileSync(validationPath, validationContent);
 console.log(`✓ Created ${validationPath}`);
@@ -123,9 +117,7 @@ export const GET = withAuth(async (request: NextRequest) => {
       prisma.${camel}.count(),
     ]);
 
-    const response = NextResponse.json(items);
-    response.headers.set("x-total-count", String(total));
-    return response;
+    return NextResponse.json({ data: items, total });
   } catch {
     return NextResponse.json(
       { error: "Failed to fetch ${plural}" },
@@ -147,7 +139,7 @@ export const POST = withAuth(async (request: NextRequest) => {
       data: parsed.data,
     });
 
-    return NextResponse.json(item);
+    return NextResponse.json({ data: item });
   } catch {
     return NextResponse.json(
       { error: "Failed to create ${singular}" },
@@ -183,7 +175,7 @@ export const GET = withAuth(
         return NextResponse.json({ error: "Not found" }, { status: 404 });
       }
 
-      return NextResponse.json(item);
+      return NextResponse.json({ data: item });
     } catch {
       return NextResponse.json(
         { error: "Failed to fetch ${singular}" },
@@ -213,7 +205,7 @@ export const PUT = withAuth(
         data: parsed.data,
       });
 
-      return NextResponse.json(item);
+      return NextResponse.json({ data: item });
     } catch (e) {
       if (isPrismaNotFoundError(e)) {
         return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -245,7 +237,7 @@ export const DELETE = withAuth(
         where: { id },
       });
 
-      return NextResponse.json({});
+      return NextResponse.json({ data: null });
     } catch (e) {
       if (isPrismaNotFoundError(e)) {
         return NextResponse.json({ error: "Not found" }, { status: 404 });

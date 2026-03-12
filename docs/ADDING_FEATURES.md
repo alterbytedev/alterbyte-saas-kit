@@ -2,6 +2,8 @@
 
 This guide explains how to add new CRUD resources and protected pages to the boilerplate quickly.
 
+For TypeScript patterns, nav/sidebar setup, and authorization roles, see [USER_GUIDE.md](../USER_GUIDE.md).
+
 ---
 
 ## Quick Start: New CRUD Resource
@@ -56,9 +58,12 @@ model Product {
 
 ### 2. Validation Schema
 
+Use schema-first typing: define the Zod schema, infer input types with `z.infer`, and use Prisma for entity types:
+
 ```ts
 // src/lib/validation/product.ts
 import { z } from "zod";
+import type { Prisma } from "@/generated/prisma";
 
 export const productSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -66,25 +71,33 @@ export const productSchema = z.object({
 });
 
 export type ProductInput = z.infer<typeof productSchema>;
-
-export interface Product {
-  id: string;
-  name: string;
-  description?: string | null;
-  createdAt?: string;
-  updatedAt?: string;
-}
+export type Product = Prisma.ProductGetPayload<{}>;
 ```
 
 ### 3. API Routes
 
 Use `withAuth` and `parseBody` from `@/lib/server/api-helpers` to reduce boilerplate. See `src/app/api/customers/` for the pattern.
 
+**API response format:** All routes return a consistent wrapper. On success: `{ data: item }` or `{ data: items, total }` for lists. On error: `{ error: "message" }`.
+
+```ts
+// Single item
+return NextResponse.json({ data: item });
+
+// List
+return NextResponse.json({ data: items, total });
+
+// Error
+return NextResponse.json({ error: "Not found" }, { status: 404 });
+```
+
 ### 4. Pages and Hooks
 
-- **List:** `useCrudList("products", { page, pageSize, sort, order })`
+- **List:** `useCrudList("products", { page, pageSize, sort, order })` – expects API to return `{ data, total }`
 - **Create:** `useCrudCreate("products", { redirectTo: "/dashboard/products" })`
-- **Edit:** `useCrudSingle("products", id)` + `useCrudUpdate("products", id, { redirectTo: "..." })`
+- **Edit:** `useCrudSingle("products", id)` + `useCrudUpdate("products", id, { redirectTo: "..." })` – expects API to return `{ data }`
+
+The `apiFetch` and `apiFetchList` helpers in `@/lib/api` parse the standard response format and throw on error.
 
 ### 5. Nav Config
 
@@ -94,7 +107,7 @@ Add to `src/config/nav.ts`:
 { href: "/dashboard/products", label: "Products", icon: Package, resource: "products" },
 ```
 
-Import `Package` from `lucide-react` if needed.
+Import `Package` from `lucide-react` if needed. For role-gated links, add `roles: ["admin"]`. See [USER_GUIDE.md](../USER_GUIDE.md#7-adding-navigation-and-sidebar-items) for the full nav/sidebar guide.
 
 ---
 
@@ -137,6 +150,8 @@ export default async function AdminPage() {
 | `CrudPageLayout` | Back link + title + error for create/edit pages |
 | `Pagination` | Prev/Next with "Showing X of Y" |
 
+Use named `Props` types for component props (e.g. `type ProductFormProps = { ... }`). See [USER_GUIDE.md](../USER_GUIDE.md#9-typescript-patterns-best-practices) for TypeScript patterns.
+
 ---
 
 ## File Conventions
@@ -148,3 +163,5 @@ export default async function AdminPage() {
 | Dashboard pages | `src/app/dashboard/{resources}/` |
 | Form components | `src/components/dashboard/{Resource}Form.tsx` |
 | Nav config | `src/config/nav.ts` |
+| Shared types | `src/lib/types.ts` (Prisma-inferred types) |
+| API types | `src/lib/api-types.ts` (`ApiResponse<T>`) |

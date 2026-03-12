@@ -12,11 +12,13 @@ interface ExternalPost {
 
 async function fetchExternalData(): Promise<ExternalPost[]> {
   const res = await fetch("/api/external-data");
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(body.error ?? `Request failed: ${res.status}`);
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || "error" in json) {
+    throw new Error(
+      ("error" in json ? json.error : null) ?? `Request failed: ${res.status}`
+    );
   }
-  const data = await res.json();
+  const data = json.data;
   return Array.isArray(data) ? data : [];
 }
 

@@ -15,7 +15,7 @@ export async function GET() {
 
   try {
     const data = await fetchExternalData<unknown>(EXTERNAL_API_URL);
-    return NextResponse.json(data);
+    return NextResponse.json({ data });
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Failed to fetch data";

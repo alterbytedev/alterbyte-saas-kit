@@ -4,6 +4,7 @@ export const ROLES = [
   "admin",
   "user",
   "editor",
+  "agent",
   "approval1",
   "approval2",
 ] as const;

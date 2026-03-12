@@ -1,5 +1,7 @@
 "use server";
 
+import type { Prisma } from "@/generated/prisma";
+import type { SiteConfig } from "@/lib/types";
 import { prisma } from "./prisma";
 import { requireRole } from "./auth";
 import { getSiteConfig } from "./site-config";
@@ -157,7 +159,11 @@ export async function updateUserPassword(
   revalidatePath("/dashboard/admin");
 }
 
-export async function getAdminData() {
+export async function getAdminData(): Promise<{
+  users: Prisma.UserGetPayload<{ select: { id: true; email: true; role: true } }>[];
+  siteConfig: SiteConfig;
+  currentUserId: string;
+}> {
   const user = await requireRole(["admin"]);
   const [users, siteConfig] = await Promise.all([
     prisma.user.findMany({

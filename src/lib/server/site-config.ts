@@ -1,10 +1,5 @@
 import { prisma } from "./prisma";
-
-export type SiteConfig = {
-  id: string;
-  signupEnabled: boolean;
-  updatedAt: Date;
-};
+import type { SiteConfig } from "@/lib/types";
 
 export async function getSiteConfig(): Promise<SiteConfig> {
   let config = await prisma.siteConfig.findFirst();

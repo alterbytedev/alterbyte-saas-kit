@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Prisma } from "@/generated/prisma";
 
 export const productSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -6,11 +7,4 @@ export const productSchema = z.object({
 });
 
 export type ProductInput = z.infer<typeof productSchema>;
-
-export interface Product {
-  id: string;
-  name: string;
-  description?: string | null;
-  createdAt?: string;
-  updatedAt?: string;
-}
+export type Product = Prisma.ProductGetPayload<{}>;

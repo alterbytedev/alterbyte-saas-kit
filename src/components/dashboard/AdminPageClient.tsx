@@ -27,16 +27,10 @@ import {
   deleteUser,
 } from "@/lib/server/admin-actions";
 import { ROLES } from "@/lib/validation/user";
-import type { SiteConfig } from "@/lib/server/site-config";
-
-type User = {
-  id: string;
-  email: string;
-  role: string;
-};
+import type { SiteConfig, UserSummary } from "@/lib/types";
 
 interface AdminPageClientProps {
-  users: User[];
+  users: UserSummary[];
   siteConfig: SiteConfig;
   currentUserId: string;
 }

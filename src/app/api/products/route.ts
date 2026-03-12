@@ -37,9 +37,7 @@ export const GET = withAuth(async (request: NextRequest) => {
       prisma.product.count(),
     ]);
 
-    const response = NextResponse.json(items);
-    response.headers.set("x-total-count", String(total));
-    return response;
+    return NextResponse.json({ data: items, total });
   } catch {
     return NextResponse.json(
       { error: "Failed to fetch products" },
@@ -61,7 +59,7 @@ export const POST = withAuth(async (request: NextRequest) => {
       data: parsed.data,
     });
 
-    return NextResponse.json(item);
+    return NextResponse.json({ data: item });
   } catch {
     return NextResponse.json(
       { error: "Failed to create product" },

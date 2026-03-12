@@ -14,7 +14,7 @@ const DEFAULT_PAGE_SIZE = 10;
 
 /**
  * Fetch a paginated list from a CRUD API.
- * Expects API to support _start, _end, _sort, _order params and x-total-count header.
+ * Expects API to support _start, _end, _sort, _order params and return { data, total } in body.
  */
 export function useCrudList<T>(
   resource: string,

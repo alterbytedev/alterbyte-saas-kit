@@ -32,7 +32,30 @@ This is a **Next.js SaaS boilerplate** designed for modern full-stack web applic
 
 ## 2. TypeScript Quick Reference (for JS Developers)
 
-If you are used to JavaScript, TypeScript adds **type annotations** that help catch bugs early and improve editor support. Here are the essentials you will see in this codebase.
+If you are used to JavaScript, TypeScript adds **type annotations** that help catch bugs early and improve editor support. This section covers syntax, how to read errors, and common patterns.
+
+### JavaScript vs TypeScript
+
+**What stays the same:** All JavaScript syntax works. Variables, functions, objects, arrays, async/await—everything you know from JS runs the same at runtime.
+
+**What's added:** Types are checked at compile time. They help your editor autocomplete, catch typos, and prevent bugs before you run the code. Types are stripped away when the code is built—they don't exist at runtime.
+
+If you know JavaScript, you already know most of TypeScript. The learning curve is mainly about reading and writing type annotations.
+
+### Reading TypeScript Syntax
+
+Here's a quick decoder for symbols you'll see in the codebase:
+
+| Symbol | Meaning | Example |
+|--------|---------|---------|
+| `: Type` | "has type" | `const name: string` = name is a string |
+| `as Type` | "treat as" (assertion) | `params.id as string` = I know this is a string |
+| `<T>` | Generic type parameter | `useCrudList<Customer>` = this list holds Customers |
+| `?` | Optional | `user?.name` = safe access; `id?: string` = id may be undefined |
+| `|` | Union (or) | `string \| null` = string or null |
+| `&` | Intersection (and) | `A & B` = has both A and B |
+| `void` | Returns nothing | `function log(): void` |
+| `Promise<T>` | Async returns T | `async function get(): Promise<User>` |
 
 ### Type Annotations
 
@@ -91,6 +114,30 @@ Use `import type` when you only need types (they are removed at build time):
 ```ts
 import type { Customer } from "@/lib/validation/customer";
 ```
+
+### Understanding TypeScript Errors
+
+When you see a red squiggle or an error in the terminal, here are the most common messages and how to fix them:
+
+| Error | What it means | Fix |
+|-------|---------------|-----|
+| `Type 'X' is not assignable to type 'Y'` | You're passing the wrong type | Check the expected type; add a type assertion if you're sure |
+| `Object is possibly 'null' or 'undefined'` | You're accessing a property that might not exist | Use optional chaining (`?.`) or add a null check |
+| `Property 'X' does not exist on type 'Y'` | Typo or wrong type | Fix the property name or ensure the object has that property |
+| `Expected X arguments, but got Y` | Wrong number of arguments | Add or remove arguments to match the function signature |
+| `'X' is not assignable to parameter of type 'Y'` | Argument type mismatch | Pass the correct type or cast with `as` |
+
+**Tip:** Hover over the underlined code in your editor to see the full error. The message often tells you exactly what TypeScript expected vs what you gave it.
+
+### Common Mistakes and Fixes
+
+| Mistake | Fix |
+|---------|-----|
+| Forgetting `await` on `params` in Next.js 15 | `params` is a Promise—use `const { id } = await params` |
+| `async function get(): User` instead of `Promise<User>` | Async functions always return a Promise—use `Promise<User>` |
+| Inline props: `({ user }: { user: User })` | Use a named type: `type Props = { user: User }; ({ user }: Props)` |
+| Manual types that duplicate Prisma models | Use `Prisma.XGetPayload<{}>` so types stay synced with the database |
+| API returns raw data, client expects `{ data }` | All APIs in this boilerplate return `{ data }` on success—parse accordingly |
 
 ### Common Gotcha: Next.js Route Params
 
@@ -180,6 +227,8 @@ src/
     ├── server/             # Server-only (auth, prisma, api-helpers, r2)
     ├── validation/         # Zod schemas
     ├── api.ts              # apiFetch, apiFetchList (client)
+    ├── api-types.ts        # ApiResponse type
+    ├── types.ts            # Prisma-inferred types (Product, Customer, etc.)
     └── utils.ts            # Utilities (cn, formatRelativeTime)
 
 scripts/
@@ -262,9 +311,9 @@ export async function GET() {
   try {
     await requireAuth();
 
-    // Replace with your data source
+    // Replace with your data source. APIs return { data } on success.
     const data = [{ id: 1, title: "Item 1" }, { id: 2, title: "Item 2" }];
-    return NextResponse.json(data);
+    return NextResponse.json({ data });
   } catch {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -278,6 +327,7 @@ export async function GET() {
 
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 
 interface MyItem {
   id: number;
@@ -285,12 +335,7 @@ interface MyItem {
 }
 
 async function fetchMyData(): Promise<MyItem[]> {
-  const res = await fetch("/api/my-data");
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(body.error ?? `Request failed: ${res.status}`);
-  }
-  const data = await res.json();
+  const data = await apiFetch<MyItem[]>("/api/my-data");
   return Array.isArray(data) ? data : [];
 }
 
@@ -453,21 +498,194 @@ if (!parsed.success) {
 
 ---
 
-## 7. Quick Reference
+## 7. Adding Navigation and Sidebar Items
+
+The dashboard sidebar is driven by a single config file. There is no separate sidebar config—add items to `src/config/nav.ts` and they appear in the sidebar automatically.
+
+### Where It Lives
+
+| File | Purpose |
+|------|---------|
+| `src/config/nav.ts` | Defines `dashboardNavItems`—the list of sidebar links |
+| `src/components/layout/Sidebar.tsx` | Renders the sidebar from `dashboardNavItems` |
+| `src/app/dashboard/layout.tsx` | Passes `userRole` to Sidebar for role filtering |
+
+### NavItem Shape
+
+Each item in `dashboardNavItems` has this shape:
+
+```ts
+{
+  href: string;        // URL path, e.g. "/dashboard/customers"
+  label: string;       // Display text, e.g. "Customers"
+  icon: LucideIcon;    // Icon component from lucide-react
+  resource?: string;   // Optional: used by generate:resource script (e.g. "customers")
+  roles?: string[];    // Optional: show only to these roles (e.g. ["admin"])
+}
+```
+
+- **href, label, icon** – Required. The link path, display text, and icon.
+- **resource** – Optional. Used when the link points to a CRUD resource; the scaffold script uses this.
+- **roles** – Optional. If present, the item is shown only to users with one of these roles. If omitted, the item is visible to all authenticated users.
+
+### How to Add a Nav Item
+
+1. **Import an icon** from `lucide-react` (e.g. `BarChart3`, `FileText`).
+2. **Add an object** to the `dashboardNavItems` array in `src/config/nav.ts`.
+3. **Create the page** at the `href` path.
+
+Example—add "Analytics" for all users:
+
+```ts
+// In src/config/nav.ts
+import { BarChart3 } from "lucide-react";
+
+export const dashboardNavItems: NavItem[] = [
+  // ... existing items
+  { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
+];
+```
+
+Then create `src/app/dashboard/analytics/page.tsx`.
+
+### Role-Based Visibility
+
+To show an item only to certain roles, add the `roles` property:
+
+```ts
+{ href: "/dashboard/admin", label: "Administrator", icon: Shield, roles: ["admin"] }
+```
+
+**Available roles** are defined in `src/lib/validation/user.ts`:
+
+```ts
+export const ROLES = ["admin", "user", "editor", "approval1", "approval2"] as const;
+```
+
+The Sidebar filters items by comparing `userRole` (from the layout) with each item's `roles` array. If `roles` is omitted, the item is shown to everyone.
+
+### Authorization: Hiding vs Protecting
+
+**Important:** Hiding a link does not protect the page. Anyone can still access the URL directly.
+
+| What | Purpose |
+|------|---------|
+| `roles` on nav item | Hides the link from users who don't have that role |
+| `requireRole()` on page | Actually protects the page—redirects unauthorized users |
+
+Always use `requireRole()` (or `requireAuth()`) at the top of the page to enforce access control:
+
+```tsx
+// src/app/dashboard/admin/page.tsx
+export default async function AdminPage() {
+  await requireRole(["admin"]);  // Redirects if not admin
+  // ...
+}
+```
+
+---
+
+## 8. Quick Reference
 
 | Task | File / Pattern |
 |------|----------------|
 | Auth check (any user) | `requireAuth()` from `@/lib/server/auth` |
 | Role check | `requireRole(["admin", "editor"])` |
 | Add API route | `src/app/api/[name]/route.ts` |
+| Add nav item | `src/config/nav.ts` – add to `dashboardNavItems` |
+| Add role-gated nav item | `src/config/nav.ts` – add `roles: ["admin"]` to item |
+| Available roles | `ROLES` in `src/lib/validation/user.ts` |
 | Generate CRUD resource | `npm run generate:resource <name>` |
 | Add validation schema | `src/lib/validation/[name].ts` |
-| Add sidebar link | `src/config/nav.ts` |
 | Add Prisma model | `prisma/schema.prisma` then `npx prisma db push` |
 
 ---
 
-## 8. Where to Go Next
+## 9. TypeScript Patterns (Best Practices)
+
+This project follows these patterns for consistent, maintainable code.
+
+### Schema-First Typing (Zod)
+
+Define schemas first, then infer types. Don't write types manually when you can derive them:
+
+```ts
+// Define schema
+const userSchema = z.object({
+  email: z.string().email(),
+});
+
+// Infer type
+type UserInput = z.infer<typeof userSchema>;
+```
+
+Benefits: runtime validation, automatic types, fewer bugs.
+
+### Generic API Response
+
+All APIs return a consistent wrapper:
+
+```ts
+type ApiResponse<T> = { data: T } | { error: string };
+```
+
+- Success: `{ data: item }` or `{ data: items, total }` for lists
+- Error: `{ error: "message" }`
+
+Use `apiFetch<T>` and `apiFetchList<T>` from `@/lib/api`—they handle parsing and throw on error.
+
+### React Props Pattern
+
+Use a named `Props` type instead of inline typing:
+
+```tsx
+// Prefer
+type Props = {
+  user: User;
+};
+
+export function UserCard({ user }: Props) { ... }
+
+// Avoid
+export function UserCard({ user }: { user: User }) { ... }
+```
+
+This improves readability and makes it easier to add or change props.
+
+### Async Typing
+
+Async functions always return a `Promise`. Type them correctly:
+
+```ts
+// Wrong
+async function getUser(): User { ... }
+
+// Correct
+async function getUser(): Promise<User> { ... }
+```
+
+### Prisma Model Inference
+
+Use Prisma's generated types instead of duplicating them manually:
+
+```ts
+import type { Prisma } from "@/generated/prisma";
+
+type Product = Prisma.ProductGetPayload<{}>;
+
+// With relations
+type UserWithPosts = Prisma.UserGetPayload<{
+  include: { posts: true };
+}>;
+```
+
+Types stay synced with your database schema. Shared types (e.g. `UserSummary`, `SiteConfig`) live in `src/lib/types.ts`.
+
+**Note:** API responses serialize `Date` to ISO strings. When using Prisma types for client-side API data, the runtime values for date fields will be strings.
+
+---
+
+## 10. Where to Go Next
 
 - **[AGENTS.md](./AGENTS.md)** – Architecture rules and conventions for this project
 - **[docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md)** – How to add CRUD resources and protected pages

@@ -19,7 +19,7 @@ export const GET = withAuth(
         return NextResponse.json({ error: "Not found" }, { status: 404 });
       }
 
-      return NextResponse.json(customer);
+      return NextResponse.json({ data: customer });
     } catch {
       return NextResponse.json(
         { error: "Failed to fetch customer" },
@@ -49,7 +49,7 @@ export const PUT = withAuth(
         data: parsed.data,
       });
 
-      return NextResponse.json(customer);
+      return NextResponse.json({ data: customer });
     } catch (e) {
       if (isPrismaNotFoundError(e)) {
         return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -81,7 +81,7 @@ export const DELETE = withAuth(
         where: { id },
       });
 
-      return NextResponse.json({});
+      return NextResponse.json({ data: null });
     } catch (e) {
       if (isPrismaNotFoundError(e)) {
         return NextResponse.json({ error: "Not found" }, { status: 404 });

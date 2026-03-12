@@ -1,6 +1,8 @@
+import type { ApiResponse } from "./api-types";
+
 /**
  * Typed fetch helper with JSON parsing and error extraction.
- * Use for client-side API calls.
+ * Expects API to return { data } on success or { error } on failure.
  */
 export async function apiFetch<T>(
   url: string,
@@ -14,19 +16,18 @@ export async function apiFetch<T>(
     },
   });
 
-  const data = await res.json().catch(() => ({}));
+  const json = (await res.json().catch(() => ({}))) as ApiResponse<T>;
 
-  if (!res.ok) {
-    const message =
-      (data as { error?: string })?.error ?? `Request failed: ${res.status}`;
+  if (!res.ok || "error" in json) {
+    const message = "error" in json ? json.error : `Request failed: ${res.status}`;
     throw new Error(message);
   }
 
-  return data as T;
+  return json.data;
 }
 
 /**
- * Fetch a list with x-total-count header support.
+ * Fetch a list. Expects API to return { data: T[], total: number } on success.
  */
 export async function apiFetchList<T>(
   url: string,
@@ -34,16 +35,14 @@ export async function apiFetchList<T>(
 ): Promise<{ data: T[]; total: number }> {
   const res = await fetch(url, options);
 
-  const data = await res.json().catch(() => []);
+  const json = (await res.json().catch(() => ({}))) as
+    | { data: T[]; total: number }
+    | { error: string };
 
-  if (!res.ok) {
-    const body = Array.isArray(data) ? {} : (data as { error?: string });
-    const message = body?.error ?? `Request failed: ${res.status}`;
+  if (!res.ok || "error" in json) {
+    const message = "error" in json ? json.error : `Request failed: ${res.status}`;
     throw new Error(message);
   }
 
-  const total = parseInt(res.headers.get("x-total-count") ?? "0", 10);
-  const items = Array.isArray(data) ? data : [];
-
-  return { data: items as T[], total };
+  return { data: json.data, total: json.total };
 }

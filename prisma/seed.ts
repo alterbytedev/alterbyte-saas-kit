@@ -4,38 +4,54 @@ import { randomUUID } from "node:crypto";
 
 const prisma = new PrismaClient();
 
-const DEFAULT_ADMIN_EMAIL = "admin@admin.com";
-const DEFAULT_ADMIN_PASSWORD = "admin123";
+const DEV_ADMIN_EMAIL = "admin@admin.com";
+const DEV_ADMIN_PASSWORD = "admin123";
+
+function getAdminCredentials(): { email: string; password: string } | null {
+  const email = process.env.ADMIN_EMAIL;
+  const password = process.env.ADMIN_PASSWORD;
+
+  if (email && password) {
+    return { email, password };
+  }
+
+  if (process.env.NODE_ENV === "development") {
+    return { email: DEV_ADMIN_EMAIL, password: DEV_ADMIN_PASSWORD };
+  }
+
+  return null;
+}
 
 async function main() {
-  if (process.env.NODE_ENV !== "development") {
-    console.log("Skipping default admin seed (not in development)");
+  const creds = getAdminCredentials();
+  if (!creds) {
+    console.log("Skipping admin seed (set ADMIN_EMAIL and ADMIN_PASSWORD in production)");
     return;
   }
 
   const existing = await prisma.user.findUnique({
-    where: { email: DEFAULT_ADMIN_EMAIL },
+    where: { email: creds.email },
   });
 
   if (existing) {
-    console.log("Default admin already exists:", DEFAULT_ADMIN_EMAIL);
+    console.log("Admin already exists:", creds.email);
     return;
   }
 
-  const passwordHash = await argon2.hash(DEFAULT_ADMIN_PASSWORD, {
+  const passwordHash = await argon2.hash(creds.password, {
     type: argon2.argon2id,
   });
 
   await prisma.user.create({
     data: {
       id: randomUUID(),
-      email: DEFAULT_ADMIN_EMAIL,
+      email: creds.email,
       role: "admin",
       passwordHash,
     },
   });
 
-  console.log("Default admin created:", DEFAULT_ADMIN_EMAIL);
+  console.log("Admin created:", creds.email);
 }
 
 main()

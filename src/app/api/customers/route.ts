@@ -37,9 +37,7 @@ export const GET = withAuth(async (request: NextRequest) => {
       prisma.customer.count(),
     ]);
 
-    const response = NextResponse.json(customers);
-    response.headers.set("x-total-count", String(total));
-    return response;
+    return NextResponse.json({ data: customers, total });
   } catch {
     return NextResponse.json(
       { error: "Failed to fetch customers" },
@@ -61,7 +59,7 @@ export const POST = withAuth(async (request: NextRequest) => {
       data: parsed.data,
     });
 
-    return NextResponse.json(customer);
+    return NextResponse.json({ data: customer });
   } catch {
     return NextResponse.json(
       { error: "Failed to create customer" },
