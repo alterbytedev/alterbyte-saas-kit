@@ -26,5 +26,5 @@ export const dashboardNavItems: NavItem[] = [
   { href: "/dashboard/samples/any-user", label: "Samples", icon: FileText },
   { href: "/dashboard/admin", label: "Administrator", icon: Shield, roles: ["admin"] },
   { href: "/dashboard/products", label: "Products", icon: Package, resource: "products" },
-  { href: "/dashboard/settings", label: "Settings", icon: Settings },
+  { href: "/dashboard/settings", label: "Account Settings", icon: Settings },
 ];

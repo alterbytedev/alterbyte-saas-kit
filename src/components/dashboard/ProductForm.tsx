@@ -26,10 +26,15 @@ export function ProductForm({
     formState: { errors },
   } = useForm<ProductInput>({
     resolver: zodResolver(productSchema),
-    defaultValues: defaultValues ?? {
-      name: "",
-      description: "",
-    },
+    defaultValues: defaultValues
+      ? {
+          name: defaultValues.name ?? "",
+          description: defaultValues.description ?? undefined,
+        }
+      : {
+          name: "",
+          description: "",
+        },
   });
 
   return (

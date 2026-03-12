@@ -36,6 +36,8 @@ export default function ProductEditPage() {
     );
   }
 
+  if (!item) return null;
+
   return (
     <CrudPageLayout
       title="Edit Product"
