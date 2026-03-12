@@ -36,10 +36,10 @@ export function Header({ signupEnabled = true }: HeaderProps) {
             Why us
           </Link>
           <Link
-            href="/home/documentation"
+            href="/home/userguide"
             className="text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
-            Docs
+            User Guide Repo
           </Link>
           <Link
             href="/dashboard"
