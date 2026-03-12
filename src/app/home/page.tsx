@@ -10,7 +10,7 @@ import { Footer } from "@/components/home/Footer";
 import { isSignupEnabled } from "@/lib/server/site-config";
 
 export const metadata: Metadata = {
-  title: "Launchpad — Build faster. Ship smarter.",
+  title: "Next SaaS - Build faster. Ship smarter.",
   description:
     "nextjs-saas-boilerplate-ts — Enterprise-grade SaaS boilerplate. Auth, dashboard, and CRUD out of the box.",
 };
