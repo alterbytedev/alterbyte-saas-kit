@@ -241,6 +241,8 @@ src/app/api/projects/route.ts
 
 Prefer **Server Actions** over APIs when possible.
 
+**Resource access (IDOR):** The built-in products and customers APIs are **global**: any authenticated user can read, update, or delete any product or customer by ID. There is no per-user or per-tenant scoping. This is intentional for the default single-tenant dashboard. For multi-tenant or per-user data, agents must add ownership (e.g. `userId` or `tenantId` on the model) and enforce it in every handler (e.g. `where: { id, userId: user.id }`). Do not introduce IDOR by adding resources without ownership when the product requires scoping.
+
 ---
 
 # UI Architecture

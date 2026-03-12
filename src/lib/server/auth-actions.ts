@@ -9,10 +9,14 @@ import { randomUUID } from "node:crypto";
 import * as argon2 from "argon2";
 import { changePasswordSchema, loginSchema, signupSchema } from "@/lib/validation/user";
 import { isSignupEnabled } from "./site-config";
+import { checkAuthRateLimit } from "./rate-limit";
 
 export type ActionResult = { error?: string; success?: boolean } | void;
 
 export async function signup(_prev: unknown, formData: FormData): Promise<ActionResult> {
+  const rateLimitResult = await checkAuthRateLimit("signup");
+  if (rateLimitResult.error) return { error: rateLimitResult.error };
+
   const signupAllowed = await isSignupEnabled();
   if (!signupAllowed) {
     return { error: "Signup is currently disabled" };
@@ -65,6 +69,9 @@ export async function signup(_prev: unknown, formData: FormData): Promise<Action
 }
 
 export async function login(_prev: unknown, formData: FormData): Promise<ActionResult> {
+  const rateLimitResult = await checkAuthRateLimit("login");
+  if (rateLimitResult.error) return { error: rateLimitResult.error };
+
   const parsed = loginSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),

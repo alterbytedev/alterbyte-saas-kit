@@ -34,7 +34,15 @@ async function main() {
   });
 
   if (existing) {
-    console.log("Admin already exists:", creds.email);
+    if (existing.role === "admin") {
+      console.log("Admin already exists:", creds.email);
+      return;
+    }
+    await prisma.user.update({
+      where: { id: existing.id },
+      data: { role: "admin" },
+    });
+    console.log("Admin role assigned:", creds.email);
     return;
   }
 

@@ -90,7 +90,8 @@ See [docs/EXTERNAL_API_TOKEN.md](docs/EXTERNAL_API_TOKEN.md) for external API se
 1. Push repo to GitHub
 2. [Import project](https://vercel.com/new) → connect repo
 3. **Environment variables**: `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`
-4. **Build command**: `npm run build`
+   - To use the same admin account as dev, set `ADMIN_EMAIL=admin@admin.com` and `ADMIN_PASSWORD` to a secure password. The seed runs during build and provisions this account with admin role.
+4. **Build command**: `npm run build` (runs migrations, seed, then Next.js build)
 5. Deploy
 
 ---
@@ -107,7 +108,7 @@ See [docs/EXTERNAL_API_TOKEN.md](docs/EXTERNAL_API_TOKEN.md) for external API se
 
 ---
 
-**First admin**: Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in your deploy env vars. After the first deploy, run the seed once (e.g. locally with production `DATABASE_URL` and admin env vars: `npm run db:seed`) to create the initial admin, or add `prisma db seed` to your build command if you prefer seed-on-build. Remove or rotate admin credentials after first login if desired.
+**First admin**: Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in your deploy env vars. The build runs `prisma db seed`, so the admin is created or updated to admin role on each deploy when those vars are set. Use `ADMIN_EMAIL=admin@admin.com` (and a secure `ADMIN_PASSWORD`) to match the dev account. Remove or rotate credentials after first login if desired.
 
 ## Project Structure
 

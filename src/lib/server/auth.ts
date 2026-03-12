@@ -1,4 +1,4 @@
-import { Lucia } from "lucia";
+import { Lucia, TimeSpan } from "lucia";
 import { PrismaAdapter } from "@lucia-auth/adapter-prisma";
 import { prisma } from "./prisma";
 import { cache } from "react";
@@ -6,9 +6,13 @@ import { cookies } from "next/headers";
 
 const adapter = new PrismaAdapter(prisma.session, prisma.user);
 
+/** Session validity: 2 weeks; cookie expires with session to limit impact of stolen cookies. */
+const SESSION_MAX_AGE = new TimeSpan(2, "w");
+
 export const auth = new Lucia(adapter, {
+  sessionExpiresIn: SESSION_MAX_AGE,
   sessionCookie: {
-    expires: false,
+    expires: true,
     attributes: {
       secure: process.env.NODE_ENV === "production",
     },

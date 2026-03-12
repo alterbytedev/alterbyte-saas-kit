@@ -1,0 +1,92 @@
+import { headers } from "next/headers";
+
+/**
+ * In-memory store for rate limit counters.
+ * Key: "${action}:${identifier}" (e.g. "login:192.168.1.1")
+ * Value: { count, resetAt }
+ */
+const store = new Map<string, { count: number; resetAt: number }>();
+
+const WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+
+export const RATE_LIMITS = {
+  login: { maxAttempts: 10, windowMs: WINDOW_MS },
+  signup: { maxAttempts: 5, windowMs: WINDOW_MS },
+} as const;
+
+/**
+ * Returns a best-effort client identifier (IP) from request headers.
+ * Used for rate limiting auth actions.
+ */
+export async function getClientIdentifier(): Promise<string> {
+  const h = await headers();
+  const forwarded = h.get("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  const realIp = h.get("x-real-ip");
+  if (realIp) return realIp;
+  return "unknown";
+}
+
+/**
+ * Checks rate limit for the given action and identifier.
+ * Returns true if the request is allowed, false if rate limited.
+ * Call this at the start of login/signup server actions.
+ */
+export function checkRateLimit(
+  action: keyof typeof RATE_LIMITS,
+  identifier: string
+): { allowed: boolean } {
+  const { maxAttempts, windowMs } = RATE_LIMITS[action];
+  const key = `${action}:${identifier}`;
+  const now = Date.now();
+
+  let entry = store.get(key);
+  if (!entry) {
+    store.set(key, { count: 1, resetAt: now + windowMs });
+    return { allowed: true };
+  }
+
+  if (now >= entry.resetAt) {
+    entry = { count: 1, resetAt: now + windowMs };
+    store.set(key, entry);
+    return { allowed: true };
+  }
+
+  entry.count += 1;
+  if (entry.count > maxAttempts) {
+    return { allowed: false };
+  }
+  return { allowed: true };
+}
+
+/**
+ * Prune expired entries to avoid unbounded memory growth.
+ * Call occasionally; we do it on every check for simplicity (O(n) scan).
+ */
+function pruneExpired(): void {
+  const now = Date.now();
+  for (const [k, v] of store.entries()) {
+    if (now >= v.resetAt) store.delete(k);
+  }
+}
+
+/**
+ * Check auth rate limit using client IP. Returns error message if limited.
+ * Use at the start of login or signup server action.
+ */
+export async function checkAuthRateLimit(
+  action: keyof typeof RATE_LIMITS
+): Promise<{ error?: string }> {
+  pruneExpired();
+  const identifier = await getClientIdentifier();
+  const { allowed } = checkRateLimit(action, identifier);
+  if (!allowed) {
+    return {
+      error: "Too many attempts. Please try again in 15 minutes.",
+    };
+  }
+  return {};
+}

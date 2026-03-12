@@ -49,3 +49,27 @@ export function isPrismaNotFoundError(e: unknown): boolean {
     (e as { code: string }).code === "P2025"
   );
 }
+
+const MAX_PAGE_SIZE = 100;
+const MAX_SKIP = 10_000;
+
+/**
+ * Parses _start and _end query params into safe skip/take for list APIs.
+ * Handles NaN, enforces max page size and bounds skip to prevent DoS.
+ */
+export function parsePagination(searchParams: URLSearchParams): {
+  skip: number;
+  take: number;
+} {
+  const _start = searchParams.get("_start");
+  const _end = searchParams.get("_end");
+
+  const rawSkip = _start != null ? parseInt(_start, 10) : 0;
+  const skip = Number.isNaN(rawSkip) || rawSkip < 0 ? 0 : Math.min(rawSkip, MAX_SKIP);
+
+  const rawEnd = _end != null ? parseInt(_end, 10) : skip + 10;
+  const rawTake = Number.isNaN(rawEnd) ? 10 : Math.max(0, rawEnd - skip);
+  const take = Math.min(rawTake, MAX_PAGE_SIZE);
+
+  return { skip, take };
+}

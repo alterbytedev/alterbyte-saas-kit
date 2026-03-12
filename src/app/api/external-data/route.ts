@@ -17,8 +17,15 @@ export async function GET() {
     const data = await fetchExternalData<unknown>(EXTERNAL_API_URL);
     return NextResponse.json({ data });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Failed to fetch data";
-    return NextResponse.json({ error: message }, { status: 500 });
+    if (process.env.NODE_ENV !== "production") {
+      const message =
+        error instanceof Error ? error.message : "Failed to fetch data";
+      return NextResponse.json({ error: message }, { status: 500 });
+    }
+    console.error("External data fetch failed:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch external data" },
+      { status: 500 }
+    );
   }
 }

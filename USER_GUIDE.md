@@ -477,6 +477,8 @@ export async function GET() {
 }
 ```
 
+**Resource access:** The built-in products and customers APIs allow any authenticated user to access any record by ID (global list). For multi-tenant or per-user data, add a `userId` or `tenantId` to your model and enforce it in every API handler (e.g. filter by current user). See [AGENTS.md](./AGENTS.md) for the rule.
+
 ### Validation with Zod
 
 Use `schema.safeParse()` and return 400 on failure:
@@ -782,5 +784,176 @@ export function ProductForm({ product, onSubmit }: ProductFormProps) { ... }
 
 - **[AGENTS.md](./AGENTS.md)** – Architecture rules and conventions for this project
 - **[docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md)** – How to add CRUD resources and protected pages
+- **[§12. Adding Cloudflare R2 Storage](#12-adding-cloudflare-r2-storage)** – Adding file storage with R2 (put, delete, list, URLs)
 - **Existing examples** – Study `dashboard/customers`, `dashboard/external-data`, `dashboard/samples/`, `dashboard/admin`
 - **Documentation** – [Prisma](https://www.prisma.io/docs), [Next.js App Router](https://nextjs.org/docs/app)
+
+---
+
+## 12. Adding Cloudflare R2 Storage
+
+This section explains how to add Cloudflare R2 storage to your app: upload (put), delete, list, and optional public or presigned URLs. R2 is S3-compatible; the boilerplate provides a client but does not implement upload/delete logic—you add that when you need file storage.
+
+### When to Use It
+
+Use R2 for optional file storage: user uploads, avatars, documents, or any binary assets. R2 is S3-compatible, so you use the AWS SDK for JavaScript v3 (`@aws-sdk/client-s3`) with the existing client.
+
+### Environment Variables
+
+Configure R2 in `.env` (see [.env.example](.env.example)):
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `R2_ACCOUNT_ID` | Yes (for R2) | Cloudflare account ID |
+| `R2_ACCESS_KEY_ID` | Yes (for R2) | R2 API token access key |
+| `R2_SECRET_ACCESS_KEY` | Yes (for R2) | R2 API token secret |
+| `R2_BUCKET_NAME` | Yes (for R2) | Bucket name |
+| `R2_PUBLIC_URL` | No | Base URL for public access (e.g. custom domain or R2 public bucket URL) |
+
+If any of the first four are missing, `r2Client` in `src/lib/server/r2.ts` is `null`. Always check that `r2Client` is non-null before calling R2 operations.
+
+### What’s Already in the Project
+
+- **[src/lib/server/r2.ts](src/lib/server/r2.ts)** – Exports `r2Client` (`S3Client | null`) and `r2BucketName` (string). The client is created only when R2 env vars are set.
+- **Package** – `@aws-sdk/client-s3` is already installed.
+
+Upload, delete, and list logic are **not** implemented in the repo. You add them in server-only code: either as helpers in `src/lib/server/r2.ts` or inside API Route Handlers under [src/app/api/](src/app/api/), as described in [AGENTS.md](./AGENTS.md).
+
+### Put (Upload)
+
+Use `PutObjectCommand` from `@aws-sdk/client-s3` to upload a file.
+
+**Example helper** (you can add this to `src/lib/server/r2.ts`):
+
+```ts
+import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { r2Client, r2BucketName } from "@/lib/server/r2";
+
+export async function r2Put(
+  key: string,
+  body: Buffer | Uint8Array,
+  contentType?: string
+): Promise<void> {
+  if (!r2Client || !r2BucketName) {
+    throw new Error("R2 is not configured");
+  }
+  await r2Client.send(
+    new PutObjectCommand({
+      Bucket: r2BucketName,
+      Key: key,
+      Body: body,
+      ContentType: contentType,
+    })
+  );
+}
+```
+
+**Usage:** In an API route or Server Action, read the file (e.g. from `FormData`), validate size/type, then call `r2Put(key, buffer, contentType)`.
+
+### Delete
+
+Use `DeleteObjectCommand` to remove an object by key.
+
+**Example helper** (add to `src/lib/server/r2.ts` if desired):
+
+```ts
+import { DeleteObjectCommand } from "@aws-sdk/client-s3";
+import { r2Client, r2BucketName } from "@/lib/server/r2";
+
+export async function r2Delete(key: string): Promise<void> {
+  if (!r2Client || !r2BucketName) {
+    throw new Error("R2 is not configured");
+  }
+  await r2Client.send(
+    new DeleteObjectCommand({
+      Bucket: r2BucketName,
+      Key: key,
+    })
+  );
+}
+```
+
+Always validate `key` before calling (e.g. reject `..` and restrict to allowed prefixes).
+
+### Optional Operations
+
+- **List** – Use `ListObjectsV2Command` to list keys under a prefix (e.g. `ListObjectsV2Command({ Bucket, Prefix })`). Paginate with `ContinuationToken` if needed.
+- **Public URL** – If `R2_PUBLIC_URL` is set (e.g. custom domain or R2 public bucket URL), the public URL for an object is: `R2_PUBLIC_URL + key` (ensure no double slash; trim trailing slash on base or add one before key as needed).
+- **Presigned URL** – For private, time-limited access, use `getSignedUrl` from `@aws-sdk/s3-request-presigner` with `GetObjectCommand`. This returns a URL that allows temporary access without exposing credentials.
+
+### Where to Call From
+
+Use R2 only on the server:
+
+- **API Route Handlers** – [src/app/api/](src/app/api/) (e.g. `src/app/api/upload/route.ts`, `src/app/api/upload/[key]/route.ts` for delete).
+- **Server Actions** – Call `r2Put` / `r2Delete` from a Server Action that runs on the server.
+
+**Example upload route** – Authenticate, parse `FormData`, validate key and file, then put:
+
+```ts
+// src/app/api/upload/route.ts (example)
+import { NextRequest, NextResponse } from "next/server";
+import { requireAuth } from "@/lib/server/auth";
+import { r2Put } from "@/lib/server/r2";
+
+export async function POST(request: NextRequest) {
+  try {
+    await requireAuth();
+    const formData = await request.formData();
+    const file = formData.get("file") as File | null;
+    const key = formData.get("key") as string | null;
+    if (!file || !key || key.includes("..")) {
+      return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+    }
+    const buffer = Buffer.from(await file.arrayBuffer());
+    await r2Put(key, buffer, file.type);
+    const url = process.env.R2_PUBLIC_URL ? `${process.env.R2_PUBLIC_URL.replace(/\/$/, "")}/${key}` : null;
+    return NextResponse.json({ data: { key, url } });
+  } catch {
+    return NextResponse.json({ error: "Upload failed" }, { status: 500 });
+  }
+}
+```
+
+**Example delete route** – Authenticate, validate key, then delete:
+
+```ts
+// src/app/api/upload/[key]/route.ts (example) – DELETE
+import { NextRequest, NextResponse } from "next/server";
+import { requireAuth } from "@/lib/server/auth";
+import { r2Delete } from "@/lib/server/r2";
+
+export async function DELETE(
+  _request: NextRequest,
+  { params }: { params: Promise<{ key: string }> }
+) {
+  try {
+    await requireAuth();
+    const { key } = await params;
+    const decodedKey = decodeURIComponent(key);
+    if (decodedKey.includes("..")) {
+      return NextResponse.json({ error: "Invalid key" }, { status: 400 });
+    }
+    await r2Delete(decodedKey);
+    return NextResponse.json({ data: { deleted: decodedKey } });
+  } catch {
+    return NextResponse.json({ error: "Delete failed" }, { status: 500 });
+  }
+}
+```
+
+### Security and Conventions
+
+- **Validate keys** – Reject keys containing `..`; optionally restrict to a prefix (e.g. `uploads/` or per-user prefixes).
+- **Auth** – Always call `requireAuth()` or `requireRole()` in routes that upload or delete.
+- **Server-only** – Keep R2 logic in `src/lib/server/r2.ts` or in API routes; never expose credentials to the client.
+
+### Quick Reference
+
+| Operation | SDK command | Notes |
+|-----------|-------------|--------|
+| Upload | `PutObjectCommand` | Body: `Buffer` or `Uint8Array`; set `ContentType` for downloads |
+| Delete | `DeleteObjectCommand` | Key required |
+| List | `ListObjectsV2Command` | Use `Prefix` and `ContinuationToken` for pagination |
+| Public URL | — | `R2_PUBLIC_URL + key` (normalize slashes) |
+| Presigned URL | `getSignedUrl` + `GetObjectCommand` | Requires `@aws-sdk/s3-request-presigner` |

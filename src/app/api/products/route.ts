@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/server/prisma";
-import { withAuth, parseBody } from "@/lib/server/api-helpers";
+import { withAuth, parseBody, parsePagination } from "@/lib/server/api-helpers";
 import { productSchema } from "@/lib/validation/product";
 
 const ALLOWED_SORT_FIELDS = ["createdAt", "name"] as const;
@@ -16,16 +16,13 @@ function isAllowedOrder(order: string): order is (typeof ORDER_VALUES)[number] {
 
 export const GET = withAuth(async (request: NextRequest) => {
   const { searchParams } = new URL(request.url);
-  const _start = searchParams.get("_start");
-  const _end = searchParams.get("_end");
   const _sort = searchParams.get("_sort") ?? "createdAt";
   const _order = searchParams.get("_order") ?? "desc";
 
   const sort = isAllowedSort(_sort) ? _sort : "createdAt";
   const order = isAllowedOrder(_order) ? _order : "desc";
 
-  const skip = _start ? parseInt(_start, 10) : 0;
-  const take = _end ? Math.max(0, parseInt(_end, 10) - skip) : 10;
+  const { skip, take } = parsePagination(searchParams);
 
   try {
     const [items, total] = await Promise.all([
