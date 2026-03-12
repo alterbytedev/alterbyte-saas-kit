@@ -225,10 +225,11 @@ src/
 ├── hooks/                  # useCrudList, useCrudSingle, useCrudCreate, etc.
 └── lib/
     ├── server/             # Server-only (auth, prisma, api-helpers, r2)
-    ├── validation/         # Zod schemas
+    ├── validation/         # Zod schemas, CRUD entity types
+    ├── types/              # Feature-specific shared types (e.g. external.ts)
     ├── api.ts              # apiFetch, apiFetchList (client)
     ├── api-types.ts        # ApiResponse type
-    ├── types.ts            # Prisma-inferred types (Product, Customer, etc.)
+    ├── types.ts            # Cross-cutting shared types (SiteConfig, UserSummary)
     └── utils.ts            # Utilities (cn, formatRelativeTime)
 
 scripts/
@@ -685,7 +686,96 @@ Types stay synced with your database schema. Shared types (e.g. `UserSummary`, `
 
 ---
 
-## 10. Where to Go Next
+## 11. Type Definition Placement Guide
+
+When adding types for new features, put them in the right place so the codebase stays consistent and easy to maintain. This section explains where each kind of type belongs.
+
+### Decision Tree
+
+```mermaid
+flowchart TD
+    Start[New type needed] --> Q1{Backed by Prisma model?}
+    Q1 -->|Yes| Validation[src/lib/validation/resource.ts]
+    Q1 -->|No| Q2{Used in 2+ files?}
+    Q2 -->|Yes| Q3{Cross-cutting?}
+    Q2 -->|No| Local[Component or config file]
+    Q3 -->|Yes| Shared[src/lib/types.ts]
+    Q3 -->|No| Feature[src/lib/types/feature.ts or validation]
+    Validation --> Export[Export entity + Input types]
+```
+
+### Placement Rules
+
+| Type of data | Put it here | Import pattern |
+|--------------|-------------|----------------|
+| CRUD entity (has Prisma model) | `src/lib/validation/{resource}.ts` | `import type { Customer, CustomerInput } from "@/lib/validation/customer"` |
+| Schema-derived input (form/API body) | Same file as validation | `z.infer<typeof schema>` |
+| Shared across features (no Prisma) | `src/lib/types.ts` | `import type { UserSummary } from "@/lib/types"` |
+| API response wrapper | `src/lib/api-types.ts` | Already exists |
+| Component props | Same file as component | `type Props = { ... }` |
+| Config shape | Same file as config | `config/nav.ts` → `NavItem` |
+| Feature-specific, used in 2+ files | New file: `src/lib/types/{feature}.ts` or `src/lib/validation/{feature}.ts` | Depends on whether it has Zod schema |
+
+### Step-by-Step Examples
+
+**Example A: New CRUD resource (Product)**
+
+Use the generator → types go in `validation/product.ts`. No extra steps.
+
+```bash
+npm run generate:resource product
+```
+
+**Example B: New feature (e.g. External API response)**
+
+If the type is used in multiple files (e.g. API route + client component), create a dedicated file:
+
+- With Zod schema: `src/lib/validation/external.ts` – define schema, export `z.infer` type
+- Without Zod: `src/lib/types/external.ts` – export the interface/type
+
+```ts
+// src/lib/types/external.ts
+export interface ExternalPost {
+  id: number;
+  title: string;
+  body: string;
+  userId: number;
+}
+```
+
+**Example C: Component-only props**
+
+Keep in the component file:
+
+```tsx
+type ProductFormProps = {
+  product?: Product;
+  onSubmit: (data: ProductInput) => void;
+};
+
+export function ProductForm({ product, onSubmit }: ProductFormProps) { ... }
+```
+
+### Anti-Patterns (What to Avoid)
+
+| Avoid | Put it instead |
+|-------|----------------|
+| Defining types in `types.ts` when they belong to a resource | `validation/{resource}.ts` |
+| Duplicating Prisma shapes manually | Use `Prisma.XGetPayload<{}>` |
+| Putting types in random files | Follow the placement rules above |
+| Inline `{ user: User }` for props | Use named `type Props = { user: User }` |
+
+### Quick Reference
+
+- **CRUD entity** → `src/lib/validation/{resource}.ts`
+- **Shared/cross-cutting** → `src/lib/types.ts`
+- **API wrapper** → `src/lib/api-types.ts`
+- **Component props** → Same file
+- **Feature-specific, shared** → `src/lib/types/{feature}.ts` (new file)
+
+---
+
+## 12. Where to Go Next
 
 - **[AGENTS.md](./AGENTS.md)** – Architecture rules and conventions for this project
 - **[docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md)** – How to add CRUD resources and protected pages

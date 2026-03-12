@@ -7,6 +7,7 @@ import {
   Shield,
   Settings,
   Package,
+  House,
 } from "lucide-react";
 
 export interface NavItem {
@@ -20,6 +21,7 @@ export interface NavItem {
 }
 
 export const dashboardNavItems: NavItem[] = [
+  { href: "/home", label: "Home", icon: House },
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/dashboard/customers", label: "Customers", icon: Users, resource: "customers" },
   { href: "/dashboard/external-data", label: "External Data", icon: ExternalLink },

@@ -165,3 +165,4 @@ Use named `Props` types for component props (e.g. `type ProductFormProps = { ...
 | Nav config | `src/config/nav.ts` |
 | Shared types | `src/lib/types.ts` (Prisma-inferred types) |
 | API types | `src/lib/api-types.ts` (`ApiResponse<T>`) |
+| Type definitions | See [USER_GUIDE.md §11](../USER_GUIDE.md#11-type-definition-placement-guide) – placement guide |

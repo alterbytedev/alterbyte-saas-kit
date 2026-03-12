@@ -101,12 +101,17 @@ components/
 lib/
   server/
   validation/
+  types/
 
 tests/
   unit/
   component/
   e2e/
 ```
+
+- `lib/server/` – server-only code (auth, prisma, r2)
+- `lib/validation/` – Zod schemas and CRUD entity types
+- `lib/types/` – feature-specific shared types (e.g. `types/external.ts`)
 
 Agents must **not introduce new root-level folders** without strong justification.
 
@@ -182,7 +187,25 @@ src/lib/validation/project.ts
 
 ---
 
-## 7. File Upload System
+## 7. Type Definition Placement
+
+Types must be placed according to their purpose. See [USER_GUIDE.md §11](./USER_GUIDE.md#11-type-definition-placement-guide) for the full guide.
+
+| Type of data | Location |
+|--------------|----------|
+| CRUD entity (Prisma model) | `src/lib/validation/{resource}.ts` |
+| Schema-derived input | Same file as validation (`z.infer`) |
+| Shared across features | `src/lib/types.ts` |
+| API response wrapper | `src/lib/api-types.ts` |
+| Feature-specific, shared | `src/lib/types/{feature}.ts` |
+| Component props | Same file as component |
+| Config shape | Same file as config |
+
+Agents must not put types in random files. Use `Prisma.XGetPayload<{}>` for entity types; avoid duplicating Prisma shapes manually.
+
+---
+
+## 8. File Upload System
 
 All file uploads must use **Cloudflare R2**.
 
@@ -206,7 +229,7 @@ src/app/api/upload/route.ts
 
 ---
 
-## 8. API Routes
+## 9. API Routes
 
 API endpoints must use **Next.js Route Handlers**.
 

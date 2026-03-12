@@ -15,12 +15,10 @@ export function Hero({ signupEnabled = true }: HeroProps) {
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 lg:items-center">
           <div className="space-y-8">
             <h1 className="text-4xl font-bold tracking-tight text-foreground md:text-5xl lg:text-6xl">
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit
+              Title Placeholder
             </h1>
             <p className="max-w-xl text-lg text-muted-foreground">
-              Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-              Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris
-              nisi ut aliquip ex ea commodo consequat.
+              Text Placeholder
             </p>
             <div className="flex flex-wrap gap-4">
               {signupEnabled && (
@@ -33,10 +31,10 @@ export function Hero({ signupEnabled = true }: HeroProps) {
                 </Link>
               )}
               <Link
-                href="/login"
+                href="/dashboard"
                 className={cn(buttonVariants({ size: "lg", variant: signupEnabled ? "outline" : "default" }))}
               >
-                Sign in
+                Go to Dashboard
               </Link>
             </div>
             <div className="flex flex-wrap gap-6 pt-4">

@@ -2,13 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
-
-interface ExternalPost {
-  id: number;
-  title: string;
-  body: string;
-  userId: number;
-}
+import type { ExternalPost } from "@/lib/types/external";
 
 async function fetchExternalData(): Promise<ExternalPost[]> {
   const res = await fetch("/api/external-data");

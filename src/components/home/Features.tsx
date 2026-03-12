@@ -3,7 +3,7 @@ import { Zap, Shield, BarChart3 } from "lucide-react";
 const features = [
   {
     icon: Zap,
-    title: "Fast & reliable",
+    title: "Title 1",
     description:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
   },
@@ -27,11 +27,10 @@ export function Features() {
       <div className="mx-auto max-w-6xl px-6 py-20">
         <div className="mb-16 text-center">
           <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-            Everything you need to scale
+            Features Placeholder
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
-            Duis aute irure dolor in reprehenderit in voluptate velit esse cillum
-            dolore eu fugiat nulla pariatur.
+            Text Placeholder
           </p>
         </div>
         <div className="grid gap-8 md:grid-cols-3">
