@@ -4,7 +4,7 @@ A Next.js SaaS boilerplate with authentication, dashboard, and CRUD features. Bu
 
 ## Tech Stack
 
-- **Framework**: Next.js 16 (App Router)
+- **Framework**: Next.js 16 (App Router), React 19
 - **Database**: PostgreSQL + Prisma ORM
 - **Auth**: Lucia + Argon2
 - **UI**: TailwindCSS, shadcn/ui
@@ -63,14 +63,17 @@ See [docs/EXTERNAL_API_TOKEN.md](docs/EXTERNAL_API_TOKEN.md) for external API se
 | Command | Description |
 |---------|-------------|
 | `npm run dev` | Start dev server |
-| `npm run build` | Build for production |
+| `npm run build` | Build for production (migrate deploy + generate + next build) |
 | `npm run start` | Start production server |
 | `npm run db:setup` | Push schema + seed (dev) |
-| `npm run db:push` | Push schema only |
+| `npm run db:generate` | Generate Prisma client |
+| `npm run db:push` | Push schema only (no migrations) |
+| `npm run db:migrate` | Run migrations (dev) |
 | `npm run db:seed` | Run seed |
-| `npm test` | Unit tests (Vitest) |
+| `npm run test` | Unit tests (Vitest) |
 | `npm run test:e2e` | E2E tests (Playwright) |
-| `npm run generate:resource` | Scaffold new CRUD resource |
+| `npm run generate:resource <name>` | Scaffold new CRUD resource |
+| `npm run lint` | Run ESLint |
 
 ## Deploy
 
@@ -87,7 +90,7 @@ See [docs/EXTERNAL_API_TOKEN.md](docs/EXTERNAL_API_TOKEN.md) for external API se
 1. Push repo to GitHub
 2. [Import project](https://vercel.com/new) → connect repo
 3. **Environment variables**: `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`
-4. **Build command**: `prisma generate && prisma db push && prisma db seed && next build`
+4. **Build command**: `npm run build`
 5. Deploy
 
 ---
@@ -97,27 +100,30 @@ See [docs/EXTERNAL_API_TOKEN.md](docs/EXTERNAL_API_TOKEN.md) for external API se
 1. Push repo to GitHub
 2. [New Web Service](https://dashboard.render.com) → connect repo
 3. **Runtime**: Node
-4. **Build command**: `prisma generate && prisma db push && prisma db seed && npm run build`
+4. **Build command**: `npm run build`
 5. **Start command**: `npm run start`
 6. **Environment**: `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`
 7. Deploy
 
 ---
 
-**First admin**: Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in your deploy env vars. The seed runs during build and creates the admin on first deploy. Remove or rotate these after first login if desired.
+**First admin**: Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in your deploy env vars. After the first deploy, run the seed once (e.g. locally with production `DATABASE_URL` and admin env vars: `npm run db:seed`) to create the initial admin, or add `prisma db seed` to your build command if you prefer seed-on-build. Remove or rotate admin credentials after first login if desired.
 
 ## Project Structure
 
 ```
 src/
-├── app/          # Routes (home, login, dashboard, api)
-├── components/   # UI, layout, dashboard
-├── lib/          # Server, validation, utils
-└── config/       # Nav, site config
+├── app/          # Routes (home, login, signup, dashboard, api)
+├── components/   # UI, layout, dashboard, auth
+├── config/       # Nav (sidebar), site config
+├── hooks/        # useCrudList, useCrudSingle, useCrudCreate, etc.
+└── lib/          # server (auth, prisma, r2), validation, types, api, utils
 ```
 
 ## Learn More
 
+- [USER_GUIDE.md](USER_GUIDE.md) – Setup, TypeScript guide, patterns, CRUD
+- [AGENTS.md](AGENTS.md) – Architecture and conventions
 - [Next.js Docs](https://nextjs.org/docs)
 - [Prisma Docs](https://www.prisma.io/docs)
 - [Lucia Auth](https://lucia-auth.com)

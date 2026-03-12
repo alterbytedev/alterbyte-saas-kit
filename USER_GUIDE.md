@@ -23,6 +23,7 @@ This is **nextjs-saas-boilerplate-ts**, a Next.js SaaS boilerplate designed for 
 | Framework | Next.js 16 (App Router) |
 | UI | React 19, TailwindCSS, shadcn/ui |
 | Data / CRUD | TanStack Query, Route Handlers |
+| Forms | React Hook Form |
 | Auth | Lucia, Argon2 |
 | Database | PostgreSQL, Prisma ORM |
 | Validation | Zod |
@@ -175,10 +176,10 @@ cp .env.example .env
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `DATABASE_URL` | Yes | PostgreSQL connection string |
-| `NEXT_PUBLIC_API_URL` | No | API base URL (defaults to `/api`) |
-| `EXTERNAL_API_URL` | No | For external data page |
+| `EXTERNAL_API_URL` | No | For external data page (e.g. JSONPlaceholder) |
 | `EXTERNAL_API_TOKEN` | No | Bearer token if external API requires it |
 | `R2_*` | No | Cloudflare R2 for file uploads |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | No | Initial admin (production; set in Render/Vercel env) |
 
 Example `DATABASE_URL`:
 
@@ -195,6 +196,8 @@ npm install
 # Generate Prisma client and push schema to database
 npx prisma generate
 npx prisma db push
+# Or use npm scripts: npm run db:generate && npm run db:push
+# Full setup with seed: npm run db:setup
 
 # Start development server
 npm run dev
@@ -686,7 +689,7 @@ Types stay synced with your database schema. Shared types (e.g. `UserSummary`, `
 
 ---
 
-## 11. Type Definition Placement Guide
+## 10. Type Definition Placement Guide
 
 When adding types for new features, put them in the right place so the codebase stays consistent and easy to maintain. This section explains where each kind of type belongs.
 
@@ -775,7 +778,7 @@ export function ProductForm({ product, onSubmit }: ProductFormProps) { ... }
 
 ---
 
-## 12. Where to Go Next
+## 11. Where to Go Next
 
 - **[AGENTS.md](./AGENTS.md)** – Architecture rules and conventions for this project
 - **[docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md)** – How to add CRUD resources and protected pages

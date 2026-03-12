@@ -189,7 +189,7 @@ src/lib/validation/project.ts
 
 ## 7. Type Definition Placement
 
-Types must be placed according to their purpose. See [USER_GUIDE.md §11](./USER_GUIDE.md#11-type-definition-placement-guide) for the full guide.
+Types must be placed according to their purpose. See [USER_GUIDE.md §10](./USER_GUIDE.md#10-type-definition-placement-guide) for the full guide.
 
 | Type of data | Location |
 |--------------|----------|
