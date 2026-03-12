@@ -53,10 +53,11 @@ export function Header({ signupEnabled = true }: HeaderProps) {
             href="https://github.com/ramadlana/nextjs-saas-boilerplate-ts"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-muted-foreground transition-colors hover:text-foreground"
+            className="flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
             aria-label="View on GitHub"
           >
             <GithubIcon className="size-5" />
+            <span className="text-sm font-medium">Github Repo</span>
           </Link>
           <Link
             href="/login"
