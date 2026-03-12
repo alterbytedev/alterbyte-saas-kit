@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Button, DataTable, Pagination } from "@/components/ui";
-import { Plus, Pencil } from "lucide-react";
-import { useCrudList } from "@/hooks";
+import { Plus, Pencil, Trash2, MessageCircle } from "lucide-react";
+import { useCrudList, useCrudDelete } from "@/hooks";
 import type { Product } from "@/lib/validation/product";
 
 const PAGE_SIZE = 10;
@@ -18,8 +18,11 @@ const columns = [
   { key: "description", header: "Description", cell: (item: Product) => item.description ?? "-" },
 ];
 
+
 export default function ProductListPage() {
   const [currentPage, setCurrentPage] = useState(1);
+  const deleteMutation = useCrudDelete("products");
+  const displayName = (name: string) => alert(`Hello, ${name}`);
 
   const {
     data: items,
@@ -52,11 +55,37 @@ export default function ProductListPage() {
         emptyMessage="No products yet."
         getRowId={(item) => item.id}
         actions={(item) => (
-          <Link href={`/dashboard/products/edit/${item.id}`}>
-            <Button variant="ghost" size="sm">
-              <Pencil className="size-4" />
+          
+          <div className="flex items-center justify-end gap-1">
+             <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => displayName(item.name)}
+              title={`Hello, ${item.name}`}
+            >
+              <MessageCircle className="size-4" />
+              <span className="ml-2">Custom Function</span>
             </Button>
-          </Link>
+
+            <Link href={`/dashboard/products/edit/${item.id}`}>
+              <Button variant="ghost" size="sm">
+                <Pencil className="size-4" />
+              </Button>
+            </Link>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                if (confirm(`Delete "${item.name}"? This cannot be undone.`)) {
+                  deleteMutation.mutate(item.id);
+                }
+              }}
+              disabled={deleteMutation.isPending}
+            >
+              <Trash2 className="size-4" />
+            </Button>
+          
+          </div>
         )}
       />
 
