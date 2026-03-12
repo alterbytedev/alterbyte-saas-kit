@@ -1,36 +1,62 @@
-import { Zap, Shield, BarChart3 } from "lucide-react";
+import {
+  Lock,
+  Gauge,
+  Layers,
+  Users,
+  Database,
+  Wrench,
+} from "lucide-react";
 
 const features = [
   {
-    icon: Zap,
-    title: "Title 1",
+    icon: Lock,
+    title: "Role-based auth",
     description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+      "Lucia + Argon2. Five roles (admin, user, editor, approval1, approval2), protected routes, and session management. No plaintext passwords.",
   },
   {
-    icon: Shield,
-    title: "Secure by default",
+    icon: Gauge,
+    title: "Server-first",
     description:
-      "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+      "Server Components, Server Actions, TanStack Query. Minimal client JS, fast load times, and great SEO.",
   },
   {
-    icon: BarChart3,
-    title: "Analytics built-in",
+    icon: Layers,
+    title: "Full CRUD out of the box",
     description:
-      "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+      "Customers and Products with Zod validation, React Hook Form, and type-safe schemas. Add more via generate:resource.",
+  },
+  {
+    icon: Users,
+    title: "Admin panel",
+    description:
+      "User management, site config (signup toggle), and role assignment. Control your app from the dashboard.",
+  },
+  {
+    icon: Database,
+    title: "External API ready",
+    description:
+      "Server-side fetch from configurable REST API with optional Bearer token. Sample page and patterns included.",
+  },
+  {
+    icon: Wrench,
+    title: "Testing & deploy",
+    description:
+      "Vitest, Playwright, and deploy guides for Vercel, Render, NeonDB. Production-ready from day one.",
   },
 ];
 
 export function Features() {
   return (
     <section id="features" className="border-b border-border">
-      <div className="mx-auto max-w-6xl px-6 py-20">
+      <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
         <div className="mb-16 text-center">
           <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-            Features Placeholder
+            Your product, delivered.
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
-            Text Placeholder
+            Security, speed, and scale included—so you focus on your users, not
+            your infrastructure.
           </p>
         </div>
         <div className="grid gap-8 md:grid-cols-3">
@@ -39,10 +65,16 @@ export function Features() {
             return (
               <div
                 key={feature.title}
-                className="rounded-xl border border-border bg-card p-6 transition-colors hover:border-primary/20"
+                className="rounded-xl border border-border bg-card p-6 transition-colors hover:border-[var(--home-accent)]/20"
               >
-                <div className="mb-4 flex size-12 items-center justify-center rounded-lg bg-primary/10">
-                  <Icon className="size-6 text-primary" />
+                <div
+                  className="mb-4 flex size-12 items-center justify-center rounded-lg"
+                  style={{ backgroundColor: "var(--home-accent-muted)" }}
+                >
+                  <Icon
+                    className="size-6"
+                    style={{ color: "var(--home-accent)" }}
+                  />
                 </div>
                 <h3 className="mb-2 text-lg font-semibold text-foreground">
                   {feature.title}

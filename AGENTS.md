@@ -1,6 +1,6 @@
 # Project Identity
 
-This repository is a **Next.js SaaS boilerplate** designed for modern full-stack web applications.
+This repository is **nextjs-saas-boilerplate-ts**, a Next.js SaaS boilerplate designed for modern full-stack web applications.
 
 The goal is to produce **enterprise-grade SaaS software** with architecture similar to modern production systems.
 

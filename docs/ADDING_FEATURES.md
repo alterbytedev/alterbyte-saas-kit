@@ -1,6 +1,6 @@
 # Adding New Features
 
-This guide explains how to add new CRUD resources and protected pages to the boilerplate quickly.
+This guide explains how to add new CRUD resources and protected pages to nextjs-saas-boilerplate-ts quickly.
 
 For TypeScript patterns, nav/sidebar setup, and authorization roles, see [USER_GUIDE.md](../USER_GUIDE.md).
 

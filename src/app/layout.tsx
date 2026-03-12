@@ -3,7 +3,7 @@ import { QueryProvider } from "@/components/providers/query-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Next.js Refine SaaS Boilerplate",
+  title: "Next.js SaaS Boilerplate (TS)",
   description: "Enterprise-grade SaaS boilerplate",
 };
 

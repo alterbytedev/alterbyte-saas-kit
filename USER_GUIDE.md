@@ -1,6 +1,6 @@
-# User Guide: Next.js SaaS Boilerplate
+# User Guide: nextjs-saas-boilerplate-ts
 
-This guide explains how to use this boilerplate to build your SaaS application. It is written for developers of all levels, including those new to TypeScript.
+This guide explains how to use nextjs-saas-boilerplate-ts to build your SaaS application. It is written for developers of all levels, including those new to TypeScript.
 
 ---
 
@@ -8,7 +8,7 @@ This guide explains how to use this boilerplate to build your SaaS application. 
 
 ### What is this?
 
-This is a **Next.js SaaS boilerplate** designed for modern full-stack web applications. It provides a solid foundation with authentication, dashboard layout, CRUD operations, and API patterns so you can focus on building your product.
+This is **nextjs-saas-boilerplate-ts**, a Next.js SaaS boilerplate designed for modern full-stack web applications. It provides a solid foundation with authentication, dashboard layout, CRUD operations, and API patterns so you can focus on building your product.
 
 ### Who is it for?
 

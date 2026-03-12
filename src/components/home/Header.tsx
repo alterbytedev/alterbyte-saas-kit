@@ -10,35 +10,58 @@ export function Header({ signupEnabled = true }: HeaderProps) {
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <Link href="/home" className="text-lg font-semibold text-foreground">
-          SaaS Boilerplate
+        <Link
+          href="/home"
+          className="flex items-center gap-2 text-lg font-semibold text-foreground"
+        >
+          <span
+            className="font-bold"
+            style={{ color: "var(--home-accent)" }}
+          >
+            Launchpad
+          </span>
         </Link>
         <nav className="hidden items-center gap-8 md:flex">
           <Link
-            href="#features"
+            href="/home#categories"
             className="text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             Features
           </Link>
           <Link
-            href="#benefits"
+            href="/home#features"
             className="text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
-            Benefits
+            Why us
+          </Link>
+          <Link
+            href="/home/documentation"
+            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Docs
           </Link>
           <Link
             href="/dashboard"
             className="text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
-            Member Area
+            Dashboard
           </Link>
         </nav>
         <div className="flex items-center gap-3">
-          <Link href="/login" className={cn(buttonVariants({ variant: "ghost" }))}>
+          <Link
+            href="/login"
+            className={cn(buttonVariants({ variant: "ghost" }))}
+          >
             Sign in
           </Link>
           {signupEnabled && (
-            <Link href="/signup" className={cn(buttonVariants())}>
+            <Link
+              href="/signup"
+              className={cn(
+                buttonVariants(),
+                "bg-[var(--home-accent)] hover:opacity-90 dark:bg-[var(--home-accent)]"
+              )}
+            >
               Get started
             </Link>
           )}

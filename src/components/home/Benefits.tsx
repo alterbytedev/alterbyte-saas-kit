@@ -1,46 +1,47 @@
-import Image from "next/image";
-import { CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+import { buttonVariants } from "@/lib/button-variants";
+import { cn } from "@/lib/utils";
+import { ArrowRight } from "lucide-react";
 
-const benefits = [
-  "Viverra accumsan in nisl nisi scelerisque",
-  "Eget nunc scelerisque viverra mauris",
-  "Magna fringilla urna porttitor rhoncus",
-];
+interface BenefitsProps {
+  signupEnabled?: boolean;
+}
 
-export function Benefits() {
+export function Benefits({ signupEnabled = true }: BenefitsProps) {
   return (
     <section id="benefits" className="border-b border-border">
-      <div className="mx-auto max-w-6xl px-6 py-20">
-        <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 lg:items-center">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-muted order-2 lg:order-1">
-            <Image
-              src="https://picsum.photos/801/601"
-              alt="Team collaboration"
-              fill
-              className="object-cover"
-              sizes="(max-width: 1024px) 100vw, 50vw"
-            />
-          </div>
-          <div className="space-y-6 order-1 lg:order-2">
+      <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
+        <div className="rounded-2xl border border-border bg-muted/30 px-8 py-16 md:px-16 md:py-20">
+          <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              Pellentesque habitant morbi tristique senectus
+              Deploy once, deliver everywhere.
             </h2>
-            <p className="text-muted-foreground">
-              Nulla facilisi nullam vehicula ipsum a arcu cursus. Vitae ultricies
-              leo integer malesuada nunc vel risus commodo viverra. Egestas
-              egestas fringilla phasellus faucibus scelerisque.
+            <p className="mt-4 text-muted-foreground">
+              Push to your repo and deploy to Render, Vercel, or any Node
+              host. Automatic HTTPS, previews, and zero-config setup.
             </p>
-            <ul className="space-y-3">
-              {benefits.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-center gap-2 text-muted-foreground"
+            <div className="mt-10 flex flex-wrap justify-center gap-4">
+              {signupEnabled && (
+                <Link
+                  href="/signup"
+                  className={cn(
+                    buttonVariants({ size: "lg" }),
+                    "gap-2 bg-[var(--home-accent)] hover:opacity-90 dark:bg-[var(--home-accent)]"
+                  )}
                 >
-                  <CheckCircle2 className="size-4 shrink-0 text-primary" />
-                  {item}
-                </li>
-              ))}
-            </ul>
+                  Get started free
+                  <ArrowRight className="size-4" />
+                </Link>
+              )}
+              <Link
+                href="/dashboard"
+                className={cn(
+                  buttonVariants({ size: "lg", variant: "outline" })
+                )}
+              >
+                View demo
+              </Link>
+            </div>
           </div>
         </div>
       </div>

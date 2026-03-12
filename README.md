@@ -1,4 +1,4 @@
-# Next.js SaaS Boilerplate
+# nextjs-saas-boilerplate-ts
 
 A Next.js SaaS boilerplate with authentication, dashboard, and CRUD features. Built for enterprise-grade applications (Vercel, Linear, Stripe-style).
 
