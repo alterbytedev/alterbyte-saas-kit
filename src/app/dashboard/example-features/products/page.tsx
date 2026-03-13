@@ -53,7 +53,7 @@ export default function ProductListPage() {
             }}
             className="h-9 rounded-lg border border-input bg-transparent px-3 py-1 text-sm"
           />
-          <Link href="/dashboard/products/create">
+          <Link href="/dashboard/example-features/products/create">
             <Button>
               <Plus className="mr-2 size-4" />
               Add Product
@@ -81,7 +81,7 @@ export default function ProductListPage() {
               <span className="ml-2">Custom Function</span>
             </Button>
 
-            <Link href={`/dashboard/products/edit/${item.id}`}>
+            <Link href={`/dashboard/example-features/products/edit/${item.id}`}>
               <Button variant="ghost" size="sm">
                 <Pencil className="size-4" />
               </Button>

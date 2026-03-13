@@ -2,6 +2,8 @@
 
 This guide shows how to add a one-to-many relationship (e.g., Customer has many Orders).
 
+> The `Customer` model shown below is part of the Example Features bundle. Run `npm run remove:examples` to delete the demo (including the Customer model) before you replace it with your own data model.
+
 ## 1. Prisma Schema
 
 ```prisma

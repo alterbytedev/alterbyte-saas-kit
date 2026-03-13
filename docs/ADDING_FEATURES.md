@@ -21,7 +21,9 @@ This creates:
 - API routes (`/api/products`, `/api/products/[id]`)
 - Pages (list, create, edit)
 - Form component
-- Sidebar nav entry
+- Sidebar nav entry under the Example Features submenu (shows up at `/dashboard/example-features/*`)
+
+Once you replace the demo flows, run `npm run remove:examples` to delete the bundled pages, APIs, services, and docs related to the Example Features bundle.
 
 **Next steps:**
 
@@ -94,17 +96,17 @@ return NextResponse.json({ error: "Not found" }, { status: 404 });
 ### 4. Pages and Hooks
 
 - **List:** `useCrudList("products", { page, pageSize, sort, order })` – expects API to return `{ data, total }`
-- **Create:** `useCrudCreate("products", { redirectTo: "/dashboard/products" })`
+- **Create:** `useCrudCreate("products", { redirectTo: "/dashboard/example-features/products" })`
 - **Edit:** `useCrudSingle("products", id)` + `useCrudUpdate("products", id, { redirectTo: "..." })` – expects API to return `{ data }`
 
 The `apiFetch` and `apiFetchList` helpers in `@/lib/api` parse the standard response format and throw on error.
 
 ### 5. Nav Config
 
-Add to `src/config/nav.ts`:
+Add to `src/config/nav.ts` (nest under Example Features):
 
 ```ts
-{ href: "/dashboard/products", label: "Products", icon: Package, resource: "products" },
+{ href: "/dashboard/example-features/products", label: "Products", icon: Package, resource: "products" },
 ```
 
 Import `Package` from `lucide-react` if needed. For role-gated links, add `roles: ["admin"]`. See [USER_GUIDE.md](../USER_GUIDE.md#7-adding-navigation-and-sidebar-items) for the full nav/sidebar guide.
@@ -160,7 +162,7 @@ Use named `Props` types for component props (e.g. `type ProductFormProps = { ...
 |------|----------|
 | Validation | `src/lib/validation/{resource}.ts` |
 | API routes | `src/app/api/{resources}/route.ts`, `[id]/route.ts` |
-| Dashboard pages | `src/app/dashboard/{resources}/` |
+| Dashboard pages | `src/app/dashboard/example-features/{resources}/` |
 | Form components | `src/components/dashboard/{Resource}Form.tsx` |
 | Nav config | `src/config/nav.ts` |
 | Shared types | `src/lib/types.ts` (Prisma-inferred types) |

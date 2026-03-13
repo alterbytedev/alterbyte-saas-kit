@@ -578,17 +578,19 @@ Each item in `dashboardNavItems` has this shape:
 
 ```ts
 {
-  href: string;        // URL path, e.g. "/dashboard/customers"
-  label: string;       // Display text, e.g. "Customers"
-  icon: LucideIcon;    // Icon component from lucide-react
-  resource?: string;   // Optional: used by generate:resource script (e.g. "customers")
-  roles?: string[];    // Optional: show only to these roles (e.g. ["admin"])
+  href?: string;        // URL path (omit when the item just holds nested links, e.g. the Example Features group)
+  label: string;        // Display text, e.g. "Customers"
+  icon: LucideIcon;     // Icon component from lucide-react
+  resource?: string;    // Optional: used by generate:resource script (e.g. "customers")
+  roles?: string[];     // Optional: show only to these roles (e.g. ["admin"])
+  children?: NavItem[]; // Optional nested links (used by the Example Features group)
 }
 ```
 
 - **href, label, icon** – Required. The link path, display text, and icon.
 - **resource** – Optional. Used when the link points to a CRUD resource; the scaffold script uses this.
 - **roles** – Optional. If present, the item is shown only to users with one of these roles. If omitted, the item is visible to all authenticated users.
+- **children** – Optional; the Example Features group nests the demo links under its own entry.
 
 ### How to Add a Nav Item
 
@@ -853,7 +855,7 @@ export function ProductForm({ product, onSubmit }: ProductFormProps) { ... }
 - **[CONTRIBUTING.md](./CONTRIBUTING.md)** – Dev setup, conventions, workflow
 - **[§12. Adding Cloudflare R2 Storage](#12-adding-cloudflare-r2-storage)** – File storage with R2 (put, delete, presigned URLs)
 - **[§13. Adding Google Sign-In](#13-adding-google-sign-in)** – Enable sign-in/sign-up with Google OAuth
-- **Existing examples** – Study `dashboard/customers`, `dashboard/products`, `dashboard/upload`, `dashboard/external-data`, `dashboard/admin`
+- **Existing examples** – Study `/dashboard/example-features/customers`, `/dashboard/example-features/products`, `/dashboard/example-features/upload`, `/dashboard/example-features/external-data`, `/dashboard/example-features/samples/any-user`, `/dashboard/admin`. Run `npm run remove:examples` to delete the demo bundle when you no longer need it.
 - **Documentation** – [Prisma](https://www.prisma.io/docs), [Next.js App Router](https://nextjs.org/docs/app)
 
 ---
@@ -912,7 +914,7 @@ export const POST = withAuthAndRateLimit(async (request: NextRequest) => {
 
 ### Example Upload Page
 
-The boilerplate includes a **File Upload** example at `/dashboard/upload` using `FileUploadExample` and `/api/upload`. See [src/app/dashboard/upload/page.tsx](src/app/dashboard/upload/page.tsx) and [src/app/api/upload/route.ts](src/app/api/upload/route.ts).
+The boilerplate includes a **File Upload** example under `/dashboard/example-features/upload` using `FileUploadExample` and `/api/upload`. See [src/app/dashboard/example-features/upload/page.tsx](src/app/dashboard/example-features/upload/page.tsx) and [src/app/api/upload/route.ts](src/app/api/upload/route.ts). Run `npm run remove:examples` to strip this feature once you've built your own storage flow.
 
 ### Security and Conventions
 

@@ -15,10 +15,7 @@ A Next.js SaaS boilerplate with authentication, dashboard, and CRUD features. Bu
 
 - **Auth**: Login, signup, logout with Lucia + Argon2. Role-based access (admin, user, editor, approval1, approval2)
 - **Dashboard**: Vercel-style layout with sidebar, navbar, metric cards, activity table
-- **Customers CRUD**: Full CRUD with Zod + React Hook Form
-- **Products CRUD**: Full CRUD with Zod + React Hook Form
-- **External API**: Server-side fetch from configurable REST API with optional Bearer token
-- **Sample pages**: Protected routes for any user, editor-only, approval1-only
+- **Example features**: Ready-to-go flows for Customers CRUD, Products CRUD, external API data, file uploads, and sample pages under `/dashboard/example-features/*`. Run `npm run remove:examples` once you replace them with your own experiences.
 - **Admin**: User management, site config (signup toggle)
 
 ## Prerequisites
@@ -60,9 +57,9 @@ Open [http://localhost:3000](http://localhost:3000).
 | `ADMIN_PASSWORD` | Prod | Initial admin password (production deploy) |
 | `R2_*` | No | Cloudflare R2 for file uploads |
 | `EXTERNAL_API_URL` | No | REST API URL for external data page |
-| `EXTERNAL_API_TOKEN` | No | Bearer token if API requires auth |
+| `EXTERNAL_API_TOKEN` | No | Bearer token if API requires auth (example feature only) |
 
-See [docs/EXTERNAL_API_TOKEN.md](docs/EXTERNAL_API_TOKEN.md) for external API setup.
+See [docs/EXTERNAL_API_TOKEN.md](docs/EXTERNAL_API_TOKEN.md) for the example external API setup (removed by `npm run remove:examples`).
 
 ## Scripts
 
@@ -79,6 +76,7 @@ See [docs/EXTERNAL_API_TOKEN.md](docs/EXTERNAL_API_TOKEN.md) for external API se
 | `npm run test` | Unit tests (Vitest) |
 | `npm run test:e2e` | E2E tests (Playwright) |
 | `npm run generate:resource <name>` | Scaffold new CRUD resource |
+| `npm run remove:examples` | Delete the bundled example features (pages, APIs, services, validation, docs) |
 | `npm run lint` | Run ESLint |
 
 ## Troubleshooting

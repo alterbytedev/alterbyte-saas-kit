@@ -14,12 +14,12 @@ export default function ProductEditPage() {
 
   const { data: item, isLoading, isError } = useCrudSingle<Product>("products", id);
   const mutation = useCrudUpdate<ProductInput>("products", id ?? "", {
-    redirectTo: "/dashboard/products",
+    redirectTo: "/dashboard/example-features/products",
   });
 
   if (isLoading && !item) {
     return (
-      <CrudPageLayout title="Edit Product" backHref="/dashboard/products">
+      <CrudPageLayout title="Edit Product" backHref="/dashboard/example-features/products">
         <p className="text-muted-foreground">Loading...</p>
       </CrudPageLayout>
     );
@@ -27,9 +27,9 @@ export default function ProductEditPage() {
 
   if ((!item && !isLoading) || isError) {
     return (
-      <CrudPageLayout title="Edit Product" backHref="/dashboard/products">
+      <CrudPageLayout title="Edit Product" backHref="/dashboard/example-features/products">
         <p className="text-muted-foreground">Product not found.</p>
-        <Link href="/dashboard/products">
+        <Link href="/dashboard/example-features/products">
           <Button>Back to list</Button>
         </Link>
       </CrudPageLayout>
@@ -41,7 +41,7 @@ export default function ProductEditPage() {
   return (
     <CrudPageLayout
       title="Edit Product"
-      backHref="/dashboard/products"
+      backHref="/dashboard/example-features/products"
       error={
         mutation.error instanceof Error
           ? mutation.error.message

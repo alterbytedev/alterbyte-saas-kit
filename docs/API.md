@@ -4,6 +4,8 @@ All API routes return JSON. Success: `{ data: T }` or `{ data: T[], total: numbe
 
 Authentication: Cookie-based session (Lucia). Include credentials for same-origin requests.
 
+> Products, Customers, External Data, and File Upload APIs power the Example Features pages under `/dashboard/example-features`. Run `npm run remove:examples` to delete the bundled demo (nav, pages, APIs, services, docs) once you build your own experience.
+
 ## Health
 
 ### GET /api/health
@@ -121,7 +123,7 @@ Delete a customer.
 
 ### GET /api/external-data
 
-Requires auth. Proxies to `EXTERNAL_API_URL` with optional `EXTERNAL_API_TOKEN` Bearer header.
+Requires auth. Proxies to `EXTERNAL_API_URL` with optional `EXTERNAL_API_TOKEN` Bearer header. This endpoint is part of the Example Features demo and mirrors the data shown at `/dashboard/example-features/external-data`. See [docs/EXTERNAL_API_TOKEN.md](./EXTERNAL_API_TOKEN.md) for the sample configuration (removed by `npm run remove:examples`).
 
 **Response:** `{ data: unknown }`
 
@@ -133,7 +135,7 @@ Requires auth. Proxies to `EXTERNAL_API_URL` with optional `EXTERNAL_API_TOKEN` 
 
 Requires auth. Multipart form with `file` field. Max 5MB. Allowed: JPEG, PNG, WebP, PDF.
 
-Requires R2 to be configured. Returns 503 if not configured.
+Requires R2 to be configured. Returns 503 if not configured. This endpoint supports the `/dashboard/example-features/upload` page powered by `FileUploadExample`. Run `npm run remove:examples` to drop this API when you no longer use the demo.
 
 **Response:** `{ data: { key: string, url: string } }`
 

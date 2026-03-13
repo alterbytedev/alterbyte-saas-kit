@@ -1,5 +1,7 @@
 # External API Token - Safe Storage Instructions
 
+> This document documents the Example Features external-data demo at `/dashboard/example-features/external-data`. Run `npm run remove:examples` to delete this note (and the demo) if you do not need it once you build your own integrations.
+
 This document explains how to safely store and use API tokens when fetching data from external REST APIs.
 
 ## Overview

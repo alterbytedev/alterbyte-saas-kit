@@ -48,3 +48,4 @@ src/generated
 # Cache
 .cache
 .turbo
+.aider*

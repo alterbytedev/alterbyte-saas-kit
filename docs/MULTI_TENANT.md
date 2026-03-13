@@ -1,6 +1,6 @@
 # Multi-Tenant / Ownership Scaffolding
 
-By default, products and customers are **global**: any authenticated user can read, update, or delete any record. This is intentional for single-tenant dashboards.
+By default, products and customers are **global**: any authenticated user can read, update, or delete any record. These models power the Example Features demo under `/dashboard/example-features`; run `npm run remove:examples` to drop them once you build your own multi-tenant data.
 
 To add **per-user or per-tenant ownership**, follow this pattern.
 
