@@ -1,12 +1,16 @@
-type DelegateArgs = Record<string, unknown>;
-
 type Delegate = {
-  findMany: (args?: DelegateArgs) => Promise<unknown[]>;
-  findUnique: (args: DelegateArgs) => Promise<unknown | null>;
-  create: (args: DelegateArgs) => Promise<unknown>;
-  update: (args: DelegateArgs) => Promise<unknown>;
-  delete: (args: DelegateArgs) => Promise<unknown>;
-  count: (args?: DelegateArgs) => Promise<number>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  findMany: (args?: any) => Promise<unknown[]>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  findUnique: (args: any) => Promise<unknown | null>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  create: (args: any) => Promise<unknown>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  update: (args: any) => Promise<unknown>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  delete: (args: any) => Promise<unknown>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  count: (args?: any) => Promise<number>;
 };
 
 export type CrudListOptions = {
