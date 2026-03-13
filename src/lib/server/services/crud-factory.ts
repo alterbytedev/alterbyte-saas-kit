@@ -1,10 +1,12 @@
+type DelegateArgs = Record<string, unknown>;
+
 type Delegate = {
-  findMany: (args?: any) => Promise<unknown[]>;
-  findUnique: (args: any) => Promise<unknown | null>;
-  create: (args: any) => Promise<unknown>;
-  update: (args: any) => Promise<unknown>;
-  delete: (args: any) => Promise<unknown>;
-  count: (args?: any) => Promise<number>;
+  findMany: (args?: DelegateArgs) => Promise<unknown[]>;
+  findUnique: (args: DelegateArgs) => Promise<unknown | null>;
+  create: (args: DelegateArgs) => Promise<unknown>;
+  update: (args: DelegateArgs) => Promise<unknown>;
+  delete: (args: DelegateArgs) => Promise<unknown>;
+  count: (args?: DelegateArgs) => Promise<number>;
 };
 
 export type CrudListOptions = {
