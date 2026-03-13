@@ -46,6 +46,7 @@ Authentication
 
 * Lucia
 * Argon2 password hashing
+* Google OAuth (optional) – see [USER_GUIDE.md §13](./USER_GUIDE.md#13-adding-google-sign-in)
 
 Validation
 

@@ -241,7 +241,7 @@ function ChangePasswordButton({
       </Button>
       <dialog
         ref={dialogRef}
-        className="rounded-lg border border-border bg-background p-6 shadow-lg backdrop:bg-black/50"
+        className="fixed top-1/2 left-1/2 max-w-[90vw] rounded-lg border border-border bg-background p-6 shadow-lg backdrop:bg-black/50 -translate-x-1/2 -translate-y-1/2"
         onClose={() => setError(null)}
       >
         <form action={handleSubmit} className="space-y-4 min-w-[280px]">
@@ -249,8 +249,13 @@ function ChangePasswordButton({
             <h3 className="font-semibold">Change password</h3>
             <p className="text-sm text-muted-foreground mt-0.5">{userEmail}</p>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor={`new-password-${userId}`}>New password</Label>
+          <div className="flex w-full flex-col space-y-2 items-start">
+            <Label
+              htmlFor={`new-password-${userId}`}
+              className="w-full flex-col items-start justify-start text-left"
+            >
+              New password
+            </Label>
             <Input
               id={`new-password-${userId}`}
               name="newPassword"
@@ -258,6 +263,7 @@ function ChangePasswordButton({
               placeholder="••••••••"
               minLength={8}
               required
+              className="w-full"
             />
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}

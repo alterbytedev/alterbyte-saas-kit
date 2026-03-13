@@ -30,16 +30,10 @@ export function Header({ signupEnabled = true }: HeaderProps) {
             Features
           </Link>
           <Link
-            href="/home#features"
-            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Why us
-          </Link>
-          <Link
             href="/home/userguide"
             className="text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
-            User Guide Repo
+            User Guide
           </Link>
           <Link
             href="/dashboard"

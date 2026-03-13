@@ -785,6 +785,7 @@ export function ProductForm({ product, onSubmit }: ProductFormProps) { ... }
 - **[AGENTS.md](./AGENTS.md)** – Architecture rules and conventions for this project
 - **[docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md)** – How to add CRUD resources and protected pages
 - **[§12. Adding Cloudflare R2 Storage](#12-adding-cloudflare-r2-storage)** – Adding file storage with R2 (put, delete, list, URLs)
+- **[§13. Adding Google Sign-In](#13-adding-google-sign-in)** – Enable sign-in/sign-up with Google OAuth
 - **Existing examples** – Study `dashboard/customers`, `dashboard/external-data`, `dashboard/samples/`, `dashboard/admin`
 - **Documentation** – [Prisma](https://www.prisma.io/docs), [Next.js App Router](https://nextjs.org/docs/app)
 
@@ -957,3 +958,284 @@ export async function DELETE(
 | List | `ListObjectsV2Command` | Use `Prefix` and `ContinuationToken` for pagination |
 | Public URL | — | `R2_PUBLIC_URL + key` (normalize slashes) |
 | Presigned URL | `getSignedUrl` + `GetObjectCommand` | Requires `@aws-sdk/s3-request-presigner` |
+
+---
+
+## 13. Adding Google Sign-In
+
+This section explains how to enable sign-in and sign-up with Google OAuth. The boilerplate does not implement this by default—you add it when you need social authentication. Lucia v3 works with [Arctic](https://arcticjs.dev/) for OAuth 2.0 (PKCE, state, token exchange).
+
+### When to Use It
+
+Use Google OAuth for social sign-in alongside or instead of email/password. Benefits: no password management, faster onboarding, and trusted identity from Google.
+
+### Prerequisites
+
+- **Google Cloud Console:** Create OAuth 2.0 credentials (Web application type)
+- **Authorized redirect URI:** Add `http://localhost:3000/login/google/callback` for development, and your production URL (e.g. `https://yourdomain.com/login/google/callback`) for production
+- **Scopes:** Request `openid`, `profile`, and `email` for user profile and email
+
+### Environment Variables
+
+Configure Google OAuth in `.env` (see [.env.example](.env.example)):
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `GOOGLE_CLIENT_ID` | Yes (for Google OAuth) | OAuth client ID from Google Cloud Console |
+| `GOOGLE_CLIENT_SECRET` | Yes (for Google OAuth) | OAuth client secret |
+| `GOOGLE_REDIRECT_URI` | No | Override redirect URI (default: `{NEXT_PUBLIC_APP_URL}/login/google/callback` or `http://localhost:3000/login/google/callback`) |
+
+### Install Arctic
+
+```bash
+npm install arctic
+```
+
+### Database Schema Changes
+
+Update the User model in [prisma/schema.prisma](prisma/schema.prisma):
+
+- Add `googleId String? @unique @map("google_id")` – nullable, unique (identifies users who signed in with Google)
+- Make `passwordHash` optional: `passwordHash String? @map("password_hash")` – OAuth-only users have no password
+
+Run `npx prisma db push` or create a migration.
+
+### Update Lucia Types
+
+In [src/lib/server/auth.ts](src/lib/server/auth.ts), extend `DatabaseUserAttributes` in the `declare module "lucia"` block:
+
+```ts
+DatabaseUserAttributes: {
+  email: string;
+  role: string;
+  passwordHash: string | null;
+  googleId: string | null;
+};
+```
+
+### Create Google OAuth Module
+
+Create `src/lib/server/oauth.ts` (server-only):
+
+```ts
+import { Google } from "arctic";
+
+const redirectUri =
+  process.env.GOOGLE_REDIRECT_URI ??
+  (typeof window === "undefined"
+    ? `${process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"}/login/google/callback`
+    : "");
+
+export const google = new Google(
+  process.env.GOOGLE_CLIENT_ID ?? "",
+  process.env.GOOGLE_CLIENT_SECRET ?? "",
+  redirectUri
+);
+```
+
+Set `NEXT_PUBLIC_APP_URL` in production (e.g. `https://yourdomain.com`) so the callback URL is correct.
+
+### Route: Generate Authorization URL
+
+Create `src/app/login/google/route.ts`:
+
+- Call `generateState()` and `generateCodeVerifier()` from Arctic
+- Call `google.createAuthorizationURL(state, codeVerifier, ["openid", "profile", "email"])`
+- Store `google_oauth_state` and `google_code_verifier` in HTTP-only cookies (10 min, `sameSite: "lax"`, `secure` in production)
+- Redirect to `url.toString()`
+
+**Example:**
+
+```ts
+// src/app/login/google/route.ts
+import { generateState, generateCodeVerifier } from "arctic";
+import { google } from "@/lib/server/oauth";
+import { cookies } from "next/headers";
+
+export async function GET(): Promise<Response> {
+  const state = generateState();
+  const codeVerifier = generateCodeVerifier();
+  const url = google.createAuthorizationURL(state, codeVerifier, [
+    "openid",
+    "profile",
+    "email",
+  ]);
+
+  const cookieStore = await cookies();
+  cookieStore.set("google_oauth_state", state, {
+    path: "/",
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 60 * 10,
+    sameSite: "lax",
+  });
+  cookieStore.set("google_code_verifier", codeVerifier, {
+    path: "/",
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 60 * 10,
+    sameSite: "lax",
+  });
+
+  return new Response(null, {
+    status: 302,
+    headers: { Location: url.toString() },
+  });
+}
+```
+
+### Route: Handle Callback
+
+Create `src/app/login/google/callback/route.ts`:
+
+- Read `code` and `state` from the URL; `storedState` and `codeVerifier` from cookies
+- Validate `state === storedState`
+- Call `google.validateAuthorizationCode(code, codeVerifier)`
+- Use `decodeIdToken(tokens.idToken())` from Arctic to get `sub` (Google user ID), `email`, and `name`
+- Look up user by `googleId` (or by `email` if you support account linking)
+- If user exists: create session with `auth.createSession()`, set session cookie, redirect to `/dashboard`
+- If new user: check `isSignupEnabled()`; if disabled, redirect to `/login?error=signup_disabled`
+- Create user with `googleId`, `email`, `role: "user"`, `passwordHash: null`
+- Create session and redirect to `/dashboard`
+
+**Example flow:**
+
+```ts
+// src/app/login/google/callback/route.ts (simplified)
+import { auth } from "@/lib/server/auth";
+import { google } from "@/lib/server/oauth";
+import { prisma } from "@/lib/server/prisma";
+import { isSignupEnabled } from "@/lib/server/site-config";
+import { cookies } from "next/headers";
+import { decodeIdToken } from "arctic";
+import { OAuth2RequestError } from "arctic";
+import { randomUUID } from "node:crypto";
+
+export async function GET(request: Request): Promise<Response> {
+  const url = new URL(request.url);
+  const code = url.searchParams.get("code");
+  const state = url.searchParams.get("state");
+  const cookieStore = await cookies();
+  const storedState = cookieStore.get("google_oauth_state")?.value ?? null;
+  const codeVerifier = cookieStore.get("google_code_verifier")?.value ?? null;
+
+  if (!code || !state || !storedState || !codeVerifier || state !== storedState) {
+    return new Response(null, { status: 400 });
+  }
+
+  try {
+    const tokens = await google.validateAuthorizationCode(code, codeVerifier);
+    const claims = decodeIdToken(tokens.idToken());
+    const googleId = claims.sub as string;
+    const email = (claims.email as string) ?? "";
+    const name = (claims.name as string) ?? email;
+
+    const existingUser = await prisma.user.findUnique({
+      where: { googleId },
+    });
+
+    if (existingUser) {
+      const session = await auth.createSession(existingUser.id, {});
+      const sessionCookie = auth.createSessionCookie(session.id);
+      cookieStore.set(sessionCookie.name, sessionCookie.value, sessionCookie.attributes);
+      return new Response(null, {
+        status: 302,
+        headers: { Location: "/dashboard" },
+      });
+    }
+
+    const signupAllowed = await isSignupEnabled();
+    if (!signupAllowed) {
+      return new Response(null, {
+        status: 302,
+        headers: { Location: "/login?error=signup_disabled" },
+      });
+    }
+
+    const userId = randomUUID();
+    await prisma.user.create({
+      data: {
+        id: userId,
+        email: email.toLowerCase().trim() || `google-${googleId}@placeholder.local`,
+        role: "user",
+        passwordHash: null, // OAuth-only users; schema must have passwordHash as optional
+        googleId,
+      },
+    });
+
+    const session = await auth.createSession(userId, {});
+    const sessionCookie = auth.createSessionCookie(session.id);
+    cookieStore.set(sessionCookie.name, sessionCookie.value, sessionCookie.attributes);
+    return new Response(null, {
+      status: 302,
+      headers: { Location: "/dashboard" },
+    });
+  } catch (e) {
+    if (e instanceof OAuth2RequestError) {
+      return new Response(null, { status: 400 });
+    }
+    return new Response(null, { status: 500 });
+  }
+}
+```
+
+**Note:** If you have not yet made `passwordHash` optional in the schema, use a placeholder value (e.g. empty string) for OAuth-only users until you apply the schema change.
+
+### Update Login and Signup Forms
+
+Add a "Sign in with Google" button to [src/components/auth/login-form.tsx](src/components/auth/login-form.tsx):
+
+```tsx
+import Link from "next/link";
+
+// In the form, before or after the email/password fields:
+<Link href="/login/google">
+  <Button variant="outline" type="button" className="w-full">
+    Sign in with Google
+  </Button>
+</Link>
+```
+
+Add the same "Sign up with Google" link to the signup page. Both use the same route `/login/google`—the callback creates a user on first sign-in.
+
+### OAuth Flow Diagram
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant App
+    participant Google
+
+    User->>App: Click "Sign in with Google"
+    App->>App: Generate state + codeVerifier
+    App->>App: Store in cookies
+    App->>Google: Redirect to auth URL
+    User->>Google: Sign in / consent
+    Google->>App: Redirect with code + state
+    App->>App: Validate state
+    App->>Google: Exchange code for tokens
+    Google->>App: Tokens + id_token
+    App->>App: Decode id_token, get user
+    App->>App: Find or create user
+    App->>App: Create session
+    App->>User: Redirect to /dashboard
+```
+
+### Security and Conventions
+
+- **State + PKCE:** Always validate state and use the code verifier to prevent CSRF and code interception
+- **Cookies:** HTTP-only, `secure` in production, `sameSite: "lax"`
+- **Signup disabled:** Block new OAuth user creation when `isSignupEnabled()` is false
+- **Account linking (optional):** If the same email exists with a password, you can link Google to that account or show an error—document as an advanced topic
+
+### Quick Reference
+
+| Step | File / Action |
+|------|---------------|
+| Env vars | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
+| Install | `npm install arctic` |
+| Schema | Add `googleId`, make `passwordHash` optional |
+| OAuth module | `src/lib/server/oauth.ts` |
+| Auth route | `src/app/login/google/route.ts` |
+| Callback route | `src/app/login/google/callback/route.ts` |
+| UI | Add "Sign in with Google" to login/signup forms |
