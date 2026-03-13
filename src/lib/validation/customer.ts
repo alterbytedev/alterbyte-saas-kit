@@ -9,4 +9,4 @@ export const customerSchema = z.object({
 });
 
 export type CustomerInput = z.infer<typeof customerSchema>;
-export type Customer = Prisma.CustomerGetPayload<{}>;
+export type Customer = Prisma.CustomerGetPayload<Prisma.CustomerArgs>;
