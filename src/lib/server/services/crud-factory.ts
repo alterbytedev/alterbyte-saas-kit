@@ -1,15 +1,10 @@
 type Delegate = {
-  findMany: (args: {
-    skip?: number;
-    take?: number;
-    orderBy?: Record<string, "asc" | "desc">;
-    where?: Record<string, unknown>;
-  }) => Promise<unknown[]>;
-  findUnique: (args: { where: { id: string } }) => Promise<unknown | null>;
-  create: (args: { data: unknown }) => Promise<unknown>;
-  update: (args: { where: { id: string }; data: unknown }) => Promise<unknown>;
-  delete: (args: { where: { id: string } }) => Promise<unknown>;
-  count: (args?: { where?: Record<string, unknown> }) => Promise<number>;
+  findMany: (args?: any) => Promise<unknown[]>;
+  findUnique: (args: any) => Promise<unknown | null>;
+  create: (args: any) => Promise<unknown>;
+  update: (args: any) => Promise<unknown>;
+  delete: (args: any) => Promise<unknown>;
+  count: (args?: any) => Promise<number>;
 };
 
 export type CrudListOptions = {
