@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 
 /**
@@ -23,9 +24,13 @@ export function useCrudCreate<TInput, TOutput = unknown>(
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [resource] });
+      toast.success("Created successfully");
       if (options?.redirectTo) {
         router.push(options.redirectTo);
       }
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : "Failed to create");
     },
   });
 }
@@ -51,9 +56,13 @@ export function useCrudUpdate<TInput, TOutput = unknown>(
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [resource] });
       queryClient.invalidateQueries({ queryKey: [resource, id] });
+      toast.success("Updated successfully");
       if (options?.redirectTo) {
         router.push(options.redirectTo);
       }
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : "Failed to update");
     },
   });
 }
@@ -75,9 +84,13 @@ export function useCrudDelete(
     onSuccess: (_, id) => {
       queryClient.invalidateQueries({ queryKey: [resource] });
       queryClient.invalidateQueries({ queryKey: [resource, id] });
+      toast.success("Deleted successfully");
       if (options?.redirectTo) {
         router.push(options.redirectTo);
       }
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : "Failed to delete");
     },
   });
 }

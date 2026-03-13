@@ -143,6 +143,18 @@ export async function changePassword(
     data: { passwordHash },
   });
 
+  // Invalidate all sessions so compromised sessions are logged out
+  await auth.invalidateUserSessions(user.id);
+
+  // Create fresh session so user stays logged in on current device
+  const session = await auth.createSession(user.id, {});
+  const sessionCookie = auth.createSessionCookie(session.id);
+  (await cookies()).set(
+    sessionCookie.name,
+    sessionCookie.value,
+    sessionCookie.attributes
+  );
+
   revalidatePath("/dashboard/settings");
   return { success: true };
 }

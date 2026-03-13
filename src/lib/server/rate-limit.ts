@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import type { NextRequest } from "next/server";
 
 /**
  * In-memory store for rate limit counters.
@@ -12,6 +13,7 @@ const WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 export const RATE_LIMITS = {
   login: { maxAttempts: 10, windowMs: WINDOW_MS },
   signup: { maxAttempts: 5, windowMs: WINDOW_MS },
+  api: { maxAttempts: 100, windowMs: WINDOW_MS },
 } as const;
 
 /**
@@ -74,6 +76,21 @@ function pruneExpired(): void {
 }
 
 /**
+ * Returns client identifier (IP) from NextRequest headers.
+ * Used for rate limiting API routes.
+ */
+export function getClientIdentifierFromRequest(request: NextRequest): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  const realIp = request.headers.get("x-real-ip");
+  if (realIp) return realIp;
+  return "unknown";
+}
+
+/**
  * Check auth rate limit using client IP. Returns error message if limited.
  * Use at the start of login or signup server action.
  */
@@ -86,6 +103,22 @@ export async function checkAuthRateLimit(
   if (!allowed) {
     return {
       error: "Too many attempts. Please try again in 15 minutes.",
+    };
+  }
+  return {};
+}
+
+/**
+ * Check API rate limit using request IP. Returns error message if limited.
+ * Use at the start of CRUD API route handlers.
+ */
+export function checkApiRateLimit(request: NextRequest): { error?: string } {
+  pruneExpired();
+  const identifier = getClientIdentifierFromRequest(request);
+  const { allowed } = checkRateLimit("api", identifier);
+  if (!allowed) {
+    return {
+      error: "Too many requests. Please try again in 15 minutes.",
     };
   }
   return {};

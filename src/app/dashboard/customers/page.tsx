@@ -22,6 +22,7 @@ const columns = [
 
 export default function CustomerListPage() {
   const [currentPage, setCurrentPage] = useState(1);
+  const [search, setSearch] = useState("");
   const deleteMutation = useCrudDelete("customers");
   const displayName = (name: string) => alert(`Hello, ${name}`);
 
@@ -35,18 +36,31 @@ export default function CustomerListPage() {
     pageSize: PAGE_SIZE,
     sort: "createdAt",
     order: "desc",
+    search: search || undefined,
   });
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-semibold">Customers</h1>
-        <Link href="/dashboard/customers/create">
-          <Button>
-            <Plus className="mr-2 size-4" />
-            Add Customer
-          </Button>
-        </Link>
+        <div className="flex gap-2">
+          <input
+            type="search"
+            placeholder="Search by name..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
+            className="h-9 rounded-lg border border-input bg-transparent px-3 py-1 text-sm"
+          />
+          <Link href="/dashboard/customers/create">
+            <Button>
+              <Plus className="mr-2 size-4" />
+              Add Customer
+            </Button>
+          </Link>
+        </div>
       </div>
 
       <DataTable

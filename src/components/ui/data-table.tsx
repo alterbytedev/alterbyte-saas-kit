@@ -64,14 +64,15 @@ export function DataTable<T>({
         </TableHeader>
         <TableBody>
           {isLoading ? (
-            <TableRow>
-              <TableCell
-                colSpan={colCount}
-                className="text-center py-8 text-muted-foreground"
-              >
-                Loading...
-              </TableCell>
-            </TableRow>
+            Array.from({ length: 5 }).map((_, i) => (
+              <TableRow key={i} className="hover:bg-transparent">
+                {Array.from({ length: colCount }).map((_, j) => (
+                  <TableCell key={j}>
+                    <div className="h-4 w-full max-w-[120px] animate-pulse rounded bg-muted" />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))
           ) : data.length === 0 ? (
             <TableRow>
               <TableCell

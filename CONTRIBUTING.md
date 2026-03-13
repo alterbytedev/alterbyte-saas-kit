@@ -1,0 +1,78 @@
+# Contributing to nextjs-saas-boilerplate-ts
+
+Thank you for your interest in contributing. This guide will help you get started.
+
+## Development Setup
+
+1. **Prerequisites**
+   - Node.js 18+
+   - PostgreSQL (or [NeonDB](https://neon.tech) for serverless)
+   - npm or pnpm
+
+2. **Clone and install**
+   ```bash
+   git clone <repo-url>
+   cd nextjs-saas-boilerplate-ts
+   npm install
+   ```
+
+3. **Environment**
+   ```bash
+   cp .env.example .env
+   # Edit .env with your DATABASE_URL
+   ```
+
+4. **Database**
+   ```bash
+   npm run db:setup
+   ```
+
+5. **Run dev server**
+   ```bash
+   npm run dev
+   ```
+
+6. **Login**
+   - Dev: `admin@admin.com` / `admin123`
+
+## Code Style and Conventions
+
+- Follow the patterns in [AGENTS.md](./AGENTS.md)
+- Use TypeScript strictly
+- Prefer Server Components; use `"use client"` only when needed
+- Keep files under ~200 lines; split when larger
+- Use conventional commits: `feat:`, `fix:`, `refactor:`, `chore:`
+
+## Adding a New Feature
+
+1. **CRUD resource**: Use the generator
+   ```bash
+   npm run generate:resource <resource-name>
+   ```
+   See [docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md) for details.
+
+2. **Protected page**: Add under `src/app/dashboard/`; use `requireRole` for admin-only routes.
+
+3. **Type placement**: See [USER_GUIDE.md §10](./USER_GUIDE.md#10-type-definition-placement-guide).
+
+## Running Tests
+
+```bash
+npm run test        # Unit tests (Vitest)
+npm run test:e2e   # E2E tests (Playwright)
+```
+
+## Linting
+
+```bash
+npm run lint
+```
+
+## Commit Messages
+
+Use [Conventional Commits](https://www.conventionalcommits.org/):
+
+- `feat: add user export`
+- `fix: resolve auth redirect loop`
+- `refactor: extract product service`
+- `chore: update dependencies`

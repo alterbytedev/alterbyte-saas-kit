@@ -75,48 +75,58 @@ export type ${Pascal} = Prisma.${Pascal}GetPayload<{}>;
 writeFileSync(validationPath, validationContent);
 console.log(`✓ Created ${validationPath}`);
 
-// 3. API route - list + create
+// 3. Service (uses crud-factory)
+const servicePath = join(root, "src", "lib", "server", "services", `${singular}.service.ts`);
+const serviceContent = `import { prisma } from "@/lib/server/prisma";
+import type { ${Pascal}, ${Pascal}Input } from "@/lib/validation/${singular}";
+import { createCrudService } from "./crud-factory";
+
+const ALLOWED_SORT_FIELDS = ["createdAt", "name"] as const;
+
+const ${camel}Service = createCrudService<${Pascal}, ${Pascal}Input>(
+  prisma.${camel},
+  ALLOWED_SORT_FIELDS
+);
+
+export const list${Pascal}s = ${camel}Service.list;
+export const get${Pascal}ById = ${camel}Service.getById;
+export const create${Pascal} = ${camel}Service.create;
+export const update${Pascal} = ${camel}Service.update;
+export const delete${Pascal} = ${camel}Service.delete;
+export const isAllowed${Pascal}Sort = ${camel}Service.isAllowedSort;
+export const isAllowed${Pascal}Order = ${camel}Service.isAllowedOrder;
+
+export type ${Pascal}ListOptions = Parameters<typeof list${Pascal}s>[0];
+`;
+ensureDir(join(root, "src", "lib", "server", "services"));
+writeFileSync(servicePath, serviceContent);
+console.log(`✓ Created ${servicePath}`);
+
+// 4. API route - list + create
 const apiListPath = join(root, "src", "app", "api", plural, "route.ts");
 ensureDir(join(root, "src", "app", "api", plural));
 const apiListContent = `import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/server/prisma";
-import { withAuth, parseBody } from "@/lib/server/api-helpers";
+import { withAuthAndRateLimit, parseBody, parsePagination } from "@/lib/server/api-helpers";
 import { ${camel}Schema } from "@/lib/validation/${singular}";
+import {
+  list${Pascal}s,
+  create${Pascal},
+  isAllowed${Pascal}Sort,
+  isAllowed${Pascal}Order,
+} from "@/lib/server/services/${singular}.service";
 
-const ALLOWED_SORT_FIELDS = ["createdAt", "name"] as const;
-const ORDER_VALUES = ["asc", "desc"] as const;
-
-function isAllowedSort(field: string): field is (typeof ALLOWED_SORT_FIELDS)[number] {
-  return ALLOWED_SORT_FIELDS.includes(field as (typeof ALLOWED_SORT_FIELDS)[number]);
-}
-
-function isAllowedOrder(order: string): order is (typeof ORDER_VALUES)[number] {
-  return ORDER_VALUES.includes(order as (typeof ORDER_VALUES)[number]);
-}
-
-export const GET = withAuth(async (request: NextRequest) => {
+export const GET = withAuthAndRateLimit(async (request: NextRequest) => {
   const { searchParams } = new URL(request.url);
-  const _start = searchParams.get("_start");
-  const _end = searchParams.get("_end");
   const _sort = searchParams.get("_sort") ?? "createdAt";
   const _order = searchParams.get("_order") ?? "desc";
 
-  const sort = isAllowedSort(_sort) ? _sort : "createdAt";
-  const order = isAllowedOrder(_order) ? _order : "desc";
+  const sort = isAllowed${Pascal}Sort(_sort) ? _sort : "createdAt";
+  const order = isAllowed${Pascal}Order(_order) ? _order : "desc";
 
-  const skip = _start ? parseInt(_start, 10) : 0;
-  const take = _end ? Math.max(0, parseInt(_end, 10) - skip) : 10;
+  const { skip, take } = parsePagination(searchParams);
 
   try {
-    const [items, total] = await Promise.all([
-      prisma.${camel}.findMany({
-        skip,
-        take,
-        orderBy: { [sort]: order },
-      }),
-      prisma.${camel}.count(),
-    ]);
-
+    const { items, total } = await list${Pascal}s({ skip, take, sort, order });
     return NextResponse.json({ data: items, total });
   } catch {
     return NextResponse.json(
@@ -126,7 +136,7 @@ export const GET = withAuth(async (request: NextRequest) => {
   }
 });
 
-export const POST = withAuth(async (request: NextRequest) => {
+export const POST = withAuthAndRateLimit(async (request: NextRequest) => {
   try {
     const body = await request.json();
     const parsed = parseBody(${camel}Schema, body);
@@ -135,10 +145,7 @@ export const POST = withAuth(async (request: NextRequest) => {
       return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
 
-    const item = await prisma.${camel}.create({
-      data: parsed.data,
-    });
-
+    const item = await create${Pascal}(parsed.data);
     return NextResponse.json({ data: item });
   } catch {
     return NextResponse.json(
@@ -151,25 +158,36 @@ export const POST = withAuth(async (request: NextRequest) => {
 writeFileSync(apiListPath, apiListContent);
 console.log(`✓ Created ${apiListPath}`);
 
-// 4. API route - get, update, delete
+// 5. API route - get, update, delete
 const apiDetailPath = join(root, "src", "app", "api", plural, "[id]", "route.ts");
 ensureDir(join(root, "src", "app", "api", plural, "[id]"));
 const apiDetailContent = `import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/server/prisma";
-import { withAuth, parseBody, isPrismaNotFoundError } from "@/lib/server/api-helpers";
+import {
+  withAuthAndRateLimit,
+  parseBody,
+  isPrismaNotFoundError,
+  validateCuid,
+} from "@/lib/server/api-helpers";
 import { ${camel}Schema } from "@/lib/validation/${singular}";
+import {
+  get${Pascal}ById,
+  update${Pascal},
+  delete${Pascal},
+} from "@/lib/server/services/${singular}.service";
 
-export const GET = withAuth(
+export const GET = withAuthAndRateLimit(
   async (
     _request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
   ) => {
     const { id } = await params;
+    const idCheck = validateCuid(id);
+    if (!idCheck.valid) {
+      return NextResponse.json({ error: idCheck.error }, { status: 400 });
+    }
 
     try {
-      const item = await prisma.${camel}.findUnique({
-        where: { id },
-      });
+      const item = await get${Pascal}ById(id);
 
       if (!item) {
         return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -185,12 +203,16 @@ export const GET = withAuth(
   }
 );
 
-export const PUT = withAuth(
+export const PUT = withAuthAndRateLimit(
   async (
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
   ) => {
     const { id } = await params;
+    const idCheck = validateCuid(id);
+    if (!idCheck.valid) {
+      return NextResponse.json({ error: idCheck.error }, { status: 400 });
+    }
 
     try {
       const body = await request.json();
@@ -200,11 +222,7 @@ export const PUT = withAuth(
         return NextResponse.json({ error: parsed.error }, { status: 400 });
       }
 
-      const item = await prisma.${camel}.update({
-        where: { id },
-        data: parsed.data,
-      });
-
+      const item = await update${Pascal}(id, parsed.data);
       return NextResponse.json({ data: item });
     } catch (e) {
       if (isPrismaNotFoundError(e)) {
@@ -225,18 +243,19 @@ export async function PATCH(
   return PUT(request, context);
 }
 
-export const DELETE = withAuth(
+export const DELETE = withAuthAndRateLimit(
   async (
     _request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
   ) => {
     const { id } = await params;
+    const idCheck = validateCuid(id);
+    if (!idCheck.valid) {
+      return NextResponse.json({ error: idCheck.error }, { status: 400 });
+    }
 
     try {
-      await prisma.${camel}.delete({
-        where: { id },
-      });
-
+      await delete${Pascal}(id);
       return NextResponse.json({ data: null });
     } catch (e) {
       if (isPrismaNotFoundError(e)) {
@@ -253,7 +272,7 @@ export const DELETE = withAuth(
 writeFileSync(apiDetailPath, apiDetailContent);
 console.log(`✓ Created ${apiDetailPath}`);
 
-// 5. Form component
+// 6. Form component
 const formPath = join(root, "src", "components", "dashboard", `${Pascal}Form.tsx`);
 const formContent = `"use client";
 
@@ -314,7 +333,7 @@ export function ${Pascal}Form({
 writeFileSync(formPath, formContent);
 console.log(`✓ Created ${formPath}`);
 
-// 6. List page
+// 7. List page
 const listPagePath = join(root, "src", "app", "dashboard", plural, "page.tsx");
 ensureDir(join(root, "src", "app", "dashboard", plural));
 const listPageContent = `"use client";
@@ -395,7 +414,7 @@ export default function ${Pascal}ListPage() {
 writeFileSync(listPagePath, listPageContent);
 console.log(`✓ Created ${listPagePath}`);
 
-// 7. Create page
+// 8. Create page
 const createPagePath = join(root, "src", "app", "dashboard", plural, "create", "page.tsx");
 ensureDir(join(root, "src", "app", "dashboard", plural, "create"));
 const createPageContent = `"use client";
@@ -434,7 +453,7 @@ export default function ${Pascal}CreatePage() {
 writeFileSync(createPagePath, createPageContent);
 console.log(`✓ Created ${createPagePath}`);
 
-// 8. Edit page
+// 9. Edit page
 const editPagePath = join(root, "src", "app", "dashboard", plural, "edit", "[id]", "page.tsx");
 ensureDir(join(root, "src", "app", "dashboard", plural, "edit", "[id]"));
 const editPageContent = `"use client";
@@ -503,7 +522,7 @@ export default function ${Pascal}EditPage() {
 writeFileSync(editPagePath, editPageContent);
 console.log(`✓ Created ${editPagePath}`);
 
-// 9. Nav config - add entry
+// 10. Nav config - add entry
 const navPath = join(root, "src", "config", "nav.ts");
 let navContent = readFileSync(navPath, "utf-8");
 

@@ -8,6 +8,7 @@ import {
   Settings,
   Package,
   House,
+  Upload,
 } from "lucide-react";
 
 export interface NavItem {
@@ -25,6 +26,7 @@ export const dashboardNavItems: NavItem[] = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/dashboard/customers", label: "Customers", icon: Users, resource: "customers" },
   { href: "/dashboard/external-data", label: "External Data", icon: ExternalLink },
+  { href: "/dashboard/upload", label: "File Upload", icon: Upload },
   { href: "/dashboard/samples/any-user", label: "Samples", icon: FileText },
   { href: "/dashboard/products", label: "Products", icon: Package, resource: "products" },
   { href: "/dashboard/admin", label: "Dashboard Admin", icon: Shield, roles: ["admin"] },

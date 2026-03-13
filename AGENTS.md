@@ -101,8 +101,12 @@ components/
 
 lib/
   server/
+    services/
   validation/
   types/
+
+config/
+hooks/
 
 tests/
   unit/
@@ -110,9 +114,12 @@ tests/
   e2e/
 ```
 
-- `lib/server/` – server-only code (auth, prisma, r2)
+- `lib/server/` – server-only code (auth, prisma, r2, api-helpers, rate-limit)
+- `lib/server/services/` – business logic (product.service, customer.service, user.service, crud-factory)
 - `lib/validation/` – Zod schemas and CRUD entity types
 - `lib/types/` – feature-specific shared types (e.g. `types/external.ts`)
+- `config/` – nav, site config
+- `hooks/` – useCrudList, useCrudSingle, useCrudCreate, useCrudUpdate, useCrudDelete
 
 Agents must **not introduce new root-level folders** without strong justification.
 
@@ -131,7 +138,11 @@ Examples:
 ```
 src/lib/server/prisma.ts
 src/lib/server/auth.ts
+src/lib/server/auth-actions.ts
+src/lib/server/api-helpers.ts
+src/lib/server/rate-limit.ts
 src/lib/server/r2.ts
+src/lib/server/services/
 ```
 
 Server code must **never be imported inside client components**.
@@ -151,6 +162,26 @@ src/lib/server/prisma.ts
 ```
 
 Agents must not instantiate Prisma clients inside route handlers or components.
+
+---
+
+## 4b. Service Layer
+
+Business logic must live in **services**, not in route handlers or server actions.
+
+Location:
+
+```
+src/lib/server/services/
+  product.service.ts
+  customer.service.ts
+  user.service.ts
+  crud-factory.ts
+```
+
+- Route handlers and server actions call services; they handle HTTP/form concerns only.
+- Use `createCrudService` from `crud-factory.ts` for new CRUD resources (see [docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md)).
+- Services encapsulate Prisma queries and enable unit testing without HTTP.
 
 ---
 
@@ -216,6 +247,8 @@ Upload logic must live in:
 src/lib/server/r2.ts
 ```
 
+Use the provided helpers: `putObject`, `deleteObject`, `getSignedUrlForKey`. See [USER_GUIDE.md](./USER_GUIDE.md) for R2 setup.
+
 API routes handling uploads must live in:
 
 ```
@@ -240,9 +273,16 @@ Example:
 src/app/api/projects/route.ts
 ```
 
+**Patterns:**
+- Use `withAuthAndRateLimit` from `@/lib/server/api-helpers` for CRUD routes (auth + rate limiting).
+- Use `parseBody(schema, body)` for request validation; returns `{ success, data }` or `{ success: false, error: string }`.
+- Use `validateCuid(id)` for `[id]` params before querying.
+- Use `parsePagination(searchParams)` for list endpoints.
+- Business logic belongs in `lib/server/services/`; route handlers are thin wrappers.
+
 Prefer **Server Actions** over APIs when possible.
 
-**Resource access (IDOR):** The built-in products and customers APIs are **global**: any authenticated user can read, update, or delete any product or customer by ID. There is no per-user or per-tenant scoping. This is intentional for the default single-tenant dashboard. For multi-tenant or per-user data, agents must add ownership (e.g. `userId` or `tenantId` on the model) and enforce it in every handler (e.g. `where: { id, userId: user.id }`). Do not introduce IDOR by adding resources without ownership when the product requires scoping.
+**Resource access (IDOR):** The built-in products and customers APIs are **global**: any authenticated user can read, update, or delete any product or customer by ID. There is no per-user or per-tenant scoping. This is intentional for the default single-tenant dashboard. For multi-tenant or per-user data, see [docs/MULTI_TENANT.md](./docs/MULTI_TENANT.md). Agents must add ownership (e.g. `userId` or `tenantId` on the model) and enforce it in every handler (e.g. `where: { id, userId: user.id }`). Do not introduce IDOR by adding resources without ownership when the product requires scoping.
 
 ---
 
@@ -280,11 +320,13 @@ components/
   ui/
   layout/
   dashboard/
+  providers/
 ```
 
-* `ui` → primitive components
-* `layout` → structural components
-* `dashboard` → domain components
+* `ui` → primitive components (Button, Input, Card, DataTable, Skeleton, ConfirmDialog, ErrorBoundary, etc.)
+* `layout` → structural components (Sidebar, Navbar)
+* `dashboard` → domain components (MetricCard, ActivityTable, ProductForm, AdminSiteConfig, etc.)
+* `providers` → QueryProvider, Toaster
 
 ---
 
@@ -428,6 +470,14 @@ Never:
 
 Passwords must always be hashed using **Argon2**.
 
+**Implemented security measures:**
+- CSP and Permissions-Policy headers (middleware)
+- CORS for `/api/*` routes
+- Rate limiting on auth actions (login, signup) and CRUD APIs (100 req/15 min per IP)
+- Session invalidation on password change (all sessions logged out)
+- CUID validation for `[id]` params
+- Error responses normalized to `{ error: string }`; never leak raw Zod or stack traces
+
 ---
 
 # Performance Rules
@@ -484,6 +534,34 @@ Large components must be split into smaller modules.
 
 ---
 
+# New CRUD Resources
+
+Use the generator to scaffold a full CRUD resource:
+
+```bash
+npm run generate:resource <resource-name>
+```
+
+This creates: Prisma model, Zod schema, service (via crud-factory), API routes, pages, form component, nav entry. See [docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md).
+
+For manual creation, follow the service-layer pattern: business logic in `lib/server/services/{resource}.service.ts`, route handlers as thin wrappers.
+
+---
+
+# Documentation References
+
+| Doc | Purpose |
+|-----|---------|
+| [USER_GUIDE.md](./USER_GUIDE.md) | Setup, TypeScript, patterns, R2, OAuth |
+| [docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md) | CRUD scaffold, protected pages |
+| [docs/API.md](./docs/API.md) | API endpoints reference |
+| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | Request flow, component hierarchy |
+| [docs/MULTI_TENANT.md](./docs/MULTI_TENANT.md) | Ownership / multi-tenant pattern |
+| [docs/RELATIONSHIPS.md](./docs/RELATIONSHIPS.md) | One-to-many relationships |
+| [CONTRIBUTING.md](./CONTRIBUTING.md) | Dev setup, conventions |
+
+---
+
 # Agent Behavior Contract
 
 AI agents contributing code must follow these rules:
@@ -493,6 +571,9 @@ AI agents contributing code must follow these rules:
 3. Prefer minimal dependencies.
 4. Maintain production-grade UI quality.
 5. Keep code maintainable and predictable.
+6. Use the service layer for business logic; keep route handlers thin.
+7. Use `ConfirmDialog` instead of `window.confirm`; use `toast` (sonner) for feedback.
+8. Add `dashboard/error.tsx` or `ErrorBoundary` for error handling where appropriate.
 
 If uncertain, prioritize:
 

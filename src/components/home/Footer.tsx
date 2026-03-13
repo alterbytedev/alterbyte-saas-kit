@@ -7,7 +7,7 @@ interface FooterProps {
 const footerLinks = [
   { href: "/home#categories", label: "Features" },
   { href: "/home#features", label: "Why us" },
-  { href: "/home/documentation", label: "Docs" },
+  { href: "/home/userguide", label: "Docs" },
   { href: "/dashboard", label: "Dashboard" },
   { href: "/login", label: "Sign in" },
 ];

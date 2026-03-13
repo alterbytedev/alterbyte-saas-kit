@@ -21,6 +21,12 @@ A Next.js SaaS boilerplate with authentication, dashboard, and CRUD features. Bu
 - **Sample pages**: Protected routes for any user, editor-only, approval1-only
 - **Admin**: User management, site config (signup toggle)
 
+## Prerequisites
+
+- **Node.js** 18 or later
+- **PostgreSQL** (or [NeonDB](https://neon.tech) for serverless)
+- **npm** or **pnpm**
+
 ## Getting Started
 
 1. Copy `.env.example` to `.env` and set `DATABASE_URL`:
@@ -63,7 +69,7 @@ See [docs/EXTERNAL_API_TOKEN.md](docs/EXTERNAL_API_TOKEN.md) for external API se
 | Command | Description |
 |---------|-------------|
 | `npm run dev` | Start dev server |
-| `npm run build` | Build for production (migrate deploy + generate + next build) |
+| `npm run build` | Build for production (migrate deploy + generate + seed + next build) |
 | `npm run start` | Start production server |
 | `npm run db:setup` | Push schema + seed (dev) |
 | `npm run db:generate` | Generate Prisma client |
@@ -74,6 +80,25 @@ See [docs/EXTERNAL_API_TOKEN.md](docs/EXTERNAL_API_TOKEN.md) for external API se
 | `npm run test:e2e` | E2E tests (Playwright) |
 | `npm run generate:resource <name>` | Scaffold new CRUD resource |
 | `npm run lint` | Run ESLint |
+
+## Troubleshooting
+
+- **Prisma connection error**: Ensure PostgreSQL is running and `DATABASE_URL` is correct. For NeonDB, add `?sslmode=require` to the URL.
+- **Port 3000 in use**: Run `npm run dev -- -p 3001` to use a different port.
+- **Argon2 native build fails**: Ensure you have build tools (e.g. `build-essential` on Ubuntu, Xcode on macOS). Fallback to `npm install argon2 --build-from-source` if needed.
+- **Missing env vars**: Copy `.env.example` to `.env` and fill in required values. The app will not start without `DATABASE_URL`.
+
+## Docker (Local Dev)
+
+Run PostgreSQL in Docker:
+
+```bash
+docker compose up -d db
+```
+
+Then set `DATABASE_URL=postgresql://postgres:postgres@localhost:5432/nextjs_saas` in `.env` and run `npm run db:setup` and `npm run dev`.
+
+For a full production-style build in Docker, see the `Dockerfile`. Build with `docker build -t nextjs-saas .` and run with the appropriate `DATABASE_URL`.
 
 ## Deploy
 

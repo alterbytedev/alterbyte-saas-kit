@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 import { requireAuth } from "./auth";
+import { checkApiRateLimit } from "./rate-limit";
 import type { z } from "zod";
 
 /**
@@ -20,6 +22,36 @@ export function withAuth<Args extends unknown[], R extends Response>(
 }
 
 /**
+ * Wraps a route handler to enforce API rate limiting by IP.
+ * Returns 429 if the client exceeds the rate limit.
+ */
+export function withRateLimit<Args extends unknown[], R extends Response>(
+  handler: (...args: Args) => Promise<R>
+): (...args: Args) => Promise<R | NextResponse> {
+  return async (...args: Args) => {
+    const request = args[0] as NextRequest;
+    const rateLimitResult = checkApiRateLimit(request);
+    if (rateLimitResult.error) {
+      return NextResponse.json(
+        { error: rateLimitResult.error },
+        { status: 429 }
+      );
+    }
+    return handler(...args);
+  };
+}
+
+/**
+ * Combines rate limiting and auth. Use for CRUD API routes.
+ * Rate limit is checked first, then authentication.
+ */
+export function withAuthAndRateLimit<Args extends unknown[], R extends Response>(
+  handler: (...args: Args) => Promise<R>
+): (...args: Args) => Promise<R | NextResponse> {
+  return withRateLimit(withAuth(handler));
+}
+
+/**
  * Parses and validates request body with a Zod schema.
  */
 export function parseBody<T>(
@@ -36,6 +68,22 @@ export function parseBody<T>(
 
   const firstError = parsed.error.errors[0]?.message ?? "Validation failed";
   return { success: false, error: firstError };
+}
+
+/** CUID format: 25 chars, starts with 'c', alphanumeric. */
+const CUID_REGEX = /^c[a-z0-9]{24}$/i;
+
+/**
+ * Validates that id is a valid CUID format. Returns error message if invalid.
+ */
+export function validateCuid(id: string): { valid: true } | { valid: false; error: string } {
+  if (!id || typeof id !== "string") {
+    return { valid: false, error: "Invalid id" };
+  }
+  if (!CUID_REGEX.test(id)) {
+    return { valid: false, error: "Invalid id format" };
+  }
+  return { valid: true };
 }
 
 /**

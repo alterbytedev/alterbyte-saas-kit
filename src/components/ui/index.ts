@@ -46,9 +46,12 @@ export {
 } from "./select";
 export { DataTable } from "./data-table";
 export type { DataTableColumn, DataTableProps } from "./data-table";
+export { ConfirmDialog } from "./confirm-dialog";
+export { ErrorBoundary } from "./error-boundary";
 export { FormField } from "./form-field";
 export type { FormFieldProps } from "./form-field";
 export { Pagination } from "./pagination";
+export { Skeleton, CardSkeleton, TableSkeleton } from "./skeleton";
 export type { PaginationProps } from "./pagination";
 export {
   DropdownMenu,

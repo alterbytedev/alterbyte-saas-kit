@@ -8,6 +8,7 @@ export interface UseCrudListOptions {
   pageSize?: number;
   sort?: string;
   order?: "asc" | "desc";
+  search?: string;
 }
 
 const DEFAULT_PAGE_SIZE = 10;
@@ -25,13 +26,14 @@ export function useCrudList<T>(
     pageSize = DEFAULT_PAGE_SIZE,
     sort = "createdAt",
     order = "desc",
+    search,
   } = options;
 
   const start = (page - 1) * pageSize;
   const end = start + pageSize;
 
   const query = useQuery({
-    queryKey: [resource, page, pageSize, sort, order],
+    queryKey: [resource, page, pageSize, sort, order, search],
     queryFn: async () => {
       const params = new URLSearchParams({
         _start: String(start),
@@ -39,6 +41,9 @@ export function useCrudList<T>(
         _sort: sort,
         _order: order,
       });
+      if (search?.trim()) {
+        params.set("_search", search.trim());
+      }
       return apiFetchList<T>(`/api/${resource}?${params}`);
     },
   });

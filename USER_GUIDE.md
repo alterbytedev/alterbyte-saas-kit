@@ -180,6 +180,8 @@ cp .env.example .env
 | `EXTERNAL_API_TOKEN` | No | Bearer token if external API requires it |
 | `R2_*` | No | Cloudflare R2 for file uploads |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | No | Initial admin (production; set in Render/Vercel env) |
+| `NEXT_PUBLIC_APP_URL` | No | App URL (e.g. `https://yourdomain.com`); used for OAuth redirect |
+| `GOOGLE_REDIRECT_URI` | No | Override for Google OAuth callback (default: `{NEXT_PUBLIC_APP_URL}/login/google/callback`) |
 
 Example `DATABASE_URL`:
 
@@ -213,21 +215,23 @@ Open [http://localhost:3000](http://localhost:3000). Sign up at `/signup` to cre
 src/
 ├── app/                    # Routes and pages
 │   ├── dashboard/          # Dashboard pages (layout has requireAuth)
-│   │   └── layout.tsx      # Sidebar + Navbar, requireAuth
+│   │   ├── layout.tsx      # Sidebar + Navbar, requireAuth
+│   │   └── error.tsx       # Dashboard error boundary
 │   ├── home/               # Marketing home
 │   ├── login/              # Login page
 │   ├── signup/             # Signup page
 │   └── api/                # API route handlers
 ├── components/
-│   ├── ui/                 # shadcn primitives (Button, Input, DataTable, etc.)
+│   ├── ui/                 # Primitives (Button, Input, DataTable, Skeleton, ConfirmDialog, ErrorBoundary)
 │   ├── layout/             # Sidebar, Navbar
 │   ├── dashboard/          # Dashboard-specific components
 │   └── providers/          # QueryProvider
 ├── config/
 │   └── nav.ts              # Sidebar nav items (config-driven)
-├── hooks/                  # useCrudList, useCrudSingle, useCrudCreate, etc.
+├── hooks/                  # useCrudList, useCrudSingle, useCrudCreate, useCrudUpdate, useCrudDelete
 └── lib/
-    ├── server/             # Server-only (auth, prisma, api-helpers, r2)
+    ├── server/             # Server-only (auth, prisma, api-helpers, rate-limit, r2)
+    │   └── services/       # Business logic (product.service, customer.service, crud-factory)
     ├── validation/         # Zod schemas, CRUD entity types
     ├── types/              # Feature-specific shared types (e.g. external.ts)
     ├── api.ts              # apiFetch, apiFetchList (client)
@@ -236,7 +240,7 @@ src/
     └── utils.ts            # Utilities (cn, formatRelativeTime)
 
 scripts/
-└── generate-resource.ts    # Scaffold new CRUD resources
+└── generate-resource.ts    # Scaffold new CRUD resources (model, schema, service, API, pages, form)
 ```
 
 ### Key Files
@@ -244,10 +248,14 @@ scripts/
 | File | Purpose |
 |------|---------|
 | `src/lib/server/auth.ts` | Lucia auth, `validateRequest`, `requireAuth`, `requireRole` |
+| `src/lib/server/auth-actions.ts` | Server actions: `login`, `signup`, `changePassword` |
 | `src/lib/server/prisma.ts` | Single Prisma client instance |
-| `src/lib/server/api-helpers.ts` | `withAuth`, `parseBody` for API routes |
+| `src/lib/server/api-helpers.ts` | `withAuth`, `withAuthAndRateLimit`, `parseBody`, `parsePagination`, `validateCuid` |
+| `src/lib/server/rate-limit.ts` | Rate limiting for auth and API routes |
+| `src/lib/server/services/` | Business logic (product, customer, user services; crud-factory) |
 | `src/config/nav.ts` | Dashboard sidebar nav items |
 | `src/app/dashboard/layout.tsx` | Dashboard layout with auth check |
+| `src/app/dashboard/error.tsx` | Dashboard error boundary |
 
 For full architecture rules, see [AGENTS.md](./AGENTS.md).
 
@@ -412,7 +420,7 @@ npx prisma generate
 npx prisma db push
 ```
 
-This creates the Prisma model, Zod schema, API routes, pages, form component, and nav entry. Customize the generated files as needed.
+This creates the Prisma model, Zod schema, **service** (via crud-factory), API routes, pages, form component, and nav entry. Customize the generated files as needed.
 
 **Manual way – use the CRUD hooks and components:**
 
@@ -424,27 +432,74 @@ This creates the Prisma model, Zod schema, API routes, pages, form component, an
 
 ---
 
-### Example 4: Delete Button in Table Row
+### Example 4: Delete Button with Confirmation
 
-**Goal:** Add a Delete button using `useCrudDelete`.
+**Goal:** Add a Delete button using `useCrudDelete` with a confirmation dialog (not `window.confirm`).
+
+Use the `ConfirmDialog` component and `useCrudDelete`. The CRUD mutation hooks automatically show success/error toasts via Sonner:
 
 ```tsx
-const { mutate: deleteOne } = useCrudDelete("customers");
-const { refetch } = useCrudList<Customer>("customers", { ... });
+const deleteMutation = useCrudDelete("customers");
+const [confirmOpen, setConfirmOpen] = useState(false);
 
 // In DataTable actions:
-<Button onClick={() => deleteOne(customer.id, { onSuccess: () => refetch() })}>
-  <Trash2 className="size-4 text-destructive" />
-</Button>
+<>
+  <Button variant="ghost" size="sm" onClick={() => setConfirmOpen(true)}>
+    <Trash2 className="size-4 text-destructive" />
+  </Button>
+  <ConfirmDialog
+    open={confirmOpen}
+    onOpenChange={setConfirmOpen}
+    title="Delete customer"
+    description={`Remove ${customer.name}? This cannot be undone.`}
+    confirmLabel="Delete"
+    variant="destructive"
+    onConfirm={() => deleteMutation.mutate(customer.id)}
+  />
+</>
+```
+
+**Toast feedback:** `useCrudCreate`, `useCrudUpdate`, and `useCrudDelete` automatically call `toast.success()` or `toast.error()` on completion.
+
+---
+
+### Example 5: Search on List Page
+
+**Goal:** Add a search input that filters the list by name.
+
+`useCrudList` supports a `search` option. Pass it and the API will filter server-side:
+
+```tsx
+const [search, setSearch] = useState("");
+
+const { data, total, ... } = useCrudList<Customer>("customers", {
+  page: currentPage,
+  pageSize: 10,
+  sort: "createdAt",
+  order: "desc",
+  search: search || undefined,  // Filters by name (contains, case-insensitive)
+});
+
+// In JSX:
+<input
+  type="search"
+  placeholder="Search by name..."
+  value={search}
+  onChange={(e) => {
+    setSearch(e.target.value);
+    setCurrentPage(1);
+  }}
+/>
 ```
 
 ---
 
 ### Developer Experience
 
-- **Generator:** `npm run generate:resource product` – scaffolds full CRUD
-- **Hooks:** `useCrudList`, `useCrudSingle`, `useCrudCreate`, `useCrudUpdate`, `useCrudDelete`
-- **Components:** `DataTable`, `FormField`, `CrudPageLayout`, `Pagination`
+- **Generator:** `npm run generate:resource product` – scaffolds full CRUD (model, schema, service, API, pages, form, nav)
+- **Hooks:** `useCrudList` (supports `search`), `useCrudSingle`, `useCrudCreate`, `useCrudUpdate`, `useCrudDelete`
+- **Components:** `DataTable`, `FormField`, `CrudPageLayout`, `Pagination`, `Skeleton`, `ConfirmDialog`, `ErrorBoundary`
+- **Feedback:** Sonner toasts (success/error); `ConfirmDialog` for destructive actions
 - **Nav:** `src/config/nav.ts` – add items, use `roles` for role-gated links
 
 See [docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md) for details.
@@ -464,20 +519,21 @@ See [docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md) for details.
 
 ### Auth in API Routes
 
-Always call `requireAuth()` (or `requireRole`) at the start of each handler:
+Use `withAuthAndRateLimit` for CRUD routes (combines auth + rate limiting):
 
 ```ts
-export async function GET() {
-  try {
-    await requireAuth();
-    // ... your logic
-  } catch {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-}
+import { withAuthAndRateLimit } from "@/lib/server/api-helpers";
+
+export const GET = withAuthAndRateLimit(async (request: NextRequest) => {
+  // User is authenticated; rate limit checked
+  const user = await requireAuth();  // if you need user in handler
+  // ... your logic
+});
 ```
 
-**Resource access:** The built-in products and customers APIs allow any authenticated user to access any record by ID (global list). For multi-tenant or per-user data, add a `userId` or `tenantId` to your model and enforce it in every API handler (e.g. filter by current user). See [AGENTS.md](./AGENTS.md) for the rule.
+For routes that only need auth (no rate limit), use `withAuth` from `@/lib/server/api-helpers`.
+
+**Resource access:** The built-in products and customers APIs allow any authenticated user to access any record by ID (global list). For multi-tenant or per-user data, see [docs/MULTI_TENANT.md](./docs/MULTI_TENANT.md). Add a `userId` or `tenantId` to your model and enforce it in every service/API handler.
 
 ### Validation with Zod
 
@@ -597,13 +653,19 @@ export default async function AdminPage() {
 |------|----------------|
 | Auth check (any user) | `requireAuth()` from `@/lib/server/auth` |
 | Role check | `requireRole(["admin", "editor"])` |
+| API route with auth + rate limit | `withAuthAndRateLimit(handler)` from `@/lib/server/api-helpers` |
+| Validate request body | `parseBody(schema, body)` – returns `{ success, data }` or `{ success: false, error }` |
+| Validate `[id]` param | `validateCuid(id)` – returns `{ valid }` or `{ valid: false, error }` |
 | Add API route | `src/app/api/[name]/route.ts` |
+| Add service (business logic) | `src/lib/server/services/[name].service.ts` |
 | Add nav item | `src/config/nav.ts` – add to `dashboardNavItems` |
 | Add role-gated nav item | `src/config/nav.ts` – add `roles: ["admin"]` to item |
 | Available roles | `ROLES` in `src/lib/validation/user.ts` |
 | Generate CRUD resource | `npm run generate:resource <name>` |
 | Add validation schema | `src/lib/validation/[name].ts` |
 | Add Prisma model | `prisma/schema.prisma` then `npx prisma db push` |
+| Toast notification | `toast.success("message")` or `toast.error("message")` from `sonner` |
+| Confirmation dialog | `ConfirmDialog` from `@/components/ui` |
 
 ---
 
@@ -784,20 +846,25 @@ export function ProductForm({ product, onSubmit }: ProductFormProps) { ... }
 
 - **[AGENTS.md](./AGENTS.md)** – Architecture rules and conventions for this project
 - **[docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md)** – How to add CRUD resources and protected pages
-- **[§12. Adding Cloudflare R2 Storage](#12-adding-cloudflare-r2-storage)** – Adding file storage with R2 (put, delete, list, URLs)
+- **[docs/API.md](./docs/API.md)** – API endpoints reference
+- **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)** – Request flow, component hierarchy, auth flow
+- **[docs/MULTI_TENANT.md](./docs/MULTI_TENANT.md)** – Ownership and multi-tenant patterns
+- **[docs/RELATIONSHIPS.md](./docs/RELATIONSHIPS.md)** – One-to-many relationships
+- **[CONTRIBUTING.md](./CONTRIBUTING.md)** – Dev setup, conventions, workflow
+- **[§12. Adding Cloudflare R2 Storage](#12-adding-cloudflare-r2-storage)** – File storage with R2 (put, delete, presigned URLs)
 - **[§13. Adding Google Sign-In](#13-adding-google-sign-in)** – Enable sign-in/sign-up with Google OAuth
-- **Existing examples** – Study `dashboard/customers`, `dashboard/external-data`, `dashboard/samples/`, `dashboard/admin`
+- **Existing examples** – Study `dashboard/customers`, `dashboard/products`, `dashboard/upload`, `dashboard/external-data`, `dashboard/admin`
 - **Documentation** – [Prisma](https://www.prisma.io/docs), [Next.js App Router](https://nextjs.org/docs/app)
 
 ---
 
 ## 12. Adding Cloudflare R2 Storage
 
-This section explains how to add Cloudflare R2 storage to your app: upload (put), delete, list, and optional public or presigned URLs. R2 is S3-compatible; the boilerplate provides a client but does not implement upload/delete logic—you add that when you need file storage.
+This section explains how to add Cloudflare R2 storage to your app. R2 is S3-compatible; the boilerplate provides a client and **built-in helpers** for upload, delete, and presigned URLs.
 
 ### When to Use It
 
-Use R2 for optional file storage: user uploads, avatars, documents, or any binary assets. R2 is S3-compatible, so you use the AWS SDK for JavaScript v3 (`@aws-sdk/client-s3`) with the existing client.
+Use R2 for optional file storage: user uploads, avatars, documents, or any binary assets.
 
 ### Environment Variables
 
@@ -809,155 +876,57 @@ Configure R2 in `.env` (see [.env.example](.env.example)):
 | `R2_ACCESS_KEY_ID` | Yes (for R2) | R2 API token access key |
 | `R2_SECRET_ACCESS_KEY` | Yes (for R2) | R2 API token secret |
 | `R2_BUCKET_NAME` | Yes (for R2) | Bucket name |
-| `R2_PUBLIC_URL` | No | Base URL for public access (e.g. custom domain or R2 public bucket URL) |
+| `R2_PUBLIC_URL` | No | Base URL for public access; when set, `getSignedUrlForKey` returns this instead of a presigned URL |
 
-If any of the first four are missing, `r2Client` in `src/lib/server/r2.ts` is `null`. Always check that `r2Client` is non-null before calling R2 operations.
+If any of the first four are missing, the R2 helpers throw `"R2 is not configured"`.
 
-### What’s Already in the Project
+### Built-in Helpers
 
-- **[src/lib/server/r2.ts](src/lib/server/r2.ts)** – Exports `r2Client` (`S3Client | null`) and `r2BucketName` (string). The client is created only when R2 env vars are set.
-- **Package** – `@aws-sdk/client-s3` is already installed.
+**[src/lib/server/r2.ts](src/lib/server/r2.ts)** exports:
 
-Upload, delete, and list logic are **not** implemented in the repo. You add them in server-only code: either as helpers in `src/lib/server/r2.ts` or inside API Route Handlers under [src/app/api/](src/app/api/), as described in [AGENTS.md](./AGENTS.md).
+| Helper | Purpose |
+|--------|---------|
+| `putObject(key, body, contentType?)` | Upload a file. Returns the key. |
+| `deleteObject(key)` | Delete a file by key. |
+| `getSignedUrlForKey(key, expiresIn?)` | Get a readable URL. If `R2_PUBLIC_URL` is set, returns public URL; otherwise returns presigned URL (default 1 hour). |
 
-### Put (Upload)
-
-Use `PutObjectCommand` from `@aws-sdk/client-s3` to upload a file.
-
-**Example helper** (you can add this to `src/lib/server/r2.ts`):
-
-```ts
-import { PutObjectCommand } from "@aws-sdk/client-s3";
-import { r2Client, r2BucketName } from "@/lib/server/r2";
-
-export async function r2Put(
-  key: string,
-  body: Buffer | Uint8Array,
-  contentType?: string
-): Promise<void> {
-  if (!r2Client || !r2BucketName) {
-    throw new Error("R2 is not configured");
-  }
-  await r2Client.send(
-    new PutObjectCommand({
-      Bucket: r2BucketName,
-      Key: key,
-      Body: body,
-      ContentType: contentType,
-    })
-  );
-}
-```
-
-**Usage:** In an API route or Server Action, read the file (e.g. from `FormData`), validate size/type, then call `r2Put(key, buffer, contentType)`.
-
-### Delete
-
-Use `DeleteObjectCommand` to remove an object by key.
-
-**Example helper** (add to `src/lib/server/r2.ts` if desired):
+**Usage in an API route:**
 
 ```ts
-import { DeleteObjectCommand } from "@aws-sdk/client-s3";
-import { r2Client, r2BucketName } from "@/lib/server/r2";
+import { putObject, getSignedUrlForKey } from "@/lib/server/r2";
+import { withAuthAndRateLimit } from "@/lib/server/api-helpers";
 
-export async function r2Delete(key: string): Promise<void> {
-  if (!r2Client || !r2BucketName) {
-    throw new Error("R2 is not configured");
+export const POST = withAuthAndRateLimit(async (request: NextRequest) => {
+  const formData = await request.formData();
+  const file = formData.get("file");
+  if (!file || !(file instanceof File)) {
+    return NextResponse.json({ error: "No file" }, { status: 400 });
   }
-  await r2Client.send(
-    new DeleteObjectCommand({
-      Bucket: r2BucketName,
-      Key: key,
-    })
-  );
-}
+  const key = `uploads/${Date.now()}-${file.name}`;
+  const buffer = Buffer.from(await file.arrayBuffer());
+  await putObject(key, buffer, file.type);
+  const url = await getSignedUrlForKey(key);
+  return NextResponse.json({ data: { key, url } });
+});
 ```
 
-Always validate `key` before calling (e.g. reject `..` and restrict to allowed prefixes).
+### Example Upload Page
 
-### Optional Operations
-
-- **List** – Use `ListObjectsV2Command` to list keys under a prefix (e.g. `ListObjectsV2Command({ Bucket, Prefix })`). Paginate with `ContinuationToken` if needed.
-- **Public URL** – If `R2_PUBLIC_URL` is set (e.g. custom domain or R2 public bucket URL), the public URL for an object is: `R2_PUBLIC_URL + key` (ensure no double slash; trim trailing slash on base or add one before key as needed).
-- **Presigned URL** – For private, time-limited access, use `getSignedUrl` from `@aws-sdk/s3-request-presigner` with `GetObjectCommand`. This returns a URL that allows temporary access without exposing credentials.
-
-### Where to Call From
-
-Use R2 only on the server:
-
-- **API Route Handlers** – [src/app/api/](src/app/api/) (e.g. `src/app/api/upload/route.ts`, `src/app/api/upload/[key]/route.ts` for delete).
-- **Server Actions** – Call `r2Put` / `r2Delete` from a Server Action that runs on the server.
-
-**Example upload route** – Authenticate, parse `FormData`, validate key and file, then put:
-
-```ts
-// src/app/api/upload/route.ts (example)
-import { NextRequest, NextResponse } from "next/server";
-import { requireAuth } from "@/lib/server/auth";
-import { r2Put } from "@/lib/server/r2";
-
-export async function POST(request: NextRequest) {
-  try {
-    await requireAuth();
-    const formData = await request.formData();
-    const file = formData.get("file") as File | null;
-    const key = formData.get("key") as string | null;
-    if (!file || !key || key.includes("..")) {
-      return NextResponse.json({ error: "Invalid input" }, { status: 400 });
-    }
-    const buffer = Buffer.from(await file.arrayBuffer());
-    await r2Put(key, buffer, file.type);
-    const url = process.env.R2_PUBLIC_URL ? `${process.env.R2_PUBLIC_URL.replace(/\/$/, "")}/${key}` : null;
-    return NextResponse.json({ data: { key, url } });
-  } catch {
-    return NextResponse.json({ error: "Upload failed" }, { status: 500 });
-  }
-}
-```
-
-**Example delete route** – Authenticate, validate key, then delete:
-
-```ts
-// src/app/api/upload/[key]/route.ts (example) – DELETE
-import { NextRequest, NextResponse } from "next/server";
-import { requireAuth } from "@/lib/server/auth";
-import { r2Delete } from "@/lib/server/r2";
-
-export async function DELETE(
-  _request: NextRequest,
-  { params }: { params: Promise<{ key: string }> }
-) {
-  try {
-    await requireAuth();
-    const { key } = await params;
-    const decodedKey = decodeURIComponent(key);
-    if (decodedKey.includes("..")) {
-      return NextResponse.json({ error: "Invalid key" }, { status: 400 });
-    }
-    await r2Delete(decodedKey);
-    return NextResponse.json({ data: { deleted: decodedKey } });
-  } catch {
-    return NextResponse.json({ error: "Delete failed" }, { status: 500 });
-  }
-}
-```
+The boilerplate includes a **File Upload** example at `/dashboard/upload` using `FileUploadExample` and `/api/upload`. See [src/app/dashboard/upload/page.tsx](src/app/dashboard/upload/page.tsx) and [src/app/api/upload/route.ts](src/app/api/upload/route.ts).
 
 ### Security and Conventions
 
-- **Validate keys** – Reject keys containing `..`; optionally restrict to a prefix (e.g. `uploads/` or per-user prefixes).
-- **Auth** – Always call `requireAuth()` or `requireRole()` in routes that upload or delete.
-- **Server-only** – Keep R2 logic in `src/lib/server/r2.ts` or in API routes; never expose credentials to the client.
+- **Validate keys** – Reject keys containing `..`; restrict to allowed prefixes (e.g. `uploads/`).
+- **Auth** – Use `withAuthAndRateLimit` or `requireAuth()` in upload/delete routes.
+- **Server-only** – R2 helpers are in `src/lib/server/r2.ts`; never expose credentials to the client.
 
 ### Quick Reference
 
-| Operation | SDK command | Notes |
-|-----------|-------------|--------|
-| Upload | `PutObjectCommand` | Body: `Buffer` or `Uint8Array`; set `ContentType` for downloads |
-| Delete | `DeleteObjectCommand` | Key required |
-| List | `ListObjectsV2Command` | Use `Prefix` and `ContinuationToken` for pagination |
-| Public URL | — | `R2_PUBLIC_URL + key` (normalize slashes) |
-| Presigned URL | `getSignedUrl` + `GetObjectCommand` | Requires `@aws-sdk/s3-request-presigner` |
+| Operation | Helper | Notes |
+|-----------|--------|--------|
+| Upload | `putObject(key, body, contentType?)` | Body: `Buffer`, `Uint8Array`, or `string` |
+| Delete | `deleteObject(key)` | Key required |
+| Get URL | `getSignedUrlForKey(key, expiresIn?)` | Public URL if `R2_PUBLIC_URL` set; else presigned |
 
 ---
 

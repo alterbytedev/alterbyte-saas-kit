@@ -1,19 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/server/prisma";
-import { withAuth, parseBody, isPrismaNotFoundError } from "@/lib/server/api-helpers";
+import {
+  withAuthAndRateLimit,
+  parseBody,
+  isPrismaNotFoundError,
+  validateCuid,
+} from "@/lib/server/api-helpers";
 import { productSchema } from "@/lib/validation/product";
+import {
+  getProductById,
+  updateProduct,
+  deleteProduct,
+} from "@/lib/server/services/product.service";
 
-export const GET = withAuth(
+export const GET = withAuthAndRateLimit(
   async (
     _request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
   ) => {
     const { id } = await params;
+    const idCheck = validateCuid(id);
+    if (!idCheck.valid) {
+      return NextResponse.json({ error: idCheck.error }, { status: 400 });
+    }
 
     try {
-      const item = await prisma.product.findUnique({
-        where: { id },
-      });
+      const item = await getProductById(id);
 
       if (!item) {
         return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -29,12 +40,16 @@ export const GET = withAuth(
   }
 );
 
-export const PUT = withAuth(
+export const PUT = withAuthAndRateLimit(
   async (
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
   ) => {
     const { id } = await params;
+    const idCheck = validateCuid(id);
+    if (!idCheck.valid) {
+      return NextResponse.json({ error: idCheck.error }, { status: 400 });
+    }
 
     try {
       const body = await request.json();
@@ -44,11 +59,7 @@ export const PUT = withAuth(
         return NextResponse.json({ error: parsed.error }, { status: 400 });
       }
 
-      const item = await prisma.product.update({
-        where: { id },
-        data: parsed.data,
-      });
-
+      const item = await updateProduct(id, parsed.data);
       return NextResponse.json({ data: item });
     } catch (e) {
       if (isPrismaNotFoundError(e)) {
@@ -69,18 +80,19 @@ export async function PATCH(
   return PUT(request, context);
 }
 
-export const DELETE = withAuth(
+export const DELETE = withAuthAndRateLimit(
   async (
     _request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
   ) => {
     const { id } = await params;
+    const idCheck = validateCuid(id);
+    if (!idCheck.valid) {
+      return NextResponse.json({ error: idCheck.error }, { status: 400 });
+    }
 
     try {
-      await prisma.product.delete({
-        where: { id },
-      });
-
+      await deleteProduct(id);
       return NextResponse.json({ data: null });
     } catch (e) {
       if (isPrismaNotFoundError(e)) {

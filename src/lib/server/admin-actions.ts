@@ -5,13 +5,20 @@ import type { SiteConfig } from "@/lib/types";
 import { prisma } from "./prisma";
 import { requireRole } from "./auth";
 import { getSiteConfig } from "./site-config";
+import {
+  getUsers,
+  addUser as addUserService,
+  updateUserRole as updateUserRoleService,
+  updateUserPassword as updateUserPasswordService,
+  deleteUser as deleteUserService,
+  getUserById,
+} from "./services/user.service";
 import { updateSiteConfigSchema } from "@/lib/validation/site-config";
 import { adminUpdatePasswordSchema, roleSchema, signupSchema } from "@/lib/validation/user";
 import * as argon2 from "argon2";
-import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 
-export type AdminActionResult = { error?: string } | void;
+export type AdminActionResult = { error?: string; success?: boolean } | void;
 
 export async function updateSiteConfig(
   _prev: unknown,
@@ -43,6 +50,7 @@ export async function updateSiteConfig(
   revalidatePath("/login");
   revalidatePath("/signup");
   revalidatePath("/");
+  return { success: true };
 }
 
 export async function addUser(
@@ -76,16 +84,14 @@ export async function addUser(
     type: argon2.argon2id,
   });
 
-  await prisma.user.create({
-    data: {
-      id: randomUUID(),
-      email: normalizedEmail,
-      role,
-      passwordHash,
-    },
+  await addUserService({
+    email: normalizedEmail,
+    role,
+    passwordHash,
   });
 
   revalidatePath("/dashboard/admin");
+  return { success: true };
 }
 
 export async function updateUserRole(
@@ -100,30 +106,26 @@ export async function updateUserRole(
     return { error: "Invalid role" };
   }
 
-  const user = await prisma.user.findUnique({ where: { id: userId } });
+  const user = await getUserById(userId);
   if (!user) {
     return { error: "User not found" };
   }
 
-  await prisma.user.update({
-    where: { id: userId },
-    data: { role: parsed.data },
-  });
+  await updateUserRoleService(userId, parsed.data);
 
   revalidatePath("/dashboard/admin");
+  return { success: true };
 }
 
 export async function deleteUser(userId: string): Promise<AdminActionResult> {
   await requireRole(["admin"]);
 
-  const user = await prisma.user.findUnique({ where: { id: userId } });
+  const user = await getUserById(userId);
   if (!user) {
     return { error: "User not found" };
   }
 
-  await prisma.user.delete({
-    where: { id: userId },
-  });
+  await deleteUserService(userId);
 
   revalidatePath("/dashboard/admin");
 }
@@ -142,7 +144,7 @@ export async function updateUserPassword(
     return { error: parsed.error.errors[0]?.message ?? "Invalid input" };
   }
 
-  const user = await prisma.user.findUnique({ where: { id: userId } });
+  const user = await getUserById(userId);
   if (!user) {
     return { error: "User not found" };
   }
@@ -151,12 +153,10 @@ export async function updateUserPassword(
     type: argon2.argon2id,
   });
 
-  await prisma.user.update({
-    where: { id: userId },
-    data: { passwordHash },
-  });
+  await updateUserPasswordService(userId, passwordHash);
 
   revalidatePath("/dashboard/admin");
+  return { success: true };
 }
 
 export async function getAdminData(): Promise<{
@@ -166,14 +166,7 @@ export async function getAdminData(): Promise<{
 }> {
   const user = await requireRole(["admin"]);
   const [users, siteConfig] = await Promise.all([
-    prisma.user.findMany({
-      orderBy: { email: "asc" },
-      select: {
-        id: true,
-        email: true,
-        role: true,
-      },
-    }),
+    getUsers(),
     getSiteConfig(),
   ]);
 
