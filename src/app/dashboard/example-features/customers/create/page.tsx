@@ -1,28 +1,28 @@
 "use client";
 
-import { ProductForm } from "@/components/dashboard/ProductForm";
+import { CustomerForm } from "@/components/dashboard/CustomerForm";
 import { CrudPageLayout } from "@/components/dashboard/crud-page-layout";
 import { useCrudCreate } from "@/hooks";
-import type { ProductInput } from "@/lib/validation/product";
+import type { CustomerInput } from "@/lib/validation/customer";
 
-export default function ProductCreatePage() {
-  const mutation = useCrudCreate<ProductInput>("products", {
-    redirectTo: "/dashboard/products",
+export default function CustomerCreatePage() {
+  const mutation = useCrudCreate<CustomerInput>("customers", {
+    redirectTo: "/dashboard/example-features/customers",
   });
 
   return (
     <CrudPageLayout
-      title="Create Product"
-      backHref="/dashboard/products"
+      title="Create Customer"
+      backHref="/dashboard/example-features/customers"
       error={
         mutation.error instanceof Error
           ? mutation.error.message
           : mutation.error
-            ? "Failed to create product"
+            ? "Failed to create customer"
             : null
       }
     >
-      <ProductForm
+      <CustomerForm
         mode="create"
         onSubmit={(values) => mutation.mutate(values)}
         formLoading={mutation.isPending}

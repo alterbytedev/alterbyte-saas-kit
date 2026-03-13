@@ -54,7 +54,7 @@ export default function CustomerListPage() {
             }}
             className="h-9 rounded-lg border border-input bg-transparent px-3 py-1 text-sm"
           />
-          <Link href="/dashboard/customers/create">
+          <Link href="/dashboard/example-features/customers/create">
             <Button>
               <Plus className="mr-2 size-4" />
               Add Customer
@@ -80,7 +80,7 @@ export default function CustomerListPage() {
               <MessageCircle className="size-4" />
               <span className="ml-2">Custom Function</span>
             </Button>
-            <Link href={`/dashboard/customers/edit/${customer.id}`}>
+            <Link href={`/dashboard/example-features/customers/edit/${customer.id}`}>
               <Button variant="ghost" size="sm">
                 <Pencil className="size-4" />
               </Button>

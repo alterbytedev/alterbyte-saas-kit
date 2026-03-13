@@ -115,9 +115,9 @@ tests/
 ```
 
 - `lib/server/` – server-only code (auth, prisma, r2, api-helpers, rate-limit)
-- `lib/server/services/` – business logic (product.service, customer.service, user.service, crud-factory)
+- `lib/server/services/` – business logic (example services such as product.service and customer.service power the demo features; run `npm run remove:examples` to delete them, then keep user.service + crud-factory)
 - `lib/validation/` – Zod schemas and CRUD entity types
-- `lib/types/` – feature-specific shared types (e.g. `types/external.ts`)
+- `lib/types/` – feature-specific shared types (e.g. `types/external.ts` supports the example external-data page; it is removed by `npm run remove:examples`)
 - `config/` – nav, site config
 - `hooks/` – useCrudList, useCrudSingle, useCrudCreate, useCrudUpdate, useCrudDelete
 
@@ -255,11 +255,13 @@ API routes handling uploads must live in:
 src/app/api/
 ```
 
-Example:
+Example (part of the Example Features bundle):
 
 ```
 src/app/api/upload/route.ts
 ```
+
+Run `npm run remove:examples` to delete the upload API when you replace it with your own storage flow.
 
 ---
 
@@ -282,7 +284,7 @@ src/app/api/projects/route.ts
 
 Prefer **Server Actions** over APIs when possible.
 
-**Resource access (IDOR):** The built-in products and customers APIs are **global**: any authenticated user can read, update, or delete any product or customer by ID. There is no per-user or per-tenant scoping. This is intentional for the default single-tenant dashboard. For multi-tenant or per-user data, see [docs/MULTI_TENANT.md](./docs/MULTI_TENANT.md). Agents must add ownership (e.g. `userId` or `tenantId` on the model) and enforce it in every handler (e.g. `where: { id, userId: user.id }`). Do not introduce IDOR by adding resources without ownership when the product requires scoping.
+**Resource access (IDOR):** The built-in products and customers APIs (used by `/dashboard/example-features`) are **global**: any authenticated user can read, update, or delete any product or customer by ID. This is intentional for the default single-tenant dashboard and is part of the demo bundle. For multi-tenant or per-user data, see [docs/MULTI_TENANT.md](./docs/MULTI_TENANT.md). Agents must add ownership (e.g. `userId` or `tenantId` on the model) and enforce it in every handler (e.g. `where: { id, userId: user.id }`). Run `npm run remove:examples` to drop the global demo APIs if you never need them in production.
 
 ---
 

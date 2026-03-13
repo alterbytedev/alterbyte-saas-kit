@@ -52,7 +52,7 @@ export function CustomerForm({
         <Button type="submit" disabled={formLoading}>
           {formLoading ? (mode === "create" ? "Creating..." : "Saving...") : mode === "create" ? "Create" : "Save"}
         </Button>
-        <Link href="/dashboard/customers">
+        <Link href="/dashboard/example-features/customers">
           <Button type="button" variant="outline">
             Cancel
           </Button>

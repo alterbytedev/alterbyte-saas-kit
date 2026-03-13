@@ -39,6 +39,8 @@ flowchart TB
     Prisma --> DB
 ```
 
+> The Product Service node represents the demo CRUD service behind the Example Features bundle at `/dashboard/example-features`. Run `npm run remove:examples` to delete it along with the associated APIs and pages once you build your own features.
+
 ## Component Hierarchy
 
 ```mermaid
@@ -102,7 +104,7 @@ flowchart LR
     end
 
     subgraph server [Server]
-        Service[Product Service]
+        Service[Example Product Service]
         Prisma[Prisma]
     end
 

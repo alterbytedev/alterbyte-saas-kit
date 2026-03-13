@@ -14,12 +14,12 @@ export default function CustomerEditPage() {
 
   const { data: customer, isLoading, isError } = useCrudSingle<Customer>("customers", id);
   const mutation = useCrudUpdate<CustomerInput>("customers", id ?? "", {
-    redirectTo: "/dashboard/customers",
+    redirectTo: "/dashboard/example-features/customers",
   });
 
   if (isLoading && !customer) {
     return (
-      <CrudPageLayout title="Edit Customer" backHref="/dashboard/customers">
+      <CrudPageLayout title="Edit Customer" backHref="/dashboard/example-features/customers">
         <p className="text-muted-foreground">Loading...</p>
       </CrudPageLayout>
     );
@@ -27,9 +27,9 @@ export default function CustomerEditPage() {
 
   if ((!customer && !isLoading) || isError) {
     return (
-      <CrudPageLayout title="Edit Customer" backHref="/dashboard/customers">
+      <CrudPageLayout title="Edit Customer" backHref="/dashboard/example-features/customers">
         <p className="text-muted-foreground">Customer not found.</p>
-        <Link href="/dashboard/customers">
+        <Link href="/dashboard/example-features/customers">
           <Button>Back to list</Button>
         </Link>
       </CrudPageLayout>
@@ -41,7 +41,7 @@ export default function CustomerEditPage() {
   return (
     <CrudPageLayout
       title="Edit Customer"
-      backHref="/dashboard/customers"
+      backHref="/dashboard/example-features/customers"
       error={
         mutation.error instanceof Error
           ? mutation.error.message

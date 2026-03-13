@@ -49,7 +49,7 @@ export function ProductForm({
         <Button type="submit" disabled={formLoading}>
           {formLoading ? (mode === "create" ? "Creating..." : "Saving...") : mode === "create" ? "Create" : "Save"}
         </Button>
-        <Link href="/dashboard/products">
+        <Link href="/dashboard/example-features/products">
           <Button type="button" variant="outline">
             Cancel
           </Button>
