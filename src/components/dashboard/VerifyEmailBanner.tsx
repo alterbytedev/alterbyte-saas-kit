@@ -18,7 +18,7 @@ export function VerifyEmailBanner() {
       } else {
         toast.success("Verification email sent!");
       }
-    } catch (err) {
+    } catch {
       toast.error("An error occurred. Please try again.");
     } finally {
       setLoading(false);

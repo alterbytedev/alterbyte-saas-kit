@@ -7,7 +7,7 @@ describe("fetchExternalData", () => {
   beforeEach(() => {
     vi.stubGlobal(
       "fetch",
-      vi.fn((url: string, options?: RequestInit) => {
+      vi.fn(() => {
         return Promise.resolve({
           ok: true,
           json: () => Promise.resolve([{ id: 1, title: "Test" }]),

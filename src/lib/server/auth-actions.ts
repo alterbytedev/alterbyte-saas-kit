@@ -63,7 +63,7 @@ export async function signup(_prev: unknown, formData: FormData): Promise<Action
   // Send verification email
   await sendUserVerificationEmail(userId, normalizedEmail);
 
-  const session = await auth.createSession(userId, {});
+  const session = await auth.createSession(userId);
   const sessionCookie = auth.createSessionCookie(session.id);
   (await cookies()).set(
     sessionCookie.name,
@@ -117,7 +117,7 @@ export async function login(_prev: unknown, formData: FormData): Promise<ActionR
     return { error: "Invalid email or password" };
   }
 
-  const session = await auth.createSession(user.id, {});
+  const session = await auth.createSession(user.id);
   const sessionCookie = auth.createSessionCookie(session.id);
   (await cookies()).set(
     sessionCookie.name,
@@ -167,7 +167,7 @@ export async function changePassword(
   await auth.invalidateUserSessions(user.id);
 
   // Create fresh session so user stays logged in on current device
-  const session = await auth.createSession(user.id, {});
+  const session = await auth.createSession(user.id);
   const sessionCookie = auth.createSessionCookie(session.id);
   (await cookies()).set(
     sessionCookie.name,

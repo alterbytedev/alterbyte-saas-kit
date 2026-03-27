@@ -80,6 +80,36 @@ See [USER_GUIDE.md §19](./USER_GUIDE.md#19-consolidated-guide-ai-prompting-guid
 | `npm run ci:check` | Run a local "clean install" check to verify deployment readiness |
 | `npm run lint` | Run ESLint |
 
+## Testing
+
+The project includes unit tests for business logic and E2E tests for authentication, authorization, and dashboard flows.
+
+### 1. Unit Tests (Vitest)
+Unit tests cover services, validation, and utility functions.
+```bash
+npm run test
+```
+
+### 2. End-to-End Tests (Playwright)
+E2E tests verify the entire application flow including signup, login, role-based access control, and CRUD operations.
+
+Before running E2E tests for the first time, install the required browsers:
+```bash
+npx playwright install chromium
+```
+
+To run all E2E tests:
+```bash
+npm run test:e2e
+```
+
+To run a specific test file (e.g., authentication and authorization):
+```bash
+npm run test:e2e tests/e2e/auth.spec.ts
+```
+
+The E2E suite will automatically start the development server if it's not already running using the `webServer` config in `playwright.config.ts`.
+
 ## Deployment Verification
 
 To prevent deployment failures on Vercel or GitHub Actions (e.g. dependency conflicts or Prisma issues), run the verification script before pushing:
