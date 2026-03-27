@@ -14,6 +14,7 @@ export const RATE_LIMITS = {
   login: { maxAttempts: 10, windowMs: WINDOW_MS },
   signup: { maxAttempts: 5, windowMs: WINDOW_MS },
   api: { maxAttempts: 100, windowMs: WINDOW_MS },
+  "resend-email": { maxAttempts: 3, windowMs: WINDOW_MS },
 } as const;
 
 /**

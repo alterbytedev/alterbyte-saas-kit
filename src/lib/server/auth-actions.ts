@@ -11,6 +11,8 @@ import { changePasswordSchema, loginSchema, signupSchema } from "@/lib/validatio
 import { isSignupEnabled } from "./site-config";
 import { checkAuthRateLimit } from "./rate-limit";
 
+import { sendUserVerificationEmail } from "./services/email-verification.service";
+
 export type ActionResult = { error?: string; success?: boolean } | void;
 
 export async function signup(_prev: unknown, formData: FormData): Promise<ActionResult> {
@@ -54,8 +56,12 @@ export async function signup(_prev: unknown, formData: FormData): Promise<Action
       email: normalizedEmail,
       role: "user",
       passwordHash,
+      emailVerified: false,
     },
   });
+
+  // Send verification email
+  await sendUserVerificationEmail(userId, normalizedEmail);
 
   const session = await auth.createSession(userId, {});
   const sessionCookie = auth.createSessionCookie(session.id);
@@ -66,6 +72,20 @@ export async function signup(_prev: unknown, formData: FormData): Promise<Action
   );
 
   redirect("/dashboard");
+}
+
+export async function resendVerificationEmail(): Promise<ActionResult> {
+  const user = await requireAuth();
+  if (user.emailVerified) {
+    return { error: "Email already verified" };
+  }
+
+  // Rate limiting for resend
+  const rateLimitResult = await checkAuthRateLimit("resend-email");
+  if (rateLimitResult.error) return { error: rateLimitResult.error };
+
+  await sendUserVerificationEmail(user.id, user.email);
+  return { success: true };
 }
 
 export async function login(_prev: unknown, formData: FormData): Promise<ActionResult> {

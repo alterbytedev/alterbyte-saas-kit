@@ -473,7 +473,7 @@ Never:
 Passwords must always be hashed using **Argon2**.
 
 **Implemented security measures:**
-- CSP and Permissions-Policy headers (middleware)
+- CSP and Permissions-Policy headers (proxy)
 - CORS for `/api/*` routes
 - Rate limiting on auth actions (login, signup) and CRUD APIs (100 req/15 min per IP)
 - Session invalidation on password change (all sessions logged out)

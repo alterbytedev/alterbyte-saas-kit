@@ -8,7 +8,6 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 model User {
@@ -16,7 +15,17 @@ model User {
   email         String    @unique
   role          String    @default("user")
   passwordHash  String    @map("password_hash")
+  emailVerified Boolean   @default(false) @map("email_verified")
   sessions      Session[]
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+
+  @@index([userId])
 }
 
 model Session {

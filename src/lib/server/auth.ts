@@ -20,6 +20,7 @@ export const auth = new Lucia(adapter, {
   getUserAttributes: (attributes) => ({
     email: attributes.email,
     role: attributes.role,
+    emailVerified: attributes.emailVerified,
   }),
 });
 
@@ -27,7 +28,7 @@ export type Auth = typeof auth;
 
 export const validateRequest = cache(
   async (): Promise<
-    | { user: { id: string; email: string; role: string }; session: { id: string } }
+    | { user: { id: string; email: string; role: string; emailVerified: boolean }; session: { id: string } }
     | { user: null; session: null }
   > => {
     const sessionId = (await cookies()).get(auth.sessionCookieName)?.value ?? null;
@@ -63,7 +64,7 @@ export const validateRequest = cache(
     }
 
     return {
-      user: result.user as { id: string; email: string; role: string },
+      user: result.user as { id: string; email: string; role: string; emailVerified: boolean },
       session: { id: result.session.id },
     };
   }
@@ -73,6 +74,7 @@ export async function requireAuth(): Promise<{
   id: string;
   email: string;
   role: string;
+  emailVerified: boolean;
 }> {
   const { user } = await validateRequest();
   if (!user) {
@@ -99,6 +101,7 @@ declare module "lucia" {
       email: string;
       role: string;
       passwordHash: string;
+      emailVerified: boolean;
     };
     DatabaseSessionAttributes: Record<string, never>;
   }

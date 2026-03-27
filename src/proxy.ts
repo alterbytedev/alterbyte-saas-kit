@@ -31,7 +31,7 @@ function getApiCorsHeaders(request: NextRequest): Record<string, string> {
   };
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const isApiRoute = request.nextUrl.pathname.startsWith("/api/");
 
   if (request.method === "OPTIONS" && isApiRoute) {

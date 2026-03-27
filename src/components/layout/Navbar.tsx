@@ -43,6 +43,7 @@ export function Navbar({ user }: NavbarProps) {
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger
+          id="user-menu-trigger"
           render={(props) => (
             <Button
               variant="ghost"
