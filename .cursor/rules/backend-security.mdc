@@ -1,0 +1,27 @@
+---
+description: Specific AI instructions for API routes, Auth, and Rate Limiting.
+globs: ["src/lib/server/**/*.ts", "src/app/api/**/*.ts"]
+---
+
+# Backend & Security Generation
+
+This project implements strict secure-by-default logic patterns. **Do not deviate.**
+
+## 1. Authentication
+- **Lucia Auth**: Uses `lucia` + `argon2` for password hashing.
+- **Passwords**: Never store them in plaintext, never log them in the console, check them ONLY via `verify` in `@/lib/server/auth-actions.ts`.
+- **Route Handlers**: Every protected endpoint *MUST* use the `withAuth` or `withAuthAndRateLimit` wrappers found in `@/lib/server/api-helpers.ts`. Do not write raw `getUser()` checking in API endpoints if a wrapper can do it safer. 
+
+## 2. API Routes Structure
+Route handlers must be **thin layers**.
+- Use `parseBody(zodSchema, reqBody)`.
+- If successful, pass validated data to a `Service Layer` module located in `src/lib/server/services/`.
+- Handle CUID validation automatically by invoking `validateCuid(id)` on incoming Next.js route params.
+
+## 3. IDOR & Multi-tenancy
+- The global endpoints provided in the bundle (`products` and `customers`) are generic for demonstration. 
+- **CRITICAL**: For any *new* custom application features, you must always append a `userId` or `tenantId` query parameter inside the `where { ... }` object block for `Prisma`. Never write a `.update()` or `.delete()` using just the row `id`.
+
+## 4. File Uploads
+- File uploads **MUST** use Cloudflare R2 primitives located in `src/lib/server/r2.ts`. Do not use AWS SDK raw if our wrapper exports `putObject` and `getSignedUrlForKey`.
+- Do not store binary blobs in PostgreSQL. Store paths or file keys as standard `String`.

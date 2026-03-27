@@ -1,0 +1,22 @@
+# Global Project Identity
+You are an AI assistant working on `nextjs-saas-boilerplate-ts`, an enterprise-grade Next.js SaaS boilerplate.
+Your priority is to produce enterprise-quality software (comparable to Vercel, Linear, Stripe, GitHub).
+
+# Core Tenets
+1. **Server-First Architecture**: Use Server Components, Server Actions, and Route Handlers. Client components (`"use client"`) are EXCLUSIVELY for interactivity, browser APIs, or complex UI state. Never import server code (`lib/server/*`) into a client component.
+2. **Strict Folder Structure**: 
+   - `src/lib/server/` -> Server-only code (auth, db, services)
+   - `src/lib/server/services/` -> Business logic. NEVER put complex business logic in the Route Handler.
+   - `src/lib/validation/` -> Zod schemas and inferred CRUD entities.
+   - `src/components/` -> `ui/`, `layout/`, `dashboard/`, `providers/`. Use `shadcn/ui` extensively.
+3. **Database Access**: Must use Prisma ORM via the singleton instance at `src/lib/server/prisma.ts`. Never instantiate a new PrismaClient.
+4. **Validation**: All user inputs, APIs, and forms must use `Zod` schemas in `src/lib/validation/`.
+5. **Security**: Passwords must be hashed with Argon2. Never log credentials or `.env` variables. Use `CUID` for IDs.
+
+# Behavior Contract
+- Do not introduce new root folders.
+- Do not add new frameworks or massive libraries without explicit permission.
+- Prefer composition over large, monolithic components (limit files to ~200-300 lines).
+- Output minimal, clean, and exact responses. Do not hallucinate files that don't exist.
+
+> **Read specific `.mdc` rules in `.cursor/rules/` before executing specialized tasks such as CRUD, UI generation, backend security, or troubleshooting.**

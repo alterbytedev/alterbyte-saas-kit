@@ -1,0 +1,37 @@
+---
+description: Specific AI instructions for generating new CRUD resources.
+globs: ["src/lib/server/services/*.ts", "src/lib/validation/*.ts", "src/app/api/**/*.ts", "src/app/dashboard/**/*.tsx"]
+---
+
+# Creating a New CRUD Resource
+
+When asked to create a new CRUD feature manually (if not using `npm run generate:resource`), follow this STRICT order to prevent dependency errors and broken types:
+
+1. **Prisma Schema (`prisma/schema.prisma`)**
+   - Define your model. Use `id String @id @default(cuid())`. Include `createdAt` and `updatedAt`.
+   - Ensure tenant/ownership logic is applied if multi-tenant (e.g. `userId` relation).
+
+2. **Validation Layer (`src/lib/validation/{resource}.ts`)**
+   - Define a Zod schema for Create/Update inputs.
+   - Infer types: `export type {Resource}Input = z.infer<typeof {resource}Schema>;`
+   - Grab Prisma payloads: `export type {Resource} = Prisma.{Resource}GetPayload<{}>;`
+
+3. **Service Layer (`src/lib/server/services/{resource}.service.ts`)**
+   - NEVER put business queries in Route Handlers.
+   - If basic CRUD, you can adapt `createCrudService` from `crud-factory.ts` (if available), or write the methods class-based `export const {Resource}Service = { ... }`.
+
+4. **API Route Handlers (`src/app/api/{resource}/route.ts` & `[id]/route.ts`)**
+   - Thin wrappers. Validate auth and rate limit using `withAuthAndRateLimit` from `@/lib/server/api-helpers`.
+   - Parse body using `parseBody(schema, body)`.
+   - Await validations, call the Service Layer, and return a consistent `{ data }` or `{ error }` JSON response.
+   - For `[id]`, always run `validateCuid(id)` before querying the DB.
+
+5. **Frontend Pages & Components (`src/app/dashboard/{resource}/*` & `src/components/dashboard/{Resource}Form.tsx`)**
+   - Use hooks like `useCrudList`, `useCrudCreate`, `useCrudUpdate` for data fetching.
+   - Create a `<DataTable>` based view for lists.
+   - Create a Form component using `React Hook Form` + `ZodResolver` wrapping `shadcn/ui` inputs.
+
+## Important Guardrails
+- **IDOR Prevention:** Always ensure read/update/delete operations verify ownership (e.g., `where: { id: id, userId: user.id }`)!
+- Do not import `prisma.ts` in Client components.
+- Do not export types inline in components. Place them in the validation layer or `src/lib/types/`.
