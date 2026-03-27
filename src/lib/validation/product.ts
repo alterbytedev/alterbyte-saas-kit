@@ -7,4 +7,4 @@ export const productSchema = z.object({
 });
 
 export type ProductInput = z.infer<typeof productSchema>;
-export type Product = Prisma.ProductGetPayload<Prisma.ProductArgs>;
+export type Product = Prisma.ProductGetPayload<Record<string, never>>;

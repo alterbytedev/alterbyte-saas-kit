@@ -77,7 +77,18 @@ See [docs/EXTERNAL_API_TOKEN.md](docs/EXTERNAL_API_TOKEN.md) for the example ext
 | `npm run test:e2e` | E2E tests (Playwright) |
 | `npm run generate:resource <name>` | Scaffold new CRUD resource |
 | `npm run remove:examples` | Delete the bundled example features (pages, APIs, services, validation, docs) |
+| `npm run ci:check` | Run a local "clean install" check to verify deployment readiness |
 | `npm run lint` | Run ESLint |
+
+## Deployment Verification
+
+To prevent deployment failures on Vercel or GitHub Actions (e.g. dependency conflicts or Prisma issues), run the verification script before pushing:
+
+```bash
+npm run ci:check
+```
+
+This simulates a clean CI environment by running a dry-run installation and verifying peer dependencies and Prisma generation.
 
 ## Troubleshooting
 
