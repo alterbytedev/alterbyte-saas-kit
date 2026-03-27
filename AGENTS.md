@@ -180,7 +180,7 @@ src/lib/server/services/
 ```
 
 - Route handlers and server actions call services; they handle HTTP/form concerns only.
-- Use `createCrudService` from `crud-factory.ts` for new CRUD resources (see [docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md)).
+- Use `createCrudService` from `crud-factory.ts` for new CRUD resources (see [USER_GUIDE.md §14](./USER_GUIDE.md#14-consolidated-guide-adding-features)).
 - Services encapsulate Prisma queries and enable unit testing without HTTP.
 
 ---
@@ -284,7 +284,7 @@ src/app/api/projects/route.ts
 
 Prefer **Server Actions** over APIs when possible.
 
-**Resource access (IDOR):** The built-in products and customers APIs (used by `/dashboard/example-features`) are **global**: any authenticated user can read, update, or delete any product or customer by ID. This is intentional for the default single-tenant dashboard and is part of the demo bundle. For multi-tenant or per-user data, see [docs/MULTI_TENANT.md](./docs/MULTI_TENANT.md). Agents must add ownership (e.g. `userId` or `tenantId` on the model) and enforce it in every handler (e.g. `where: { id, userId: user.id }`). Run `npm run remove:examples` to drop the global demo APIs if you never need them in production.
+**Resource access (IDOR):** The built-in products and customers APIs (used by `/dashboard/example-features`) are **global**: any authenticated user can read, update, or delete any product or customer by ID. This is intentional for the default single-tenant dashboard and is part of the demo bundle. For multi-tenant or per-user data, see [USER_GUIDE.md §17](./USER_GUIDE.md#17-consolidated-guide-multi-tenant--ownership). Agents must add ownership (e.g. `userId` or `tenantId` on the model) and enforce it in every handler (e.g. `where: { id, userId: user.id }`). Run `npm run remove:examples` to drop the global demo APIs if you never need them in production.
 
 ---
 
@@ -544,7 +544,7 @@ Use the generator to scaffold a full CRUD resource:
 npm run generate:resource <resource-name>
 ```
 
-This creates: Prisma model, Zod schema, service (via crud-factory), API routes, pages, form component, nav entry. See [docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md).
+This creates: Prisma model, Zod schema, service (via crud-factory), API routes, pages, form component, nav entry. See [USER_GUIDE.md §14](./USER_GUIDE.md#14-consolidated-guide-adding-features).
 
 For manual creation, follow the service-layer pattern: business logic in `lib/server/services/{resource}.service.ts`, route handlers as thin wrappers.
 
@@ -555,11 +555,11 @@ For manual creation, follow the service-layer pattern: business logic in `lib/se
 | Doc | Purpose |
 |-----|---------|
 | [USER_GUIDE.md](./USER_GUIDE.md) | Setup, TypeScript, patterns, R2, OAuth |
-| [docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md) | CRUD scaffold, protected pages |
-| [docs/API.md](./docs/API.md) | API endpoints reference |
-| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | Request flow, component hierarchy |
-| [docs/MULTI_TENANT.md](./docs/MULTI_TENANT.md) | Ownership / multi-tenant pattern |
-| [docs/RELATIONSHIPS.md](./docs/RELATIONSHIPS.md) | One-to-many relationships |
+| [USER_GUIDE.md §14](./USER_GUIDE.md#14-consolidated-guide-adding-features) | CRUD scaffold, protected pages |
+| [USER_GUIDE.md §15](./USER_GUIDE.md#15-consolidated-guide-api-reference) | API endpoints reference |
+| [USER_GUIDE.md §16](./USER_GUIDE.md#16-consolidated-guide-architecture-overview) | Request flow, component hierarchy |
+| [USER_GUIDE.md §17](./USER_GUIDE.md#17-consolidated-guide-multi-tenant--ownership) | Ownership / multi-tenant pattern |
+| [USER_GUIDE.md §18](./USER_GUIDE.md#18-consolidated-guide-prisma-relationships) | One-to-many relationships |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | Dev setup, conventions |
 
 ---

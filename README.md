@@ -59,7 +59,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `EXTERNAL_API_URL` | No | REST API URL for external data page |
 | `EXTERNAL_API_TOKEN` | No | Bearer token if API requires auth (example feature only) |
 
-See [docs/EXTERNAL_API_TOKEN.md](docs/EXTERNAL_API_TOKEN.md) for the example external API setup (removed by `npm run remove:examples`).
+See [USER_GUIDE.md §19](./USER_GUIDE.md#19-consolidated-guide-ai-prompting-guide) for sample AI prompting or the [Example Features guide](./USER_GUIDE.md#5-implementation-examples) for external API setup.
 
 ## Scripts
 
