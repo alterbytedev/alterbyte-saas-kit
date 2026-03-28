@@ -100,6 +100,10 @@ export function getClientIdentifierFromRequest(request: NextRequest): string {
 export async function checkAuthRateLimit(
   action: keyof typeof RATE_LIMITS
 ): Promise<{ error?: string }> {
+  /** Playwright `webServer` sets this so auth e2e can run repeatedly against a fresh dev server without exhausting the in-memory limiter (client id is often `unknown` locally). */
+  if (process.env.E2E_SKIP_AUTH_RATE_LIMIT === "1") {
+    return {};
+  }
   pruneExpired();
   const identifier = await getClientIdentifier();
   const { allowed } = checkRateLimit(action, identifier);

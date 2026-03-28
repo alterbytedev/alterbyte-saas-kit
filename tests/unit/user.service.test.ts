@@ -107,6 +107,26 @@ describe("user.service", () => {
         where: { id: "acc1" },
         data: { password: "newhash" },
       });
+      expect(prisma.account.create).not.toHaveBeenCalled();
+    });
+
+    it("creates credential account when none exists", async () => {
+      vi.mocked(prisma.account.findFirst).mockResolvedValue(null);
+      vi.mocked(prisma.account.create).mockResolvedValue({} as never);
+
+      await updateUserPassword("user-no-cred", "newhash");
+
+      expect(prisma.account.update).not.toHaveBeenCalled();
+      expect(prisma.account.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          accountId: "user-no-cred",
+          providerId: "credential",
+          userId: "user-no-cred",
+          password: "newhash",
+        }),
+      });
+      const call = vi.mocked(prisma.account.create).mock.calls[0]?.[0];
+      expect(call?.data.id).toBeDefined();
     });
   });
 

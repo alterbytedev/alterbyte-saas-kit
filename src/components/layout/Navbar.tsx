@@ -11,6 +11,7 @@ import {
   AvatarFallback,
 } from "@/components/ui";
 import { LogOut, User } from "lucide-react";
+import { toast } from "sonner";
 
 interface NavbarProps {
   user: { email: string; role: string };
@@ -20,10 +21,16 @@ export function Navbar({ user }: NavbarProps) {
   const router = useRouter();
 
   async function handleLogout() {
-    await fetch("/api/auth/sign-out", {
+    const res = await fetch("/api/auth/sign-out", {
       method: "POST",
       credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
     });
+    if (!res.ok) {
+      toast.error("Could not sign out. Please try again.");
+      return;
+    }
     router.push("/login");
     router.refresh();
   }

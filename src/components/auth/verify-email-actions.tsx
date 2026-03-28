@@ -31,10 +31,16 @@ export function VerifyEmailActions() {
   const handleSignOut = async () => {
     setSignOutLoading(true);
     try {
-      await fetch("/api/auth/sign-out", {
+      const res = await fetch("/api/auth/sign-out", {
         method: "POST",
         credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
       });
+      if (!res.ok) {
+        toast.error("Could not sign out. Please try again.");
+        return;
+      }
       router.push("/login");
       router.refresh();
     } catch {
