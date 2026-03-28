@@ -6,7 +6,8 @@ import { nextCookies } from "better-auth/next-js";
 import * as argon2 from "argon2";
 import { prisma } from "./prisma";
 import { env } from "@/config/env";
-import { sendVerificationEmailLink } from "./email";
+import { sendPasswordResetEmail, sendVerificationEmailLink } from "./email";
+import { isForgotPasswordEnabled } from "./site-config";
 
 /** When APP_URL uses `localhost` but the user opens `127.0.0.1` (or the reverse), POST /sign-out fails CSRF origin checks unless both are trusted. */
 function alternateLoopbackOrigin(url: string): string | null {
@@ -73,6 +74,17 @@ export const auth = betterAuth({
   },
   emailAndPassword: {
     enabled: true,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url, token }) => {
+      const allowed = await isForgotPasswordEnabled();
+      if (!allowed) {
+        await prisma.verification.deleteMany({
+          where: { identifier: `reset-password:${token}` },
+        });
+        return;
+      }
+      await sendPasswordResetEmail(user.email, url);
+    },
     password: {
       hash: async (password: string) => {
         return argon2.hash(password, { type: argon2.argon2id });

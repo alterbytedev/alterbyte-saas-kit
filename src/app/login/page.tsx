@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LoginForm } from "@/components/auth/login-form";
 import { AuthPageLayout } from "@/components/auth/auth-page-layout";
-import { isSignupEnabled } from "@/lib/server/site-config";
+import { isForgotPasswordEnabled, isSignupEnabled } from "@/lib/server/site-config";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -12,9 +12,10 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; reset?: string }>;
 }) {
   const signupEnabled = await isSignupEnabled();
+  const forgotPasswordEnabled = await isForgotPasswordEnabled();
   const params = await searchParams;
 
   return (
@@ -41,7 +42,12 @@ export default async function LoginPage({
           Signup is currently disabled. Contact an administrator for access.
         </p>
       )}
-      <LoginForm />
+      {params.reset === "success" && (
+        <p className="mb-4 text-center text-sm text-muted-foreground">
+          Your password was updated. You can sign in below.
+        </p>
+      )}
+      <LoginForm showForgotPassword={forgotPasswordEnabled} />
     </AuthPageLayout>
   );
 }

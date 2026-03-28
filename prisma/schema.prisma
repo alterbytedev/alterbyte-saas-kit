@@ -76,7 +76,8 @@ model Verification {
 
 
 model SiteConfig {
-  id            String   @id @default(cuid())
-  signupEnabled Boolean  @default(true) @map("signup_enabled")
-  updatedAt     DateTime @updatedAt
+  id                   String   @id @default(cuid())
+  signupEnabled        Boolean  @default(true) @map("signup_enabled")
+  forgotPasswordEnabled Boolean @default(true) @map("forgot_password_enabled")
+  updatedAt            DateTime @updatedAt
 }

@@ -1,13 +1,22 @@
 "use server";
 
-import { VERIFY_EMAIL_PATH } from "@/config/auth-paths";
+import {
+  RESET_PASSWORD_PATH,
+  VERIFY_EMAIL_PATH,
+} from "@/config/auth-paths";
 import { auth } from "./better-auth";
 import { getAuthUser, requireAuth } from "./auth";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
-import { changePasswordSchema, loginSchema, signupSchema } from "@/lib/validation/user";
-import { isSignupEnabled } from "./site-config";
+import {
+  changePasswordSchema,
+  forgotPasswordRequestSchema,
+  loginSchema,
+  resetPasswordWithTokenSchema,
+  signupSchema,
+} from "@/lib/validation/user";
+import { isForgotPasswordEnabled, isSignupEnabled } from "./site-config";
 import { checkAuthRateLimit } from "./rate-limit";
 import { env } from "@/config/env";
 import { APIError } from "better-auth";
@@ -164,4 +173,77 @@ export async function changePassword(
 
   revalidatePath("/dashboard/settings");
   return { success: true };
+}
+
+export async function requestPasswordReset(
+  _prev: unknown,
+  formData: FormData
+): Promise<ActionResult> {
+  const rateLimitResult = await checkAuthRateLimit("forgot-password");
+  if (rateLimitResult.error) return { error: rateLimitResult.error };
+
+  const parsed = forgotPasswordRequestSchema.safeParse({
+    email: formData.get("email"),
+  });
+
+  if (!parsed.success) {
+    return { error: parsed.error.errors[0]?.message ?? "Invalid input" };
+  }
+
+  const forgotAllowed = await isForgotPasswordEnabled();
+  if (!forgotAllowed) {
+    return { success: true };
+  }
+
+  const normalizedEmail = parsed.data.email.toLowerCase().trim();
+
+  try {
+    await auth.api.requestPasswordReset({
+      body: {
+        email: normalizedEmail,
+        redirectTo: `${env.APP_URL}${RESET_PASSWORD_PATH}`,
+      },
+      headers: await headers(),
+    });
+  } catch (e) {
+    return { error: actionErrorFromUnknown(e, "Failed to send reset email") };
+  }
+
+  return { success: true };
+}
+
+export async function resetPasswordWithToken(
+  _prev: unknown,
+  formData: FormData
+): Promise<ActionResult> {
+  const parsed = resetPasswordWithTokenSchema.safeParse({
+    token: formData.get("token"),
+    newPassword: formData.get("newPassword"),
+    confirmPassword: formData.get("confirmPassword"),
+  });
+
+  if (!parsed.success) {
+    return { error: parsed.error.errors[0]?.message ?? "Invalid input" };
+  }
+
+  try {
+    await auth.api.resetPassword({
+      body: {
+        newPassword: parsed.data.newPassword,
+        token: parsed.data.token,
+      },
+      headers: await headers(),
+    });
+  } catch (e) {
+    const msg = actionErrorFromUnknown(e, "Failed to reset password");
+    if (/invalid|expired|token/i.test(msg)) {
+      return {
+        error:
+          "This reset link is invalid or has expired. Request a new one from the forgot password page.",
+      };
+    }
+    return { error: msg };
+  }
+
+  redirect("/login?reset=success");
 }

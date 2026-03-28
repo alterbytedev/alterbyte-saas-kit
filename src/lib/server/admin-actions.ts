@@ -28,6 +28,7 @@ export async function updateSiteConfig(
 
   const parsed = updateSiteConfigSchema.safeParse({
     signupEnabled: formData.get("signupEnabled") === "true",
+    forgotPasswordEnabled: formData.get("forgotPasswordEnabled") === "true",
   });
 
   if (!parsed.success) {
@@ -37,18 +38,26 @@ export async function updateSiteConfig(
   let config = await prisma.siteConfig.findFirst();
   if (!config) {
     config = await prisma.siteConfig.create({
-      data: { signupEnabled: parsed.data.signupEnabled },
+      data: {
+        signupEnabled: parsed.data.signupEnabled,
+        forgotPasswordEnabled: parsed.data.forgotPasswordEnabled,
+      },
     });
   } else {
     await prisma.siteConfig.update({
       where: { id: config.id },
-      data: { signupEnabled: parsed.data.signupEnabled },
+      data: {
+        signupEnabled: parsed.data.signupEnabled,
+        forgotPasswordEnabled: parsed.data.forgotPasswordEnabled,
+      },
     });
   }
 
   revalidatePath("/dashboard/admin");
   revalidatePath("/login");
   revalidatePath("/signup");
+  revalidatePath("/forgot-password");
+  revalidatePath("/reset-password");
   revalidatePath("/");
   return { success: true };
 }
