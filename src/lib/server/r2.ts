@@ -5,11 +5,12 @@ import {
   GetObjectCommand,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { env } from "@/config/env";
 
-const accountId = process.env.R2_ACCOUNT_ID;
-const accessKeyId = process.env.R2_ACCESS_KEY_ID;
-const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
-const bucketName = process.env.R2_BUCKET_NAME;
+const accountId = env.R2_ACCOUNT_ID;
+const accessKeyId = env.R2_ACCESS_KEY_ID;
+const secretAccessKey = env.R2_SECRET_ACCESS_KEY;
+const bucketName = env.R2_BUCKET_NAME;
 
 function createR2Client(): S3Client | null {
   if (!accountId || !accessKeyId || !secretAccessKey) {
@@ -77,7 +78,7 @@ export async function getSignedUrlForKey(
   if (!r2Client || !r2BucketName) {
     throw new Error("R2 is not configured");
   }
-  const publicUrl = process.env.R2_PUBLIC_URL;
+  const publicUrl = env.R2_PUBLIC_URL;
   if (publicUrl) {
     return `${publicUrl.replace(/\/$/, "")}/${key}`;
   }

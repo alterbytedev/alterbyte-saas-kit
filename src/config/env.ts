@@ -1,0 +1,74 @@
+import { z } from "zod";
+
+/**
+ * Single validated server/runtime env surface. Import from server code and route handlers only.
+ */
+const emptyToUndefined = z.preprocess(
+  (v: unknown) => (v === "" || v === undefined ? undefined : v),
+  z.string().optional()
+);
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+  DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
+  APP_URL: z.preprocess(
+    (v) => (v === "" || v === undefined ? "http://localhost:3000" : v),
+    z.string().url()
+  ),
+  SMTP_HOST: emptyToUndefined,
+  SMTP_PORT: z.preprocess(
+    (val) => {
+      if (val === undefined || val === "") return 587;
+      const n = Number(val);
+      return Number.isNaN(n) ? 587 : n;
+    },
+    z.number()
+  ),
+  SMTP_USER: emptyToUndefined,
+  SMTP_PASS: emptyToUndefined,
+  SMTP_FROM: z.preprocess(
+    (v) => (v === "" || v === undefined ? "noreply@example.com" : v),
+    z.string()
+  ),
+  R2_ACCOUNT_ID: emptyToUndefined,
+  R2_ACCESS_KEY_ID: emptyToUndefined,
+  R2_SECRET_ACCESS_KEY: emptyToUndefined,
+  R2_BUCKET_NAME: emptyToUndefined,
+  R2_PUBLIC_URL: emptyToUndefined,
+  EXTERNAL_API_URL: emptyToUndefined,
+  EXTERNAL_API_TOKEN: emptyToUndefined,
+});
+
+function loadEnv() {
+  const result = envSchema.safeParse({
+    NODE_ENV: process.env.NODE_ENV,
+    DATABASE_URL: process.env.DATABASE_URL,
+    APP_URL: process.env.APP_URL,
+    SMTP_HOST: process.env.SMTP_HOST,
+    SMTP_PORT: process.env.SMTP_PORT,
+    SMTP_USER: process.env.SMTP_USER,
+    SMTP_PASS: process.env.SMTP_PASS,
+    SMTP_FROM: process.env.SMTP_FROM,
+    R2_ACCOUNT_ID: process.env.R2_ACCOUNT_ID,
+    R2_ACCESS_KEY_ID: process.env.R2_ACCESS_KEY_ID,
+    R2_SECRET_ACCESS_KEY: process.env.R2_SECRET_ACCESS_KEY,
+    R2_BUCKET_NAME: process.env.R2_BUCKET_NAME,
+    R2_PUBLIC_URL: process.env.R2_PUBLIC_URL,
+    EXTERNAL_API_URL: process.env.EXTERNAL_API_URL,
+    EXTERNAL_API_TOKEN: process.env.EXTERNAL_API_TOKEN,
+  });
+
+  if (!result.success) {
+    const msg = result.error.flatten().fieldErrors;
+    throw new Error(`Invalid environment variables: ${JSON.stringify(msg)}`);
+  }
+
+  const d = result.data;
+  return {
+    ...d,
+    isProduction: d.NODE_ENV === "production",
+    isDevelopment: d.NODE_ENV === "development",
+  };
+}
+
+export const env = loadEnv();

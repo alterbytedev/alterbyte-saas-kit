@@ -1,3 +1,5 @@
+import { env } from "@/config/env";
+
 const DEFAULT_TIMEOUT_MS = 10000;
 
 export interface FetchExternalDataOptions {
@@ -9,7 +11,7 @@ export async function fetchExternalData<T = unknown>(
   url: string,
   options: FetchExternalDataOptions = {}
 ): Promise<T> {
-  const token = options.token ?? process.env.EXTERNAL_API_TOKEN;
+  const token = options.token ?? env.EXTERNAL_API_TOKEN;
   const timeout = options.timeout ?? DEFAULT_TIMEOUT_MS;
 
   const controller = new AbortController();

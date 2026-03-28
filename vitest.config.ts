@@ -5,6 +5,11 @@ import path from "path";
 export default defineConfig({
   plugins: [react()],
   test: {
+    env: {
+      DATABASE_URL:
+        process.env.DATABASE_URL ??
+        "postgresql://postgres:postgres@localhost:5432/test",
+    },
     environment: "jsdom",
     include: ["tests/**/*.{test,spec}.{ts,tsx}"],
     exclude: [

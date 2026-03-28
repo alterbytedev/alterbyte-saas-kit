@@ -3,6 +3,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { createHash, randomBytes } from "crypto";
 import type { User, Session } from "@/generated/prisma";
+import { env } from "@/config/env";
 
 const SESSION_COOKIE_NAME = "auth_session";
 const SESSION_MAX_AGE = 1000 * 60 * 60 * 24 * 14; // 2 weeks
@@ -78,7 +79,7 @@ export function setSessionTokenCookie(token: string, expiresAt: Date): void {
       sameSite: "lax",
       expires: expiresAt,
       path: "/",
-      secure: process.env.NODE_ENV === "production",
+      secure: env.isProduction,
     });
   });
 }
@@ -90,7 +91,7 @@ export function deleteSessionTokenCookie(): void {
       sameSite: "lax",
       maxAge: 0,
       path: "/",
-      secure: process.env.NODE_ENV === "production",
+      secure: env.isProduction,
     });
   });
 }
@@ -115,7 +116,7 @@ export const auth = {
         httpOnly: true,
         sameSite: "lax" as const,
         path: "/",
-        secure: process.env.NODE_ENV === "production",
+        secure: env.isProduction,
         expires: new Date(Date.now() + SESSION_MAX_AGE),
       },
     };
@@ -128,7 +129,7 @@ export const auth = {
         httpOnly: true,
         sameSite: "lax" as const,
         path: "/",
-        secure: process.env.NODE_ENV === "production",
+        secure: env.isProduction,
         maxAge: 0,
       },
     };
@@ -168,7 +169,7 @@ export const validateRequest = cache(
           sameSite: "lax",
           maxAge: 0,
           path: "/",
-          secure: process.env.NODE_ENV === "production",
+          secure: env.isProduction,
         });
       } catch {}
       return { user: null, session: null };

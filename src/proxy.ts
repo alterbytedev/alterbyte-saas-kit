@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { env } from "@/config/env";
 
 /**
  * Security headers for defense-in-depth.
@@ -54,7 +55,7 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  if (process.env.NODE_ENV === "production" && request.nextUrl.protocol === "https:") {
+  if (env.isProduction && request.nextUrl.protocol === "https:") {
     response.headers.set(
       "Strict-Transport-Security",
       "max-age=31536000; includeSubDomains; preload"

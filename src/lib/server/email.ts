@@ -1,13 +1,14 @@
 import nodemailer from "nodemailer";
+import { env } from "@/config/env";
 
-const SMTP_HOST = process.env.SMTP_HOST;
-const SMTP_PORT = Number(process.env.SMTP_PORT) || 587;
-const SMTP_USER = process.env.SMTP_USER;
-const SMTP_PASS = process.env.SMTP_PASS;
-const SMTP_FROM = process.env.SMTP_FROM || "noreply@example.com";
-const APP_URL = process.env.APP_URL || "http://localhost:3000";
+const SMTP_HOST = env.SMTP_HOST;
+const SMTP_PORT = env.SMTP_PORT;
+const SMTP_USER = env.SMTP_USER;
+const SMTP_PASS = env.SMTP_PASS;
+const SMTP_FROM = env.SMTP_FROM;
+const APP_URL = env.APP_URL;
 
-const isProd = process.env.NODE_ENV === "production";
+const isProd = env.isProduction;
 
 /**
  * Send an email using Nodemailer (Prod) or log to terminal (Dev).

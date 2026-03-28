@@ -1,0 +1,36 @@
+---
+description: Where core systems live; read before editing server, API, or auth code.
+globs: ["src/**/*.{ts,tsx}", "prisma/**/*.prisma", "tests/**/*.{ts,tsx}"]
+---
+
+# Repository map
+
+## Server-only (`src/lib/server/`)
+
+- **Prisma singleton:** [`src/lib/server/prisma.ts`](src/lib/server/prisma.ts) — only database entry point; never instantiate `PrismaClient` elsewhere.
+- **Auth & sessions:** [`src/lib/server/auth.ts`](src/lib/server/auth.ts) — session tokens, cookies, `validateRequest`, `requireAuth`.
+- **HTTP helpers:** [`src/lib/server/api-helpers.ts`](src/lib/server/api-helpers.ts) — `withAuthAndRateLimit`, `parseBody`, `validateCuid`, pagination.
+- **Business logic:** [`src/lib/server/services/`](src/lib/server/services/) — route handlers and server actions call services; keep queries here.
+- **Env (validated):** [`src/config/env.ts`](src/config/env.ts) — use `env` in server code instead of raw `process.env` for supported keys.
+
+## Validation & types
+
+- **Zod + CRUD shapes:** [`src/lib/validation/`](src/lib/validation/) — schemas and inferred types for inputs and entities.
+
+## App surface
+
+- **Route handlers:** [`src/app/api/`](src/app/api/) — thin wrappers; auth + rate limit + parse + service call.
+- **Pages:** [`src/app/`](src/app/) — prefer Server Components; `"use client"` only for interactivity.
+
+## Client vs server
+
+- **Never** import `@/lib/server/*` from client bundles. Hooks ([`src/hooks/`](src/hooks/)) and [`src/components/providers/`](src/components/providers/) are ESLint-restricted.
+- Use Server Actions, route handlers, or pass props from Server Components.
+
+## Scaffolding
+
+- New CRUD: `npm run generate:resource <name>` (see USER_GUIDE §14).
+
+## Tests
+
+- Unit: [`tests/unit/`](tests/unit/) (Vitest). E2E: [`tests/e2e/`](tests/e2e/) (Playwright).
