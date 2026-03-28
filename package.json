@@ -22,7 +22,6 @@
     "test": "vitest",
     "test:e2e": "playwright test",
     "generate:resource": "tsx scripts/generate-resource.ts",
-    "remove:examples": "tsx scripts/remove-examples.ts",
     "ci:check": "npm run check",
     "check": "./scripts/test-deploy-clean.sh"
   },

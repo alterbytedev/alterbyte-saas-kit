@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { prisma } from "../src/lib/server/prisma";
 import * as argon2 from "argon2";
 import { randomUUID } from "node:crypto";
@@ -27,43 +28,60 @@ async function main() {
     return;
   }
 
-  const existing = await prisma.user.findUnique({
-    where: { email: creds.email },
-  });
-
-  if (existing) {
-    if (existing.role === "admin") {
-      if (!existing.emailVerified) {
-        await prisma.user.update({
-          where: { id: existing.id },
-          data: { emailVerified: true },
-        });
-        console.log("Admin email marked verified:", creds.email);
-      } else {
-        console.log("Admin already exists:", creds.email);
-      }
-      return;
-    }
-    await prisma.user.update({
-      where: { id: existing.id },
-      data: { role: "admin", emailVerified: true },
-    });
-    console.log("Admin role assigned (email verified):", creds.email);
-    return;
-  }
+  const email = creds.email.toLowerCase().trim();
+  const name = email.split("@")[0] || "Admin";
 
   const passwordHash = await argon2.hash(creds.password, {
     type: argon2.argon2id,
   });
 
+  const existing = await prisma.user.findFirst({
+    where: { email: { equals: email, mode: "insensitive" } },
+    include: {
+      accounts: { where: { providerId: "credential" } },
+    },
+  });
+
+  if (existing) {
+    await prisma.user.update({
+      where: { id: existing.id },
+      data: {
+        email,
+        name,
+        role: "admin",
+        emailVerified: true,
+      },
+    });
+
+    const credential = existing.accounts[0];
+    if (credential) {
+      await prisma.account.update({
+        where: { id: credential.id },
+        data: { password: passwordHash },
+      });
+    } else {
+      await prisma.account.create({
+        data: {
+          id: randomUUID(),
+          accountId: existing.id,
+          providerId: "credential",
+          userId: existing.id,
+          password: passwordHash,
+        },
+      });
+    }
+
+    console.log("Admin updated (password, role, verification):", email);
+    return;
+  }
+
   const id = randomUUID();
-  const name = creds.email.split("@")[0] || "Admin";
 
   await prisma.user.create({
     data: {
       id,
       name,
-      email: creds.email,
+      email,
       role: "admin",
       emailVerified: true,
       accounts: {
@@ -77,38 +95,7 @@ async function main() {
     },
   });
 
-  console.log("Admin created:", creds.email);
-
-  // Seed sample data in development for demo purposes
-  if (process.env.NODE_ENV === "development") {
-    const productCount = await prisma.product.count();
-    if (productCount === 0) {
-      await prisma.product.createMany({
-        data: [
-          { name: "Starter Plan", description: "For individuals and small projects" },
-          { name: "Pro Plan", description: "For growing teams" },
-          { name: "Enterprise Plan", description: "For large organizations" },
-          { name: "API Access", description: "Programmatic access to all features" },
-          { name: "Premium Support", description: "24/7 dedicated support" },
-        ],
-      });
-      console.log("Sample products created");
-    }
-
-    const customerCount = await prisma.customer.count();
-    if (customerCount === 0) {
-      await prisma.customer.createMany({
-        data: [
-          { name: "Acme Corp", email: "contact@acme.com", city: "San Francisco", companyName: "Acme Corporation" },
-          { name: "TechStart Inc", email: "hello@techstart.io", city: "New York", companyName: "TechStart Inc" },
-          { name: "Global Solutions", email: "info@globalsol.com", city: "London", companyName: "Global Solutions Ltd" },
-          { name: "Innovate Labs", email: "team@innovatelabs.dev", city: "Austin", companyName: "Innovate Labs" },
-          { name: "DataFlow Systems", email: "sales@dataflow.io", city: "Seattle", companyName: "DataFlow Systems" },
-        ],
-      });
-      console.log("Sample customers created");
-    }
-  }
+  console.log("Admin created:", email);
 }
 
 main()

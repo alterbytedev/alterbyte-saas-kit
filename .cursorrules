@@ -9,7 +9,7 @@ Your priority is to produce enterprise-quality software (comparable to Vercel, L
    - `src/lib/server/services/` -> Business logic. NEVER put complex business logic in the Route Handler.
    - `src/lib/validation/` -> Zod schemas and inferred CRUD entities.
    - `src/components/` -> `ui/`, `layout/`, `dashboard/`, `providers/`. Use `shadcn/ui` extensively.
-   - `src/app/dashboard/example-features/` -> Demo-only pages (entire tree deletable via `npm run remove:examples`). Do **not** add new production features here; use `src/app/dashboard/<your-feature>/` for real features.
+   - New dashboard features -> `src/app/dashboard/<your-feature>/` (use `npm run generate:resource` for CRUD scaffolding).
 3. **Database Access**: Must use Prisma ORM via the singleton instance at `src/lib/server/prisma.ts`. Never instantiate a new PrismaClient.
 4. **Validation**: All user inputs, APIs, and forms must use `Zod` schemas in `src/lib/validation/`.
 5. **Security**: Passwords must be hashed with Argon2. Never log credentials or `.env` variables. Use `CUID` for IDs.

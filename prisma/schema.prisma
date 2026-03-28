@@ -74,32 +74,9 @@ model Verification {
   @@map("Verification")
 }
 
-model Customer {
-  id          String   @id @default(cuid())
-  name        String
-  email       String   @unique
-  city        String
-  companyName String   @map("company_name")
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@index([createdAt])
-  @@index([name])
-}
 
 model SiteConfig {
   id            String   @id @default(cuid())
   signupEnabled Boolean  @default(true) @map("signup_enabled")
   updatedAt     DateTime @updatedAt
-}
-
-model Product {
-  id          String   @id @default(cuid())
-  name        String
-  description String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@index([createdAt])
-  @@index([name])
 }
