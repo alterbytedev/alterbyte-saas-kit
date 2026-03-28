@@ -13,6 +13,7 @@ Your priority is to produce enterprise-quality software (comparable to Vercel, L
 3. **Database Access**: Must use Prisma ORM via the singleton instance at `src/lib/server/prisma.ts`. Never instantiate a new PrismaClient.
 4. **Validation**: All user inputs, APIs, and forms must use `Zod` schemas in `src/lib/validation/`.
 5. **Security**: Passwords must be hashed with Argon2. Never log credentials or `.env` variables. Use `CUID` for IDs.
+6. **Single-app data**: There are no built-in tenant or organization models. Scope sensitive rows per user (and RBAC) as in AGENTS.md; add org/team tables only when you design that feature.
 
 # Behavior Contract
 - Do not introduce new root folders.

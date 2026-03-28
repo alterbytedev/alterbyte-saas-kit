@@ -38,7 +38,7 @@ const features = [
     icon: Database,
     title: "Service layer",
     description:
-      "Thin route handlers call Prisma-backed services—easy to test, extend, and lock down with ownership checks when you need scoped data.",
+      "Thin route handlers call Prisma-backed services—easy to test, extend, and lock down with per-user ownership when you need it.",
   },
   {
     icon: Wrench,

@@ -13,7 +13,7 @@ Example quality targets:
 
 AI agents contributing to this repository must follow the rules defined in this file.
 
-**Source of truth:** Treat this file ([AGENTS.md](./AGENTS.md)) and [`.cursor/rules/repo-map.mdc`](./.cursor/rules/repo-map.mdc) as the primary map of where systems live and how to extend them. **New dashboard features** belong under their own route trees (e.g. `src/app/dashboard/projects/`). Use `npm run generate:resource <name>` for a full CRUD scaffold, then customize. Read **Resource access (IDOR)** under [API Routes](#9-api-routes): generated CRUD defaults to **global** rows (any authenticated user can access a record by id); add ownership for per-user or org-scoped data. **RBAC:** roles and permission strings live under [`src/lib/rbac/`](./src/lib/rbac/); prefer `requireAllPermissions` / `withPermission` over ad-hoc role checks for new code.
+**Source of truth:** Treat this file ([AGENTS.md](./AGENTS.md)) and [`.cursor/rules/repo-map.mdc`](./.cursor/rules/repo-map.mdc) as the primary map of where systems live and how to extend them. **New dashboard features** belong under their own route trees (e.g. `src/app/dashboard/projects/`). Use `npm run generate:resource <name>` for a full CRUD scaffold, then customize. Read **Resource access (IDOR)** under [API Routes](#9-api-routes): generated CRUD defaults to **global** rows (any authenticated user can access a record by id); add ownership for per-user data. **RBAC:** roles and permission strings live under [`src/lib/rbac/`](./src/lib/rbac/); prefer `requireAllPermissions` / `withPermission` over ad-hoc role checks for new code.
 
 These rules ensure:
 
@@ -86,6 +86,8 @@ Deployment
 
 # Architecture Principles
 
+**Data model:** This boilerplate targets a **single deployed app** with **no built-in tenant or organization tables**. Isolate customer data with **per-user row ownership** (for example `userId`) and **RBAC**; add your own org/team models only if your product needs them.
+
 ## 1. Server-First Architecture
 
 Prefer **server-side logic**.
@@ -151,7 +153,7 @@ tests/
 ### Spec-driven features
 
 - Non-trivial work (new models, APIs, dashboard areas, or multi-step UX) should have a spec at **`docs/specs/<kebab-slug>/SPEC.md`** before implementation. Use **`npm run generate:spec <slug>`** to copy the template; set `status: ready` when the spec is agreed.
-- Specs capture scope, **FR-** / **AC-** rows, security/tenancy (including IDOR), and definition of done. The quality gate remains **`npm run check`** (see [Quality gate and maintainability](#quality-gate-and-maintainability)).
+- Specs capture scope, **FR-** / **AC-** rows, security and access control (including IDOR), and definition of done. The quality gate remains **`npm run check`** (see [Quality gate and maintainability](#quality-gate-and-maintainability)).
 - Workflow and copy-paste prompts: [docs/specs/README.md](./docs/specs/README.md). Agent rule: `.cursor/rules/spec-driven-development.mdc`.
 
 Agents must **not introduce new root-level folders** without strong justification.
@@ -311,7 +313,7 @@ src/app/api/projects/route.ts
 
 Prefer **Server Actions** over APIs when possible.
 
-**Resource access (IDOR):** CRUD APIs produced by `generate:resource` use `withAuthAndRateLimit` and are **global** by default (any authenticated user can read, update, or delete a row by id). For per-user or org-scoped data, see [USER_GUIDE.md §17](./USER_GUIDE.md#17-ownership-and-scoped-data). Add ownership (e.g. `userId` on the model) and enforce it in every service call and handler (e.g. `where: { id, userId: user.id }`).
+**Resource access (IDOR):** CRUD APIs produced by `generate:resource` use `withAuthAndRateLimit` and are **global** by default (any authenticated user can read, update, or delete a row by id). For per-user data, see [USER_GUIDE.md §17](./USER_GUIDE.md#17-ownership-and-scoped-data). Add ownership (e.g. `userId` on the model) and enforce it in every service call and handler (e.g. `where: { id, userId: user.id }`).
 
 ---
 
@@ -587,7 +589,7 @@ For manual creation, follow the service-layer pattern: business logic in `lib/se
 | [USER_GUIDE.md §14](./USER_GUIDE.md#14-consolidated-guide-adding-features) | CRUD scaffold, protected pages |
 | [USER_GUIDE.md §15](./USER_GUIDE.md#15-consolidated-guide-api-reference) | API endpoints reference |
 | [USER_GUIDE.md §16](./USER_GUIDE.md#16-consolidated-guide-architecture-overview) | Request flow, component hierarchy |
-| [USER_GUIDE.md §17](./USER_GUIDE.md#17-ownership-and-scoped-data) | Ownership / scoped data pattern |
+| [USER_GUIDE.md §17](./USER_GUIDE.md#17-ownership-and-scoped-data) | Per-user ownership / IDOR pattern |
 | [`src/lib/rbac/`](./src/lib/rbac/) | Permission catalog and role → permission mapping |
 | [USER_GUIDE.md §18](./USER_GUIDE.md#18-consolidated-guide-prisma-relationships) | One-to-many relationships |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | Dev setup, conventions |

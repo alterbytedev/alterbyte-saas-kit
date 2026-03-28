@@ -56,7 +56,9 @@ Each AC should be testable (manual, unit, or e2e). Map tests in the PR or in `te
 - **UI:** `src/app/dashboard/` + `src/components/dashboard/` — <!-- pages/components -->
 - **Scaffold:** <!-- `npm run generate:resource <name>` yes/no; if yes, which name -->
 
-## Security & tenancy
+## Security & access
+
+<!-- This boilerplate is single-app (no tenant/org models). Describe auth, RBAC, and row ownership (e.g. userId). -->
 
 - **Auth / roles:** <!-- e.g. any authenticated user, admin only -->
 - **Ownership / IDOR:** <!-- e.g. `where: { id, userId }` on every read/write; see AGENTS.md API Routes -->

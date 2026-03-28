@@ -14,6 +14,8 @@ When implementing a **new or non-trivial feature** (new routes, Prisma models, A
 5. After implementation, update the spec frontmatter: `status` (`implementing` → `done` when appropriate), `updated` (ISO date `YYYY-MM-DD`).
 6. **Definition of done** in the spec must align with the repo quality gate: run **`npm run check`** for substantive work (see `.cursor/rules/quality-gate.mdc`).
 
+**Access model:** The codebase is **single-app** (no built-in tenant or organization models). Specs should describe access using authenticated users, RBAC, and per-row ownership (e.g. `userId`). Do not assume multi-tenant tables exist unless the spec explicitly adds them.
+
 For **CRUD-heavy** features, once the spec is `ready`, follow `.cursor/rules/create-crud.mdc` ordering (Prisma → validation → service → API → UI) and enforce **ownership/IDOR** as in [AGENTS.md](../../AGENTS.md) API Routes.
 
 Human workflow and copy-paste prompts: [docs/specs/README.md](../../docs/specs/README.md).

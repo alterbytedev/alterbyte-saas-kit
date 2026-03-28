@@ -25,7 +25,7 @@ Dashboard users want a small widget that shows a per-session click counter so we
 **Non-goals**
 
 - No new Prisma models or APIs for this example.
-- No multi-tenant billing or admin configuration.
+- No billing or persistent admin configuration for this demo.
 
 ## Users & scenarios
 
@@ -57,7 +57,7 @@ Dashboard users want a small widget that shows a per-session click counter so we
 - **UI:** Optional `src/components/dashboard/` widget + a route under `src/app/dashboard/` if implemented.
 - **Scaffold:** No `generate:resource` for this example.
 
-## Security & tenancy
+## Security & access
 
 - **Auth / roles:** Same as parent dashboard (authenticated).
 - **Ownership / IDOR:** N/A (no CRUD by id).

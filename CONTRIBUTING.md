@@ -47,6 +47,8 @@ Thank you for your interest in contributing. This guide will help you get starte
 
 ## Adding a New Feature
 
+The boilerplate is a **single deployed app** with **no built-in tenant or organization models**; use per-user ownership and RBAC as in [AGENTS.md](./AGENTS.md) unless you intentionally add org/team tables.
+
 0. **Spec (non-trivial work)** — Add `docs/specs/<kebab-slug>/SPEC.md` and set `status: ready` when aligned with [AGENTS.md](./AGENTS.md). Quick start:
    ```bash
    npm run generate:spec <kebab-slug>

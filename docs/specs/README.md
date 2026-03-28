@@ -5,7 +5,7 @@ Non-trivial features in this repo should start from a **versioned spec** under `
 ## Workflow
 
 1. **Create a spec** — `npm run generate:spec <kebab-slug>` copies the template from [`_template/SPEC.md`](_template/SPEC.md) into `docs/specs/<kebab-slug>/SPEC.md`.
-2. **Draft** — Fill problem/outcome, scope, non-goals, FR-* and AC-*, technical approach, security/tenancy. Set frontmatter `status: draft`.
+2. **Draft** — Fill problem/outcome, scope, non-goals, FR-* and AC-*, technical approach, security and access (auth, ownership, IDOR). Set frontmatter `status: draft`.
 3. **Ready** — When aligned with [AGENTS.md](../../AGENTS.md), set `status: ready` and `updated` in frontmatter.
 4. **Implement** — Set `status: implementing` while work is active. Implement only what the spec describes; if scope changes, update the spec first.
 5. **Done** — After `npm run check` passes and ACs are met, set `status: done` and refresh `updated`.

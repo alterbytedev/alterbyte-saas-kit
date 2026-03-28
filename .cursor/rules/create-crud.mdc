@@ -11,7 +11,7 @@ When asked to create a new CRUD feature manually (if not using `npm run generate
 
 1. **Prisma Schema (`prisma/schema.prisma`)**
    - Define your model. Use `id String @id @default(cuid())`. Include `createdAt` and `updatedAt`.
-   - Ensure ownership logic is applied when rows are per-user or per-org (e.g. `userId` relation).
+   - Ensure ownership logic is applied when rows are per-user (e.g. `userId` relation) or scoped by another foreign key you add.
 
 2. **Validation Layer (`src/lib/validation/{resource}.ts`)**
    - Define a Zod schema for Create/Update inputs.

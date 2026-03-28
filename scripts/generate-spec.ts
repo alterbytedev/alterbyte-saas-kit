@@ -1,6 +1,7 @@
 #!/usr/bin/env npx tsx
 /**
  * Copy the feature spec template into docs/specs/<slug>/SPEC.md.
+ * Specs assume a single-app deployment (no tenant/org tables in the boilerplate) unless the feature adds them.
  *
  * Usage: npm run generate:spec <kebab-slug>
  * Example: npm run generate:spec billing-credits

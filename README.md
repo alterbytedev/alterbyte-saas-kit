@@ -23,7 +23,7 @@ A Next.js SaaS boilerplate with authentication, dashboard, and CRUD features. Bu
 | Included | Not included (you extend the codebase) |
 |----------|--------------------------------------|
 | Auth (email/password, optional Google OAuth), roles, dashboard layout | **Billing / subscriptions** — no Stripe (or other) checkout, invoices, or plan tables |
-| Admin: users, site config (e.g. signup toggle) | **Organizations / teams** — not bundled; add org tables when you need them |
+| Admin: users, site config (e.g. signup toggle) | **Organizations / teams** — not included (no tenant/org models in this boilerplate); add your own tables if you need them |
 | CRUD generator, R2 helpers, hooks (`useCrudList`, …) | **Row-level ownership** on generated CRUD until you add it — see limits below |
 
 ### Limits and assumptions

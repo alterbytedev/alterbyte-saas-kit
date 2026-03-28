@@ -5,7 +5,7 @@ globs: ["src/**/*.{ts,tsx}", "prisma/**/*.prisma", "tests/**/*.{ts,tsx}"]
 
 # Repository map
 
-**Read first:** [AGENTS.md](../../AGENTS.md) is the full contract for this repo. This file is a short map only. Before shipping scoped CRUD, read the **Resource access (IDOR)** note in AGENTS.md (default generated CRUD is global; add ownership per [USER_GUIDE.md §17](../../USER_GUIDE.md#17-ownership-and-scoped-data)).
+**Read first:** [AGENTS.md](../../AGENTS.md) is the full contract for this repo. This file is a short map only. The app is **single-app** (no tenant/org models in the schema); for non-global CRUD, read the **Resource access (IDOR)** note in AGENTS.md and add per-user ownership per [USER_GUIDE.md §17](../../USER_GUIDE.md#17-ownership-and-scoped-data).
 
 ## Quality
 

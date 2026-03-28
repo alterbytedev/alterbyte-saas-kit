@@ -49,7 +49,7 @@ This stack is a **production-style starter**: auth, dashboard, admin, CRUD patte
 | Area | Boundary |
 |------|----------|
 | **Billing** | No subscription, invoice, or payment-provider integration in the schema or routes. Add Stripe (or similar) and entitlements when you need paid plans. |
-| **Scoped data** | CRUD from **`generate:resource`** defaults to **global** APIs (any logged-in user can access a row by ID). For per-user isolation, add ownership fields and checks — see [§17 Ownership and scoped data](#17-ownership-and-scoped-data). |
+| **Per-user isolation** | CRUD from **`generate:resource`** defaults to **global** APIs (any logged-in user can access a row by ID). To restrict rows to the owning user, add ownership fields and checks — see [§17 Ownership and per-user data](#17-ownership-and-scoped-data). |
 
 ---
 
@@ -299,7 +299,7 @@ export const GET = withRoleAndRateLimit(["admin"], async (_request, user) => {
 - No session → **401**. Wrong role → **403** `{ error: "Forbidden" }`.
 - Add roles in `src/lib/rbac/role-permissions.ts` and permissions in `src/lib/rbac/permissions.ts`; re-export validation from `src/lib/validation/user.ts` ([checklist below](#adding-a-new-role-end-to-end)).
 
-**IDOR:** Default **`generate:resource`** APIs are **global** (any authed user can access any row by id). For per-user data, add `userId` and enforce in services on every query — see [Ownership and scoped data](#17-ownership-and-scoped-data).
+**IDOR:** Default **`generate:resource`** APIs are **global** (any authed user can access any row by id). For per-user data, add `userId` and enforce in services on every query — see [Ownership and per-user data](#17-ownership-and-scoped-data).
 
 ### Zod in handlers
 
@@ -529,7 +529,7 @@ JSON only. **Auth:** cookie session (Better Auth); same-origin requests include 
 
 **Shape:** Success `{ data: T }` or `{ data: T[], total: number }`. Error `{ error: string }`.
 
-**Custom resources:** Running `generate:resource <name>` adds `/api/<plural>` and `/api/<plural>/[id]` with the patterns below. Tighten access for scoped data ([§17](#17-ownership-and-scoped-data)).
+**Custom resources:** Running `generate:resource <name>` adds `/api/<plural>` and `/api/<plural>/[id]` with the patterns below. Tighten access for per-user data ([§17](#17-ownership-and-scoped-data)).
 
 ### GET /api/health
 
@@ -618,12 +618,12 @@ Folder layout matches [Project structure](#project-structure) above.
 
 <span id="17-ownership-and-scoped-data"></span>
 
-## 17. Ownership and scoped data
+## 17. Ownership and per-user data
 
 Default **generated** CRUD is **global** (no per-user filter). For per-user rows:
 
 1. **Schema:** `userId String` + `user User @relation(...)` + `@@index([userId])`.
-2. **Service:** Every `findMany` / `findFirst` / `update` / `delete` includes `where: { userId }` (or your org key, if you add org tables later).
+2. **Service:** Every `findMany` / `findFirst` / `update` / `delete` includes `where: { userId }` (or another ownership field you introduce on the model).
 3. **API:** Use `withAuthUserAndRateLimit`, pass `user.id` into service methods — avoid fetching `user` again inside a generic `withAuth` wrapper.
 
 ```ts
@@ -674,7 +674,7 @@ This repo includes `.cursorrules`, `AGENTS.md`, and `.cursor/rules/*.mdc`. Point
 ```text
 Add a CRUD resource [Name]. Follow .cursor/rules/create-crud.mdc.
 - prisma/schema.prisma fields: [list]
-- Add userId (or org key) for ownership unless this is intentionally global data.
+- Add `userId` (or another ownership foreign key) unless this is intentionally global data.
 - Zod in src/lib/validation, service in src/lib/server/services, thin routes with withAuthAndRateLimit and parseBody/validateCuid.
 - Dashboard list + create/edit with shadcn/ui, DataTable, existing hooks.
 ```
