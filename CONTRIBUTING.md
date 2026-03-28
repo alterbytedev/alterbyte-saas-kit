@@ -47,6 +47,12 @@ Thank you for your interest in contributing. This guide will help you get starte
 
 ## Adding a New Feature
 
+0. **Spec (non-trivial work)** — Add `docs/specs/<kebab-slug>/SPEC.md` and set `status: ready` when aligned with [AGENTS.md](./AGENTS.md). Quick start:
+   ```bash
+   npm run generate:spec <kebab-slug>
+   ```
+   See [docs/specs/README.md](./docs/specs/README.md) for SDD workflow and how to prompt AI assistants.
+
 1. **CRUD resource**: Use the generator
    ```bash
    npm run generate:resource <resource-name>

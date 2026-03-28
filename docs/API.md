@@ -35,4 +35,4 @@ Invalidates the current session (Better Auth sign-out).
 
 ---
 
-**Custom CRUD:** Add authenticated JSON APIs under `src/app/api/<resource>/` (see `npm run generate:resource` in [USER_GUIDE.md §14](../USER_GUIDE.md#14-consolidated-guide-adding-features)). Default generated list handlers are **global** per resource; scope by `userId` / `tenantId` for multi-tenant data ([USER_GUIDE.md §17](../USER_GUIDE.md#17-consolidated-guide-multi-tenant--ownership)).
+**Custom CRUD:** Add authenticated JSON APIs under `src/app/api/<resource>/` (see `npm run generate:resource` in [USER_GUIDE.md §14](../USER_GUIDE.md#14-consolidated-guide-adding-features)). Default generated list handlers are **global** per resource; scope by `userId` for per-user data ([USER_GUIDE.md §17](../USER_GUIDE.md#17-ownership-and-scoped-data)).

@@ -14,7 +14,7 @@ const features = [
     icon: Lock,
     title: "Role-based auth",
     description:
-      "Better Auth + Argon2. Five roles (admin, user, editor, approval1, approval2) or maybe you want create your own roles such as (supervisor,agent,etc.), protected routes, and session management. No plaintext passwords.",
+      "Better Auth + Argon2. RBAC with a permission catalog and role-to-permission mapping (see src/lib/rbac/). Extend roles or permissions as your product grows. No plaintext passwords.",
   },
   {
     icon: Gauge,
@@ -38,7 +38,7 @@ const features = [
     icon: Database,
     title: "Service layer",
     description:
-      "Thin route handlers call Prisma-backed services—easy to test, extend, and lock down for multi-tenant data.",
+      "Thin route handlers call Prisma-backed services—easy to test, extend, and lock down with ownership checks when you need scoped data.",
   },
   {
     icon: Wrench,

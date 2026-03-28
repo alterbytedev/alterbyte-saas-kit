@@ -1,6 +1,9 @@
+import { requireVerifiedAllPermissions } from "@/lib/server/auth";
 import { SettingsClient } from "@/components/dashboard/SettingsClient";
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  await requireVerifiedAllPermissions("app:account");
+
   return (
     <div className="space-y-6">
       <div>

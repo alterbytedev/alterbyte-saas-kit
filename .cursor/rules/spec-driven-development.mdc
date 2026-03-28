@@ -1,0 +1,19 @@
+---
+description: Spec-Driven Development — anchor feature work on docs/specs/*/SPEC.md, FR-*, AC-*, and status lifecycle before changing code.
+globs: ["docs/specs/**/*.md", "src/**"]
+---
+
+# Spec-Driven Development (SDD)
+
+When implementing a **new or non-trivial feature** (new routes, Prisma models, APIs, or substantial UI):
+
+1. **Locate or create the spec** at `docs/specs/<kebab-slug>/SPEC.md`. Use `npm run generate:spec <slug>` to copy the template from `docs/specs/_template/SPEC.md` if none exists.
+2. If the user has not provided a spec and the work is not trivial (one-line fix, typo, chore), **pause** and draft the spec with them—or ask for `slug`, scope, and acceptance criteria—before editing `prisma/schema.prisma` or adding services.
+3. Treat **AC-*** in the spec as the implementation checklist. Map tests under `tests/` to ACs where appropriate.
+4. Respect **Scope & non-goals**. Do not expand scope without updating the spec (and, if needed, new FR/AC rows).
+5. After implementation, update the spec frontmatter: `status` (`implementing` → `done` when appropriate), `updated` (ISO date `YYYY-MM-DD`).
+6. **Definition of done** in the spec must align with the repo quality gate: run **`npm run check`** for substantive work (see `.cursor/rules/quality-gate.mdc`).
+
+For **CRUD-heavy** features, once the spec is `ready`, follow `.cursor/rules/create-crud.mdc` ordering (Prisma → validation → service → API → UI) and enforce **ownership/IDOR** as in [AGENTS.md](../../AGENTS.md) API Routes.
+
+Human workflow and copy-paste prompts: [docs/specs/README.md](../../docs/specs/README.md).

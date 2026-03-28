@@ -2,6 +2,11 @@ import "server-only";
 
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import {
+  roleHasAllPermissions,
+  roleHasAnyPermission,
+  type Permission,
+} from "@/lib/rbac";
 import type { Role } from "@/lib/validation/user";
 import type { AuthUser } from "./auth";
 import { getAuthUser } from "./auth";
@@ -107,6 +112,35 @@ export function withRoleAndRateLimit<R extends Response>(
   handler: AuthedHandler<R>
 ): (request: NextRequest) => Promise<R | NextResponse> {
   return withRateLimit(withRole(allowedRoles, handler));
+}
+
+/**
+ * Authenticated handler restricted by permissions.
+ * Use `mode: "all"` (default) when the user must have every permission, or `"any"` for alternates.
+ */
+export function withPermission<R extends Response>(
+  permissions: readonly Permission[],
+  handler: AuthedHandler<R>,
+  options: { mode: "any" | "all" } = { mode: "all" }
+): (request: NextRequest) => Promise<R | NextResponse> {
+  return withAuthUser(async (request, user) => {
+    const ok =
+      options.mode === "any"
+        ? roleHasAnyPermission(user.role, permissions)
+        : roleHasAllPermissions(user.role, permissions);
+    if (!ok) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+    return handler(request, user);
+  });
+}
+
+export function withPermissionAndRateLimit<R extends Response>(
+  permissions: readonly Permission[],
+  handler: AuthedHandler<R>,
+  options: { mode: "any" | "all" } = { mode: "all" }
+): (request: NextRequest) => Promise<R | NextResponse> {
+  return withRateLimit(withPermission(permissions, handler, options));
 }
 
 /**

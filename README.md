@@ -13,7 +13,7 @@ A Next.js SaaS boilerplate with authentication, dashboard, and CRUD features. Bu
 
 ## Features
 
-- **Auth**: Login, signup, logout with Better Auth + Argon2. Role-based access (admin, user, editor, approval1, approval2)
+- **Auth**: Login, signup, logout with Better Auth + Argon2. RBAC: roles map to permissions in [`src/lib/rbac/`](src/lib/rbac/) (`admin`, `manager`, `standard`, `viewer`)
 - **Dashboard**: Vercel-style layout with sidebar, navbar, metric cards, activity table
 - **CRUD scaffolding**: `npm run generate:resource <name>` adds Prisma model, Zod schema, service, API routes, and dashboard list/create/edit pages (see [USER_GUIDE §14](USER_GUIDE.md#14-consolidated-guide-adding-features)).
 - **Admin**: User management, site config (signup toggle)
@@ -23,12 +23,12 @@ A Next.js SaaS boilerplate with authentication, dashboard, and CRUD features. Bu
 | Included | Not included (you extend the codebase) |
 |----------|--------------------------------------|
 | Auth (email/password, optional Google OAuth), roles, dashboard layout | **Billing / subscriptions** — no Stripe (or other) checkout, invoices, or plan tables |
-| Admin: users, site config (e.g. signup toggle) | **Organizations / teams** as built-in models — add `tenantId` or org tables when you need them |
+| Admin: users, site config (e.g. signup toggle) | **Organizations / teams** — not bundled; add org tables when you need them |
 | CRUD generator, R2 helpers, hooks (`useCrudList`, …) | **Row-level ownership** on generated CRUD until you add it — see limits below |
 
 ### Limits and assumptions
 
-- **Generated CRUD APIs** (`generate:resource`) default to **global** rows: any authenticated user can read, update, or delete a record by id. For production SaaS or multi-tenant data, add ownership (`userId`, `tenantId`, …) and enforce it in services and APIs. See [AGENTS.md](AGENTS.md) (API routes) and [USER_GUIDE.md §17](USER_GUIDE.md#17-consolidated-guide-multi-tenant--ownership).
+- **Generated CRUD APIs** (`generate:resource`) default to **global** rows: any authenticated user can read, update, or delete a record by id. For production SaaS data, add ownership (e.g. `userId`) and enforce it in services and APIs. See [AGENTS.md](AGENTS.md) (API routes) and [USER_GUIDE.md §17](USER_GUIDE.md#17-ownership-and-scoped-data).
 - **Tests**: Vitest covers services and helpers; Playwright E2E runs in GitHub Actions CI against PostgreSQL (see [docs/TEST_COVERAGE.md](docs/TEST_COVERAGE.md)).
 
 ## Prerequisites

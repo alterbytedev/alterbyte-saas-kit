@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { requireVerifiedAuth } from "@/lib/server/auth";
+import { getPermissionsForRole } from "@/lib/rbac";
 import { Sidebar, Navbar } from "@/components/layout";
 import { DashboardToasts } from "@/components/dashboard/DashboardToasts";
 import { Suspense } from "react";
@@ -10,13 +11,14 @@ export default async function DashboardLayout({
   children: ReactNode;
 }) {
   const user = await requireVerifiedAuth();
+  const userPermissions = getPermissionsForRole(user.role);
 
   return (
     <div className="flex min-h-screen">
       <Suspense>
         <DashboardToasts />
       </Suspense>
-      <Sidebar userRole={user.role} />
+      <Sidebar userPermissions={userPermissions} />
       <div className="flex flex-1 flex-col">
         <Navbar user={user} />
         <main className="flex-1 p-6">{children}</main>

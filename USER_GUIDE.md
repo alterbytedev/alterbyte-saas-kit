@@ -49,7 +49,7 @@ This stack is a **production-style starter**: auth, dashboard, admin, CRUD patte
 | Area | Boundary |
 |------|----------|
 | **Billing** | No subscription, invoice, or payment-provider integration in the schema or routes. Add Stripe (or similar) and entitlements when you need paid plans. |
-| **Multi-tenant data** | CRUD from **`generate:resource`** defaults to **global** APIs (any logged-in user can access a row by ID). For per-user or per-tenant isolation, add ownership fields and checks — see [§17 Multi-tenant and ownership](#17-multi-tenant-and-ownership). |
+| **Scoped data** | CRUD from **`generate:resource`** defaults to **global** APIs (any logged-in user can access a row by ID). For per-user isolation, add ownership fields and checks — see [§17 Ownership and scoped data](#17-ownership-and-scoped-data). |
 
 ---
 
@@ -58,9 +58,11 @@ This stack is a **production-style starter**: auth, dashboard, admin, CRUD patte
 | Task | Where / pattern |
 |------|-----------------|
 | Any logged-in user (page) | `await requireAuth()` — dashboard layout already enforces auth |
-| Role-gated page | `await requireRole(["admin"])` from `@/lib/server/auth` |
+| Permission-gated page | `await requireAllPermissions("admin:users")` from `@/lib/server/auth` (see `src/lib/rbac/`) |
+| Role-gated page (legacy) | `await requireRole(["admin"])` from `@/lib/server/auth` |
 | API: auth + rate limit | `withAuthAndRateLimit` from `@/lib/server/api-helpers` |
 | API: need `user` in handler | `withAuthUserAndRateLimit((req, user) => …)` |
+| API: permission + rate limit | `withPermissionAndRateLimit(["admin:users"], (req, user) => …)` |
 | API: role + rate limit | `withRoleAndRateLimit(["admin"], (req, user) => …)` |
 | Validate body | `parseBody(schema, body)` |
 | Validate `[id]` | `validateCuid(id)` |
@@ -69,7 +71,7 @@ This stack is a **production-style starter**: auth, dashboard, admin, CRUD patte
 | Prisma | `@/lib/server/prisma` only; server code only |
 | New CRUD | `npm run generate:resource <name>` then `npx prisma generate` + `db push` or migrate |
 | Nav / sidebar | `src/config/nav.ts` → `dashboardNavItems` |
-| Roles list | `ROLES` in `src/lib/validation/user.ts` |
+| Roles / permissions | `src/lib/rbac/` (re-exported from `src/lib/validation/user.ts`) |
 | Toasts | `toast` from `sonner` |
 | Destructive confirm | `ConfirmDialog` from `@/components/ui` |
 | Legacy demo cleanup | [Removing example features](#removing-example-features) |
@@ -116,10 +118,10 @@ Generator: `scripts/generate-resource.ts` → `npm run generate:resource <name>`
 New role string? Follow [Adding a new role (end-to-end)](#adding-a-new-role-end-to-end) in [Navigation and sidebar](#7-adding-navigation-and-sidebar-items).
 
 ```tsx
-import { requireRole } from "@/lib/server/auth";
+import { requireAllPermissions } from "@/lib/server/auth";
 
 export default async function MyFeaturePage() {
-  const user = await requireRole(["editor", "admin"]);
+  const user = await requireAllPermissions("app:dashboard");
   return (
     <div>
       <h1 className="text-2xl font-semibold">My Feature</h1>
@@ -132,7 +134,7 @@ export default async function MyFeaturePage() {
 | Need | Use |
 |------|-----|
 | Any logged-in user | `requireAuth()` |
-| Admin only | `requireRole(["admin"])` |
+| Admin only | `requireAllPermissions("admin:users")` or `requireRole(["admin"])` |
 
 Unauthorized → `/login` or `/dashboard?error=forbidden`.
 
@@ -295,9 +297,9 @@ export const GET = withRoleAndRateLimit(["admin"], async (_request, user) => {
 ```
 
 - No session → **401**. Wrong role → **403** `{ error: "Forbidden" }`.
-- Add new role strings to `ROLES` in `src/lib/validation/user.ts` before using them ([checklist below](#adding-a-new-role-end-to-end)).
+- Add roles in `src/lib/rbac/role-permissions.ts` and permissions in `src/lib/rbac/permissions.ts`; re-export validation from `src/lib/validation/user.ts` ([checklist below](#adding-a-new-role-end-to-end)).
 
-**IDOR:** Default **`generate:resource`** APIs are **global** (any authed user can access any row by id). For per-user data, add `userId` / `tenantId` and enforce in services on every query — see [Multi-tenant and ownership](#17-consolidated-guide-multi-tenant--ownership).
+**IDOR:** Default **`generate:resource`** APIs are **global** (any authed user can access any row by id). For per-user data, add `userId` and enforce in services on every query — see [Ownership and scoped data](#17-ownership-and-scoped-data).
 
 ### Zod in handlers
 
@@ -343,8 +345,8 @@ Config: **`src/config/nav.ts`** (`dashboardNavItems`). Rendered by `Sidebar.tsx`
   href?: string;
   label: string;
   icon: LucideIcon;
-  resource?: string;   // optional; used by generate:resource
-  roles?: Role[];      // optional; omit = all authenticated users
+  resource?: string;              // optional; used by generate:resource
+  requiredPermissions?: Permission[]; // optional; omit = all authenticated users (must have every listed permission)
   children?: NavItem[];
 }
 ```
@@ -357,30 +359,30 @@ import { BarChart3 } from "lucide-react";
 { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
 ```
 
-**Role-only nav:** `roles: ["admin"]`. Canonical role values: `ROLES` in `src/lib/validation/user.ts`.
+**Permission-only nav:** `requiredPermissions: ["admin:users"]`. Canonical permissions: `PERMISSIONS` in `src/lib/rbac/permissions.ts`; roles: `ROLES` in `src/lib/rbac/role-permissions.ts`.
 
-**Important:** `roles` on nav only **hides** the link. Always protect the route with `requireRole` / `requireAuth`.
+**Important:** `requiredPermissions` on nav only **hides** the link. Always protect the route with `requireAllPermissions` / `requireVerifiedAllPermissions` or `requireAuth`.
 
 ### Adding a new role (end-to-end)
 
-1. **Code:** Append the string to `ROLES` in `src/lib/validation/user.ts` (drives `Role` type and `roleSchema`).
+1. **Code:** Add the role to `ROLES` in `src/lib/rbac/role-permissions.ts`, map permissions in `ROLE_PERMISSIONS`, and add any new strings to `PERMISSIONS` in `src/lib/rbac/permissions.ts` when needed.
 2. **Data:** Set `user.role` in DB (admin UI, seed, Prisma Studio). No migration needed for a new string value on an existing string column.
-3. **Page:** `await requireRole(["yourRole", "admin"])` in the RSC or layout.
-4. **API:** `withRole` / `withRoleAndRateLimit` with the same roles.
-5. **Nav:** `roles: ["yourRole", "admin"]` on the item.
+3. **Page:** `await requireAllPermissions("your:permission")` or `await requireRole(["yourRole", "admin"])` in the RSC or layout.
+4. **API:** `withPermissionAndRateLimit` / `withRoleAndRateLimit` as appropriate.
+5. **Nav:** `requiredPermissions: ["your:permission"]` on the item (or legacy `roles` if you still use role-only checks).
 
 | Layer | Action |
 |--------|--------|
-| Source of truth | `ROLES` in `user.ts` |
-| Page | `requireRole` |
-| API | `withRole*` |
-| Nav | `roles` on `NavItem` |
+| Source of truth | `src/lib/rbac/` |
+| Page | `requireAllPermissions` / `requireRole` |
+| API | `withPermission*` / `withRole*` |
+| Nav | `requiredPermissions` on `NavItem` |
 
 ---
 
 ## 9. TypeScript patterns (best practices)
 
-**Zod first:** define schema, then `z.infer<typeof schema>`. App roles: import `Role` from `@/lib/validation/user` — do not hand-roll role unions.
+**Zod first:** define schema, then `z.infer<typeof schema>`. App roles: import `Role` from `@/lib/validation/user` or `@/lib/rbac` — do not hand-roll role unions.
 
 **API shape:** Success `{ data: T }` or list `{ data: T[], total }`. Error `{ error: string }`. Use `apiFetch` / `apiFetchList` from `@/lib/api`.
 
@@ -494,7 +496,7 @@ Creates Prisma model, Zod schema, service, `/api/<plural>` + `[id]`, list/create
 ### Protected pages
 
 - **Any user:** dashboard layout already requires auth; add `src/app/dashboard/.../page.tsx` + nav.
-- **Roles:** `await requireRole(["admin"])` and nav `roles: ["admin"]`. New role → [role checklist](#adding-a-new-role-end-to-end) in [Navigation and sidebar](#7-adding-navigation-and-sidebar-items).
+- **Permissions:** `await requireAllPermissions("admin:users")` and nav `requiredPermissions: ["admin:users"]`. New role → [role checklist](#adding-a-new-role-end-to-end) in [Navigation and sidebar](#7-adding-navigation-and-sidebar-items).
 
 ### Reusable pieces
 
@@ -527,7 +529,7 @@ JSON only. **Auth:** cookie session (Better Auth); same-origin requests include 
 
 **Shape:** Success `{ data: T }` or `{ data: T[], total: number }`. Error `{ error: string }`.
 
-**Custom resources:** Running `generate:resource <name>` adds `/api/<plural>` and `/api/<plural>/[id]` with the patterns below. Tighten access for multi-tenant data ([§17](#17-consolidated-guide-multi-tenant--ownership)).
+**Custom resources:** Running `generate:resource <name>` adds `/api/<plural>` and `/api/<plural>/[id]` with the patterns below. Tighten access for scoped data ([§17](#17-ownership-and-scoped-data)).
 
 ### GET /api/health
 
@@ -614,14 +616,14 @@ Folder layout matches [Project structure](#project-structure) above.
 
 ---
 
-<span id="17-consolidated-guide-multi-tenant--ownership"></span>
+<span id="17-ownership-and-scoped-data"></span>
 
-## 17. Multi-tenant and ownership
+## 17. Ownership and scoped data
 
 Default **generated** CRUD is **global** (no per-user filter). For per-user rows:
 
 1. **Schema:** `userId String` + `user User @relation(...)` + `@@index([userId])`.
-2. **Service:** Every `findMany` / `findFirst` / `update` / `delete` includes `where: { userId }` (or `tenantId`).
+2. **Service:** Every `findMany` / `findFirst` / `update` / `delete` includes `where: { userId }` (or your org key, if you add org tables later).
 3. **API:** Use `withAuthUserAndRateLimit`, pass `user.id` into service methods — avoid fetching `user` again inside a generic `withAuth` wrapper.
 
 ```ts
@@ -672,7 +674,7 @@ This repo includes `.cursorrules`, `AGENTS.md`, and `.cursor/rules/*.mdc`. Point
 ```text
 Add a CRUD resource [Name]. Follow .cursor/rules/create-crud.mdc.
 - prisma/schema.prisma fields: [list]
-- Add userId (or tenantId) for ownership unless this is intentionally global data.
+- Add userId (or org key) for ownership unless this is intentionally global data.
 - Zod in src/lib/validation, service in src/lib/server/services, thin routes with withAuthAndRateLimit and parseBody/validateCuid.
 - Dashboard list + create/edit with shadcn/ui, DataTable, existing hooks.
 ```

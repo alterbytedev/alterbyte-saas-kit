@@ -18,9 +18,9 @@ Route handlers must be **thin layers**.
 - If successful, pass validated data to a `Service Layer` module located in `src/lib/server/services/`.
 - Handle CUID validation automatically by invoking `validateCuid(id)` on incoming Next.js route params.
 
-## 3. IDOR & Multi-tenancy
+## 3. IDOR & scoped data
 - The global endpoints provided in the bundle (`products` and `customers`) are generic for demonstration. 
-- **CRITICAL**: For any *new* custom application features, you must always append a `userId` or `tenantId` query parameter inside the `where { ... }` object block for `Prisma`. Never write a `.update()` or `.delete()` using just the row `id`.
+- **CRITICAL**: For any *new* custom application features, you must always append a `userId` (or org key you own) inside the `where { ... }` object block for `Prisma` when rows are per-user or per-org. Never write a `.update()` or `.delete()` using just the row `id` for protected data.
 
 ## 4. File Uploads
 - File uploads **MUST** use Cloudflare R2 primitives located in `src/lib/server/r2.ts`. Do not use AWS SDK raw if our wrapper exports `putObject` and `getSignedUrlForKey`.

@@ -3,6 +3,11 @@ import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
 import { VERIFY_EMAIL_PATH } from "@/config/auth-paths";
+import {
+  roleHasAllPermissions,
+  roleHasAnyPermission,
+  type Permission,
+} from "@/lib/rbac";
 import { roleSchema, type Role } from "@/lib/validation/user";
 import { auth } from "./better-auth";
 
@@ -26,8 +31,9 @@ async function getSessionOrSignOut() {
 }
 
 function normalizeRole(raw: string | undefined): Role {
-  const parsed = roleSchema.safeParse(raw ?? "user");
-  return parsed.success ? parsed.data : "user";
+  const key = raw ?? "standard";
+  const parsed = roleSchema.safeParse(key);
+  return parsed.success ? parsed.data : "standard";
 }
 
 export type AuthUser = {
@@ -102,11 +108,50 @@ export async function requireVerifiedAuth(): Promise<AuthUser> {
   return user;
 }
 
+/** User must hold every listed permission. */
+export async function requireAllPermissions(
+  ...permissions: Permission[]
+): Promise<AuthUser> {
+  const user = await requireAuth();
+  if (!roleHasAllPermissions(user.role, permissions)) {
+    const { redirect } = await import("next/navigation");
+    redirect("/dashboard?error=forbidden");
+    throw new Error("Unreachable");
+  }
+  return user;
+}
+
+/** User must hold at least one of the listed permissions. */
+export async function requireAnyPermission(
+  ...permissions: Permission[]
+): Promise<AuthUser> {
+  const user = await requireAuth();
+  if (!roleHasAnyPermission(user.role, permissions)) {
+    const { redirect } = await import("next/navigation");
+    redirect("/dashboard?error=forbidden");
+    throw new Error("Unreachable");
+  }
+  return user;
+}
+
 export async function requireRole(allowedRoles: readonly Role[]) {
   const user = await requireAuth();
   if (!allowedRoles.includes(user.role)) {
     const { redirect } = await import("next/navigation");
     redirect("/dashboard?error=forbidden");
+  }
+  return user;
+}
+
+/** Verified email plus all listed permissions (common for dashboard sub-routes). */
+export async function requireVerifiedAllPermissions(
+  ...permissions: Permission[]
+): Promise<AuthUser> {
+  const user = await requireVerifiedAuth();
+  if (!roleHasAllPermissions(user.role, permissions)) {
+    const { redirect } = await import("next/navigation");
+    redirect("/dashboard?error=forbidden");
+    throw new Error("Unreachable");
   }
   return user;
 }

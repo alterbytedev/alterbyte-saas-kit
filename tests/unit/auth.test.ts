@@ -26,6 +26,21 @@ describe("Auth (Better Auth)", () => {
     expect(user).toBeNull();
   });
 
+  it("getAuthUser maps unknown role to standard", async () => {
+    vi.mocked(auth.api.getSession).mockResolvedValue({
+      session: { id: "sess-1" },
+      user: {
+        id: "u1",
+        email: "a@b.com",
+        emailVerified: true,
+        role: "legacy-unknown-role",
+      },
+    } as never);
+
+    const user = await getAuthUser();
+    expect(user?.role).toBe("standard");
+  });
+
   it("getAuthUser maps session user fields", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue({
       session: { id: "sess-1" },

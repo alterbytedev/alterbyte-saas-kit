@@ -23,6 +23,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "generate:resource": "tsx scripts/generate-resource.ts",
+    "generate:spec": "tsx scripts/generate-spec.ts",
     "ci:check": "npm run check",
     "check": "./scripts/test-deploy-clean.sh"
   },

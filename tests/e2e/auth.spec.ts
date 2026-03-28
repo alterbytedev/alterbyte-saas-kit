@@ -73,7 +73,7 @@ test.describe("Auth and Authorization flows", () => {
     await expect(page).toHaveURL(/\/login/);
   });
 
-  test("authenticated user (role: user) is forbidden from admin-only routes", async ({
+  test("authenticated user (role: standard) is forbidden from admin-only routes", async ({
     page,
   }) => {
     await markUserEmailVerified(TEST_EMAIL);

@@ -5,7 +5,7 @@ globs: ["src/**/*.{ts,tsx}", "prisma/**/*.prisma", "tests/**/*.{ts,tsx}"]
 
 # Repository map
 
-**Read first:** [AGENTS.md](../../AGENTS.md) is the full contract for this repo. This file is a short map only. Before shipping multi-tenant CRUD, read the **Resource access (IDOR)** note in AGENTS.md (default generated CRUD is global; add ownership per [USER_GUIDE.md §17](../../USER_GUIDE.md#17-consolidated-guide-multi-tenant--ownership)).
+**Read first:** [AGENTS.md](../../AGENTS.md) is the full contract for this repo. This file is a short map only. Before shipping scoped CRUD, read the **Resource access (IDOR)** note in AGENTS.md (default generated CRUD is global; add ownership per [USER_GUIDE.md §17](../../USER_GUIDE.md#17-ownership-and-scoped-data)).
 
 ## Quality
 
@@ -15,7 +15,8 @@ globs: ["src/**/*.{ts,tsx}", "prisma/**/*.prisma", "tests/**/*.{ts,tsx}"]
 
 - **Prisma singleton:** [`src/lib/server/prisma.ts`](src/lib/server/prisma.ts) — only database entry point; never instantiate `PrismaClient` elsewhere.
 - **Auth & sessions:** [`src/lib/server/auth.ts`](src/lib/server/auth.ts) — session tokens, cookies, `validateRequest`, `requireAuth`.
-- **HTTP helpers:** [`src/lib/server/api-helpers.ts`](src/lib/server/api-helpers.ts) — `withAuthAndRateLimit`, `withAuthUserAndRateLimit`, `withRoleAndRateLimit`, `parseBody`, `validateCuid`, pagination.
+- **HTTP helpers:** [`src/lib/server/api-helpers.ts`](src/lib/server/api-helpers.ts) — `withAuthAndRateLimit`, `withAuthUserAndRateLimit`, `withRoleAndRateLimit`, `withPermissionAndRateLimit`, `parseBody`, `validateCuid`, pagination.
+- **RBAC (shared catalog):** [`src/lib/rbac/`](../../src/lib/rbac/) — permissions and role mapping; use with `requireAllPermissions` in [`src/lib/server/auth.ts`](src/lib/server/auth.ts).
 - **Business logic:** [`src/lib/server/services/`](src/lib/server/services/) — route handlers and server actions call services; keep queries here.
 - **Env (validated):** [`src/config/env.ts`](src/config/env.ts) — use `env` in server code instead of raw `process.env` for supported keys.
 

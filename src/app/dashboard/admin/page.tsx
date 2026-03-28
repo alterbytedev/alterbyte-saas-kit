@@ -9,6 +9,7 @@ export default async function AdminPage() {
       users={data.users}
       siteConfig={data.siteConfig}
       currentUserId={data.currentUserId}
+      canManageSite={data.canManageSite}
     />
   );
 }

@@ -6,22 +6,21 @@ import { cn } from "@/lib/utils";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui";
-import type { Role } from "@/lib/validation/user";
+import type { Permission } from "@/lib/rbac";
 import { dashboardNavItems, type NavItem } from "@/config/nav";
 
 interface SidebarProps {
-  userRole?: Role;
+  userPermissions: readonly Permission[];
 }
 
-export function Sidebar({ userRole }: SidebarProps) {
+export function Sidebar({ userPermissions }: SidebarProps) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
 
   const visibleItems = dashboardNavItems.filter((item) => {
-    if (!item.roles) return true;
-    if (userRole == null) return false;
-    return item.roles.includes(userRole);
+    if (!item.requiredPermissions?.length) return true;
+    return item.requiredPermissions.every((p) => userPermissions.includes(p));
   });
 
   const isActiveItem = (item: NavItem) =>

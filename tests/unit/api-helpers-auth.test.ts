@@ -6,7 +6,11 @@ vi.mock("@/lib/server/auth", () => ({
 }));
 
 import { getAuthUser } from "@/lib/server/auth";
-import { withAuthUser, withRole } from "@/lib/server/api-helpers";
+import {
+  withAuthUser,
+  withPermission,
+  withRole,
+} from "@/lib/server/api-helpers";
 
 const baseUser = {
   id: "cuuserplaceholder123456789",
@@ -29,7 +33,7 @@ describe("api-helpers auth wrappers", () => {
   });
 
   it("withAuthUser passes user to handler", async () => {
-    const user = { ...baseUser, role: "user" as const };
+    const user = { ...baseUser, role: "standard" as const };
     vi.mocked(getAuthUser).mockResolvedValue(user);
     const handler = vi.fn(async () => new Response("ok"));
     const wrapped = withAuthUser(handler);
@@ -39,7 +43,7 @@ describe("api-helpers auth wrappers", () => {
   });
 
   it("withRole returns 403 when role not allowed", async () => {
-    const user = { ...baseUser, role: "user" as const };
+    const user = { ...baseUser, role: "standard" as const };
     vi.mocked(getAuthUser).mockResolvedValue(user);
     const handler = vi.fn();
     const wrapped = withRole(["admin"], handler);
@@ -55,6 +59,38 @@ describe("api-helpers auth wrappers", () => {
     vi.mocked(getAuthUser).mockResolvedValue(user);
     const handler = vi.fn(async () => new Response("ok"));
     const wrapped = withRole(["admin"], handler);
+    const req = new NextRequest("http://localhost/api/x");
+    await wrapped(req);
+    expect(handler).toHaveBeenCalledWith(req, user);
+  });
+
+  it("withPermission returns 403 when user lacks permission", async () => {
+    const user = { ...baseUser, role: "viewer" as const };
+    vi.mocked(getAuthUser).mockResolvedValue(user);
+    const handler = vi.fn();
+    const wrapped = withPermission(["admin:users"], handler);
+    const res = await wrapped(new NextRequest("http://localhost/api/x"));
+    expect(res.status).toBe(403);
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it("withPermission calls handler when user has permission", async () => {
+    const user = { ...baseUser, role: "admin" as const };
+    vi.mocked(getAuthUser).mockResolvedValue(user);
+    const handler = vi.fn(async () => new Response("ok"));
+    const wrapped = withPermission(["admin:users"], handler);
+    const req = new NextRequest("http://localhost/api/x");
+    await wrapped(req);
+    expect(handler).toHaveBeenCalledWith(req, user);
+  });
+
+  it("withPermission mode any allows one of several permissions", async () => {
+    const user = { ...baseUser, role: "standard" as const };
+    vi.mocked(getAuthUser).mockResolvedValue(user);
+    const handler = vi.fn(async () => new Response("ok"));
+    const wrapped = withPermission(["admin:users", "app:dashboard"], handler, {
+      mode: "any",
+    });
     const req = new NextRequest("http://localhost/api/x");
     await wrapped(req);
     expect(handler).toHaveBeenCalledWith(req, user);

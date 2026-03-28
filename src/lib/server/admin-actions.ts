@@ -3,7 +3,7 @@
 import type { Prisma } from "@/generated/prisma";
 import type { SiteConfig } from "@/lib/types";
 import { prisma } from "./prisma";
-import { requireRole } from "./auth";
+import { requireAllPermissions } from "./auth";
 import { getSiteConfig } from "./site-config";
 import {
   getUsers,
@@ -13,6 +13,7 @@ import {
   deleteUser as deleteUserService,
   getUserById,
 } from "./services/user.service";
+import { roleHasPermission } from "@/lib/rbac";
 import { updateSiteConfigSchema } from "@/lib/validation/site-config";
 import { adminUpdatePasswordSchema, roleSchema, signupSchema } from "@/lib/validation/user";
 import * as argon2 from "argon2";
@@ -24,7 +25,7 @@ export async function updateSiteConfig(
   _prev: unknown,
   formData: FormData
 ): Promise<AdminActionResult> {
-  await requireRole(["admin"]);
+  await requireAllPermissions("admin:site");
 
   const parsed = updateSiteConfigSchema.safeParse({
     signupEnabled: formData.get("signupEnabled") === "true",
@@ -66,12 +67,12 @@ export async function addUser(
   _prev: unknown,
   formData: FormData
 ): Promise<AdminActionResult> {
-  await requireRole(["admin"]);
+  await requireAllPermissions("admin:users");
 
   const parsed = signupSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
-    role: formData.get("role") ?? "user",
+    role: formData.get("role") ?? "standard",
   });
 
   if (!parsed.success) {
@@ -107,7 +108,7 @@ export async function updateUserRole(
   userId: string,
   formData: FormData
 ): Promise<AdminActionResult> {
-  await requireRole(["admin"]);
+  await requireAllPermissions("admin:users");
 
   const role = formData.get("role");
   const parsed = roleSchema.safeParse(role);
@@ -127,7 +128,7 @@ export async function updateUserRole(
 }
 
 export async function deleteUser(userId: string): Promise<AdminActionResult> {
-  await requireRole(["admin"]);
+  await requireAllPermissions("admin:users");
 
   const user = await getUserById(userId);
   if (!user) {
@@ -143,7 +144,7 @@ export async function updateUserPassword(
   userId: string,
   formData: FormData
 ): Promise<AdminActionResult> {
-  await requireRole(["admin"]);
+  await requireAllPermissions("admin:users");
 
   const parsed = adminUpdatePasswordSchema.safeParse({
     newPassword: formData.get("newPassword"),
@@ -172,8 +173,10 @@ export async function getAdminData(): Promise<{
   users: Prisma.UserGetPayload<{ select: { id: true; email: true; role: true } }>[];
   siteConfig: SiteConfig;
   currentUserId: string;
+  canManageSite: boolean;
 }> {
-  const user = await requireRole(["admin"]);
+  const user = await requireAllPermissions("admin:users");
+  const canManageSite = roleHasPermission(user.role, "admin:site");
   const [users, siteConfig] = await Promise.all([
     getUsers(),
     getSiteConfig(),
@@ -183,5 +186,6 @@ export async function getAdminData(): Promise<{
     users,
     siteConfig,
     currentUserId: user.id,
+    canManageSite,
   };
 }

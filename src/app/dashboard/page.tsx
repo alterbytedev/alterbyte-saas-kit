@@ -5,11 +5,13 @@ export const metadata: Metadata = {
   description: "Dashboard",
 };
 
-import { requireRole } from "@/lib/server/auth";
-
+import { requireVerifiedAllPermissions } from "@/lib/server/auth";
+import { roleHasPermission } from "@/lib/rbac";
 
 export default async function DashboardPage() {
-  const user = await requireRole(["editor", "admin","user"]);
+  const user = await requireVerifiedAllPermissions("app:dashboard");
+  const canAccessAdmin = roleHasPermission(user.role, "admin:users");
+
   return (
     <section className="flex flex-col items-center justify-center min-h-[60vh] bg-background">
       <div className="w-full max-w-2xl px-6 py-12 bg-card rounded-2xl shadow-lg border border-border text-center">
@@ -37,7 +39,7 @@ export default async function DashboardPage() {
           >
             Account settings
           </a>
-          {user.role === "admin" && (
+          {canAccessAdmin && (
             <a
               className="inline-flex items-center px-5 py-2.5 border border-border text-muted-foreground rounded-lg hover:bg-muted transition"
               href="/dashboard/admin"

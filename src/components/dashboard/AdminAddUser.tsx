@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Button, Input, Label } from "@/components/ui";
 import { Plus } from "lucide-react";
 import { addUser } from "@/lib/server/admin-actions";
-import { ROLES } from "@/lib/validation/user";
+import { ROLE_LABELS, ROLES } from "@/lib/validation/user";
 
 export function AdminAddUser() {
   const [state, action] = useActionState(addUser, undefined);
@@ -53,7 +53,7 @@ export function AdminAddUser() {
           >
             {ROLES.map((role) => (
               <option key={role} value={role}>
-                {role}
+                {ROLE_LABELS[role]}
               </option>
             ))}
           </select>

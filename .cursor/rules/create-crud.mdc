@@ -5,11 +5,13 @@ globs: ["src/lib/server/services/*.ts", "src/lib/validation/*.ts", "src/app/api/
 
 # Creating a New CRUD Resource
 
+Prefer an approved feature spec under `docs/specs/<slug>/SPEC.md` (status `ready`) before editing `prisma/schema.prisma` or adding new CRUD surfaces. See `.cursor/rules/spec-driven-development.mdc`.
+
 When asked to create a new CRUD feature manually (if not using `npm run generate:resource`), follow this STRICT order to prevent dependency errors and broken types:
 
 1. **Prisma Schema (`prisma/schema.prisma`)**
    - Define your model. Use `id String @id @default(cuid())`. Include `createdAt` and `updatedAt`.
-   - Ensure tenant/ownership logic is applied if multi-tenant (e.g. `userId` relation).
+   - Ensure ownership logic is applied when rows are per-user or per-org (e.g. `userId` relation).
 
 2. **Validation Layer (`src/lib/validation/{resource}.ts`)**
    - Define a Zod schema for Create/Update inputs.

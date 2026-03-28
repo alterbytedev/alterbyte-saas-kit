@@ -32,7 +32,7 @@ describe("user.service", () => {
   describe("getUsers", () => {
     it("returns users ordered by email ascending", async () => {
       const rows = [
-        { id: "u1", email: "a@example.com", role: "user" },
+        { id: "u1", email: "a@example.com", role: "standard" },
         { id: "u2", email: "b@example.com", role: "admin" },
       ];
       vi.mocked(prisma.user.findMany).mockResolvedValue(
@@ -59,14 +59,14 @@ describe("user.service", () => {
 
       await addUser({
         email: "new@example.com",
-        role: "user",
+        role: "standard",
         passwordHash: "argon2hash",
       });
 
       expect(prisma.user.create).toHaveBeenCalledWith({
         data: expect.objectContaining({
           email: "new@example.com",
-          role: "user",
+          role: "standard",
           name: "new",
           accounts: {
             create: expect.objectContaining({

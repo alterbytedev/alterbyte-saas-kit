@@ -11,23 +11,18 @@ datasource db {
 }
 
 model User {
-  id                String             @id
-  name              String
-  email             String
-  emailVerified     Boolean            @default(false) @map("email_verified")
-  image             String?
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
-  role              String             @default("user")
-  defaultTenantId   String?            @map("default_tenant_id")
-  defaultTenant     Tenant?            @relation("UserDefaultTenant", fields: [defaultTenantId], references: [id], onDelete: SetNull)
-  sessions          Session[]
-  accounts          Account[]
-  tenantMemberships TenantMembership[]
-  invitationsSent   TenantInvitation[] @relation("InvitationInviter")
+  id            String    @id
+  name          String
+  email         String
+  emailVerified Boolean   @default(false) @map("email_verified")
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  role          String    @default("standard")
+  sessions      Session[]
+  accounts      Account[]
 
   @@unique([email])
-  @@index([defaultTenantId])
   @@map("User")
 }
 
@@ -84,70 +79,4 @@ model SiteConfig {
   signupEnabled         Boolean  @default(true) @map("signup_enabled")
   forgotPasswordEnabled Boolean  @default(true) @map("forgot_password_enabled")
   updatedAt             DateTime @updatedAt
-}
-
-enum TenantRole {
-  TENANT_ADMIN
-  TENANT_MEMBER
-}
-
-enum InvitationStatus {
-  PENDING
-  ACCEPTED
-  REVOKED
-  EXPIRED
-}
-
-model Tenant {
-  id                     String             @id @default(cuid())
-  name                   String
-  slug                   String?            @unique
-  deletedAt              DateTime?          @map("deleted_at")
-  createdAt              DateTime           @default(now())
-  updatedAt              DateTime           @updatedAt
-  memberships            TenantMembership[]
-  invitations            TenantInvitation[]
-  usersWithDefaultTenant User[]             @relation("UserDefaultTenant")
-
-  @@index([deletedAt])
-  @@map("Tenant")
-}
-
-model TenantMembership {
-  id        String     @id @default(cuid())
-  userId    String     @map("user_id")
-  tenantId  String     @map("tenant_id")
-  role      TenantRole @default(TENANT_MEMBER)
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, tenantId])
-  @@index([tenantId])
-  @@index([userId])
-  @@index([tenantId, role])
-  @@map("TenantMembership")
-}
-
-/// One active PENDING invite per (tenant, email) should be enforced in the service layer when keeping history rows.
-model TenantInvitation {
-  id              String           @id @default(cuid())
-  tenantId        String           @map("tenant_id")
-  email           String
-  role            TenantRole       @default(TENANT_MEMBER)
-  tokenHash       String           @map("token_hash")
-  status          InvitationStatus @default(PENDING)
-  expiresAt       DateTime         @map("expires_at")
-  invitedByUserId String?          @map("invited_by_user_id")
-  acceptedAt      DateTime?        @map("accepted_at")
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
-  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  invitedBy       User?            @relation("InvitationInviter", fields: [invitedByUserId], references: [id], onDelete: SetNull)
-
-  @@index([tenantId])
-  @@index([email])
-  @@index([tenantId, status])
-  @@map("TenantInvitation")
 }

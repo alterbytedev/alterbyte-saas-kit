@@ -26,7 +26,7 @@ import {
   deleteUser,
 } from "@/lib/server/admin-actions";
 import { toast } from "sonner";
-import { ROLES } from "@/lib/validation/user";
+import { ROLE_LABELS, ROLES } from "@/lib/validation/user";
 import type { UserSummary } from "@/lib/types";
 
 interface AdminUserTableProps {
@@ -204,7 +204,7 @@ function UserRoleSelect({
       >
         {ROLES.map((role) => (
           <option key={role} value={role}>
-            {role}
+            {ROLE_LABELS[role]}
           </option>
         ))}
       </select>
