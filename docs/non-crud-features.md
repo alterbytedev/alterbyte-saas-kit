@@ -4,6 +4,22 @@ Use this guide when you are adding a **new capability that is not** a standard l
 
 **CRUD-heavy features** (new entity with generated APIs and dashboard CRUD pages) should follow [USER_GUIDE.md §14](../USER_GUIDE.md#14-consolidated-guide-adding-features) and `npm run generate:resource` after the spec is ready. This document is for everything else.
 
+### Prompting an AI agent from the spec
+
+Treat **`docs/specs/<slug>/SPEC.md`** as the main attachment. In Cursor, use **`@`** on that file (and this doc when the feature is non-CRUD) so the agent follows scope and ACs.
+
+**Copy-paste** (replace `your-slug`; set spec `status: ready` before implementation):
+
+```text
+@docs/specs/your-slug/SPEC.md
+@docs/non-crud-features.md
+@AGENTS.md
+
+Implement this spec only. This is a non-CRUD feature: do not use generate:resource as the primary scaffold unless the spec explicitly adds a standard CRUD resource. Follow Technical approach and Security & access in SPEC.md. Map each AC-* to code and tests. Run npm run check when done.
+```
+
+Full agent workflow (minimal vs phased prompts, Plan mode, follow-ups): **[docs/specs/README.md](./specs/README.md)** → *Working with an AI agent (Cursor)*.
+
 ---
 
 ## 1. Spec-Driven Development (same prerequisite as CRUD)
@@ -16,7 +32,7 @@ Non-trivial non-CRUD work still needs a **spec** so scope, security, and accepta
 | 2 | Fill the template: problem, scope, **FR-*** and **AC-***, technical approach, **Security & access** (auth, RBAC, ownership / IDOR). |
 | 3 | Set `status: ready` when aligned; `implementing` while coding; `done` after ship. |
 
-Full beginner-friendly steps and Cursor prompts: **[docs/specs/README.md](./specs/README.md)**.
+Step-by-step SDD (human workflow): **[docs/specs/README.md](./specs/README.md)**.
 
 In **Technical approach**, set **Scaffold** to **no** (or describe partial reuse). Describe *where* code will live (see section 3 below) so reviewers and agents do not assume `generate:resource`.
 

@@ -14,6 +14,69 @@ Non-trivial features in this repo should start from a **versioned spec** under `
 
 ---
 
+## Working with an AI agent (Cursor)
+
+The **spec file is the contract**. In Cursor, attach it with **`@`** so the model loads it into context. Your prompts then say *what to do* (review only, implement, verify); the spec says *what to build*.
+
+### What to `@`-mention
+
+| Situation | Attach (type `@` then pick the file) |
+|-----------|----------------------------------------|
+| **Always** | `@docs/specs/<kebab-slug>/SPEC.md` — the feature spec for this work. |
+| **Recommended for implementation** | `@AGENTS.md` — architecture, API patterns, IDOR, quality gate. |
+| **Non-CRUD feature** (workflows, exports, webhooks, no `generate:resource` as main path) | `@docs/specs/<slug>/SPEC.md` and `@docs/non-crud-features.md`. |
+| **Optional** | `@USER_GUIDE.md` for ownership/R2/OAuth sections if the spec references them. |
+
+Use **`@`**, not only a pasted path, so Cursor resolves the file reliably.
+
+### Before you ask the agent to code
+
+1. Fill **`SPEC.md`** through **Technical approach** and **Security & access** at least.
+2. Set **`status: ready`** (or say in the prompt “spec is draft—suggest edits only”).
+3. For **Plan mode**: ask for a plan with **one step per AC-*** row, then implement in order.
+
+### Minimal prompt (implement when spec is `ready`)
+
+Replace `your-slug` with your folder name under `docs/specs/`.
+
+```text
+@docs/specs/your-slug/SPEC.md
+@AGENTS.md
+
+Implement this spec only. Map each AC-* to code and tests. Do not expand scope; if the spec is ambiguous, update SPEC.md first then implement. Use the service layer, Zod at boundaries, and npm run check when done.
+```
+
+### Non-CRUD prompt (same repo, no CRUD generator as main path)
+
+```text
+@docs/specs/your-slug/SPEC.md
+@docs/non-crud-features.md
+@AGENTS.md
+
+Implement this spec only. This is a non-CRUD feature: do not use generate:resource as the primary scaffold unless the spec explicitly adds a standard CRUD resource. Follow Technical approach in the spec; use Server Actions or route handlers as appropriate. Map each AC-* to code and tests. Run npm run check when done.
+```
+
+### Review-only prompt (no code)
+
+```text
+@docs/specs/your-slug/SPEC.md
+@AGENTS.md
+
+Review this spec. List gaps, security/IDOR risks, and concrete edits to SPEC.md. Do not write application code.
+```
+
+### Phased workflow (same as below, explicit)
+
+Use **Phase 1 → Phase 2 → Phase 3** when you want a strict review pass before coding, then implementation, then CI-style verification.
+
+### Follow-up messages (same thread)
+
+- *“Implement AC-3 and AC-4 only.”*
+- *“Spec updated—re-read @docs/specs/your-slug/SPEC.md and adjust the API to match.”*
+- *“Run npm run check and fix failures without new features.”*
+
+---
+
 ## Step-by-step: from idea to shipped feature
 
 Follow these in order. Skip steps only if your team already agreed the spec elsewhere.
@@ -116,28 +179,26 @@ docs/specs/project-tags/SPEC.md
 
 ---
 
-## How to prompt in Cursor (humans & AI)
+## Phased prompts (optional detail)
 
-1. **Attach the spec** — Use `@docs/specs/<kebab-slug>/SPEC.md`, or paste the full path in your first message so the model can read it.
-
-2. **Use phases** — Same workflow as above, but as copy-paste prompts.
+Use these if you prefer three separate chats or three explicit steps.
 
 ### Phase 1 — Align (no code)
 
-Use when the spec is new or you want a sanity check before coding.
-
 ```text
 @docs/specs/project-tags/SPEC.md
+@AGENTS.md
 
-Compare this spec to AGENTS.md. List gaps, security or IDOR risks, and suggested edits to the spec. Do not write application code.
+Compare this spec to AGENTS.md. List gaps, security or IDOR risks, and suggested edits to SPEC.md. Do not write application code.
 ```
 
-Replace `project-tags` with your folder name.
+Replace `project-tags` with your `docs/specs/` folder name.
 
 ### Phase 2 — Implement
 
 ```text
 @docs/specs/project-tags/SPEC.md
+@AGENTS.md
 
 Implement this spec only. Follow server-first architecture, service layer for business logic, Zod at boundaries, and this repo's folder layout. Do not expand beyond the spec; if something is missing, call it out and update the spec. Track each AC-* in the spec against the code and tests.
 ```
@@ -150,7 +211,15 @@ Run npm run check. Fix any failures without expanding scope. Update the spec fro
 
 ### Plan mode
 
-Open **Plan mode** in Cursor when you want a written plan before coding. Ask for a plan **explicitly tied to each AC-*** row in your `SPEC.md`, then execute the plan step by step.
+Open **Plan mode** in Cursor when you want a written plan before coding. Example ask:
+
+```text
+@docs/specs/project-tags/SPEC.md
+
+Produce an implementation plan with one section per AC-* row. Each section lists files to add or change. Do not write code yet.
+```
+
+Then execute the plan step by step (often in **Agent** mode with the same `@SPEC.md` attached).
 
 ---
 

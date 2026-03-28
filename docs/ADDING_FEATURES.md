@@ -1,6 +1,8 @@
 # Adding features
 
-**Spec-first:** For non-trivial features, start with a spec under `docs/specs/<slug>/SPEC.md`. See **[docs/specs/README.md](./specs/README.md)** (SDD workflow, `npm run generate:spec`, and prompting patterns).
+**Spec-first:** For non-trivial features, start with a spec under `docs/specs/<slug>/SPEC.md`. See **[docs/specs/README.md](./specs/README.md)** (SDD workflow, `npm run generate:spec`, and **how to `@` the spec and prompt AI agents**).
+
+**AI-assisted implementation:** Attach `@docs/specs/<slug>/SPEC.md` (and `@AGENTS.md`; for non-CRUD also `@docs/non-crud-features.md`)—see *Working with an AI agent* in [docs/specs/README.md](./specs/README.md).
 
 ### CRUD vs non-CRUD
 
