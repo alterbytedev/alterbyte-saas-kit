@@ -8,7 +8,7 @@ Hands-on reference for this Next.js SaaS stack: **Better Auth**, **Prisma**, **R
 
 ## Quick start
 
-**Requirements:** Node.js 18+ (20+ recommended), PostgreSQL, npm or pnpm.
+**Requirements:** Node.js 20+ (see `.nvmrc` for the pinned major; CI uses Node 20 LTS), PostgreSQL, npm or pnpm.
 
 ```bash
 cp .env.example .env
@@ -34,6 +34,17 @@ npm run dev         # http://localhost:3000
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | No | Seed admin |
 
 Example: `DATABASE_URL="postgresql://user:password@localhost:5432/mydb?schema=public"`
+
+---
+
+## Scope and product boundaries
+
+This stack is a **production-style starter**: auth, dashboard, admin, CRUD patterns, optional R2 and OAuth. It is **not** a full commercial SaaS product out of the box.
+
+| Area | Boundary |
+|------|----------|
+| **Billing** | No subscription, invoice, or payment-provider integration in the schema or routes. Add Stripe (or similar) and entitlements when you need paid plans. |
+| **Multi-tenant data** | Demo **Product** / **Customer** APIs are **global** (any logged-in user can access a row by ID). For per-user or per-tenant isolation, add ownership fields and checks — see [§17 Multi-tenant and ownership](#17-multi-tenant-and-ownership). |
 
 ---
 

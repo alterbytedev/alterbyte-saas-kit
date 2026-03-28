@@ -18,9 +18,22 @@ A Next.js SaaS boilerplate with authentication, dashboard, and CRUD features. Bu
 - **Example features**: Ready-to-go flows for Customers CRUD, Products CRUD, external API data, file uploads, and sample pages under `/dashboard/example-features/*`. Run `npm run remove:examples` once you replace them with your own experiences.
 - **Admin**: User management, site config (signup toggle)
 
+### What’s included vs not included
+
+| Included | Not included (you extend the codebase) |
+|----------|--------------------------------------|
+| Auth (email/password, optional Google OAuth), roles, dashboard layout | **Billing / subscriptions** — no Stripe (or other) checkout, invoices, or plan tables |
+| Admin: users, site config (e.g. signup toggle) | **Organizations / teams** as built-in models — add `tenantId` or org tables when you need them |
+| Example CRUD (Products, Customers), R2 upload demo, external API sample page | **Row-level ownership** on demo resources — see limits below |
+
+### Limits and assumptions
+
+- **Demo CRUD APIs** (Products, Customers used by `/dashboard/example-features/*`) are **intentionally global**: any authenticated user can read, update, or delete any row by ID. That simplifies the demo; for production SaaS or multi-tenant data, add ownership (`userId`, `tenantId`, …) and enforce it in services and APIs. See [AGENTS.md](AGENTS.md) (API routes) and [USER_GUIDE.md §17](USER_GUIDE.md#17-multi-tenant-and-ownership).
+- **Tests**: Vitest covers services and helpers; Playwright E2E runs in GitHub Actions CI against PostgreSQL (see [docs/TEST_COVERAGE.md](docs/TEST_COVERAGE.md)).
+
 ## Prerequisites
 
-- **Node.js** 20 or later (matches CI; 18+ may work but is not validated here)
+- **Node.js** 20 or later (`.nvmrc` pins **20**; GitHub Actions CI uses **Node 20 LTS**)
 - **PostgreSQL** (or [NeonDB](https://neon.tech) for serverless)
 - **npm** or **pnpm**
 
@@ -97,7 +110,7 @@ See [USER_GUIDE — AI prompting](./USER_GUIDE.md#19-consolidated-guide-ai-promp
 
 ## Testing
 
-The project includes unit tests for business logic and E2E tests for authentication, authorization, and dashboard flows.
+The project includes unit tests for business logic and E2E tests for authentication, authorization, and dashboard flows. **GitHub Actions** runs Vitest, TypeScript, lint, production build, and **Playwright (Chromium)** against PostgreSQL — see [docs/TEST_COVERAGE.md](docs/TEST_COVERAGE.md).
 
 ### 1. Unit Tests (Vitest)
 Unit tests cover services, validation, and utility functions.
@@ -200,9 +213,14 @@ src/
 └── lib/          # server (auth, prisma, r2), validation, types, api, utils
 ```
 
+## License
+
+This project is released under the [MIT License](LICENSE).
+
 ## Learn More
 
 - [BOILERPLATE_CHECKLIST.md](BOILERPLATE_CHECKLIST.md) – Short checklist from clone to first feature
+- [docs/TEST_COVERAGE.md](docs/TEST_COVERAGE.md) – What tests cover and known gaps
 - [USER_GUIDE.md](USER_GUIDE.md) – Setup, TypeScript guide, patterns, CRUD
 - [AGENTS.md](AGENTS.md) – Architecture and conventions
 - [Next.js Docs](https://nextjs.org/docs)

@@ -1,18 +1,20 @@
 import "server-only";
 
-type Delegate = {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  findMany: (args?: any) => Promise<unknown[]>;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  findUnique: (args: any) => Promise<unknown | null>;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  create: (args: any) => Promise<unknown>;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  update: (args: any) => Promise<unknown>;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  delete: (args: any) => Promise<unknown>;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  count: (args?: any) => Promise<number>;
+/**
+ * Minimal Prisma delegate shape for generic CRUD. Pass `prisma.yourModel` from the generated client.
+ */
+export type CrudDelegate<TEntity, TInput> = {
+  findMany: (args?: {
+    skip?: number;
+    take?: number;
+    orderBy?: Record<string, "asc" | "desc">;
+    where?: Record<string, unknown>;
+  }) => Promise<TEntity[]>;
+  findUnique: (args: { where: { id: string } }) => Promise<TEntity | null>;
+  create: (args: { data: TInput }) => Promise<TEntity>;
+  update: (args: { where: { id: string }; data: TInput }) => Promise<TEntity>;
+  delete: (args: { where: { id: string } }) => Promise<unknown>;
+  count: (args?: { where?: Record<string, unknown> }) => Promise<number>;
 };
 
 export type CrudListOptions = {
@@ -25,7 +27,7 @@ export type CrudListOptions = {
 };
 
 export function createCrudService<TEntity, TInput>(
-  delegate: Delegate,
+  delegate: CrudDelegate<TEntity, TInput>,
   allowedSortFields: readonly string[]
 ) {
   const defaultSort = allowedSortFields[0] ?? "createdAt";
@@ -61,22 +63,19 @@ export function createCrudService<TEntity, TInput>(
         }),
         delegate.count({ where }),
       ]);
-      return { items: items as TEntity[], total };
+      return { items, total };
     },
 
     getById: async (id: string): Promise<TEntity | null> => {
-      const item = await delegate.findUnique({ where: { id } });
-      return item as TEntity | null;
+      return delegate.findUnique({ where: { id } });
     },
 
     create: async (data: TInput): Promise<TEntity> => {
-      const item = await delegate.create({ data });
-      return item as TEntity;
+      return delegate.create({ data });
     },
 
     update: async (id: string, data: TInput): Promise<TEntity> => {
-      const item = await delegate.update({ where: { id }, data });
-      return item as TEntity;
+      return delegate.update({ where: { id }, data });
     },
 
     delete: async (id: string): Promise<void> => {

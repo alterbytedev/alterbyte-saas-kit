@@ -5,7 +5,7 @@ Thank you for your interest in contributing. This guide will help you get starte
 ## Development Setup
 
 1. **Prerequisites**
-   - Node.js 18+
+   - Node.js 20+ (see `.nvmrc`; CI uses Node 20 LTS)
    - PostgreSQL (or [NeonDB](https://neon.tech) for serverless)
    - npm or pnpm
 
@@ -61,8 +61,10 @@ Thank you for your interest in contributing. This guide will help you get starte
 
 ```bash
 npm run test        # Unit tests (Vitest)
-npm run test:e2e   # E2E tests (Playwright)
+npm run test:e2e   # E2E tests (Playwright; needs DATABASE_URL and migrations applied)
 ```
+
+GitHub Actions runs both Vitest and Playwright (Chromium) against PostgreSQL — see `.github/workflows/ci.yml`. Coverage notes: [docs/TEST_COVERAGE.md](./docs/TEST_COVERAGE.md).
 
 ## Linting
 
