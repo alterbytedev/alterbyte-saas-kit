@@ -37,6 +37,28 @@ Example: `DATABASE_URL="postgresql://user:password@localhost:5432/mydb?schema=pu
 
 ---
 
+## Removing example features
+
+The npm script **`remove:examples`** removes the **demo bundle** (example CRUD, R2 upload, external-data sample) under `/dashboard/example-features/*` and related APIs. When you are ready to drop it and build your own features, remove it from the project root:
+
+```bash
+npm run remove:examples
+```
+
+**What it does:** Deletes example app routes, API handlers, dashboard components, `product` / `customer` services and validation, Prisma `Product` and `Customer` models from `schema.prisma`, resets `src/config/nav.ts` to non-demo links, and trims docs touched by the script. The checklist is `scripts/remove-examples.ts`.
+
+**After the script:** Apply the schema change to your database, then regenerate the Prisma client (migrate dev does both):
+
+```bash
+npx prisma migrate dev --name remove-examples
+```
+
+If you use `db push` instead of migrations in development: `npx prisma db push` then `npx prisma generate` as needed.
+
+Commit the resulting diff when you are satisfied. The script prints the same migrate reminder when it finishes.
+
+---
+
 ## Scope and product boundaries
 
 This stack is a **production-style starter**: auth, dashboard, admin, CRUD patterns, optional R2 and OAuth. It is **not** a full commercial SaaS product out of the box.
@@ -67,6 +89,7 @@ This stack is a **production-style starter**: auth, dashboard, admin, CRUD patte
 | Roles list | `ROLES` in `src/lib/validation/user.ts` |
 | Toasts | `toast` from `sonner` |
 | Destructive confirm | `ConfirmDialog` from `@/components/ui` |
+| Remove demo bundle | [`remove:examples`](#removing-example-features) |
 
 ---
 
@@ -251,7 +274,7 @@ const { data, total, ...rest } = useCrudList<Customer>("customers", {
 
 **DX:** Hooks `useCrudList` (supports `search`), `useCrudSingle`, `useCrudCreate`, `useCrudUpdate`, `useCrudDelete`. UI: `DataTable`, `FormField`, `CrudPageLayout`, `Pagination`, `Skeleton`, `ConfirmDialog`, `ErrorBoundary`.
 
-**Examples in repo:** `/dashboard/example-features/*`, `/dashboard/admin`. Remove demos: `npm run remove:examples`.
+**Examples in repo:** `/dashboard/example-features/*`, `/dashboard/admin`. Remove demos: [Removing example features](#removing-example-features) (`npm run remove:examples`).
 
 ---
 

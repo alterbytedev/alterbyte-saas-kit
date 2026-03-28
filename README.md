@@ -108,6 +108,24 @@ See [USER_GUIDE — AI prompting](./USER_GUIDE.md#19-consolidated-guide-ai-promp
 | `npm run ci:check` | Run a local "clean install" check to verify deployment readiness |
 | `npm run lint` | Run ESLint |
 
+### Removing example features
+
+Run this from the **repository root** when you no longer need the demo under `/dashboard/example-features` (Products, Customers, upload, external-data) and its APIs:
+
+1. **`npm run remove:examples`** — Runs `scripts/remove-examples.ts`, which removes example files, strips `Product` / `Customer` from `prisma/schema.prisma`, and resets sidebar nav. See the script for the full list.
+
+2. **Apply database changes** so your DB matches the schema:
+
+   ```bash
+   npx prisma migrate dev --name remove-examples
+   ```
+
+   For a dev workflow that uses schema push instead of migrations, use `npx prisma db push` (and `npx prisma generate` if needed).
+
+3. **Commit** the changes when ready.
+
+See [USER_GUIDE — Removing example features](USER_GUIDE.md#removing-example-features) for the same steps with a bit more context.
+
 ## Testing
 
 The project includes unit tests for business logic and E2E tests for authentication, authorization, and dashboard flows. **GitHub Actions** runs Vitest, TypeScript, lint, production build, and **Playwright (Chromium)** against PostgreSQL — see [docs/TEST_COVERAGE.md](docs/TEST_COVERAGE.md).
