@@ -22,7 +22,27 @@ These rules ensure:
 * high UI quality
 * secure backend patterns
 * maintainable code
-* maintenance .gitignore
+* sensible `.gitignore` patterns for secrets and build artifacts
+
+---
+
+# Quality gate and maintainability
+
+Long-term stability depends on a consistent **definition of done**. Treat **[`npm run check`](./package.json)** as the default bar before considering feature work complete. It runs [`scripts/test-deploy-clean.sh`](./scripts/test-deploy-clean.sh), which in order: verifies dependency resolution and peer dependencies, runs `prisma generate`, **ESLint**, **`tsc --noEmit`**, **Vitest** (`--run`), **`prisma validate`**, **`CI=true next build`**, and reports **`npm audit`** (high/critical). If a step is genuinely inapplicable, document why in the PR or task; do not skip checks silently.
+
+**CI note:** GitHub Actions runs `npm run build` (includes Prisma migrate, seed, and Next build per `package.json`). Local `npm run check` uses `next build` only in the script’s build step—both validate that the app compiles; align your expectations when debugging CI-only failures.
+
+## Type safety and validation
+
+The project uses **`strict`** TypeScript ([`tsconfig.json`](./tsconfig.json)). Prefer **Zod** at API and form boundaries and **Prisma**-derived types for entities (see [Type Definition Placement](#7-type-definition-placement)). Avoid casual `any` and broad suppressions. See [`.cursor/rules/typescript-data.mdc`](./.cursor/rules/typescript-data.mdc).
+
+## Styling consistency
+
+Use **Tailwind** utilities and **shadcn/ui** tokens (`bg-background`, `text-muted-foreground`, etc.—see [`.cursor/rules/ui-components.mdc`](./.cursor/rules/ui-components.mdc)). **ESLint** is the lint gate; this repo does not ship Prettier—do not introduce conflicting formatters unless the project explicitly adds them.
+
+## Dependencies
+
+Prefer **minimal** new dependencies. When adding one, run **`npm run check`** afterward and note security or peer-dependency impact.
 
 ---
 
@@ -512,6 +532,8 @@ tests/
   e2e/
 ```
 
+**Expectations for new features:** When you add or change **services** or non-trivial business logic, add or update **unit** tests under `tests/unit/` where practical. For UI regressions or complex client behavior, add **component** tests under `tests/component/`. For critical user journeys (auth, checkout-style flows), consider **e2e** tests under `tests/e2e/`. **`npm run check`** runs Vitest in CI mode (`--run`); keep that green when you ship.
+
 ---
 
 # Commit Guidelines
@@ -563,6 +585,8 @@ For manual creation, follow the service-layer pattern: business logic in `lib/se
 | [USER_GUIDE.md §18](./USER_GUIDE.md#18-consolidated-guide-prisma-relationships) | One-to-many relationships |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | Dev setup, conventions |
 | [`.cursor/rules/repo-map.mdc`](./.cursor/rules/repo-map.mdc) | Short repository map (server vs client, where to add code) |
+| [`.cursor/rules/quality-gate.mdc`](./.cursor/rules/quality-gate.mdc) | Always-on: run `npm run check` before finishing substantive work |
+| [`.cursor/rules/typescript-data.mdc`](./.cursor/rules/typescript-data.mdc) | TypeScript, Zod, Prisma boundaries |
 
 ---
 
@@ -571,13 +595,15 @@ For manual creation, follow the service-layer pattern: business logic in `lib/se
 AI agents contributing code must follow these rules:
 
 1. Follow the existing architecture.
-2. Avoid introducing new frameworks.
-3. Prefer minimal dependencies.
-4. Maintain production-grade UI quality.
-5. Keep code maintainable and predictable.
-6. Use the service layer for business logic; keep route handlers thin.
-7. Use `ConfirmDialog` instead of `window.confirm`; use `toast` (sonner) for feedback.
-8. Add `dashboard/error.tsx` or `ErrorBoundary` for error handling where appropriate.
+2. Run **`npm run check`** after substantive feature or refactor work and fix failures before declaring the task complete.
+3. Avoid introducing new frameworks.
+4. Prefer minimal dependencies.
+5. Maintain production-grade UI quality.
+6. Keep code maintainable and predictable.
+7. Use the service layer for business logic; keep route handlers thin.
+8. Add or update **tests** when changing business logic or fragile UI (see [Testing](#testing)).
+9. Use `ConfirmDialog` instead of `window.confirm`; use `toast` (sonner) for feedback.
+10. Add `dashboard/error.tsx` or `ErrorBoundary` for error handling where appropriate.
 
 If uncertain, prioritize:
 

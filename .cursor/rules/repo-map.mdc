@@ -7,6 +7,10 @@ globs: ["src/**/*.{ts,tsx}", "prisma/**/*.prisma", "tests/**/*.{ts,tsx}"]
 
 **Read first:** [AGENTS.md](../../AGENTS.md) is the full contract for this repo. This file is a short map only. Before shipping multi-tenant CRUD, read the **Resource access (IDOR)** note in AGENTS.md (default generated CRUD is global; add ownership per [USER_GUIDE.md §17](../../USER_GUIDE.md#17-consolidated-guide-multi-tenant--ownership)).
 
+## Quality
+
+- Before finishing substantive changes, run **`npm run check`** (see [AGENTS.md](../../AGENTS.md) Quality gate). Always-on rule: [quality-gate.mdc](./quality-gate.mdc).
+
 ## Server-only (`src/lib/server/`)
 
 - **Prisma singleton:** [`src/lib/server/prisma.ts`](src/lib/server/prisma.ts) — only database entry point; never instantiate `PrismaClient` elsewhere.
