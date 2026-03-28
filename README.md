@@ -28,7 +28,7 @@ A Next.js SaaS boilerplate with authentication, dashboard, and CRUD features. Bu
 
 ### Limits and assumptions
 
-- **Generated CRUD APIs** (`generate:resource`) default to **global** rows: any authenticated user can read, update, or delete a record by id. For production SaaS or multi-tenant data, add ownership (`userId`, `tenantId`, …) and enforce it in services and APIs. See [AGENTS.md](AGENTS.md) (API routes) and [USER_GUIDE.md §17](USER_GUIDE.md#17-multi-tenant-and-ownership).
+- **Generated CRUD APIs** (`generate:resource`) default to **global** rows: any authenticated user can read, update, or delete a record by id. For production SaaS or multi-tenant data, add ownership (`userId`, `tenantId`, …) and enforce it in services and APIs. See [AGENTS.md](AGENTS.md) (API routes) and [USER_GUIDE.md §17](USER_GUIDE.md#17-consolidated-guide-multi-tenant--ownership).
 - **Tests**: Vitest covers services and helpers; Playwright E2E runs in GitHub Actions CI against PostgreSQL (see [docs/TEST_COVERAGE.md](docs/TEST_COVERAGE.md)).
 
 ## Prerequisites

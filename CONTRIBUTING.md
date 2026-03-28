@@ -72,6 +72,16 @@ GitHub Actions runs both Vitest and Playwright (Chromium) against PostgreSQL —
 npm run lint
 ```
 
+## Quality gate (before a PR or release)
+
+Run the full local CI bar (dependency sanity, Prisma generate, ESLint, TypeScript, Vitest, Prisma validate, production build, audit awareness):
+
+```bash
+npm run check
+```
+
+`npm run ci:check` is an alias for the same script. See [AGENTS.md](./AGENTS.md) (Quality gate and maintainability).
+
 ## Commit Messages
 
 Use [Conventional Commits](https://www.conventionalcommits.org/):
