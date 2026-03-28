@@ -1,3 +1,5 @@
+import "server-only";
+
 import { env } from "@/config/env";
 
 const DEFAULT_TIMEOUT_MS = 10000;

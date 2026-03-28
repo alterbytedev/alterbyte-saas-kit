@@ -1,3 +1,5 @@
+import "server-only";
+
 import { prisma } from "./prisma";
 import { cache } from "react";
 import { cookies } from "next/headers";

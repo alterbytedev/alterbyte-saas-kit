@@ -13,6 +13,8 @@ Example quality targets:
 
 AI agents contributing to this repository must follow the rules defined in this file.
 
+**Source of truth:** Treat this file ([AGENTS.md](./AGENTS.md)) and [`.cursor/rules/repo-map.mdc`](./.cursor/rules/repo-map.mdc) as the primary map of where systems live and how to extend them. Before copying or extending the example CRUD/API patterns, read **Resource access (IDOR)** under [API Routes](#9-api-routes) (demo product/customer APIs are intentionally global; add ownership for multi-tenant or per-user data).
+
 These rules ensure:
 
 * consistent architecture
@@ -561,6 +563,7 @@ For manual creation, follow the service-layer pattern: business logic in `lib/se
 | [USER_GUIDE.md §17](./USER_GUIDE.md#17-consolidated-guide-multi-tenant--ownership) | Ownership / multi-tenant pattern |
 | [USER_GUIDE.md §18](./USER_GUIDE.md#18-consolidated-guide-prisma-relationships) | One-to-many relationships |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | Dev setup, conventions |
+| [`.cursor/rules/repo-map.mdc`](./.cursor/rules/repo-map.mdc) | Short repository map (server vs client, where to add code) |
 
 ---
 

@@ -5,6 +5,8 @@ globs: ["src/**/*.{ts,tsx}", "prisma/**/*.prisma", "tests/**/*.{ts,tsx}"]
 
 # Repository map
 
+**Read first:** [AGENTS.md](../../AGENTS.md) is the full contract for this repo. This file is a short map only. Before extending example CRUD or APIs, read the **Resource access (IDOR)** note in AGENTS.md (demo products/customers are global; production multi-tenant code needs ownership checks per [USER_GUIDE.md §17](../../USER_GUIDE.md#17-consolidated-guide-multi-tenant--ownership)).
+
 ## Server-only (`src/lib/server/`)
 
 - **Prisma singleton:** [`src/lib/server/prisma.ts`](src/lib/server/prisma.ts) — only database entry point; never instantiate `PrismaClient` elsewhere.

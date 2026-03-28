@@ -1,3 +1,5 @@
+import "server-only";
+
 import { prisma } from "@/lib/server/prisma";
 import type { Product, ProductInput } from "@/lib/validation/product";
 import { createCrudService } from "./crud-factory";

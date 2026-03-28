@@ -1,3 +1,5 @@
+import "server-only";
+
 type Delegate = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   findMany: (args?: any) => Promise<unknown[]>;

@@ -1,3 +1,5 @@
+import "server-only";
+
 import { prisma } from "../prisma";
 import { randomBytes } from "node:crypto";
 import { sendVerificationEmail } from "../email";
