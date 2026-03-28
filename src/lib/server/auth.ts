@@ -1,22 +1,19 @@
 import { prisma } from "./prisma";
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { encodeBase32LowerCaseNoPadding, encodeHexLowerCase } from "@oslojs/encoding";
-import { sha256 } from "@oslojs/crypto/sha2";
+import { createHash, randomBytes } from "crypto";
 import type { User, Session } from "@/generated/prisma";
 
 const SESSION_COOKIE_NAME = "auth_session";
 const SESSION_MAX_AGE = 1000 * 60 * 60 * 24 * 14; // 2 weeks
 
 export function generateSessionToken(): string {
-  const bytes = new Uint8Array(20);
-  crypto.getRandomValues(bytes);
-  const token = encodeBase32LowerCaseNoPadding(bytes);
-  return token;
+  const bytes = randomBytes(20);
+  return bytes.toString("base64url");
 }
 
 export async function createSession(token: string, userId: string): Promise<Session> {
-  const sessionId = encodeHexLowerCase(sha256(new TextEncoder().encode(token)));
+  const sessionId = createHash("sha256").update(token).digest("hex");
   const session: Session = {
     id: sessionId,
     userId,
@@ -34,7 +31,7 @@ export interface SessionValidationResult {
 }
 
 export async function validateSessionToken(token: string): Promise<SessionValidationResult | { session: null; user: null }> {
-  const sessionId = encodeHexLowerCase(sha256(new TextEncoder().encode(token)));
+  const sessionId = createHash("sha256").update(token).digest("hex");
   const result = await prisma.session.findUnique({
     where: {
       id: sessionId,
