@@ -8,10 +8,55 @@ import { prisma } from "./prisma";
 import { env } from "@/config/env";
 import { sendVerificationEmailLink } from "./email";
 
+/** When APP_URL uses `localhost` but the user opens `127.0.0.1` (or the reverse), POST /sign-out fails CSRF origin checks unless both are trusted. */
+function alternateLoopbackOrigin(url: string): string | null {
+  try {
+    const u = new URL(url);
+    if (u.hostname === "localhost") {
+      u.hostname = "127.0.0.1";
+      return u.origin;
+    }
+    if (u.hostname === "127.0.0.1") {
+      u.hostname = "localhost";
+      return u.origin;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+const siblingLoopbackOrigin = alternateLoopbackOrigin(env.BETTER_AUTH_URL);
+
+/** Better Auth logs these at `error` on failed email/password sign-in; that is expected UX noise, not a server fault. */
+const QUIET_EMAIL_PASSWORD_SIGN_IN_ERRORS = new Set([
+  "User not found",
+  "Credential account not found",
+  "Password not found",
+  "Invalid password",
+]);
+
 export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
   baseURL: env.BETTER_AUTH_URL,
-  trustedOrigins: [env.BETTER_AUTH_URL],
+  trustedOrigins: siblingLoopbackOrigin ? [siblingLoopbackOrigin] : [],
+  logger: {
+    level: "warn",
+    log(level, message, ...args) {
+      if (
+        level === "error" &&
+        typeof message === "string" &&
+        QUIET_EMAIL_PASSWORD_SIGN_IN_ERRORS.has(message)
+      ) {
+        return;
+      }
+      const ts = new Date().toISOString();
+      const line = `${ts} ${level.toUpperCase()} [Better Auth]: ${String(message)}`;
+      if (level === "error") console.error(line, ...args);
+      else if (level === "warn") console.warn(line, ...args);
+      else console.log(line, ...args);
+    },
+  },
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
