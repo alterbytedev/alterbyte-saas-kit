@@ -155,6 +155,7 @@ tests/
 - Non-trivial work (new models, APIs, dashboard areas, or multi-step UX) should have a spec at **`docs/specs/<kebab-slug>/SPEC.md`** before implementation. Use **`npm run generate:spec <slug>`** to copy the template; set `status: ready` when the spec is agreed.
 - Specs capture scope, **FR-** / **AC-** rows, security and access control (including IDOR), and definition of done. The quality gate remains **`npm run check`** (see [Quality gate and maintainability](#quality-gate-and-maintainability)).
 - Workflow and copy-paste prompts: [docs/specs/README.md](./docs/specs/README.md). Agent rule: `.cursor/rules/spec-driven-development.mdc`.
+- Features that are **not** a generated CRUD resource (workflows, exports, webhooks, custom dashboard behavior): same SDD, but follow **[docs/non-crud-features.md](./docs/non-crud-features.md)** for implementation shape and when to use Server Actions vs route handlers.
 
 Agents must **not introduce new root-level folders** without strong justification.
 
@@ -594,6 +595,7 @@ For manual creation, follow the service-layer pattern: business logic in `lib/se
 | [USER_GUIDE.md §18](./USER_GUIDE.md#18-consolidated-guide-prisma-relationships) | One-to-many relationships |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | Dev setup, conventions |
 | [docs/specs/README.md](./docs/specs/README.md) | Spec-Driven Development workflow, `generate:spec`, prompting patterns |
+| [docs/non-crud-features.md](./docs/non-crud-features.md) | SDD + repo rules for non-CRUD features (no `generate:resource` as the main path) |
 | [`.cursor/rules/repo-map.mdc`](./.cursor/rules/repo-map.mdc) | Short repository map (server vs client, where to add code) |
 | [`.cursor/rules/spec-driven-development.mdc`](./.cursor/rules/spec-driven-development.mdc) | Spec-first feature work, AC-* checklist |
 | [`.cursor/rules/quality-gate.mdc`](./.cursor/rules/quality-gate.mdc) | Always-on: run `npm run check` before finishing substantive work |

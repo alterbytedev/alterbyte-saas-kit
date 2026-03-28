@@ -18,4 +18,6 @@ When implementing a **new or non-trivial feature** (new routes, Prisma models, A
 
 For **CRUD-heavy** features, once the spec is `ready`, follow `.cursor/rules/create-crud.mdc` ordering (Prisma → validation → service → API → UI) and enforce **ownership/IDOR** as in [AGENTS.md](../../AGENTS.md) API Routes.
 
+For **non-CRUD** features (workflows, exports, webhooks, custom dashboard behavior without `generate:resource`), follow [docs/non-crud-features.md](../../docs/non-crud-features.md): same SDD and service-layer rules; implementation order and Server Actions vs route handlers are described there.
+
 Human workflow and copy-paste prompts: [docs/specs/README.md](../../docs/specs/README.md).
