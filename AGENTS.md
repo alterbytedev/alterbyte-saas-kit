@@ -13,7 +13,7 @@ Example quality targets:
 
 AI agents contributing to this repository must follow the rules defined in this file.
 
-**Source of truth:** Treat this file ([AGENTS.md](./AGENTS.md)) and [`.cursor/rules/repo-map.mdc`](./.cursor/rules/repo-map.mdc) as the primary map of where systems live and how to extend them. Before copying or extending the example CRUD/API patterns, read **Resource access (IDOR)** under [API Routes](#9-api-routes) (demo product/customer APIs are intentionally global; add ownership for multi-tenant or per-user data).
+**Source of truth:** Treat this file ([AGENTS.md](./AGENTS.md)) and [`.cursor/rules/repo-map.mdc`](./.cursor/rules/repo-map.mdc) as the primary map of where systems live and how to extend them. **`src/app/dashboard/example-features/`** is entirely demo UI—safe to remove (see [Example dashboard UI](#example-dashboard-ui-example-features)). **Do not** add new production features under that path; real features get their own routes (e.g. `src/app/dashboard/customers/`). Before copying or extending the example CRUD/API patterns, read **Resource access (IDOR)** under [API Routes](#9-api-routes) (demo product/customer APIs are intentionally global; add ownership for multi-tenant or per-user data).
 
 These rules ensure:
 
@@ -122,6 +122,11 @@ tests/
 - `lib/types/` – feature-specific shared types (e.g. `types/external.ts` supports the example external-data page; it is removed by `npm run remove:examples`)
 - `config/` – nav, site config
 - `hooks/` – useCrudList, useCrudSingle, useCrudCreate, useCrudUpdate, useCrudDelete
+
+### Example dashboard UI (example-features)
+
+- **Deletable demo bundle:** Everything under this path (products, customers, upload, external-data, samples, index, and any sub-routes) is **example-only** UI shipped with the boilerplate. The entire directory is **intended to be removed** when you drop the demo. Run `npm run remove:examples` to delete it together with related APIs, dashboard components, services, validation, and Prisma models (`scripts/remove-examples.ts` is the checklist).
+- **Not for new real features:** Do **not** add production or long-lived features inside `example-features/`. If you build a real Customers module (or any first-class feature), place it under its **own** route tree—for example `src/app/dashboard/customers/` or `src/app/dashboard/<feature>/`—and wire services, APIs, and nav there. Copy patterns from the example pages if useful; keep new code **outside** `example-features/`.
 
 Agents must **not introduce new root-level folders** without strong justification.
 
