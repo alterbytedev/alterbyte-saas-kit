@@ -23,6 +23,14 @@ export default defineConfig({
       "tests/e2e/**",
     ],
     globals: true,
+    coverage: {
+      provider: "v8",
+      reportsDirectory: "./coverage",
+      reporter: ["text", "html", "json-summary"],
+      /** Focus on server logic; UI routes are mostly covered by E2E. */
+      include: ["src/lib/server/**/*.ts"],
+      exclude: ["**/generated/**"],
+    },
   },
   resolve: {
     alias: {

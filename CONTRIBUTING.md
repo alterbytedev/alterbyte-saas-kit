@@ -60,11 +60,12 @@ Thank you for your interest in contributing. This guide will help you get starte
 ## Running Tests
 
 ```bash
-npm run test        # Unit tests (Vitest)
-npm run test:e2e   # E2E tests (Playwright; needs DATABASE_URL and migrations applied)
+npm run test           # Unit tests (Vitest, watch mode)
+npm run test:coverage  # Unit tests once with coverage report (`coverage/`, server code — see vitest.config.ts)
+npm run test:e2e       # E2E tests (Playwright; needs DATABASE_URL and migrations applied)
 ```
 
-GitHub Actions runs both Vitest and Playwright (Chromium) against PostgreSQL — see `.github/workflows/ci.yml`. Coverage notes: [docs/TEST_COVERAGE.md](./docs/TEST_COVERAGE.md).
+GitHub Actions runs Vitest with coverage, `prisma validate`, an informational `npm audit --audit-level=high` (non-blocking), and Playwright (Chromium) against PostgreSQL — see `.github/workflows/ci.yml`. Details: [docs/TEST_COVERAGE.md](./docs/TEST_COVERAGE.md).
 
 ## Linting
 

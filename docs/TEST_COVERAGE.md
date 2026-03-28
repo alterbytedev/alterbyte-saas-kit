@@ -6,9 +6,12 @@ This document records what automated tests cover and where gaps remain. Use it w
 
 | Step | Scope |
 |------|--------|
+| `npx prisma validate` | Schema syntax (after `prisma generate`; matches local `npm run check`) |
 | ESLint | Repo-wide |
 | `tsc --noEmit` | Full TypeScript project |
-| Vitest (`npm run test -- --run`) | Unit tests under `tests/unit/` |
+| Vitest with coverage (`npm run test -- --run --coverage`) | Unit tests under `tests/unit/`; HTML/text report under `coverage/` |
+| Upload artifact | `coverage-report` ZIP (HTML + summaries) from the lint-and-test job |
+| `npm audit --audit-level=high` | Informational only (`continue-on-error`); does not fail the job. Local `npm run check` also surfaces high/critical audit output without failing. |
 | `npm run build` | Prisma migrate deploy, seed, Next.js production build (with Postgres service) |
 | Playwright (`npm run test:e2e`) | E2E under `tests/e2e/` — Chromium, dev server + Postgres (separate job) |
 
@@ -16,11 +19,18 @@ This document records what automated tests cover and where gaps remain. Use it w
 
 | Area | Files | Notes |
 |------|--------|--------|
+| API helpers (pure) | `tests/unit/api-helpers-pure.test.ts` | Parsing, validation helpers without full request mocks |
 | API helpers / auth wrappers | `tests/unit/api-helpers-auth.test.ts` | Auth + rate-limit composition |
 | Auth utilities | `tests/unit/auth.test.ts` | Server-side auth helpers |
+| CRUD factory | `tests/unit/crud-factory.test.ts` | Generic CRUD service behavior |
+| Rate limiting | `tests/unit/rate-limit.test.ts` | In-memory rate limiter |
 | User service | `tests/unit/user.service.test.ts` | User/admin service behavior |
-| External API helper (example) | `tests/unit/external-api.test.ts` | Example feature |
-| Example demo | `tests/unit/example.test.ts` | Example feature |
+
+## Coverage (Vitest)
+
+- **Local:** `npm run test:coverage` or `npm run test -- --run --coverage` (same as CI).
+- **Scope:** Configured in [`vitest.config.ts`](../vitest.config.ts) to instrument `src/lib/server/**/*.ts` (server logic; app UI is exercised mainly via E2E).
+- **Thresholds:** None by default (report-only). Add `coverage.thresholds` in Vitest config when you want CI to enforce minimums.
 
 ## End-to-end tests (Playwright)
 
