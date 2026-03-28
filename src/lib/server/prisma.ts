@@ -2,12 +2,13 @@ import { PrismaClient } from "@/generated/prisma";
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { env } from "@/config/env";
+import { normalizePgConnectionStringForPool } from "@/lib/server/database-url";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient;
 };
 
-const connectionString = env.DATABASE_URL;
+const connectionString = normalizePgConnectionStringForPool(env.DATABASE_URL);
 const pool = new Pool({ connectionString });
 const adapter = new PrismaPg(pool);
 

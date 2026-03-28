@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": ">=20"
+    "node": "20.x"
   },
   "scripts": {
     "postinstall": "prisma generate",
@@ -19,8 +19,8 @@
     "db:setup": "prisma db push && NODE_ENV=development prisma db seed",
     "test": "vitest",
     "test:e2e": "playwright test",
-    "generate:resource": "npx tsx scripts/generate-resource.ts",
-    "remove:examples": "npx tsx scripts/remove-examples.ts",
+    "generate:resource": "tsx scripts/generate-resource.ts",
+    "remove:examples": "tsx scripts/remove-examples.ts",
     "ci:check": "npm run check",
     "check": "./scripts/test-deploy-clean.sh"
   },
@@ -56,7 +56,7 @@
     "node-domexception": "file:./scripts/npm-overrides/node-domexception"
   },
   "prisma": {
-    "seed": "npx tsx prisma/seed.ts"
+    "seed": "tsx prisma/seed.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.0",
@@ -73,6 +73,7 @@
     "prisma": "^7.5.0",
     "shadcn": "^4.1.1",
     "tailwindcss": "^4",
+    "tsx": "^4.21.0",
     "typescript": "^5",
     "vite": "^6.0.0",
     "vitest": "^4.0.18"
