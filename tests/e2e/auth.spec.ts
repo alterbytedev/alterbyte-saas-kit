@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { markUserEmailVerified } from "./mark-user-email-verified";
 
 const TEST_EMAIL = `test-${Date.now()}@example.com`;
 const TEST_PASSWORD = "password123";
@@ -7,43 +8,35 @@ const TEST_PASSWORD = "password123";
 test.describe.configure({ mode: "serial" });
 
 test.describe("Auth and Authorization flows", () => {
-  test("signup redirects to dashboard, sets session, and shows verification banner", async ({
-    page,
-  }) => {
+  test("signup sets session and lands on verify-email with resend", async ({ page }) => {
     await page.goto("/signup");
 
     await page.getByLabel("Email").fill(TEST_EMAIL);
     await page.getByLabel("Password").fill(TEST_PASSWORD);
     await page.getByRole("button", { name: "Create account" }).click();
 
-    await expect(page).toHaveURL(/\/dashboard/);
-    await expect(
-      page.getByRole("heading", { name: /overview/i })
-    ).toBeVisible();
+    await expect(page).toHaveURL(/\/verify-email/);
+    await expect(page.getByText(/check your email/i)).toBeVisible();
+    await expect(page.getByText(TEST_EMAIL)).toBeVisible();
 
-    // Verify email verification banner is visible for new unverified user
-    await expect(
-      page.getByText(/please verify your email address/i)
-    ).toBeVisible();
     const resendButton = page.getByRole("button", { name: /resend email/i });
     await expect(resendButton).toBeVisible();
 
-    // Test resend email button
     await resendButton.click();
     await expect(page.getByText(/verification email sent/i)).toBeVisible();
   });
 
-  test("login with valid credentials redirects to dashboard", async ({ page }) => {
+  test("login with valid credentials redirects unverified user to verify-email", async ({
+    page,
+  }) => {
     await page.goto("/login");
 
     await page.getByLabel("Email").fill(TEST_EMAIL);
     await page.getByLabel("Password").fill(TEST_PASSWORD);
     await page.getByRole("button", { name: "Sign in" }).click();
 
-    await expect(page).toHaveURL(/\/dashboard/);
-    await expect(
-      page.getByRole("heading", { name: /overview/i })
-    ).toBeVisible();
+    await expect(page).toHaveURL(/\/verify-email/);
+    await expect(page.getByText(/check your email/i)).toBeVisible();
   });
 
   test("login with invalid credentials shows error", async ({ page }) => {
@@ -60,6 +53,7 @@ test.describe("Auth and Authorization flows", () => {
   test("unauthenticated user is redirected to login from protected route", async ({
     page,
   }) => {
+    await page.context().clearCookies();
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/login/);
 
@@ -73,7 +67,9 @@ test.describe("Auth and Authorization flows", () => {
   test("authenticated user (role: user) is forbidden from editor-only routes", async ({
     page,
   }) => {
-    // Login as a standard user (from previous signup)
+    await markUserEmailVerified(TEST_EMAIL);
+    await page.context().clearCookies();
+
     await page.goto("/login");
     await page.getByLabel("Email").fill(TEST_EMAIL);
     await page.getByLabel("Password").fill(TEST_PASSWORD);
@@ -81,10 +77,8 @@ test.describe("Auth and Authorization flows", () => {
 
     await expect(page).toHaveURL(/\/dashboard/);
 
-    // Attempt to access editor-only sample (requires admin or editor)
     await page.goto("/dashboard/example-features/samples/editor-only");
 
-    // Should be redirected back to dashboard with forbidden error
     await expect(page).toHaveURL(/\/dashboard\?error=forbidden/);
   });
 
@@ -97,10 +91,7 @@ test.describe("Auth and Authorization flows", () => {
     await expect(page).toHaveURL(/\/dashboard/);
 
     await page.goto("/dashboard/example-features/samples/any-user");
-    // Heading says "Sample: Any User"
-    await expect(
-      page.getByRole("heading", { name: /any user/i })
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: /any user/i })).toBeVisible();
   });
 
   test("logout clears session and redirects to login", async ({ page }) => {

@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { headers } from "next/headers";
+import { VERIFY_EMAIL_PATH } from "@/config/auth-paths";
 import { roleSchema, type Role } from "@/lib/validation/user";
 import { auth } from "./better-auth";
 
@@ -70,6 +71,17 @@ export async function requireAuth(): Promise<AuthUser> {
   if (!user) {
     const { redirect } = await import("next/navigation");
     redirect("/login");
+    throw new Error("Unreachable");
+  }
+  return user;
+}
+
+/** Use for dashboard and other areas that require a verified email. */
+export async function requireVerifiedAuth(): Promise<AuthUser> {
+  const user = await requireAuth();
+  if (!user.emailVerified) {
+    const { redirect } = await import("next/navigation");
+    redirect(VERIFY_EMAIL_PATH);
     throw new Error("Unreachable");
   }
   return user;

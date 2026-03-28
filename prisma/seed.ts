@@ -33,14 +33,22 @@ async function main() {
 
   if (existing) {
     if (existing.role === "admin") {
-      console.log("Admin already exists:", creds.email);
+      if (!existing.emailVerified) {
+        await prisma.user.update({
+          where: { id: existing.id },
+          data: { emailVerified: true },
+        });
+        console.log("Admin email marked verified:", creds.email);
+      } else {
+        console.log("Admin already exists:", creds.email);
+      }
       return;
     }
     await prisma.user.update({
       where: { id: existing.id },
-      data: { role: "admin" },
+      data: { role: "admin", emailVerified: true },
     });
-    console.log("Admin role assigned:", creds.email);
+    console.log("Admin role assigned (email verified):", creds.email);
     return;
   }
 

@@ -74,7 +74,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `EXTERNAL_API_URL` | No | REST API URL for external data page |
 | `EXTERNAL_API_TOKEN` | No | Bearer token if API requires auth (example feature only) |
 
-See [USER_GUIDE.md §19](./USER_GUIDE.md#19-consolidated-guide-ai-prompting-guide) for sample AI prompting or the [Example Features guide](./USER_GUIDE.md#5-implementation-examples) for external API setup.
+See [USER_GUIDE — AI prompting](./USER_GUIDE.md#19-consolidated-guide-ai-prompting-guide) for sample prompts, or [Implementation examples](./USER_GUIDE.md#5-implementation-examples) for patterns like the external API page.
 
 ## Scripts
 

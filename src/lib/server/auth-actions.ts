@@ -1,7 +1,8 @@
 "use server";
 
+import { VERIFY_EMAIL_PATH } from "@/config/auth-paths";
 import { auth } from "./better-auth";
-import { requireAuth } from "./auth";
+import { getAuthUser, requireAuth } from "./auth";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
@@ -62,6 +63,10 @@ export async function signup(_prev: unknown, formData: FormData): Promise<Action
     return { error: msg };
   }
 
+  const user = await getAuthUser();
+  if (user && !user.emailVerified) {
+    redirect(VERIFY_EMAIL_PATH);
+  }
   redirect("/dashboard");
 }
 
@@ -117,6 +122,10 @@ export async function login(_prev: unknown, formData: FormData): Promise<ActionR
     return { error: "Invalid email or password" };
   }
 
+  const user = await getAuthUser();
+  if (user && !user.emailVerified) {
+    redirect(VERIFY_EMAIL_PATH);
+  }
   redirect("/dashboard");
 }
 

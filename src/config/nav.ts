@@ -26,7 +26,7 @@ export interface NavItem {
 }
 
 export const dashboardNavItems: NavItem[] = [
-  { href: "/home", label: "Home", icon: House },
+  
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   {
     label: "Example Features",
@@ -63,4 +63,5 @@ export const dashboardNavItems: NavItem[] = [
   },
   { href: "/dashboard/admin", label: "Dashboard Admin", icon: Shield, roles: ["admin"] },
   { href: "/dashboard/settings", label: "Account Settings", icon: Settings },
+  { href: "/Back to Homepage", label: "Home", icon: House },
 ];
