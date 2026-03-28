@@ -6,6 +6,25 @@ import { VERIFY_EMAIL_PATH } from "@/config/auth-paths";
 import { roleSchema, type Role } from "@/lib/validation/user";
 import { auth } from "./better-auth";
 
+/**
+ * Stale session cookie + missing DB row, schema drift, or DB reset causes
+ * `getSession` to throw. Sign out clears cookies (Better Auth still runs
+ * `deleteSessionCookie` even if deleting the row fails).
+ */
+async function getSessionOrSignOut() {
+  const h = await headers();
+  try {
+    return await auth.api.getSession({ headers: h });
+  } catch {
+    try {
+      await auth.api.signOut({ headers: h });
+    } catch {
+      /* ignore */
+    }
+    return null;
+  }
+}
+
 function normalizeRole(raw: string | undefined): Role {
   const parsed = roleSchema.safeParse(raw ?? "user");
   return parsed.success ? parsed.data : "user";
@@ -19,9 +38,7 @@ export type AuthUser = {
 };
 
 export async function getAuthUser(): Promise<AuthUser | null> {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  const session = await getSessionOrSignOut();
   if (!session?.user) return null;
   const u = session.user as {
     id: string;
@@ -42,9 +59,7 @@ export const validateRequest = cache(
     | { user: AuthUser; session: { id: string } }
     | { user: null; session: null }
   > => {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
+    const session = await getSessionOrSignOut();
     if (!session?.user || !session.session) {
       return { user: null, session: null };
     }

@@ -15,10 +15,7 @@ const forbiddenServerOnlyImports = [
   "@/lib/server/rate-limit",
   "@/lib/server/site-config",
   "@/lib/server/email",
-  "@/lib/server/external-api",
   "@/lib/server/services/user.service",
-  "@/lib/server/services/product.service",
-  "@/lib/server/services/customer.service",
   "@/lib/server/services/crud-factory",
   "@/lib/server/better-auth",
 ].map((name) => ({

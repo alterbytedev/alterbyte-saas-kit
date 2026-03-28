@@ -24,9 +24,9 @@ const features = [
   },
   {
     icon: Layers,
-    title: "Full CRUD out of the box",
+    title: "CRUD scaffolding",
     description:
-      "Customers and Products with Zod validation, React Hook Form, and type-safe schemas. Add more via generate:resource.",
+      "Run generate:resource for Prisma models, Zod validation, APIs, and dashboard pages—React Hook Form and TanStack Query included.",
   },
   {
     icon: Users,
@@ -36,9 +36,9 @@ const features = [
   },
   {
     icon: Database,
-    title: "External API ready",
+    title: "Service layer",
     description:
-      "Server-side fetch from configurable REST API with optional Bearer token. Sample page and patterns included.",
+      "Thin route handlers call Prisma-backed services—easy to test, extend, and lock down for multi-tenant data.",
   },
   {
     icon: Wrench,

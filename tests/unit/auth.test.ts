@@ -6,6 +6,7 @@ vi.mock("@/lib/server/better-auth", () => ({
   auth: {
     api: {
       getSession: vi.fn(),
+      signOut: vi.fn(),
     },
   },
 }));
@@ -43,5 +44,15 @@ describe("Auth (Better Auth)", () => {
       emailVerified: true,
       role: "admin",
     });
+  });
+
+  it("getAuthUser signs out and returns null when getSession throws", async () => {
+    vi.mocked(auth.api.getSession).mockRejectedValue(new Error("P2022"));
+    vi.mocked(auth.api.signOut).mockResolvedValue({ success: true } as never);
+
+    const user = await getAuthUser();
+
+    expect(user).toBeNull();
+    expect(auth.api.signOut).toHaveBeenCalledTimes(1);
   });
 });

@@ -8,7 +8,7 @@ export async function getSiteConfig(): Promise<SiteConfig> {
 
   if (!config) {
     config = await prisma.siteConfig.create({
-      data: { signupEnabled: true },
+      data: { signupEnabled: true, forgotPasswordEnabled: true },
     });
   }
 
@@ -18,4 +18,9 @@ export async function getSiteConfig(): Promise<SiteConfig> {
 export async function isSignupEnabled(): Promise<boolean> {
   const config = await getSiteConfig();
   return config.signupEnabled;
+}
+
+export async function isForgotPasswordEnabled(): Promise<boolean> {
+  const config = await getSiteConfig();
+  return config.forgotPasswordEnabled;
 }

@@ -61,6 +61,28 @@ export async function sendEmail({
   }
 }
 
+/** Password reset link as sent by Better Auth (`sendResetPassword` callback). */
+export async function sendPasswordResetEmail(email: string, resetLink: string) {
+  await sendEmail({
+    to: email,
+    subject: "Reset your password",
+    text: `Reset your password by clicking this link: ${resetLink}`,
+    html: `
+      <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;">
+        <h2 style="color: #111827; margin-top: 0;">Reset your password</h2>
+        <p style="color: #4b5563; line-height: 1.5;">We received a request to reset your password. Click the button below to choose a new password.</p>
+        <div style="margin: 32px 0;">
+          <a href="${resetLink}" style="background-color: #111827; color: #ffffff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 500; display: inline-block;">Reset password</a>
+        </div>
+        <p style="color: #6b7280; font-size: 14px;">If the button doesn't work, copy and paste this link into your browser:</p>
+        <p style="color: #6b7280; font-size: 14px; word-break: break-all;">${resetLink}</p>
+        <hr style="border: 0; border-top: 1px solid #e5e7eb; margin: 32px 0;" />
+        <p style="color: #9ca3af; font-size: 12px;">If you did not request this, you can ignore this email.</p>
+      </div>
+    `,
+  });
+}
+
 /** Verification link as sent by Better Auth (`sendVerificationEmail` callback). */
 export async function sendVerificationEmailLink(email: string, verifyLink: string) {
   await sendEmail({

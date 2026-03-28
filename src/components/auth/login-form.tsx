@@ -1,10 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { login } from "@/lib/server/auth-actions";
 import { Button, Input, Label } from "@/components/ui";
 
-export function LoginForm() {
+interface LoginFormProps {
+  showForgotPassword?: boolean;
+}
+
+export function LoginForm({ showForgotPassword }: LoginFormProps) {
   const [state, formAction] = useActionState(login, undefined);
 
   return (
@@ -24,7 +29,17 @@ export function LoginForm() {
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="password">Password</Label>
+        <div className="flex items-center justify-between gap-2">
+          <Label htmlFor="password">Password</Label>
+          {showForgotPassword ? (
+            <Link
+              href="/forgot-password"
+              className="text-xs text-muted-foreground underline-offset-4 hover:underline"
+            >
+              Forgot password?
+            </Link>
+          ) : null}
+        </div>
         <Input
           id="password"
           name="password"

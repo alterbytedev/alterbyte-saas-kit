@@ -5,7 +5,11 @@ globs: ["src/**/*.{ts,tsx}", "prisma/**/*.prisma", "tests/**/*.{ts,tsx}"]
 
 # Repository map
 
-**Read first:** [AGENTS.md](../../AGENTS.md) is the full contract for this repo. This file is a short map only. Before extending example CRUD or APIs, read the **Resource access (IDOR)** note in AGENTS.md (demo products/customers are global; production multi-tenant code needs ownership checks per [USER_GUIDE.md §17](../../USER_GUIDE.md#17-consolidated-guide-multi-tenant--ownership)).
+**Read first:** [AGENTS.md](../../AGENTS.md) is the full contract for this repo. This file is a short map only. Before shipping multi-tenant CRUD, read the **Resource access (IDOR)** note in AGENTS.md (default generated CRUD is global; add ownership per [USER_GUIDE.md §17](../../USER_GUIDE.md#17-consolidated-guide-multi-tenant--ownership)).
+
+## Quality
+
+- Before finishing substantive changes, run **`npm run check`** (see [AGENTS.md](../../AGENTS.md) Quality gate). Always-on rule: [quality-gate.mdc](./quality-gate.mdc).
 
 ## Server-only (`src/lib/server/`)
 
@@ -23,7 +27,7 @@ globs: ["src/**/*.{ts,tsx}", "prisma/**/*.prisma", "tests/**/*.{ts,tsx}"]
 
 - **Route handlers:** [`src/app/api/`](src/app/api/) — thin wrappers; auth + rate limit + parse + service call.
 - **Pages:** [`src/app/`](src/app/) — prefer Server Components; `"use client"` only for interactivity.
-- **Example-only UI:** [`src/app/dashboard/example-features/`](../../src/app/dashboard/example-features/) — entire tree is demo content (deletable via `npm run remove:examples`). **Do not** add new production features here; put real features under their own paths (e.g. `src/app/dashboard/<feature>/`). See [AGENTS.md](../../AGENTS.md) (Folder Structure Contract and **Example dashboard UI**).
+- **Dashboard features:** Add routes under `src/app/dashboard/<feature>/` (generator creates `src/app/dashboard/<plural>/`). See [AGENTS.md](../../AGENTS.md) (dashboard features).
 
 ## Client vs server
 

@@ -35,7 +35,7 @@ export function CodeShowcase() {
             <pre className="overflow-x-auto p-4 text-sm">
               <code className="text-[#e6edf3]">
                 <span className="text-[#7ee787]">model</span>{" "}
-                <span className="text-[#d2a8ff]">Customer</span>{" "}
+                <span className="text-[#d2a8ff]">Project</span>{" "}
                 <span className="text-[#7ee787]">{"{"}</span>
                 {"\n"}
                 {"  "}
@@ -50,9 +50,9 @@ export function CodeShowcase() {
                 <span className="text-[#7ee787]">String</span>
                 {"\n"}
                 {"  "}
-                <span className="text-[#79c0ff]">email</span>{" "}
-                <span className="text-[#7ee787]">String</span>{" "}
-                <span className="text-[#7ee787]">@unique</span>
+                <span className="text-[#79c0ff]">description</span>{" "}
+                <span className="text-[#7ee787]">String</span>
+                <span className="text-[#7ee787]">?</span>
                 {"\n"}
                 {"  "}
                 <span className="text-[#79c0ff]">createdAt</span>{" "}

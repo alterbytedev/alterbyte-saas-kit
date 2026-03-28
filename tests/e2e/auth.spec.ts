@@ -67,13 +67,13 @@ test.describe("Auth and Authorization flows", () => {
     await page.context().clearCookies();
     await expectNoSessionForProtectedRoutes(page);
 
-    await page.goto("/dashboard/example-features/products", {
+    await page.goto("/dashboard/admin", {
       waitUntil: "domcontentloaded",
     });
     await expect(page).toHaveURL(/\/login/);
   });
 
-  test("authenticated user (role: user) is forbidden from editor-only routes", async ({
+  test("authenticated user (role: user) is forbidden from admin-only routes", async ({
     page,
   }) => {
     await markUserEmailVerified(TEST_EMAIL);
@@ -82,7 +82,7 @@ test.describe("Auth and Authorization flows", () => {
     await submitLogin(page, TEST_EMAIL, TEST_PASSWORD);
     await expectLoggedInDashboard(page);
 
-    await page.goto("/dashboard/example-features/samples/editor-only", {
+    await page.goto("/dashboard/admin", {
       waitUntil: "domcontentloaded",
     });
 
@@ -93,10 +93,12 @@ test.describe("Auth and Authorization flows", () => {
     await submitLogin(page, TEST_EMAIL, TEST_PASSWORD);
     await expectLoggedInDashboard(page);
 
-    await page.goto("/dashboard/example-features/samples/any-user", {
+    await page.goto("/dashboard/settings", {
       waitUntil: "domcontentloaded",
     });
-    await expect(page.getByRole("heading", { name: /any user/i })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /account settings/i })
+    ).toBeVisible();
   });
 
   test("logout clears session, lands on login, and protected routes require auth", async ({
@@ -111,7 +113,7 @@ test.describe("Auth and Authorization flows", () => {
 
     await expectNoSessionForProtectedRoutes(page);
 
-    await page.goto("/dashboard/example-features/products", {
+    await page.goto("/dashboard/settings", {
       waitUntil: "domcontentloaded",
     });
     await expect(page).toHaveURL(/\/login/);

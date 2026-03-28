@@ -15,7 +15,7 @@ A Next.js SaaS boilerplate with authentication, dashboard, and CRUD features. Bu
 
 - **Auth**: Login, signup, logout with Better Auth + Argon2. Role-based access (admin, user, editor, approval1, approval2)
 - **Dashboard**: Vercel-style layout with sidebar, navbar, metric cards, activity table
-- **Example features**: Ready-to-go flows for Customers CRUD, Products CRUD, external API data, file uploads, and sample pages under `/dashboard/example-features/*`. Run `npm run remove:examples` once you replace them with your own experiences.
+- **CRUD scaffolding**: `npm run generate:resource <name>` adds Prisma model, Zod schema, service, API routes, and dashboard list/create/edit pages (see [USER_GUIDE §14](USER_GUIDE.md#14-consolidated-guide-adding-features)).
 - **Admin**: User management, site config (signup toggle)
 
 ### What’s included vs not included
@@ -24,11 +24,11 @@ A Next.js SaaS boilerplate with authentication, dashboard, and CRUD features. Bu
 |----------|--------------------------------------|
 | Auth (email/password, optional Google OAuth), roles, dashboard layout | **Billing / subscriptions** — no Stripe (or other) checkout, invoices, or plan tables |
 | Admin: users, site config (e.g. signup toggle) | **Organizations / teams** as built-in models — add `tenantId` or org tables when you need them |
-| Example CRUD (Products, Customers), R2 upload demo, external API sample page | **Row-level ownership** on demo resources — see limits below |
+| CRUD generator, R2 helpers, hooks (`useCrudList`, …) | **Row-level ownership** on generated CRUD until you add it — see limits below |
 
 ### Limits and assumptions
 
-- **Demo CRUD APIs** (Products, Customers used by `/dashboard/example-features/*`) are **intentionally global**: any authenticated user can read, update, or delete any row by ID. That simplifies the demo; for production SaaS or multi-tenant data, add ownership (`userId`, `tenantId`, …) and enforce it in services and APIs. See [AGENTS.md](AGENTS.md) (API routes) and [USER_GUIDE.md §17](USER_GUIDE.md#17-multi-tenant-and-ownership).
+- **Generated CRUD APIs** (`generate:resource`) default to **global** rows: any authenticated user can read, update, or delete a record by id. For production SaaS or multi-tenant data, add ownership (`userId`, `tenantId`, …) and enforce it in services and APIs. See [AGENTS.md](AGENTS.md) (API routes) and [USER_GUIDE.md §17](USER_GUIDE.md#17-multi-tenant-and-ownership).
 - **Tests**: Vitest covers services and helpers; Playwright E2E runs in GitHub Actions CI against PostgreSQL (see [docs/TEST_COVERAGE.md](docs/TEST_COVERAGE.md)).
 
 ## Prerequisites
@@ -84,10 +84,8 @@ Open [http://localhost:3000](http://localhost:3000).
 | `ADMIN_PASSWORD` | Prod | Initial admin password (production deploy / seed) |
 | `SMTP_*` | No | Outbound email; in dev without SMTP, mail is logged to the console |
 | `R2_*` | No | Cloudflare R2 for file uploads |
-| `EXTERNAL_API_URL` | No | REST API URL for external data page |
-| `EXTERNAL_API_TOKEN` | No | Bearer token if API requires auth (example feature only) |
 
-See [USER_GUIDE — AI prompting](./USER_GUIDE.md#19-consolidated-guide-ai-prompting-guide) for sample prompts, or [Implementation examples](./USER_GUIDE.md#5-implementation-examples) for patterns like the external API page.
+See [USER_GUIDE — AI prompting](./USER_GUIDE.md#19-consolidated-guide-ai-prompting-guide) for sample prompts, or [Implementation examples](./USER_GUIDE.md#5-implementation-examples) for fetch and CRUD patterns.
 
 ## Scripts
 
@@ -104,7 +102,6 @@ See [USER_GUIDE — AI prompting](./USER_GUIDE.md#19-consolidated-guide-ai-promp
 | `npm run test` | Unit tests (Vitest) |
 | `npm run test:e2e` | E2E tests (Playwright) |
 | `npm run generate:resource <name>` | Scaffold new CRUD resource |
-| `npm run remove:examples` | Delete the bundled example features (pages, APIs, services, validation, docs) |
 | `npm run ci:check` | Run a local "clean install" check to verify deployment readiness |
 | `npm run lint` | Run ESLint |
 

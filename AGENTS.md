@@ -13,7 +13,7 @@ Example quality targets:
 
 AI agents contributing to this repository must follow the rules defined in this file.
 
-**Source of truth:** Treat this file ([AGENTS.md](./AGENTS.md)) and [`.cursor/rules/repo-map.mdc`](./.cursor/rules/repo-map.mdc) as the primary map of where systems live and how to extend them. **`src/app/dashboard/example-features/`** is entirely demo UI—safe to remove (see [Example dashboard UI](#example-dashboard-ui-example-features)). **Do not** add new production features under that path; real features get their own routes (e.g. `src/app/dashboard/customers/`). Before copying or extending the example CRUD/API patterns, read **Resource access (IDOR)** under [API Routes](#9-api-routes) (demo product/customer APIs are intentionally global; add ownership for multi-tenant or per-user data).
+**Source of truth:** Treat this file ([AGENTS.md](./AGENTS.md)) and [`.cursor/rules/repo-map.mdc`](./.cursor/rules/repo-map.mdc) as the primary map of where systems live and how to extend them. **New dashboard features** belong under their own route trees (e.g. `src/app/dashboard/projects/`). Use `npm run generate:resource <name>` for a full CRUD scaffold, then customize. Read **Resource access (IDOR)** under [API Routes](#9-api-routes): generated CRUD defaults to **global** rows (any authenticated user can access a record by id); add ownership for multi-tenant or per-user data.
 
 These rules ensure:
 
@@ -22,7 +22,27 @@ These rules ensure:
 * high UI quality
 * secure backend patterns
 * maintainable code
-* maintenance .gitignore
+* sensible `.gitignore` patterns for secrets and build artifacts
+
+---
+
+# Quality gate and maintainability
+
+Long-term stability depends on a consistent **definition of done**. Treat **[`npm run check`](./package.json)** as the default bar before considering feature work complete. It runs [`scripts/test-deploy-clean.sh`](./scripts/test-deploy-clean.sh), which in order: verifies dependency resolution and peer dependencies, runs `prisma generate`, **ESLint**, **`tsc --noEmit`**, **Vitest** (`--run`), **`prisma validate`**, **`CI=true next build`**, and reports **`npm audit`** (high/critical). If a step is genuinely inapplicable, document why in the PR or task; do not skip checks silently.
+
+**CI note:** GitHub Actions runs `npm run build` (includes Prisma migrate, seed, and Next build per `package.json`). Local `npm run check` uses `next build` only in the script’s build step—both validate that the app compiles; align your expectations when debugging CI-only failures.
+
+## Type safety and validation
+
+The project uses **`strict`** TypeScript ([`tsconfig.json`](./tsconfig.json)). Prefer **Zod** at API and form boundaries and **Prisma**-derived types for entities (see [Type Definition Placement](#7-type-definition-placement)). Avoid casual `any` and broad suppressions. See [`.cursor/rules/typescript-data.mdc`](./.cursor/rules/typescript-data.mdc).
+
+## Styling consistency
+
+Use **Tailwind** utilities and **shadcn/ui** tokens (`bg-background`, `text-muted-foreground`, etc.—see [`.cursor/rules/ui-components.mdc`](./.cursor/rules/ui-components.mdc)). **ESLint** is the lint gate; this repo does not ship Prettier—do not introduce conflicting formatters unless the project explicitly adds them.
+
+## Dependencies
+
+Prefer **minimal** new dependencies. When adding one, run **`npm run check`** afterward and note security or peer-dependency impact.
 
 ---
 
@@ -117,16 +137,16 @@ tests/
 ```
 
 - `lib/server/` – server-only code (auth, prisma, r2, api-helpers, rate-limit)
-- `lib/server/services/` – business logic (example services such as product.service and customer.service power the demo features; run `npm run remove:examples` to delete them, then keep user.service + crud-factory)
+- `lib/server/services/` – business logic (`user.service.ts`, `crud-factory.ts`, plus resources you add via `generate:resource`)
 - `lib/validation/` – Zod schemas and CRUD entity types
-- `lib/types/` – feature-specific shared types (e.g. `types/external.ts` supports the example external-data page; it is removed by `npm run remove:examples`)
+- `lib/types/` – feature-specific shared types (e.g. `src/lib/types/feature-name.ts` when a type is shared outside validation)
 - `config/` – nav, site config
 - `hooks/` – useCrudList, useCrudSingle, useCrudCreate, useCrudUpdate, useCrudDelete
 
-### Example dashboard UI (example-features)
+### Dashboard features
 
-- **Deletable demo bundle:** Everything under this path (products, customers, upload, external-data, samples, index, and any sub-routes) is **example-only** UI shipped with the boilerplate. The entire directory is **intended to be removed** when you drop the demo. Run `npm run remove:examples` to delete it together with related APIs, dashboard components, services, validation, and Prisma models (`scripts/remove-examples.ts` is the checklist).
-- **Not for new real features:** Do **not** add production or long-lived features inside `example-features/`. If you build a real Customers module (or any first-class feature), place it under its **own** route tree—for example `src/app/dashboard/customers/` or `src/app/dashboard/<feature>/`—and wire services, APIs, and nav there. Copy patterns from the example pages if useful; keep new code **outside** `example-features/`.
+- Place each feature under **`src/app/dashboard/<feature>/`** (list, create, edit routes as needed). The resource generator creates `src/app/dashboard/<plural>/` plus APIs and services—adjust paths if you prefer nested layouts.
+- Keep domain components in `src/components/dashboard/` (e.g. `ProjectForm.tsx` from the generator).
 
 Agents must **not introduce new root-level folders** without strong justification.
 
@@ -180,10 +200,9 @@ Location:
 
 ```
 src/lib/server/services/
-  product.service.ts
-  customer.service.ts
   user.service.ts
   crud-factory.ts
+  <resource>.service.ts   # from generate:resource or manual CRUD
 ```
 
 - Route handlers and server actions call services; they handle HTTP/form concerns only.
@@ -256,19 +275,13 @@ src/lib/server/r2.ts
 
 Use the provided helpers: `putObject`, `deleteObject`, `getSignedUrlForKey`. See [USER_GUIDE.md](./USER_GUIDE.md) for R2 setup.
 
-API routes handling uploads must live in:
+API routes handling uploads must live under:
 
 ```
 src/app/api/
 ```
 
-Example (part of the Example Features bundle):
-
-```
-src/app/api/upload/route.ts
-```
-
-Run `npm run remove:examples` to delete the upload API when you replace it with your own storage flow.
+Implement a route handler that reads multipart form data, calls `putObject` from `r2.ts`, and returns `{ data: { key, url } }`. See [USER_GUIDE.md](./USER_GUIDE.md) (R2 section) for env vars and security notes.
 
 ---
 
@@ -292,7 +305,7 @@ src/app/api/projects/route.ts
 
 Prefer **Server Actions** over APIs when possible.
 
-**Resource access (IDOR):** The built-in products and customers APIs (used by `/dashboard/example-features`) are **global**: any authenticated user can read, update, or delete any product or customer by ID. This is intentional for the default single-tenant dashboard and is part of the demo bundle. For multi-tenant or per-user data, see [USER_GUIDE.md §17](./USER_GUIDE.md#17-consolidated-guide-multi-tenant--ownership). Agents must add ownership (e.g. `userId` or `tenantId` on the model) and enforce it in every handler (e.g. `where: { id, userId: user.id }`). Run `npm run remove:examples` to drop the global demo APIs if you never need them in production.
+**Resource access (IDOR):** CRUD APIs produced by `generate:resource` use `withAuthAndRateLimit` and are **global** by default (any authenticated user can read, update, or delete a row by id). For multi-tenant or per-user data, see [USER_GUIDE.md §17](./USER_GUIDE.md#17-consolidated-guide-multi-tenant--ownership). Add ownership (e.g. `userId` or `tenantId` on the model) and enforce it in every service call and handler (e.g. `where: { id, userId: user.id }`).
 
 ---
 
@@ -335,7 +348,7 @@ components/
 
 * `ui` → primitive components (Button, Input, Card, DataTable, Skeleton, ConfirmDialog, ErrorBoundary, etc.)
 * `layout` → structural components (Sidebar, Navbar)
-* `dashboard` → domain components (MetricCard, ActivityTable, ProductForm, AdminSiteConfig, etc.)
+* `dashboard` → domain components (MetricCard, ActivityTable, `*Form` from generated CRUD, AdminSiteConfig, etc.)
 * `providers` → QueryProvider, Toaster
 
 ---
@@ -519,6 +532,8 @@ tests/
   e2e/
 ```
 
+**Expectations for new features:** When you add or change **services** or non-trivial business logic, add or update **unit** tests under `tests/unit/` where practical. For UI regressions or complex client behavior, add **component** tests under `tests/component/`. For critical user journeys (auth, checkout-style flows), consider **e2e** tests under `tests/e2e/`. **`npm run check`** runs Vitest in CI mode (`--run`); keep that green when you ship.
+
 ---
 
 # Commit Guidelines
@@ -570,6 +585,8 @@ For manual creation, follow the service-layer pattern: business logic in `lib/se
 | [USER_GUIDE.md §18](./USER_GUIDE.md#18-consolidated-guide-prisma-relationships) | One-to-many relationships |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | Dev setup, conventions |
 | [`.cursor/rules/repo-map.mdc`](./.cursor/rules/repo-map.mdc) | Short repository map (server vs client, where to add code) |
+| [`.cursor/rules/quality-gate.mdc`](./.cursor/rules/quality-gate.mdc) | Always-on: run `npm run check` before finishing substantive work |
+| [`.cursor/rules/typescript-data.mdc`](./.cursor/rules/typescript-data.mdc) | TypeScript, Zod, Prisma boundaries |
 
 ---
 
@@ -578,13 +595,15 @@ For manual creation, follow the service-layer pattern: business logic in `lib/se
 AI agents contributing code must follow these rules:
 
 1. Follow the existing architecture.
-2. Avoid introducing new frameworks.
-3. Prefer minimal dependencies.
-4. Maintain production-grade UI quality.
-5. Keep code maintainable and predictable.
-6. Use the service layer for business logic; keep route handlers thin.
-7. Use `ConfirmDialog` instead of `window.confirm`; use `toast` (sonner) for feedback.
-8. Add `dashboard/error.tsx` or `ErrorBoundary` for error handling where appropriate.
+2. Run **`npm run check`** after substantive feature or refactor work and fix failures before declaring the task complete.
+3. Avoid introducing new frameworks.
+4. Prefer minimal dependencies.
+5. Maintain production-grade UI quality.
+6. Keep code maintainable and predictable.
+7. Use the service layer for business logic; keep route handlers thin.
+8. Add or update **tests** when changing business logic or fragile UI (see [Testing](#testing)).
+9. Use `ConfirmDialog` instead of `window.confirm`; use `toast` (sonner) for feedback.
+10. Add `dashboard/error.tsx` or `ErrorBoundary` for error handling where appropriate.
 
 If uncertain, prioritize:
 

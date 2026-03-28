@@ -7,4 +7,3 @@ The full guide for scaffolding CRUD resources, protected pages, and related patt
 Quick commands:
 
 - `npm run generate:resource <name>` — scaffold model, Zod schema, service, API routes, dashboard pages, and nav entry
-- `npm run remove:examples` — remove bundled demo features when you are ready to ship your own

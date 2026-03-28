@@ -30,10 +30,15 @@ npm run dev         # http://localhost:3000
 | `R2_*` | No | File uploads — [Cloudflare R2](#12-adding-cloudflare-r2-storage) |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | No | [Google sign-in](#13-adding-google-sign-in) |
 | `NEXT_PUBLIC_APP_URL` | No | Client / OAuth base URL in production |
-| `EXTERNAL_API_URL` / `EXTERNAL_API_TOKEN` | No | Example external-data demo only |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | No | Seed admin |
 
 Example: `DATABASE_URL="postgresql://user:password@localhost:5432/mydb?schema=public"`
+
+---
+
+## Removing example features
+
+The older **`/dashboard/example-features`** demo bundle is **not** part of this template anymore. Add CRUD with [`npm run generate:resource`](#14-consolidated-guide-adding-features). If you are migrating from a fork that still had demo routes and models, delete those files and Prisma models, run `npx prisma migrate dev` (or `db push`), and regenerate the client.
 
 ---
 
@@ -44,7 +49,7 @@ This stack is a **production-style starter**: auth, dashboard, admin, CRUD patte
 | Area | Boundary |
 |------|----------|
 | **Billing** | No subscription, invoice, or payment-provider integration in the schema or routes. Add Stripe (or similar) and entitlements when you need paid plans. |
-| **Multi-tenant data** | Demo **Product** / **Customer** APIs are **global** (any logged-in user can access a row by ID). For per-user or per-tenant isolation, add ownership fields and checks — see [§17 Multi-tenant and ownership](#17-multi-tenant-and-ownership). |
+| **Multi-tenant data** | CRUD from **`generate:resource`** defaults to **global** APIs (any logged-in user can access a row by ID). For per-user or per-tenant isolation, add ownership fields and checks — see [§17 Multi-tenant and ownership](#17-multi-tenant-and-ownership). |
 
 ---
 
@@ -67,6 +72,7 @@ This stack is a **production-style starter**: auth, dashboard, admin, CRUD patte
 | Roles list | `ROLES` in `src/lib/validation/user.ts` |
 | Toasts | `toast` from `sonner` |
 | Destructive confirm | `ConfirmDialog` from `@/components/ui` |
+| Legacy demo cleanup | [Removing example features](#removing-example-features) |
 
 ---
 
@@ -205,7 +211,7 @@ That adds model, Zod schema, service, APIs, pages, form, and a nav entry. Custom
 ### Delete with confirmation (not `window.confirm`)
 
 ```tsx
-const deleteMutation = useCrudDelete("customers");
+const deleteMutation = useCrudDelete("projects");
 const [confirmOpen, setConfirmOpen] = useState(false);
 
 <>
@@ -215,8 +221,8 @@ const [confirmOpen, setConfirmOpen] = useState(false);
   <ConfirmDialog
     open={confirmOpen}
     onOpenChange={setConfirmOpen}
-    title="Delete customer"
-    description={`Remove ${customer.name}? This cannot be undone.`}
+    title="Delete project"
+    description={`Remove ${item.name}? This cannot be undone.`}
     confirmLabel="Delete"
     variant="destructive"
     onConfirm={() => deleteMutation.mutate(customer.id)}
@@ -230,7 +236,7 @@ const [confirmOpen, setConfirmOpen] = useState(false);
 
 ```tsx
 const [search, setSearch] = useState("");
-const { data, total, ...rest } = useCrudList<Customer>("customers", {
+const { data, total, ...rest } = useCrudList<Project>("projects", {
   page: currentPage,
   pageSize: 10,
   sort: "createdAt",
@@ -251,7 +257,7 @@ const { data, total, ...rest } = useCrudList<Customer>("customers", {
 
 **DX:** Hooks `useCrudList` (supports `search`), `useCrudSingle`, `useCrudCreate`, `useCrudUpdate`, `useCrudDelete`. UI: `DataTable`, `FormField`, `CrudPageLayout`, `Pagination`, `Skeleton`, `ConfirmDialog`, `ErrorBoundary`.
 
-**Examples in repo:** `/dashboard/example-features/*`, `/dashboard/admin`. Remove demos: `npm run remove:examples`.
+**Example in repo:** `/dashboard/admin` (user management). Add your own lists under `/dashboard/<feature>/` via the generator ([§14](#14-consolidated-guide-adding-features)).
 
 ---
 
@@ -291,7 +297,7 @@ export const GET = withRoleAndRateLimit(["admin"], async (_request, user) => {
 - No session → **401**. Wrong role → **403** `{ error: "Forbidden" }`.
 - Add new role strings to `ROLES` in `src/lib/validation/user.ts` before using them ([checklist below](#adding-a-new-role-end-to-end)).
 
-**IDOR:** Demo `products` / `customers` APIs are **global** (any authed user can access any row by id). For per-user data, add `userId` / `tenantId` and enforce in services on every query — see [Multi-tenant and ownership](#17-consolidated-guide-multi-tenant--ownership).
+**IDOR:** Default **`generate:resource`** APIs are **global** (any authed user can access any row by id). For per-user data, add `userId` / `tenantId` and enforce in services on every query — see [Multi-tenant and ownership](#17-consolidated-guide-multi-tenant--ownership).
 
 ### Zod in handlers
 
@@ -439,7 +445,7 @@ Optional uploads (avatars, documents). Helpers: **`src/lib/server/r2.ts`**.
 | `deleteObject(key)` | Delete |
 | `getSignedUrlForKey(key, expiresIn?)` | Read URL |
 
-Example route snippet: use `withAuthAndRateLimit`, read `FormData`, `putObject`, return `{ data: { key, url } }`. Reference: `src/app/api/upload/route.ts` and `example-features/upload` (removed by `remove:examples` if you delete demos).
+Example route snippet: use `withAuthAndRateLimit`, read `FormData`, `putObject`, return `{ data: { key, url } }`. Add a handler at `src/app/api/upload/route.ts` (or your own path) when you implement uploads.
 
 **Security:** Validate keys (no `..`, allowed prefixes). R2 code is server-only.
 
@@ -470,7 +476,7 @@ npx prisma generate
 npx prisma db push   # or migrate dev
 ```
 
-Creates Prisma model, Zod schema, service, `/api/products` + `[id]`, list/create/edit pages, form, nav under example features. Run `npm run remove:examples` when you no longer need the demo bundle.
+Creates Prisma model, Zod schema, service, `/api/<plural>` + `[id]`, list/create/edit pages under `/dashboard/<plural>/`, form component, and a sidebar nav entry.
 
 ### Manual CRUD checklist
 
@@ -521,35 +527,27 @@ JSON only. **Auth:** cookie session (Better Auth); same-origin requests include 
 
 **Shape:** Success `{ data: T }` or `{ data: T[], total: number }`. Error `{ error: string }`.
 
-Demo routes under `/api/products`, `/api/customers`, `/api/upload`, `/api/external-data` support **Example Features**; `npm run remove:examples` removes them.
+**Custom resources:** Running `generate:resource <name>` adds `/api/<plural>` and `/api/<plural>/[id]` with the patterns below. Tighten access for multi-tenant data ([§17](#17-consolidated-guide-multi-tenant--ownership)).
 
 ### GET /api/health
 
 No auth. `{ status: "ok" }`.
 
-### POST /api/auth/logout
+### Better Auth (`/api/auth/*`)
 
-Clears session; redirects to `/login`.
+Session and account endpoints are handled by Better Auth (see [docs/API.md](./docs/API.md)). Sign-out: `POST /api/auth/sign-out`.
 
-### /api/products and /api/products/[id]
+### `/api/<plural>` and `/api/<plural>/[id]` (generated CRUD)
 
 Authenticated + rate-limited (e.g. 100 req / 15 min per IP).
 
-**GET list** query: `_start`, `_end`, `_sort` (e.g. `createdAt`, `name`), `_order` (`asc`/`desc`), `_search` (name contains).
+**GET list** query: `_start`, `_end`, `_sort` (e.g. `createdAt`, `name`), `_order` (`asc`/`desc`), `_search` (name contains, when enabled in service).
 
-**POST** body: `{ name, description? }`. **PUT/PATCH** same. **DELETE** → `{ data: null }` or 404.
+**POST** body: fields from your Zod schema (default scaffold: `name`, optional `description`). **PUT/PATCH** same. **DELETE** → `{ data: null }` or 404.
 
-### /api/customers and /api/customers/[id]
+### Upload route (your implementation)
 
-Same list params. Body includes `name`, `email`, `city`, `companyName`.
-
-### GET /api/external-data
-
-Auth. Server proxy to `EXTERNAL_API_URL`; optional `EXTERNAL_API_TOKEN` (Bearer). **Never expose the token to the client** — read only in server code (e.g. `src/lib/server/external-api.ts`). In production, set secrets in the host (Render, Vercel, etc.).
-
-### POST /api/upload
-
-Auth, multipart `file`, size/type limits. Needs R2 configured; otherwise **503**. Response `{ data: { key, url } }`.
+When you add R2 uploads, use a handler with multipart `file`, validate size/type, call `putObject`; **503** if R2 is not configured. Response shape `{ data: { key, url } }`. See [§12](#12-adding-cloudflare-r2-storage).
 
 ### Error status codes
 
@@ -620,7 +618,7 @@ Folder layout matches [Project structure](#project-structure) above.
 
 ## 17. Multi-tenant and ownership
 
-Default demo models are **global**. For per-user rows:
+Default **generated** CRUD is **global** (no per-user filter). For per-user rows:
 
 1. **Schema:** `userId String` + `user User @relation(...)` + `@@index([userId])`.
 2. **Service:** Every `findMany` / `findFirst` / `update` / `delete` includes `where: { userId }` (or `tenantId`).
@@ -628,7 +626,7 @@ Default demo models are **global**. For per-user rows:
 
 ```ts
 export const GET = withAuthUserAndRateLimit(async (_request, user) => {
-  const { items, total } = await listProducts(options, user.id);
+  const { items, total } = await listProjects(options, user.id);
   return NextResponse.json({ data: items, total });
 });
 ```
