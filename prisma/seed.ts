@@ -1,8 +1,6 @@
-import { PrismaClient } from "../src/generated/prisma";
+import { prisma } from "../src/lib/server/prisma";
 import * as argon2 from "argon2";
 import { randomUUID } from "node:crypto";
-
-const prisma = new PrismaClient();
 
 const DEV_ADMIN_EMAIL = "admin@admin.com";
 const DEV_ADMIN_PASSWORD = "admin123";
