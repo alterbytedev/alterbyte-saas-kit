@@ -24,12 +24,23 @@ export async function addUser(data: {
   role: string;
   passwordHash: string;
 }): Promise<void> {
+  const id = randomUUID();
+  const name = data.email.split("@")[0] || "User";
   await prisma.user.create({
     data: {
-      id: randomUUID(),
+      id,
+      name,
       email: data.email,
       role: data.role,
-      passwordHash: data.passwordHash,
+      emailVerified: false,
+      accounts: {
+        create: {
+          id: randomUUID(),
+          accountId: id,
+          providerId: "credential",
+          password: data.passwordHash,
+        },
+      },
     },
   });
 }
@@ -48,9 +59,24 @@ export async function updateUserPassword(
   userId: string,
   passwordHash: string
 ): Promise<void> {
-  await prisma.user.update({
-    where: { id: userId },
-    data: { passwordHash },
+  const existing = await prisma.account.findFirst({
+    where: { userId, providerId: "credential" },
+  });
+  if (existing) {
+    await prisma.account.update({
+      where: { id: existing.id },
+      data: { password: passwordHash },
+    });
+    return;
+  }
+  await prisma.account.create({
+    data: {
+      id: randomUUID(),
+      accountId: userId,
+      providerId: "credential",
+      userId,
+      password: passwordHash,
+    },
   });
 }
 

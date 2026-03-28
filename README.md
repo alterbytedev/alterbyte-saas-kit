@@ -6,39 +6,50 @@ A Next.js SaaS boilerplate with authentication, dashboard, and CRUD features. Bu
 
 - **Framework**: Next.js 16 (App Router), React 19
 - **Database**: PostgreSQL + Prisma ORM
-- **Auth**: Lucia + Argon2
+- **Auth**: Better Auth + Argon2
 - **UI**: TailwindCSS, shadcn/ui
 - **Data**: TanStack Query, React Hook Form, Zod
 - **Storage**: Cloudflare R2 (optional)
 
 ## Features
 
-- **Auth**: Login, signup, logout with Lucia + Argon2. Role-based access (admin, user, editor, approval1, approval2)
+- **Auth**: Login, signup, logout with Better Auth + Argon2. Role-based access (admin, user, editor, approval1, approval2)
 - **Dashboard**: Vercel-style layout with sidebar, navbar, metric cards, activity table
 - **Example features**: Ready-to-go flows for Customers CRUD, Products CRUD, external API data, file uploads, and sample pages under `/dashboard/example-features/*`. Run `npm run remove:examples` once you replace them with your own experiences.
 - **Admin**: User management, site config (signup toggle)
 
 ## Prerequisites
 
-- **Node.js** 18 or later
+- **Node.js** 20 or later (matches CI; 18+ may work but is not validated here)
 - **PostgreSQL** (or [NeonDB](https://neon.tech) for serverless)
 - **npm** or **pnpm**
 
 ## Getting Started
 
-1. Copy `.env.example` to `.env` and set `DATABASE_URL`:
+1. Install dependencies:
 
 ```bash
-cp .env.example .env
+npm install
 ```
 
-2. Run database setup (creates tables and seeds default admin in development):
+2. Copy [`.env.example`](.env.example) to `.env` and set at least:
+
+   - **`DATABASE_URL`** — PostgreSQL connection string (see [Docker](#docker-local-dev) below for a local URL)
+   - **`BETTER_AUTH_SECRET`** — at least 32 characters. Generate one with:
+
+```bash
+npx @better-auth/cli secret
+```
+
+   - **`APP_URL`** — public base URL of the app (defaults to `http://localhost:3000` if unset; set your production URL when deploying)
+
+3. Run database setup (creates tables and seeds default admin in development):
 
 ```bash
 npm run db:setup
 ```
 
-3. Start the dev server:
+4. Start the dev server:
 
 ```bash
 npm run dev
@@ -53,8 +64,12 @@ Open [http://localhost:3000](http://localhost:3000).
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `DATABASE_URL` | Yes | PostgreSQL connection string |
-| `ADMIN_EMAIL` | Prod | Initial admin email (production deploy) |
-| `ADMIN_PASSWORD` | Prod | Initial admin password (production deploy) |
+| `BETTER_AUTH_SECRET` | Yes | Signing secret for Better Auth (min 32 chars; use `npx @better-auth/cli secret`) |
+| `APP_URL` | No | Public app URL for links and Better Auth base URL; defaults to `http://localhost:3000` |
+| `BETTER_AUTH_URL` | No | Override Better Auth base URL; defaults to `APP_URL` |
+| `ADMIN_EMAIL` | Prod | Initial admin email (production deploy / seed) |
+| `ADMIN_PASSWORD` | Prod | Initial admin password (production deploy / seed) |
+| `SMTP_*` | No | Outbound email; in dev without SMTP, mail is logged to the console |
 | `R2_*` | No | Cloudflare R2 for file uploads |
 | `EXTERNAL_API_URL` | No | REST API URL for external data page |
 | `EXTERNAL_API_TOKEN` | No | Bearer token if API requires auth (example feature only) |
@@ -118,14 +133,14 @@ To prevent deployment failures on Vercel or GitHub Actions (e.g. dependency conf
 npm run ci:check
 ```
 
-This simulates a clean CI environment by running a dry-run installation and verifying peer dependencies and Prisma generation.
+This simulates a clean CI environment by running a dry-run installation and verifying peer dependencies and Prisma generation. The script exports minimal test env vars (including `BETTER_AUTH_SECRET`) before the production build step so `npm run ci:check` succeeds without a hand-edited `.env`.
 
 ## Troubleshooting
 
 - **Prisma connection error**: Ensure PostgreSQL is running and `DATABASE_URL` is correct. For NeonDB, add `?sslmode=require` to the URL.
 - **Port 3000 in use**: Run `npm run dev -- -p 3001` to use a different port.
 - **Argon2 native build fails**: Ensure you have build tools (e.g. `build-essential` on Ubuntu, Xcode on macOS). Fallback to `npm install argon2 --build-from-source` if needed.
-- **Missing env vars**: Copy `.env.example` to `.env` and fill in required values. The app will not start without `DATABASE_URL`.
+- **Missing env vars**: Copy `.env.example` to `.env` and set `DATABASE_URL` and `BETTER_AUTH_SECRET` (see [Environment variables](#environment-variables)). Validation errors list missing or invalid fields at startup.
 
 ## Docker (Local Dev)
 
@@ -135,7 +150,7 @@ Run PostgreSQL in Docker:
 docker compose up -d db
 ```
 
-Then set `DATABASE_URL=postgresql://postgres:postgres@localhost:5432/nextjs_saas` in `.env` and run `npm run db:setup` and `npm run dev`.
+Then set `DATABASE_URL=postgresql://postgres:postgres@localhost:5432/nextjs_saas` in `.env`, set `BETTER_AUTH_SECRET` (see [Getting started](#getting-started)), and run `npm run db:setup` and `npm run dev`.
 
 For a full production-style build in Docker, see the `Dockerfile`. Build with `docker build -t nextjs-saas .` and run with the appropriate `DATABASE_URL`.
 
@@ -153,7 +168,7 @@ For a full production-style build in Docker, see the `Dockerfile`. Build with `d
 
 1. Push repo to GitHub
 2. [Import project](https://vercel.com/new) → connect repo
-3. **Environment variables**: `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`
+3. **Environment variables**: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `APP_URL` (your production URL), `ADMIN_EMAIL`, `ADMIN_PASSWORD`
    - To use the same admin account as dev, set `ADMIN_EMAIL=admin@admin.com` and `ADMIN_PASSWORD` to a secure password. The seed runs during build and provisions this account with admin role.
 4. **Build command**: `npm run build` (runs migrations, seed, then Next.js build)
 5. Deploy
@@ -167,7 +182,7 @@ For a full production-style build in Docker, see the `Dockerfile`. Build with `d
 3. **Runtime**: Node
 4. **Build command**: `npm run build`
 5. **Start command**: `npm run start`
-6. **Environment**: `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`
+6. **Environment**: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `APP_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`
 7. Deploy
 
 ---
@@ -187,8 +202,9 @@ src/
 
 ## Learn More
 
+- [BOILERPLATE_CHECKLIST.md](BOILERPLATE_CHECKLIST.md) – Short checklist from clone to first feature
 - [USER_GUIDE.md](USER_GUIDE.md) – Setup, TypeScript guide, patterns, CRUD
 - [AGENTS.md](AGENTS.md) – Architecture and conventions
 - [Next.js Docs](https://nextjs.org/docs)
 - [Prisma Docs](https://www.prisma.io/docs)
-- [Lucia Auth](https://lucia-auth.com)
+- [Better Auth](https://www.better-auth.com/)

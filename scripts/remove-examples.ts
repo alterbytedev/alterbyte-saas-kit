@@ -126,12 +126,24 @@ async function main() {
     type: argon2.argon2id,
   });
 
+  const id = randomUUID();
+  const name = creds.email.split("@")[0] || "Admin";
+
   await prisma.user.create({
     data: {
-      id: randomUUID(),
+      id,
+      name,
       email: creds.email,
       role: "admin",
-      passwordHash,
+      emailVerified: true,
+      accounts: {
+        create: {
+          id: randomUUID(),
+          accountId: id,
+          providerId: "credential",
+          password: passwordHash,
+        },
+      },
     },
   });
 
@@ -155,7 +167,7 @@ const apiDocContent = `# API Reference
 
 All API routes return JSON. Success: { data: T } or { data: T[], total: number }. Error: { error: string }.
 
-Authentication: Cookie-based session (Lucia). Include credentials for same-origin requests.
+Authentication: Cookie-based session (Better Auth). Include credentials for same-origin requests.
 
 ## Health
 
@@ -169,9 +181,9 @@ No auth required.
 
 ## Auth
 
-### POST /api/auth/logout
+### POST /api/auth/sign-out
 
-Invalidates the current session and redirects to /login.
+Invalidates the current session (Better Auth sign-out).
 
 ---
 

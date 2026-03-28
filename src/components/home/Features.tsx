@@ -14,7 +14,7 @@ const features = [
     icon: Lock,
     title: "Role-based auth",
     description:
-      "Lucia + Argon2. Five roles (admin, user, editor, approval1, approval2) or maybe you want create your own roles such as (supervisor,agent,etc.), protected routes, and session management. No plaintext passwords.",
+      "Better Auth + Argon2. Five roles (admin, user, editor, approval1, approval2) or maybe you want create your own roles such as (supervisor,agent,etc.), protected routes, and session management. No plaintext passwords.",
   },
   {
     icon: Gauge,

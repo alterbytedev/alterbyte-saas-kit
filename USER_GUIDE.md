@@ -49,7 +49,7 @@ This is **nextjs-saas-boilerplate-ts**, a Next.js SaaS boilerplate designed for 
 | UI | React 19, TailwindCSS, shadcn/ui |
 | Data / CRUD | TanStack Query, Route Handlers |
 | Forms | React Hook Form |
-| Auth | Lucia, Argon2 |
+| Auth | Better Auth, Argon2 |
 | Database | PostgreSQL, Prisma ORM |
 | Validation | Zod |
 | File Storage | Cloudflare R2 (optional) |
@@ -201,12 +201,16 @@ cp .env.example .env
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `DATABASE_URL` | Yes | PostgreSQL connection string |
+| `BETTER_AUTH_SECRET` | Yes | Better Auth signing secret (min 32 characters). Generate: `npx @better-auth/cli secret` |
+| `APP_URL` | No | Public base URL (email links, auth). Defaults to `http://localhost:3000` if unset |
+| `BETTER_AUTH_URL` | No | Better Auth base URL; defaults to `APP_URL` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | No | Outbound email; without SMTP in development, outbound mail is logged to the console |
 | `EXTERNAL_API_URL` | No | For external data page (e.g. JSONPlaceholder) |
 | `EXTERNAL_API_TOKEN` | No | Bearer token if external API requires it |
 | `R2_*` | No | Cloudflare R2 for file uploads |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | No | Initial admin (production; set in Render/Vercel env) |
-| `NEXT_PUBLIC_APP_URL` | No | App URL (e.g. `https://yourdomain.com`); used for OAuth redirect |
-| `GOOGLE_REDIRECT_URI` | No | Override for Google OAuth callback (default: `{NEXT_PUBLIC_APP_URL}/login/google/callback`) |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | No | Initial admin (seed; set in production host env for deploy-time seed) |
+| `NEXT_PUBLIC_APP_URL` | No | App URL for client/OAuth (e.g. `https://yourdomain.com`); see [§13](#13-adding-google-sign-in) for Google sign-in |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | No | Google OAuth when you add social login ([§13](#13-adding-google-sign-in)) |
 
 Example `DATABASE_URL`:
 
@@ -220,17 +224,18 @@ DATABASE_URL="postgresql://user:password@localhost:5432/mydb?schema=public"
 # Install dependencies
 npm install
 
-# Generate Prisma client and push schema to database
-npx prisma generate
-npx prisma db push
-# Or use npm scripts: npm run db:generate && npm run db:push
-# Full setup with seed: npm run db:setup
+# Configure .env (copy from .env.example): set DATABASE_URL and BETTER_AUTH_SECRET
+# npx @better-auth/cli secret   # paste output into BETTER_AUTH_SECRET
+
+# Full setup: Prisma client + push schema + seed (development admin)
+npm run db:setup
+# Or step by step: npm run db:generate && npm run db:push && npm run db:seed
 
 # Start development server
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Sign up at `/signup` to create an account.
+Open [http://localhost:3000](http://localhost:3000). In development, the seed creates an admin you can use to sign in (see [README.md](README.md)); you can also sign up at `/signup`.
 
 ---
 
@@ -272,7 +277,7 @@ scripts/
 
 | File | Purpose |
 |------|---------|
-| `src/lib/server/auth.ts` | Lucia auth, `validateRequest`, `requireAuth`, `requireRole` |
+| `src/lib/server/auth.ts` | Better Auth session helpers: `getAuthUser`, `requireAuth`, `requireRole` |
 | `src/lib/server/auth-actions.ts` | Server actions: `login`, `signup`, `changePassword` |
 | `src/lib/server/prisma.ts` | Single Prisma client instance |
 | `src/lib/server/api-helpers.ts` | `withAuth`, `withAuthAndRateLimit`, `parseBody`, `parsePagination`, `validateCuid` |
@@ -449,7 +454,7 @@ This creates the Prisma model, Zod schema, **service** (via crud-factory), API r
 
 **Manual way – use the CRUD hooks and components:**
 
-1. Add Prisma model, validation schema, and API routes (see [docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md)).
+1. Add Prisma model, validation schema, and API routes (see [Consolidated guide: adding features](#14-consolidated-guide-adding-features) or [docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md)).
 2. Create the list page with `useCrudList`, `DataTable`, and `Pagination`.
 3. Create page: `useCrudCreate` with `CrudPageLayout` and your form.
 4. Edit page: `useCrudSingle` + `useCrudUpdate` with `CrudPageLayout`.
@@ -527,7 +532,7 @@ const { data, total, ... } = useCrudList<Customer>("customers", {
 - **Feedback:** Sonner toasts (success/error); `ConfirmDialog` for destructive actions
 - **Nav:** `src/config/nav.ts` – add items, use `roles` for role-gated links
 
-See [docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md) for details.
+See [Consolidated guide: adding features](#14-consolidated-guide-adding-features) or [docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md) for details.
 
 ---
 
@@ -872,11 +877,11 @@ export function ProductForm({ product, onSubmit }: ProductFormProps) { ... }
 ## 11. Where to Go Next
 
 - **[AGENTS.md](./AGENTS.md)** – Architecture rules and conventions for this project
-- **[docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md)** – How to add CRUD resources and protected pages
-- **[docs/API.md](./docs/API.md)** – API endpoints reference
-- **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)** – Request flow, component hierarchy, auth flow
-- **[docs/MULTI_TENANT.md](./docs/MULTI_TENANT.md)** – Ownership and multi-tenant patterns
-- **[docs/RELATIONSHIPS.md](./docs/RELATIONSHIPS.md)** – One-to-many relationships
+- **[docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md)** – Entry point; canonical content is [§14 Consolidated guide: adding features](#14-consolidated-guide-adding-features) in this file
+- **[§15 Consolidated guide: API reference](#15-consolidated-guide-api-reference)** – Endpoints and response shapes
+- **[§16 Consolidated guide: architecture overview](#16-consolidated-guide-architecture-overview)** – Request flow, components, auth
+- **[§17 Consolidated guide: multi-tenant and ownership](#17-consolidated-guide-multi-tenant--ownership)** – Per-user data and `userId`
+- **[§18 Consolidated guide: Prisma relationships](#18-consolidated-guide-prisma-relationships)** – One-to-many patterns
 - **[CONTRIBUTING.md](./CONTRIBUTING.md)** – Dev setup, conventions, workflow
 - **[§12. Adding Cloudflare R2 Storage](#12-adding-cloudflare-r2-storage)** – File storage with R2 (put, delete, presigned URLs)
 - **[§13. Adding Google Sign-In](#13-adding-google-sign-in)** – Enable sign-in/sign-up with Google OAuth
@@ -959,1121 +964,44 @@ The boilerplate includes a **File Upload** example under `/dashboard/example-fea
 
 ## 13. Adding Google Sign-In
 
-This section explains how to enable sign-in and sign-up with Google OAuth. The boilerplate does not implement this by default—you add it when you need social authentication. Lucia v3 works with [Arctic](https://arcticjs.dev/) for OAuth 2.0 (PKCE, state, token exchange).
+Google sign-in is **not** enabled in the default boilerplate. When you need it, use **Better Auth**’s built-in social provider support rather than a separate OAuth library.
 
-### When to Use It
-
-Use Google OAuth for social sign-in alongside or instead of email/password. Benefits: no password management, faster onboarding, and trusted identity from Google.
+**Official guide:** [Better Auth — Google](https://www.better-auth.com/docs/authentication/google)
 
 ### Prerequisites
 
-- **Google Cloud Console:** Create OAuth 2.0 credentials (Web application type)
-- **Authorized redirect URI:** Add `http://localhost:3000/login/google/callback` for development, and your production URL (e.g. `https://yourdomain.com/login/google/callback`) for production
-- **Scopes:** Request `openid`, `profile`, and `email` for user profile and email
+- Create OAuth 2.0 **Web application** credentials in [Google Cloud Console](https://console.cloud.google.com/)
+- **Authorized redirect URI:** use the callback URL Better Auth expects (see the docs above; typically `{APP_URL}/api/auth/callback/google` for the default Next.js handler)
+- Request **openid**, **profile**, and **email** scopes (Better Auth configures this when you add the provider)
 
-### Environment Variables
+### Environment variables
 
-Configure Google OAuth in `.env` (see [.env.example](.env.example)):
+Add to `.env` (see [.env.example](.env.example)):
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `GOOGLE_CLIENT_ID` | Yes (for Google OAuth) | OAuth client ID from Google Cloud Console |
-| `GOOGLE_CLIENT_SECRET` | Yes (for Google OAuth) | OAuth client secret |
-| `GOOGLE_REDIRECT_URI` | No | Override redirect URI (default: `{NEXT_PUBLIC_APP_URL}/login/google/callback` or `http://localhost:3000/login/google/callback`) |
+| `GOOGLE_CLIENT_ID` | Yes (for Google) | OAuth client ID |
+| `GOOGLE_CLIENT_SECRET` | Yes (for Google) | OAuth client secret |
 
-### Install Arctic
+Ensure `APP_URL` (and production hostname) matches the URLs you register in Google Cloud.
 
-```bash
-npm install arctic
-```
+### Implementation outline
 
-### Database Schema Changes
+1. **Extend validated env** — Add optional `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to [src/config/env.ts](src/config/env.ts) if you want them on the same Zod-validated surface as other secrets (or read from `process.env` only inside server config).
+2. **Configure Better Auth** — In [src/lib/server/better-auth.ts](src/lib/server/better-auth.ts), add a `socialProviders` block per the Better Auth Google documentation. The Prisma adapter already includes an `Account` model suitable for OAuth accounts.
+3. **Client** — Use the Better Auth client ([src/lib/auth-client.ts](src/lib/auth-client.ts)) `signIn.social` (or the documented React helper) from your login/signup UI instead of hand-rolled `/login/google` routes.
 
-Update the User model in [prisma/schema.prisma](prisma/schema.prisma):
+### Security notes
 
-- Add `googleId String? @unique @map("google_id")` – nullable, unique (identifies users who signed in with Google)
-- Make `passwordHash` optional: `passwordHash String? @map("password_hash")` – OAuth-only users have no password
-
-Run `npx prisma db push` or create a migration.
-
-### Update Lucia Types
-
-In [src/lib/server/auth.ts](src/lib/server/auth.ts), extend `DatabaseUserAttributes` in the `declare module "lucia"` block:
-
-```ts
-DatabaseUserAttributes: {
-  email: string;
-  role: string;
-  passwordHash: string | null;
-  googleId: string | null;
-};
-```
-
-### Create Google OAuth Module
-
-Create `src/lib/server/oauth.ts` (server-only):
-
-```ts
-import { Google } from "arctic";
-
-const redirectUri =
-  process.env.GOOGLE_REDIRECT_URI ??
-  (typeof window === "undefined"
-    ? `${process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"}/login/google/callback`
-    : "");
-
-export const google = new Google(
-  process.env.GOOGLE_CLIENT_ID ?? "",
-  process.env.GOOGLE_CLIENT_SECRET ?? "",
-  redirectUri
-);
-```
-
-Set `NEXT_PUBLIC_APP_URL` in production (e.g. `https://yourdomain.com`) so the callback URL is correct.
-
-### Route: Generate Authorization URL
-
-Create `src/app/login/google/route.ts`:
-
-- Call `generateState()` and `generateCodeVerifier()` from Arctic
-- Call `google.createAuthorizationURL(state, codeVerifier, ["openid", "profile", "email"])`
-- Store `google_oauth_state` and `google_code_verifier` in HTTP-only cookies (10 min, `sameSite: "lax"`, `secure` in production)
-- Redirect to `url.toString()`
-
-**Example:**
-
-```ts
-// src/app/login/google/route.ts
-import { generateState, generateCodeVerifier } from "arctic";
-import { google } from "@/lib/server/oauth";
-import { cookies } from "next/headers";
-
-export async function GET(): Promise<Response> {
-  const state = generateState();
-  const codeVerifier = generateCodeVerifier();
-  const url = google.createAuthorizationURL(state, codeVerifier, [
-    "openid",
-    "profile",
-    "email",
-  ]);
-
-  const cookieStore = await cookies();
-  cookieStore.set("google_oauth_state", state, {
-    path: "/",
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 60 * 10,
-    sameSite: "lax",
-  });
-  cookieStore.set("google_code_verifier", codeVerifier, {
-    path: "/",
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 60 * 10,
-    sameSite: "lax",
-  });
-
-  return new Response(null, {
-    status: 302,
-    headers: { Location: url.toString() },
-  });
-}
-```
-
-### Route: Handle Callback
-
-Create `src/app/login/google/callback/route.ts`:
-
-- Read `code` and `state` from the URL; `storedState` and `codeVerifier` from cookies
-- Validate `state === storedState`
-- Call `google.validateAuthorizationCode(code, codeVerifier)`
-- Use `decodeIdToken(tokens.idToken())` from Arctic to get `sub` (Google user ID), `email`, and `name`
-- Look up user by `googleId` (or by `email` if you support account linking)
-- If user exists: create session with `auth.createSession()`, set session cookie, redirect to `/dashboard`
-- If new user: check `isSignupEnabled()`; if disabled, redirect to `/login?error=signup_disabled`
-- Create user with `googleId`, `email`, `role: "user"`, `passwordHash: null`
-- Create session and redirect to `/dashboard`
-
-**Example flow:**
-
-```ts
-// src/app/login/google/callback/route.ts (simplified)
-import { auth } from "@/lib/server/auth";
-import { google } from "@/lib/server/oauth";
-import { prisma } from "@/lib/server/prisma";
-import { isSignupEnabled } from "@/lib/server/site-config";
-import { cookies } from "next/headers";
-import { decodeIdToken } from "arctic";
-import { OAuth2RequestError } from "arctic";
-import { randomUUID } from "node:crypto";
-
-export async function GET(request: Request): Promise<Response> {
-  const url = new URL(request.url);
-  const code = url.searchParams.get("code");
-  const state = url.searchParams.get("state");
-  const cookieStore = await cookies();
-  const storedState = cookieStore.get("google_oauth_state")?.value ?? null;
-  const codeVerifier = cookieStore.get("google_code_verifier")?.value ?? null;
-
-  if (!code || !state || !storedState || !codeVerifier || state !== storedState) {
-    return new Response(null, { status: 400 });
-  }
-
-  try {
-    const tokens = await google.validateAuthorizationCode(code, codeVerifier);
-    const claims = decodeIdToken(tokens.idToken());
-    const googleId = claims.sub as string;
-    const email = (claims.email as string) ?? "";
-    const name = (claims.name as string) ?? email;
-
-    const existingUser = await prisma.user.findUnique({
-      where: { googleId },
-    });
-
-    if (existingUser) {
-      const session = await auth.createSession(existingUser.id, {});
-      const sessionCookie = auth.createSessionCookie(session.id);
-      cookieStore.set(sessionCookie.name, sessionCookie.value, sessionCookie.attributes);
-      return new Response(null, {
-        status: 302,
-        headers: { Location: "/dashboard" },
-      });
-    }
-
-    const signupAllowed = await isSignupEnabled();
-    if (!signupAllowed) {
-      return new Response(null, {
-        status: 302,
-        headers: { Location: "/login?error=signup_disabled" },
-      });
-    }
-
-    const userId = randomUUID();
-    await prisma.user.create({
-      data: {
-        id: userId,
-        email: email.toLowerCase().trim() || `google-${googleId}@placeholder.local`,
-        role: "user",
-        passwordHash: null, // OAuth-only users; schema must have passwordHash as optional
-        googleId,
-      },
-    });
-
-    const session = await auth.createSession(userId, {});
-    const sessionCookie = auth.createSessionCookie(session.id);
-    cookieStore.set(sessionCookie.name, sessionCookie.value, sessionCookie.attributes);
-    return new Response(null, {
-      status: 302,
-      headers: { Location: "/dashboard" },
-    });
-  } catch (e) {
-    if (e instanceof OAuth2RequestError) {
-      return new Response(null, { status: 400 });
-    }
-    return new Response(null, { status: 500 });
-  }
-}
-```
-
-**Note:** If you have not yet made `passwordHash` optional in the schema, use a placeholder value (e.g. empty string) for OAuth-only users until you apply the schema change.
-
-### Update Login and Signup Forms
-
-Add a "Sign in with Google" button to [src/components/auth/login-form.tsx](src/components/auth/login-form.tsx):
-
-```tsx
-import Link from "next/link";
-
-// In the form, before or after the email/password fields:
-<Link href="/login/google">
-  <Button variant="outline" type="button" className="w-full">
-    Sign in with Google
-  </Button>
-</Link>
-```
-
-Add the same "Sign up with Google" link to the signup page. Both use the same route `/login/google`—the callback creates a user on first sign-in.
-
-### OAuth Flow Diagram
-
-```mermaid
-sequenceDiagram
-    participant User
-    participant App
-    participant Google
-
-    User->>App: Click "Sign in with Google"
-    App->>App: Generate state + codeVerifier
-    App->>App: Store in cookies
-    App->>Google: Redirect to auth URL
-    User->>Google: Sign in / consent
-    Google->>App: Redirect with code + state
-    App->>App: Validate state
-    App->>Google: Exchange code for tokens
-    Google->>App: Tokens + id_token
-    App->>App: Decode id_token, get user
-    App->>App: Find or create user
-    App->>App: Create session
-    App->>User: Redirect to /dashboard
-```
-
-### Security and Conventions
-
-- **State + PKCE:** Always validate state and use the code verifier to prevent CSRF and code interception
-- **Cookies:** HTTP-only, `secure` in production, `sameSite: "lax"`
-- **Signup disabled:** Block new OAuth user creation when `isSignupEnabled()` is false
-- **Account linking (optional):** If the same email exists with a password, you can link Google to that account or show an error—document as an advanced topic
-
-### Quick Reference
-
-| Step | File / Action |
-|------|---------------|
-| Env vars | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
-| Install | `npm install arctic` |
-| Schema | Add `googleId`, make `passwordHash` optional |
-| OAuth module | `src/lib/server/oauth.ts` |
-| Auth route | `src/app/login/google/route.ts` |
-| Callback route | `src/app/login/google/callback/route.ts` |
-| UI | Add "Sign in with Google" to login/signup forms |
-# Adding New Features
-
-This guide explains how to add new CRUD resources and protected pages to nextjs-saas-boilerplate-ts quickly.
-
-For TypeScript patterns, nav/sidebar setup, and authorization roles, see [USER_GUIDE.md](../USER_GUIDE.md).
-
----
-
-## Quick Start: New CRUD Resource
-
-Use the generator to scaffold a full CRUD resource in one command:
-
-```bash
-npm run generate:resource product
-```
-
-This creates:
-
-- Prisma model (`Product` with `name`, `description`)
-- Zod schema (`src/lib/validation/product.ts`)
-- API routes (`/api/products`, `/api/products/[id]`)
-- Pages (list, create, edit)
-- Form component
-- Sidebar nav entry under the Example Features submenu (shows up at `/dashboard/example-features/*`)
-
-Once you replace the demo flows, run `npm run remove:examples` to delete the bundled pages, APIs, services, and docs related to the Example Features bundle.
-
-**Next steps:**
-
-1. Run `npx prisma generate`
-2. Run `npx prisma db push` (or `npx prisma migrate dev`)
-3. Customize the generated files (add fields, change validation, etc.)
-
----
-
-## Manual: New CRUD Resource
-
-If you prefer to build from scratch or the generator doesn't fit your needs:
-
-### Checklist
-
-1. **Prisma model** – Add to `prisma/schema.prisma`
-2. **Validation** – Create `src/lib/validation/{resource}.ts`
-3. **API routes** – `src/app/api/{resources}/route.ts` and `[id]/route.ts`
-4. **Pages** – List, create, edit
-5. **Form component** – `src/components/dashboard/{Resource}Form.tsx`
-6. **Nav** – Add to `src/config/nav.ts`
-
-### 1. Prisma Model
-
-```prisma
-model Product {
-  id          String   @id @default(cuid())
-  name        String
-  description String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
-```
-
-### 2. Validation Schema
-
-Use schema-first typing: define the Zod schema, infer input types with `z.infer`, and use Prisma for entity types:
-
-```ts
-// src/lib/validation/product.ts
-import { z } from "zod";
-import type { Prisma } from "@/generated/prisma";
-
-export const productSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  description: z.string().optional(),
-});
-
-export type ProductInput = z.infer<typeof productSchema>;
-export type Product = Prisma.ProductGetPayload<{}>;
-```
-
-### 3. API Routes
-
-Use `withAuth` and `parseBody` from `@/lib/server/api-helpers` to reduce boilerplate. See `src/app/api/customers/` for the pattern.
-
-**API response format:** All routes return a consistent wrapper. On success: `{ data: item }` or `{ data: items, total }` for lists. On error: `{ error: "message" }`.
-
-```ts
-// Single item
-return NextResponse.json({ data: item });
-
-// List
-return NextResponse.json({ data: items, total });
-
-// Error
-return NextResponse.json({ error: "Not found" }, { status: 404 });
-```
-
-### 4. Pages and Hooks
-
-- **List:** `useCrudList("products", { page, pageSize, sort, order })` – expects API to return `{ data, total }`
-- **Create:** `useCrudCreate("products", { redirectTo: "/dashboard/example-features/products" })`
-- **Edit:** `useCrudSingle("products", id)` + `useCrudUpdate("products", id, { redirectTo: "..." })` – expects API to return `{ data }`
-
-The `apiFetch` and `apiFetchList` helpers in `@/lib/api` parse the standard response format and throw on error.
-
-### 5. Nav Config
-
-Add to `src/config/nav.ts` (nest under Example Features):
-
-```ts
-{ href: "/dashboard/example-features/products", label: "Products", icon: Package, resource: "products" },
-```
-
-Import `Package` from `lucide-react` if needed. For role-gated links, add `roles: ["admin"]`. See [USER_GUIDE.md](../USER_GUIDE.md#7-adding-navigation-and-sidebar-items) for the full nav/sidebar guide.
-
----
-
-## New Protected Page
-
-### Any logged-in user
-
-1. Create the page at `src/app/dashboard/my-feature/page.tsx`
-2. The dashboard layout already calls `requireAuth()`, so all dashboard routes are protected
-3. Add a nav entry in `src/config/nav.ts`
-
-### Role-restricted (e.g. admin only)
-
-1. Call `requireRole(["admin"])` at the top of the page (or in a nested layout)
-2. Add nav entry with `roles: ["admin"]` so only admins see it
-
-```ts
-// src/app/dashboard/admin/page.tsx
-import { requireRole } from "@/lib/server/auth";
-
-export default async function AdminPage() {
-  const user = await requireRole(["admin"]);
-  return <div>Admin panel for {user.email}</div>;
-}
-```
-
-```ts
-// In nav.ts – only admins see this link
-{ href: "/dashboard/admin", label: "Administrator", icon: Shield, roles: ["admin"] },
-```
-
----
-
-## Reusable Components
-
-| Component | Use |
-|-----------|-----|
-| `DataTable` | List pages with columns, loading, empty state |
-| `FormField` | Label + input + error in forms |
-| `CrudPageLayout` | Back link + title + error for create/edit pages |
-| `Pagination` | Prev/Next with "Showing X of Y" |
-
-Use named `Props` types for component props (e.g. `type ProductFormProps = { ... }`). See [USER_GUIDE.md](../USER_GUIDE.md#9-typescript-patterns-best-practices) for TypeScript patterns.
-
----
-
-## File Conventions
-
-| Type | Location |
-|------|----------|
-| Validation | `src/lib/validation/{resource}.ts` |
-| API routes | `src/app/api/{resources}/route.ts`, `[id]/route.ts` |
-| Dashboard pages | `src/app/dashboard/example-features/{resources}/` |
-| Form components | `src/components/dashboard/{Resource}Form.tsx` |
-| Nav config | `src/config/nav.ts` |
-| Shared types | `src/lib/types.ts` (Prisma-inferred types) |
-| API types | `src/lib/api-types.ts` (`ApiResponse<T>`) |
-| Type definitions | See [USER_GUIDE.md §11](../USER_GUIDE.md#11-type-definition-placement-guide) – placement guide |
-# API Reference
-
-All API routes return JSON. Success: `{ data: T }` or `{ data: T[], total: number }`. Error: `{ error: string }`.
-
-Authentication: Cookie-based session (Lucia). Include credentials for same-origin requests.
-
-> Products, Customers, External Data, and File Upload APIs power the Example Features pages under `/dashboard/example-features`. Run `npm run remove:examples` to delete the bundled demo (nav, pages, APIs, services, docs) once you build your own experience.
-
-## Health
-
-### GET /api/health
-
-No auth required.
-
-**Response:** `{ status: "ok" }`
-
----
-
-## Auth
-
-### POST /api/auth/logout
-
-Invalidates the current session and redirects to `/login`.
-
----
-
-## Products
-
-Base path: `/api/products`
-
-All product endpoints require authentication and are rate-limited (100 req/15 min per IP).
-
-### GET /api/products
-
-List products with pagination and sort.
-
-**Query params:**
-| Param | Type | Default | Description |
-|-------|------|---------|-------------|
-| _start | number | 0 | Skip (offset) |
-| _end | number | 10 | End index (take = _end - _start) |
-| _sort | string | createdAt | Sort field (createdAt, name) |
-| _order | string | desc | asc or desc |
-| _search | string | - | Filter by name (contains, case-insensitive) |
-
-**Response:** `{ data: Product[], total: number }`
-
-### POST /api/products
-
-Create a product.
-
-**Body:** `{ name: string, description?: string }`
-
-**Response:** `{ data: Product }`
-
-### GET /api/products/[id]
-
-Get a single product. `id` must be a valid CUID.
-
-**Response:** `{ data: Product }` or 404
-
-### PUT /api/products/[id]
-
-Update a product.
-
-**Body:** `{ name: string, description?: string }`
-
-**Response:** `{ data: Product }` or 404
-
-### PATCH /api/products/[id]
-
-Alias for PUT.
-
-### DELETE /api/products/[id]
-
-Delete a product.
-
-**Response:** `{ data: null }` or 404
-
----
-
-## Customers
-
-Base path: `/api/customers`
-
-Same auth and rate limits as products.
-
-### GET /api/customers
-
-List customers. Supports _start, _end, _sort, _order, _search (by name).
-
-**Response:** `{ data: Customer[], total: number }`
-
-### POST /api/customers
-
-Create a customer.
-
-**Body:** `{ name: string, email: string, city: string, companyName: string }`
-
-**Response:** `{ data: Customer }`
-
-### GET /api/customers/[id]
-
-Get a single customer.
-
-**Response:** `{ data: Customer }` or 404
-
-### PUT /api/customers/[id]
-
-Update a customer.
-
-**Response:** `{ data: Customer }` or 404
-
-### DELETE /api/customers/[id]
-
-Delete a customer.
-
-**Response:** `{ data: null }` or 404
-
----
-
-## External Data
-
-### GET /api/external-data
-
-Requires auth. Proxies to `EXTERNAL_API_URL` with optional `EXTERNAL_API_TOKEN` Bearer header. This endpoint is part of the Example Features demo and mirrors the data shown at `/dashboard/example-features/external-data`. See [docs/EXTERNAL_API_TOKEN.md](./EXTERNAL_API_TOKEN.md) for the sample configuration (removed by `npm run remove:examples`).
-
-**Response:** `{ data: unknown }`
-
----
-
-## File Upload
-
-### POST /api/upload
-
-Requires auth. Multipart form with `file` field. Max 5MB. Allowed: JPEG, PNG, WebP, PDF.
-
-Requires R2 to be configured. Returns 503 if not configured. This endpoint supports the `/dashboard/example-features/upload` page powered by `FileUploadExample`. Run `npm run remove:examples` to drop this API when you no longer use the demo.
-
-**Response:** `{ data: { key: string, url: string } }`
-
----
-
-## Error Codes
-
-| Status | Meaning |
-|--------|---------|
-| 400 | Validation error or invalid id format |
-| 401 | Unauthenticated |
-| 404 | Not found |
-| 429 | Rate limited |
-| 500 | Server error |
-| 503 | Service not configured (e.g. R2) |
-# Architecture Overview
-
-## Request Flow
-
-```mermaid
-flowchart TB
-    subgraph client [Client]
-        Browser[Browser]
-    end
-
-    subgraph next [Next.js]
-        MW[Middleware]
-        RH[Route Handler]
-        SA[Server Action]
-        Layout[Layout]
-        Page[Page]
-    end
-
-    subgraph server [Server Layer]
-        Service[Service]
-        Auth[Auth]
-        Prisma[Prisma]
-    end
-
-    subgraph external [External]
-        DB[(PostgreSQL)]
-    end
-
-    Browser --> MW
-    MW --> Layout
-    Layout --> Page
-    Page --> RH
-    Page --> SA
-    RH --> Auth
-    SA --> Auth
-    Auth --> Service
-    RH --> Service
-    Service --> Prisma
-    Prisma --> DB
-```
-
-> The Product Service node represents the demo CRUD service behind the Example Features bundle at `/dashboard/example-features`. Run `npm run remove:examples` to delete it along with the associated APIs and pages once you build your own features.
-
-## Component Hierarchy
-
-```mermaid
-flowchart TB
-    RootLayout[Root Layout]
-    QueryProvider[QueryProvider]
-    Toaster[Toaster]
-
-    RootLayout --> QueryProvider
-    RootLayout --> Toaster
-
-    subgraph dashboard [Dashboard]
-        DashLayout[Dashboard Layout]
-        Sidebar[Sidebar]
-        Navbar[Navbar]
-        Content[Page Content]
-    end
-
-    QueryProvider --> DashLayout
-    DashLayout --> Sidebar
-    DashLayout --> Navbar
-    DashLayout --> Content
-```
-
-## Auth Flow
-
-```mermaid
-sequenceDiagram
-    participant User
-    participant LoginForm
-    participant AuthAction
-    participant Lucia
-    participant DB
-
-    User->>LoginForm: Submit credentials
-    LoginForm->>AuthAction: login(formData)
-    AuthAction->>AuthAction: Rate limit check
-    AuthAction->>AuthAction: Zod validate
-    AuthAction->>DB: Find user by email
-    AuthAction->>AuthAction: Argon2 verify
-    AuthAction->>Lucia: createSession(userId)
-    Lucia->>DB: Create session
-    AuthAction->>LoginForm: Set session cookie
-    AuthAction->>LoginForm: redirect /dashboard
-```
-
-## Data Flow (CRUD)
-
-```mermaid
-flowchart LR
-    subgraph client [Client]
-        ListPage[List Page]
-        Form[Form]
-        useCrudList[useCrudList]
-        useCrudCreate[useCrudCreate]
-    end
-
-    subgraph api [API]
-        Route[Route Handler]
-        withAuth[withAuthAndRateLimit]
-    end
-
-    subgraph server [Server]
-        Service[Example Product Service]
-        Prisma[Prisma]
-    end
-
-    ListPage --> useCrudList
-    Form --> useCrudCreate
-    useCrudList --> Route
-    useCrudCreate --> Route
-    Route --> withAuth
-    withAuth --> Service
-    Service --> Prisma
-```
-
-## Folder Structure
-
-```
-src/
-├── app/                 # Routes (App Router)
-│   ├── api/             # API route handlers
-│   ├── dashboard/       # Protected dashboard pages
-│   ├── login/           # Auth pages
-│   └── home/            # Landing
-├── components/          # React components
-│   ├── ui/              # Primitives (shadcn)
-│   ├── layout/          # Sidebar, Navbar
-│   └── dashboard/       # Domain components
-├── lib/
-│   ├── server/          # Server-only (auth, prisma, r2, services)
-│   ├── validation/      # Zod schemas
-│   └── types/           # Shared types
-├── hooks/               # React hooks (CRUD, etc.)
-└── config/              # Nav, site config
-```
-# External API Token - Safe Storage Instructions
-
-> This document documents the Example Features external-data demo at `/dashboard/example-features/external-data`. Run `npm run remove:examples` to delete this note (and the demo) if you do not need it once you build your own integrations.
-
-This document explains how to safely store and use API tokens when fetching data from external REST APIs.
-
-## Overview
-
-The external data feature uses `EXTERNAL_API_TOKEN` for APIs that require Bearer token authentication. The token is **never** exposed to the client and is only used in server-side code.
-
-## Storage
-
-### Development
-
-1. Create a `.env` file in the project root (if it does not exist)
-2. Add the token:
-   ```
-   EXTERNAL_API_TOKEN=your_secret_token_here
-   EXTERNAL_API_URL=https://api.example.com/endpoint
-   ```
-3. **Never commit `.env`** - it is listed in `.gitignore`
-
-### Production (Render.com)
-
-1. Go to your Render dashboard
-2. Select your service
-3. Navigate to **Environment** tab
-4. Add environment variables:
-   - `EXTERNAL_API_TOKEN` - your API token (mark as **Secret**)
-   - `EXTERNAL_API_URL` - the API endpoint URL
-
-## Security Rules
-
-- **Never** put the token in client-side code
-- **Never** commit `.env` or any file containing the token
-- Use server-side only: `src/lib/server/external-api.ts` reads from `process.env.EXTERNAL_API_TOKEN`
-- For production, use your platform's secrets manager (e.g. Render env vars, Vercel env vars)
-
-## Optional Configuration
-
-- `EXTERNAL_API_URL` - Override the default API URL (default: JSONPlaceholder)
-- `EXTERNAL_API_TOKEN` - Bearer token for authenticated APIs (optional for public APIs)
-# Multi-Tenant / Ownership Scaffolding
-
-By default, products and customers are **global**: any authenticated user can read, update, or delete any record. These models power the Example Features demo under `/dashboard/example-features`; run `npm run remove:examples` to drop them once you build your own multi-tenant data.
-
-To add **per-user or per-tenant ownership**, follow this pattern.
-
-## 1. Add `userId` to the Prisma Model
-
-```prisma
-model Product {
-  id          String   @id @default(cuid())
-  userId      String   // Add ownership
-  name        String
-  description String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-  @@index([createdAt])
-  @@index([name])
-}
-
-model User {
-  // ... existing fields
-  products Product[]
-}
-```
-
-## 2. Update the Service Layer
-
-In `src/lib/server/services/product.service.ts`, add a `userId` filter to all queries:
-
-```ts
-export async function listProducts(
-  options: ProductListOptions,
-  userId: string  // Add parameter
-) {
-  const [items, total] = await Promise.all([
-    prisma.product.findMany({
-      where: { userId },
-      skip: options.skip,
-      take: options.take,
-      orderBy: { [options.sort]: options.order },
-    }),
-    prisma.product.count({ where: { userId } }),
-  ]);
-  return { items, total };
-}
-
-export async function getProductById(id: string, userId: string) {
-  return prisma.product.findFirst({
-    where: { id, userId },
-  });
-}
-
-export async function createProduct(data: ProductInput, userId: string) {
-  return prisma.product.create({
-    data: { ...data, userId },
-  });
-}
-
-export async function updateProduct(id: string, data: ProductInput, userId: string) {
-  return prisma.product.update({
-    where: { id, userId },
-    data,
-  });
-}
-
-export async function deleteProduct(id: string, userId: string) {
-  await prisma.product.delete({
-    where: { id, userId },
-  });
-}
-```
-
-## 3. Update API Routes
-
-Pass `user.id` from `requireAuth()` to each service call:
-
-```ts
-export const GET = withAuthAndRateLimit(async (request: NextRequest) => {
-  const user = await requireAuth();
-  // ...
-  const { items, total } = await listProducts(options, user.id);
-  return NextResponse.json({ data: items, total });
-});
-```
-
-## 4. Update the CRUD Factory (Optional)
-
-To make the generator support ownership, extend `createCrudService` to accept an optional `whereFilter`:
-
-```ts
-export function createCrudService<TEntity, TInput>(
-  delegate: Delegate,
-  allowedSortFields: readonly string[],
-  getWhereFilter?: () => Record<string, unknown>
-) {
-  const baseWhere = getWhereFilter?.() ?? {};
-  // Use baseWhere in findMany, findUnique, update, delete
-}
-```
-
-## Summary
-
-| Step | Action |
-|------|--------|
-| 1 | Add `userId` (or `tenantId`) to model + relation |
-| 2 | Add `where: { userId }` to all service queries |
-| 3 | Pass `user.id` from `requireAuth()` to services in API routes |
-| 4 | Update create to include `userId` in data |
-
-This ensures users only see and modify their own data (IDOR protection).
-# AI Developer Manual & Prompting Guide
-
-Welcome to the `nextjs-saas-boilerplate-ts` AI Quickstart Guide. This document will walk you through setting up your AI tool (Cursor, GitHub Copilot, Windsurf) and executing complex tasks using specific prompt templates.
-
----
-
-## 🚀 Beginner Step-by-Step Quickstart Workflow
-
-Follow this sequence if you are jumping into the project for the first time.
-
-### Step 1: Environment Setup
-1. Open this repository in your IDE of choice (e.g., Cursor).
-2. The AI is already equipped with context via the `.cursorrules` and `.cursor/rules/*.mdc` files.
-3. Your database must be running (see `README.md`).
-
-### Step 2: Generating Your First Feature
-Use the **"Creating a completely new feature/resource"** prompt template below.
-1. Copy the template.
-2. Replace `[Entity Name]` with your desired table (e.g. `Invoice`, `Project`, `Task`).
-3. Fire the prompt. The AI will read the specific `.cursor/rules/create-crud.mdc` guardrails and scaffold everything across the Prisma model, validation layers, server actions, and frontend tables.
-4. Run `npm run db:push` to sync the newly generated database table.
-
-### Step 3: Polishing the UI
-Sometimes the AI generates a functional but "boring" or slightly unaligned layout.
-Use the **"Fixing messy UI, layout misalignment, or spacing regressions"** template below. The AI will strictly follow `ui-components.mdc` to bring the component up to Vercel/Linear/Stripe standards.
-
-### Step 4: Troubleshooting
-If the Next.js compiler throws an error or the terminal shows a 500 Route Handler fail, use the **"Troubleshooting a backend bug or server error"** template. The AI knows how to fetch and parse internal API helper files to fix it properly.
-
----
-
-## 📚 Prompt Template Gallery
-
-Copy and paste these directly into your AI assistant for the absolute best, bug-free results.
-
-### 1. Creating a completely new feature/resource (CRUD)
-```text
-I need to add a new CRUD resource called [Entity Name]. 
-Please follow the rules in `.cursor/rules/create-crud.mdc`.
-1. Add it to `prisma/schema.prisma` with fields: [Field 1: String, Field 2: Date, etc.] 
-2. Ensure you add `userId` for IDOR protection.
-3. Build the Zod schema in `src/lib/validation`.
-4. Create the Service layer methods (using the service pattern) and API route handlers.
-5. Create the Dashboard List view and Create/Edit forms using shadcn/ui components.
-Do not proceed until you've verified you are using the `withAuthAndRateLimit` wrapper for the APIs.
-```
-
-### 2. Creating a Complex / Non-CRUD Feature
-```text
-I need to build a new interactive feature: [Describe Feature, e.g., 'A multi-step onboarding wizard' OR 'A dashboard analytics widget fetching from an external API'].
-This feature does NOT require a standard database CRUD table. 
-Please implement it using:
-1. A Server Action (for business logic/API calls) located in `src/lib/server/services/`.
-2. A main Client Component for interactivity located in `src/components/dashboard/...`.
-3. Strict adherence to `.cursor/rules/ui-components.mdc` for the visual layout.
-4. If exposing an API endpoint instead of a Server Action, ensure it is protected via `withAuthAndRateLimit`.
-Do not generate unnecessary Prisma models. Focus on a high-quality, Vercel-like UI state.
-```
-
-### 3. Refactoring a UI Component to Match Enterprise SaaS Standards
-```text
-Refactor the [Component Name] component in `src/components/...`.
-Please consult `.cursor/rules/ui-components.mdc` for our aesthetic rules.
-Make it look like a modern Vercel or Linear dashboard element:
-- Use consistent `gap-4`, `p-6` spacing patterns.
-- Ensure subtle borders (`border-border`) and muted secondary prose.
-- Integrate micro-interactions on buttons/links (`hover:bg-accent`).
-- Do not use random pixel values or messy nested divs.
-```
-
-### 3. Adding a New Server Action / Component Connection
-```text
-I need a new Server Action inside `src/lib/server/services/...` that does [describe action, e.g., 'Approves a user request'].
-Follow the `backend-security.mdc` rule for ensuring database writes check the tenant ID and User roles.
-Once the backend logic validates, wire it up to the [Component Name] using an asynchronous onClick event and render a success/failure notification using our `sonner` toast system.
-```
-
-### 4. Troubleshooting a Backend Bug or Server Error
-```text
-I am getting a [500 Server Error / Prisma Migration Crash / Failed Fetch] when trying to [Describe action].
-Here is the error log:
-[Paste Log Here]
-Please review `.cursor/rules/troubleshooting.mdc` and `.cursor/rules/backend-security.mdc`.
-Focus on checking if there is a missing `await` on the database call, a malformed `Zod` payload failing early without a helpful error message, or a missing CUID validation script. Fix the root cause.
-```
-
-### 5. Fixing Messy UI, Layout Misalignment, or Spacing Regressions
-```text
-The layout in [Path/To/Page or Component] looks messy and the alignment is totally off.
-[Describe issue, e.g., 'The form inputs are squeezed together and the table runs off the screen'].
-Consult `.cursor/rules/ui-components.mdc` and `.cursor/rules/troubleshooting.mdc`.
-Please reorganize the HTML flow. Use clean `flex flex-col gap-6` wrappers instead of arbitrary paddings. Ensure responsive constraints using standard Tailwind break points (`md:`, `lg:`). Provide the diff edit to fix it.
-```
-
----
-
-## ⚠️ Best Practices for AI Prompting & Hallucination Avoidance
-
-1. **Be granular**: The AI performs best when modifying one component/route at a time. If doing a massive update, give it one prompt per file/phase.
-2. **Never ask to "rebuild the auth system"**: The authentication and core layout is heavily customized and secured. Referencing new frameworks (e.g., "Switch to NextAuth") will cause cascade failures. Use `lucia`.
-3. **Reference the correct files**: Next.js App Router causes AI confusion. Explicitly mention `page.tsx`, `route.ts`, or the `/components/` folder to prevent the AI from generating old Pages Router logic (`pages/api`).
-4. **Enforce Checksums**: If you modify `schema.prisma` via AI, ALWAYS run `npx prisma db push` or `npx prisma generate` yourself in the terminal. The AI cannot sync database types dynamically without it.
-# One-to-Many Relationship Example
-
-This guide shows how to add a one-to-many relationship (e.g., Customer has many Orders).
-
-> The `Customer` model shown below is part of the Example Features bundle. Run `npm run remove:examples` to delete the demo (including the Customer model) before you replace it with your own data model.
-
-## 1. Prisma Schema
-
-```prisma
-model Customer {
-  id          String   @id @default(cuid())
-  name        String
-  email       String   @unique
-  city        String
-  companyName String   @map("company_name")
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  orders      Order[]  // One-to-many
-
-  @@index([createdAt])
-  @@index([name])
-}
-
-model Order {
-  id          String   @id @default(cuid())
-  customerId  String
-  total       Decimal  @db.Decimal(10, 2)
-  status      String   @default("pending")
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
-
-  @@index([customerId])
-  @@index([createdAt])
-}
-```
-
-## 2. Validation Schemas
-
-```ts
-// src/lib/validation/order.ts
-import { z } from "zod";
-import type { Prisma } from "@/generated/prisma";
-
-export const orderSchema = z.object({
-  customerId: z.string().min(1, "Customer is required"),
-  total: z.number().min(0),
-  status: z.enum(["pending", "paid", "shipped"]).default("pending"),
-});
-
-export type OrderInput = z.infer<typeof orderSchema>;
-export type Order = Prisma.OrderGetPayload<{}>;
-```
-
-## 3. API with Relations
-
-**List orders with customer:**
-
-```ts
-const orders = await prisma.order.findMany({
-  include: { customer: { select: { name: true, email: true } } },
-  orderBy: { createdAt: "desc" },
-});
-```
-
-**Create order:**
-
-```ts
-await prisma.order.create({
-  data: {
-    customerId: parsed.data.customerId,
-    total: parsed.data.total,
-    status: parsed.data.status,
-  },
-});
-```
-
-## 4. Form with Customer Select
-
-In your OrderForm, add a select that fetches customers:
-
-```tsx
-const { data: customers } = useCrudList<Customer>("customers", { pageSize: 100 });
-
-<select {...register("customerId")}>
-  <option value="">Select customer</option>
-  {customers?.map((c) => (
-    <option key={c.id} value={c.id}>{c.name}</option>
-  ))}
-</select>
-```
-
-## 5. Display Related Data in Tables
-
-```tsx
-{
-  key: "customer",
-  header: "Customer",
-  cell: (order: OrderWithCustomer) => order.customer?.name ?? "-",
-}
-```
-
-## Summary
-
-| Step | Action |
-|------|--------|
-| 1 | Add relation in Prisma schema (foreign key + `@relation`) |
-| 2 | Run `prisma migrate dev` |
-| 3 | Create Zod schema for the new model |
-| 4 | Create service + API routes |
-| 5 | Use `include` or `select` to fetch related data |
-| 6 | Add customer select to order form |
+- Keep **client secret** server-only; never expose it in client bundles.
+- Use **HTTPS** in production and align `trustedOrigins` / `APP_URL` with your deployment.
+- If you gate sign-up with site config, enforce the same rules for new OAuth users (e.g. in Better Auth hooks or callbacks as recommended in their docs).
 
 ---
 
 # 14. Additional Documentation (Consolidated)
 
+<span id="14-consolidated-guide-adding-features"></span>
 
 ## ADDING FEATURES
 
@@ -2248,13 +1176,15 @@ Use named `Props` types for component props (e.g. `type ProductFormProps = { ...
 | API types | `src/lib/api-types.ts` (`ApiResponse<T>`) |
 | Type definitions | See [USER_GUIDE.md §11](../USER_GUIDE.md#11-type-definition-placement-guide) – placement guide |
 
+<span id="15-consolidated-guide-api-reference"></span>
+
 ## API
 
 # API Reference
 
 All API routes return JSON. Success: `{ data: T }` or `{ data: T[], total: number }`. Error: `{ error: string }`.
 
-Authentication: Cookie-based session (Lucia). Include credentials for same-origin requests.
+Authentication: Cookie-based session (Better Auth). Include credentials for same-origin requests.
 
 > Products, Customers, External Data, and File Upload APIs power the Example Features pages under `/dashboard/example-features`. Run `npm run remove:examples` to delete the bundled demo (nav, pages, APIs, services, docs) once you build your own experience.
 
@@ -2404,6 +1334,8 @@ Requires R2 to be configured. Returns 503 if not configured. This endpoint suppo
 | 500 | Server error |
 | 503 | Service not configured (e.g. R2) |
 
+<span id="16-consolidated-guide-architecture-overview"></span>
+
 ## ARCHITECTURE
 
 # Architecture Overview
@@ -2480,7 +1412,7 @@ sequenceDiagram
     participant User
     participant LoginForm
     participant AuthAction
-    participant Lucia
+    participant BetterAuth
     participant DB
 
     User->>LoginForm: Submit credentials
@@ -2489,8 +1421,8 @@ sequenceDiagram
     AuthAction->>AuthAction: Zod validate
     AuthAction->>DB: Find user by email
     AuthAction->>AuthAction: Argon2 verify
-    AuthAction->>Lucia: createSession(userId)
-    Lucia->>DB: Create session
+    AuthAction->>BetterAuth: create session
+    BetterAuth->>DB: Persist session
     AuthAction->>LoginForm: Set session cookie
     AuthAction->>LoginForm: redirect /dashboard
 ```
@@ -2590,6 +1522,8 @@ The external data feature uses `EXTERNAL_API_TOKEN` for APIs that require Bearer
 
 - `EXTERNAL_API_URL` - Override the default API URL (default: JSONPlaceholder)
 - `EXTERNAL_API_TOKEN` - Bearer token for authenticated APIs (optional for public APIs)
+
+<span id="17-consolidated-guide-multi-tenant--ownership"></span>
 
 ## MULTI TENANT
 
@@ -2709,6 +1643,8 @@ export function createCrudService<TEntity, TInput>(
 
 This ensures users only see and modify their own data (IDOR protection).
 
+<span id="19-consolidated-guide-ai-prompting-guide"></span>
+
 ## PROMPTING GUIDE
 
 # AI Developer Manual & Prompting Guide
@@ -2810,9 +1746,11 @@ Please reorganize the HTML flow. Use clean `flex flex-col gap-6` wrappers instea
 ## ⚠️ Best Practices for AI Prompting & Hallucination Avoidance
 
 1. **Be granular**: The AI performs best when modifying one component/route at a time. If doing a massive update, give it one prompt per file/phase.
-2. **Never ask to "rebuild the auth system"**: The authentication and core layout is heavily customized and secured. Referencing new frameworks (e.g., "Switch to NextAuth") will cause cascade failures. Use `lucia`.
+2. **Never ask to "rebuild the auth system"**: The authentication and core layout is heavily customized and secured. Referencing new frameworks (e.g., "Switch to NextAuth") will cause cascade failures. Extend **Better Auth** ([src/lib/server/better-auth.ts](src/lib/server/better-auth.ts)) instead.
 3. **Reference the correct files**: Next.js App Router causes AI confusion. Explicitly mention `page.tsx`, `route.ts`, or the `/components/` folder to prevent the AI from generating old Pages Router logic (`pages/api`).
 4. **Enforce Checksums**: If you modify `schema.prisma` via AI, ALWAYS run `npx prisma db push` or `npx prisma generate` yourself in the terminal. The AI cannot sync database types dynamically without it.
+
+<span id="18-consolidated-guide-prisma-relationships"></span>
 
 ## RELATIONSHIPS
 
@@ -2940,11 +1878,13 @@ If you encounter `ERESOLVE could not resolve` errors during `npm install` (commo
 
 ```json
 "overrides": {
-  "@lucia-auth/adapter-prisma": {
+  "some-package": {
     "@prisma/client": "$@prisma/client"
   }
 }
 ```
+
+Use the same pattern as the existing [package.json](package.json) `overrides` entry (this repo pins `node-domexception` via `file:./scripts/npm-overrides/node-domexception` when needed).
 
 ### Verifying Deployment Readiness
 
@@ -2958,6 +1898,6 @@ This script verifies:
 1. Dependency resolution (dry-run clean install)
 2. Peer dependency satisfaction
 3. Prisma client generation
-4. ESLinte compliance
+4. ESLint compliance
 5. TypeScript type-checking
 

@@ -16,7 +16,7 @@ const categories = [
     icon: Shield,
     title: "Auth",
     description:
-      "Lucia + Argon2. Role-based access, protected routes, and session management. Secure by default.",
+      "Better Auth + Argon2. Role-based access, protected routes, and session management. Secure by default.",
   },
   {
     icon: Zap,

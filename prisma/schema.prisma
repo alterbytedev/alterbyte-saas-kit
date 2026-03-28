@@ -12,29 +12,66 @@ datasource db {
 
 model User {
   id            String    @id
-  email         String    @unique
-  role          String    @default("user")
-  passwordHash  String    @map("password_hash")
+  name          String
+  email         String
   emailVerified Boolean   @default(false) @map("email_verified")
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  role          String    @default("user")
   sessions      Session[]
-}
+  accounts      Account[]
 
-model EmailVerificationToken {
-  id        String   @id @default(cuid())
-  userId    String
-  token     String   @unique
-  expiresAt DateTime @map("expires_at")
-
-  @@index([userId])
+  @@unique([email])
+  @@map("User")
 }
 
 model Session {
   id        String   @id
-  userId    String
   expiresAt DateTime
-  user      User     @relation(references: [id], fields: [userId], onDelete: Cascade)
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("Session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
   @@index([userId])
+  @@map("Account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("Verification")
 }
 
 model Customer {
@@ -50,12 +87,12 @@ model Customer {
   @@index([name])
 }
 
-
 model SiteConfig {
   id            String   @id @default(cuid())
   signupEnabled Boolean  @default(true) @map("signup_enabled")
   updatedAt     DateTime @updatedAt
 }
+
 model Product {
   id          String   @id @default(cuid())
   name        String

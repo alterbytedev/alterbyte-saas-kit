@@ -8,8 +8,6 @@ const SMTP_PORT = env.SMTP_PORT;
 const SMTP_USER = env.SMTP_USER;
 const SMTP_PASS = env.SMTP_PASS;
 const SMTP_FROM = env.SMTP_FROM;
-const APP_URL = env.APP_URL;
-
 const isProd = env.isProduction;
 
 /**
@@ -63,13 +61,12 @@ export async function sendEmail({
   }
 }
 
-export async function sendVerificationEmail(email: string, token: string) {
-  const verifyLink = `${APP_URL}/api/auth/verify-email?token=${token}`;
-
+/** Verification link as sent by Better Auth (`sendVerificationEmail` callback). */
+export async function sendVerificationEmailLink(email: string, verifyLink: string) {
   await sendEmail({
     to: email,
     subject: "Verify your email",
-    text: `Pleas verify your email by clicking this link: ${verifyLink}`,
+    text: `Please verify your email by clicking this link: ${verifyLink}`,
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;">
         <h2 style="color: #111827; margin-top: 0;">Verify your email</h2>
@@ -80,8 +77,9 @@ export async function sendVerificationEmail(email: string, token: string) {
         <p style="color: #6b7280; font-size: 14px;">If the button doesn't work, copy and paste this link into your browser:</p>
         <p style="color: #6b7280; font-size: 14px; word-break: break-all;">${verifyLink}</p>
         <hr style="border: 0; border-top: 1px solid #e5e7eb; margin: 32px 0;" />
-        <p style="color: #9ca3af; font-size: 12px;">This link will expire in 2 hours.</p>
+        <p style="color: #9ca3af; font-size: 12px;">This link will expire soon.</p>
       </div>
     `,
   });
 }
+

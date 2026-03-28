@@ -8,8 +8,8 @@ globs: ["src/lib/server/**/*.ts", "src/app/api/**/*.ts"]
 This project implements strict secure-by-default logic patterns. **Do not deviate.**
 
 ## 1. Authentication
-- **Lucia Auth**: Uses `lucia` + `argon2` for password hashing.
-- **Passwords**: Never store them in plaintext, never log them in the console, check them ONLY via `verify` in `@/lib/server/auth-actions.ts`.
+- **Better Auth**: Configured in `@/lib/server/better-auth.ts` with the Prisma adapter and **Argon2** for password hashing (see `emailAndPassword.password` hooks).
+- **Passwords**: Never store them in plaintext, never log them in the console; verification goes through Better Auth / server auth flows, not ad-hoc comparisons.
 - **Route Handlers**: Every protected endpoint *MUST* use the `withAuth` or `withAuthAndRateLimit` wrappers found in `@/lib/server/api-helpers.ts`. Do not write raw `getUser()` checking in API endpoints if a wrapper can do it safer. 
 
 ## 2. API Routes Structure

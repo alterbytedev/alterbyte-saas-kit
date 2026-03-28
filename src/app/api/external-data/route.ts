@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { env } from "@/config/env";
-import { requireAuth } from "@/lib/server/auth";
+import { getAuthUser } from "@/lib/server/auth";
 import { fetchExternalData } from "@/lib/server/external-api";
 
 const EXTERNAL_API_URL =
@@ -8,9 +8,8 @@ const EXTERNAL_API_URL =
   "https://jsonplaceholder.typicode.com/posts?_limit=10";
 
 export async function GET() {
-  try {
-    await requireAuth();
-  } catch {
+  const user = await getAuthUser();
+  if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

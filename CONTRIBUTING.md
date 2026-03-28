@@ -16,6 +16,8 @@ Thank you for your interest in contributing. This guide will help you get starte
    npm install
    ```
 
+   For an ordered checklist, see [BOILERPLATE_CHECKLIST.md](./BOILERPLATE_CHECKLIST.md).
+
 3. **Environment**
    ```bash
    cp .env.example .env

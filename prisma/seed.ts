@@ -48,12 +48,24 @@ async function main() {
     type: argon2.argon2id,
   });
 
+  const id = randomUUID();
+  const name = creds.email.split("@")[0] || "Admin";
+
   await prisma.user.create({
     data: {
-      id: randomUUID(),
+      id,
+      name,
       email: creds.email,
       role: "admin",
-      passwordHash,
+      emailVerified: true,
+      accounts: {
+        create: {
+          id: randomUUID(),
+          accountId: id,
+          providerId: "credential",
+          password: passwordHash,
+        },
+      },
     },
   });
 

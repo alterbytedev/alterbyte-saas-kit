@@ -1,19 +1,27 @@
 "use server";
 
-import { auth, requireAuth } from "./auth";
-import { prisma } from "./prisma";
-import { cookies } from "next/headers";
+import { auth } from "./better-auth";
+import { requireAuth } from "./auth";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { randomUUID } from "node:crypto";
-import * as argon2 from "argon2";
+import { headers } from "next/headers";
 import { changePasswordSchema, loginSchema, signupSchema } from "@/lib/validation/user";
 import { isSignupEnabled } from "./site-config";
 import { checkAuthRateLimit } from "./rate-limit";
-
-import { sendUserVerificationEmail } from "./services/email-verification.service";
+import { env } from "@/config/env";
+import { APIError } from "better-auth";
 
 export type ActionResult = { error?: string; success?: boolean } | void;
+
+function actionErrorFromUnknown(e: unknown, fallback: string): string {
+  if (e instanceof APIError) {
+    return e.message || fallback;
+  }
+  if (e instanceof Error) {
+    return e.message || fallback;
+  }
+  return fallback;
+}
 
 export async function signup(_prev: unknown, formData: FormData): Promise<ActionResult> {
   const rateLimitResult = await checkAuthRateLimit("signup");
@@ -35,41 +43,24 @@ export async function signup(_prev: unknown, formData: FormData): Promise<Action
 
   const { email, password } = parsed.data;
   const normalizedEmail = email.toLowerCase().trim();
+  const name = normalizedEmail.split("@")[0] || "User";
 
-  const existing = await prisma.user.findUnique({
-    where: { email: normalizedEmail },
-  });
-
-  if (existing) {
-    return { error: "Email already registered" };
+  try {
+    await auth.api.signUpEmail({
+      body: {
+        name,
+        email: normalizedEmail,
+        password,
+      },
+      headers: await headers(),
+    });
+  } catch (e) {
+    const msg = actionErrorFromUnknown(e, "Failed to sign up");
+    if (/already|exists|registered/i.test(msg)) {
+      return { error: "Email already registered" };
+    }
+    return { error: msg };
   }
-
-  const passwordHash = await argon2.hash(password, {
-    type: argon2.argon2id,
-  });
-
-  const userId = randomUUID();
-
-  await prisma.user.create({
-    data: {
-      id: userId,
-      email: normalizedEmail,
-      role: "user",
-      passwordHash,
-      emailVerified: false,
-    },
-  });
-
-  // Send verification email
-  await sendUserVerificationEmail(userId, normalizedEmail);
-
-  const session = await auth.createSession(userId);
-  const sessionCookie = auth.createSessionCookie(session.id);
-  (await cookies()).set(
-    sessionCookie.name,
-    sessionCookie.value,
-    sessionCookie.attributes
-  );
 
   redirect("/dashboard");
 }
@@ -80,11 +71,21 @@ export async function resendVerificationEmail(): Promise<ActionResult> {
     return { error: "Email already verified" };
   }
 
-  // Rate limiting for resend
   const rateLimitResult = await checkAuthRateLimit("resend-email");
   if (rateLimitResult.error) return { error: rateLimitResult.error };
 
-  await sendUserVerificationEmail(user.id, user.email);
+  try {
+    await auth.api.sendVerificationEmail({
+      body: {
+        email: user.email,
+        callbackURL: `${env.APP_URL}/dashboard`,
+      },
+      headers: await headers(),
+    });
+  } catch (e) {
+    return { error: actionErrorFromUnknown(e, "Failed to send verification email") };
+  }
+
   return { success: true };
 }
 
@@ -104,26 +105,17 @@ export async function login(_prev: unknown, formData: FormData): Promise<ActionR
   const { email, password } = parsed.data;
   const normalizedEmail = email.toLowerCase().trim();
 
-  const user = await prisma.user.findUnique({
-    where: { email: normalizedEmail },
-  });
-
-  if (!user) {
+  try {
+    await auth.api.signInEmail({
+      body: {
+        email: normalizedEmail,
+        password,
+      },
+      headers: await headers(),
+    });
+  } catch {
     return { error: "Invalid email or password" };
   }
-
-  const validPassword = await argon2.verify(user.passwordHash, password);
-  if (!validPassword) {
-    return { error: "Invalid email or password" };
-  }
-
-  const session = await auth.createSession(user.id);
-  const sessionCookie = auth.createSessionCookie(session.id);
-  (await cookies()).set(
-    sessionCookie.name,
-    sessionCookie.value,
-    sessionCookie.attributes
-  );
 
   redirect("/dashboard");
 }
@@ -132,7 +124,7 @@ export async function changePassword(
   _prev: unknown,
   formData: FormData
 ): Promise<ActionResult> {
-  const user = await requireAuth();
+  await requireAuth();
 
   const parsed = changePasswordSchema.safeParse({
     currentPassword: formData.get("currentPassword"),
@@ -144,36 +136,22 @@ export async function changePassword(
     return { error: parsed.error.errors[0]?.message ?? "Invalid input" };
   }
 
-  const dbUser = await prisma.user.findUnique({ where: { id: user.id } });
-  if (!dbUser) {
-    return { error: "User not found" };
+  try {
+    await auth.api.changePassword({
+      body: {
+        currentPassword: parsed.data.currentPassword,
+        newPassword: parsed.data.newPassword,
+        revokeOtherSessions: true,
+      },
+      headers: await headers(),
+    });
+  } catch (e) {
+    const msg = actionErrorFromUnknown(e, "Failed to change password");
+    if (/current|incorrect|invalid password/i.test(msg)) {
+      return { error: "Current password is incorrect" };
+    }
+    return { error: msg };
   }
-
-  const validPassword = await argon2.verify(dbUser.passwordHash, parsed.data.currentPassword);
-  if (!validPassword) {
-    return { error: "Current password is incorrect" };
-  }
-
-  const passwordHash = await argon2.hash(parsed.data.newPassword, {
-    type: argon2.argon2id,
-  });
-
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { passwordHash },
-  });
-
-  // Invalidate all sessions so compromised sessions are logged out
-  await auth.invalidateUserSessions(user.id);
-
-  // Create fresh session so user stays logged in on current device
-  const session = await auth.createSession(user.id);
-  const sessionCookie = auth.createSessionCookie(session.id);
-  (await cookies()).set(
-    sessionCookie.name,
-    sessionCookie.value,
-    sessionCookie.attributes
-  );
 
   revalidatePath("/dashboard/settings");
   return { success: true };

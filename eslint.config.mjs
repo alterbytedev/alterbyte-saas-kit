@@ -20,7 +20,7 @@ const forbiddenServerOnlyImports = [
   "@/lib/server/services/product.service",
   "@/lib/server/services/customer.service",
   "@/lib/server/services/crud-factory",
-  "@/lib/server/services/email-verification.service",
+  "@/lib/server/better-auth",
 ].map((name) => ({
   name,
   message: SERVER_ONLY_IMPORT_MESSAGE,

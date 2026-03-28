@@ -13,6 +13,27 @@ NC='\033[0m' # No Color
 
 echo -e "${BLUE}=== Simulating Vercel/CI Build State ===${NC}"
 
+# Repo root (works when run via `npm run check` or `./scripts/test-deploy-clean.sh`).
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# Load local env first so day-to-day checks use your dev DB and secrets without manual exports.
+# CI machines typically have no .env; defaults below match .github/workflows/ci.yml.
+if [[ -f "$REPO_ROOT/.env" || -f "$REPO_ROOT/.env.local" ]]; then
+  set -a
+  # shellcheck disable=SC1091
+  [[ -f "$REPO_ROOT/.env" ]] && . "$REPO_ROOT/.env"
+  # shellcheck disable=SC1091
+  [[ -f "$REPO_ROOT/.env.local" ]] && . "$REPO_ROOT/.env.local"
+  set +a
+fi
+
+# Minimal env for any vars still unset (matches .github/workflows/ci.yml; not for production).
+export DATABASE_URL="${DATABASE_URL:-postgresql://test:test@127.0.0.1:5432/test}"
+export BETTER_AUTH_SECRET="${BETTER_AUTH_SECRET:-ci-test-better-auth-secret-min-32-chars!!}"
+export APP_URL="${APP_URL:-http://localhost:3000}"
+export ADMIN_EMAIL="${ADMIN_EMAIL:-admin@example.com}"
+export ADMIN_PASSWORD="${ADMIN_PASSWORD:-testpassword123}"
+
 # Step 1: Check dependency resolution
 echo -e "${BLUE}[1/9] Checking dependency resolution (dry-run)...${NC}"
 if npm install --dry-run; then
@@ -79,7 +100,7 @@ else
     exit 1
 fi
 
-# Step 8: Next.js Production Build
+# Step 8: Next.js production build (CI=true; Postgres required if the build touches the DB — use .env locally)
 echo -e "${BLUE}[8/9] Verifying production build (Next.js)...${NC}"
 # Use CI=true for stricter build behavior
 if CI=true npx next build > /dev/null 2>&1; then

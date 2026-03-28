@@ -3,6 +3,7 @@ import {
   getUsers,
   addUser,
   updateUserRole,
+  updateUserPassword,
   deleteUser,
 } from "@/lib/server/services/user.service";
 import { prisma } from "@/lib/server/prisma";
@@ -14,6 +15,11 @@ vi.mock("@/lib/server/prisma", () => ({
       create: vi.fn(),
       update: vi.fn(),
       delete: vi.fn(),
+    },
+    account: {
+      findFirst: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
     },
   },
 }));
@@ -48,7 +54,7 @@ describe("user.service", () => {
   });
 
   describe("addUser", () => {
-    it("creates a user with hashed password fields", async () => {
+    it("creates a user with credential account password", async () => {
       vi.mocked(prisma.user.create).mockResolvedValue({} as never);
 
       await addUser({
@@ -61,7 +67,13 @@ describe("user.service", () => {
         data: expect.objectContaining({
           email: "new@example.com",
           role: "user",
-          passwordHash: "argon2hash",
+          name: "new",
+          accounts: {
+            create: expect.objectContaining({
+              providerId: "credential",
+              password: "argon2hash",
+            }),
+          },
         }),
       });
       const call = vi.mocked(prisma.user.create).mock.calls[0]?.[0];
@@ -78,6 +90,22 @@ describe("user.service", () => {
       expect(prisma.user.update).toHaveBeenCalledWith({
         where: { id: "user-cuid" },
         data: { role: "admin" },
+      });
+    });
+  });
+
+  describe("updateUserPassword", () => {
+    it("updates credential account when it exists", async () => {
+      vi.mocked(prisma.account.findFirst).mockResolvedValue({
+        id: "acc1",
+      } as never);
+      vi.mocked(prisma.account.update).mockResolvedValue({} as never);
+
+      await updateUserPassword("u1", "newhash");
+
+      expect(prisma.account.update).toHaveBeenCalledWith({
+        where: { id: "acc1" },
+        data: { password: "newhash" },
       });
     });
   });

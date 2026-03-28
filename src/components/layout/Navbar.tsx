@@ -20,13 +20,12 @@ export function Navbar({ user }: NavbarProps) {
   const router = useRouter();
 
   async function handleLogout() {
-    const res = await fetch("/api/auth/logout", { method: "POST" });
-    if (res.redirected) {
-      window.location.href = res.url;
-    } else {
-      router.push("/login");
-      router.refresh();
-    }
+    await fetch("/api/auth/sign-out", {
+      method: "POST",
+      credentials: "include",
+    });
+    router.push("/login");
+    router.refresh();
   }
 
   const initials = user.email

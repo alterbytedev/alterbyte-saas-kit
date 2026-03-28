@@ -15,6 +15,13 @@ const envSchema = z.object({
     (v) => (v === "" || v === undefined ? "http://localhost:3000" : v),
     z.string().url()
   ),
+  /** Better Auth signing secret (generate with `npx @better-auth/cli secret`) */
+  BETTER_AUTH_SECRET: z.string().min(32, "BETTER_AUTH_SECRET is required (min 32 chars)"),
+  /** Base URL for Better Auth (defaults to APP_URL) */
+  BETTER_AUTH_URL: z.preprocess(
+    (v) => (v === "" || v === undefined ? undefined : v),
+    z.string().url().optional()
+  ),
   SMTP_HOST: emptyToUndefined,
   SMTP_PORT: z.preprocess(
     (val) => {
@@ -44,6 +51,8 @@ function loadEnv() {
     NODE_ENV: process.env.NODE_ENV,
     DATABASE_URL: process.env.DATABASE_URL,
     APP_URL: process.env.APP_URL,
+    BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
+    BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
     SMTP_HOST: process.env.SMTP_HOST,
     SMTP_PORT: process.env.SMTP_PORT,
     SMTP_USER: process.env.SMTP_USER,
@@ -59,13 +68,19 @@ function loadEnv() {
   });
 
   if (!result.success) {
-    const msg = result.error.flatten().fieldErrors;
-    throw new Error(`Invalid environment variables: ${JSON.stringify(msg)}`);
+    const lines = result.error.issues.map(
+      (issue) => `  - ${issue.path.length ? issue.path.join(".") : "env"}: ${issue.message}`
+    );
+    throw new Error(
+      `Invalid environment variables:\n${lines.join("\n")}\nCopy .env.example to .env and see README.md (Environment variables).`
+    );
   }
 
   const d = result.data;
+  const betterAuthUrl = d.BETTER_AUTH_URL ?? d.APP_URL;
   return {
     ...d,
+    BETTER_AUTH_URL: betterAuthUrl,
     isProduction: d.NODE_ENV === "production",
     isDevelopment: d.NODE_ENV === "development",
   };

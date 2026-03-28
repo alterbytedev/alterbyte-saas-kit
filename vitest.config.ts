@@ -9,6 +9,10 @@ export default defineConfig({
       DATABASE_URL:
         process.env.DATABASE_URL ??
         "postgresql://postgres:postgres@localhost:5432/test",
+      BETTER_AUTH_SECRET:
+        process.env.BETTER_AUTH_SECRET ??
+        "01234567890123456789012345678901",
+      APP_URL: process.env.APP_URL ?? "http://localhost:3000",
     },
     environment: "jsdom",
     include: ["tests/**/*.{test,spec}.{ts,tsx}"],

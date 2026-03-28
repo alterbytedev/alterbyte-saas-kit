@@ -2,7 +2,7 @@ import "server-only";
 
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { requireAuth } from "./auth";
+import { getAuthUser } from "./auth";
 import { checkApiRateLimit } from "./rate-limit";
 import type { z } from "zod";
 
@@ -14,12 +14,11 @@ export function withAuth<Args extends unknown[], R extends Response>(
   handler: (...args: Args) => Promise<R>
 ): (...args: Args) => Promise<R | NextResponse> {
   return async (...args: Args) => {
-    try {
-      await requireAuth();
-      return handler(...args);
-    } catch {
+    const user = await getAuthUser();
+    if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    return handler(...args);
   };
 }
 

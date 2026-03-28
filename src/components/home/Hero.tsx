@@ -10,7 +10,7 @@ interface HeroProps {
 const socialProof = [
   { label: "Production-ready", value: "Auth + CRUD" },
   { label: "Deploy in minutes", value: "Render, Vercel" },
-  { label: "Enterprise-grade", value: "Lucia, Prisma" },
+  { label: "Enterprise-grade", value: "Better Auth, Prisma" },
 ];
 
 export function Hero({ signupEnabled = true }: HeroProps) {

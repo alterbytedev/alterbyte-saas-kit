@@ -9,6 +9,12 @@ on:
 jobs:
   lint-and-test:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://test:test@localhost:5432/test
+      BETTER_AUTH_SECRET: ci-test-better-auth-secret-min-32-chars!!
+      APP_URL: http://localhost:3000
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: testpassword123
     services:
       postgres:
         image: postgres:16-alpine
@@ -49,8 +55,4 @@ jobs:
 
       - name: Build
         run: npm run build
-        env:
-          DATABASE_URL: postgresql://test:test@localhost:5432/test
-          ADMIN_EMAIL: admin@example.com
-          ADMIN_PASSWORD: testpassword123
         timeout-minutes: 5
