@@ -11,7 +11,7 @@ globs: ["src/**/*.{ts,tsx}", "prisma/**/*.prisma", "tests/**/*.{ts,tsx}"]
 
 - **Prisma singleton:** [`src/lib/server/prisma.ts`](src/lib/server/prisma.ts) — only database entry point; never instantiate `PrismaClient` elsewhere.
 - **Auth & sessions:** [`src/lib/server/auth.ts`](src/lib/server/auth.ts) — session tokens, cookies, `validateRequest`, `requireAuth`.
-- **HTTP helpers:** [`src/lib/server/api-helpers.ts`](src/lib/server/api-helpers.ts) — `withAuthAndRateLimit`, `parseBody`, `validateCuid`, pagination.
+- **HTTP helpers:** [`src/lib/server/api-helpers.ts`](src/lib/server/api-helpers.ts) — `withAuthAndRateLimit`, `withAuthUserAndRateLimit`, `withRoleAndRateLimit`, `parseBody`, `validateCuid`, pagination.
 - **Business logic:** [`src/lib/server/services/`](src/lib/server/services/) — route handlers and server actions call services; keep queries here.
 - **Env (validated):** [`src/config/env.ts`](src/config/env.ts) — use `env` in server code instead of raw `process.env` for supported keys.
 

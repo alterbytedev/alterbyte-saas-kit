@@ -2,9 +2,16 @@ import "server-only";
 
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import type { Role } from "@/lib/validation/user";
+import type { AuthUser } from "./auth";
 import { getAuthUser } from "./auth";
 import { checkApiRateLimit } from "./rate-limit";
 import type { z } from "zod";
+
+type AuthedHandler<R extends Response> = (
+  request: NextRequest,
+  user: AuthUser
+) => Promise<R>;
 
 /**
  * Wraps a route handler to require authentication.
@@ -50,6 +57,56 @@ export function withAuthAndRateLimit<Args extends unknown[], R extends Response>
   handler: (...args: Args) => Promise<R>
 ): (...args: Args) => Promise<R | NextResponse> {
   return withRateLimit(withAuth(handler));
+}
+
+/**
+ * Like withAuth, but passes the authenticated user to the handler (no second getAuthUser call).
+ * Returns 401 if the user is not authenticated.
+ */
+export function withAuthUser<R extends Response>(
+  handler: AuthedHandler<R>
+): (request: NextRequest) => Promise<R | NextResponse> {
+  return async (request: NextRequest) => {
+    const user = await getAuthUser();
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    return handler(request, user);
+  };
+}
+
+/**
+ * Rate limit first, then withAuthUser. Use when the handler needs session user (e.g. userId for ownership).
+ */
+export function withAuthUserAndRateLimit<R extends Response>(
+  handler: AuthedHandler<R>
+): (request: NextRequest) => Promise<R | NextResponse> {
+  return withRateLimit(withAuthUser(handler));
+}
+
+/**
+ * Authenticated handler restricted to allowed roles. Returns 403 if the role does not match.
+ */
+export function withRole<R extends Response>(
+  allowedRoles: readonly Role[],
+  handler: AuthedHandler<R>
+): (request: NextRequest) => Promise<R | NextResponse> {
+  return withAuthUser(async (request, user) => {
+    if (!allowedRoles.includes(user.role)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+    return handler(request, user);
+  });
+}
+
+/**
+ * Rate limit, then role-restricted authenticated handler.
+ */
+export function withRoleAndRateLimit<R extends Response>(
+  allowedRoles: readonly Role[],
+  handler: AuthedHandler<R>
+): (request: NextRequest) => Promise<R | NextResponse> {
+  return withRateLimit(withRole(allowedRoles, handler));
 }
 
 /**

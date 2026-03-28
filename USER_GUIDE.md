@@ -104,8 +104,10 @@ interface Customer {
   name: string;
 }
 
-type Role = "admin" | "user" | "editor";
+type Status = "idle" | "loading" | "error";
 ```
+
+For app roles, do **not** hand-write a union—import `Role` from `@/lib/validation/user` (derived from the `ROLES` array).
 
 ### Type Assertions (`as`)
 
@@ -280,7 +282,7 @@ scripts/
 | `src/lib/server/auth.ts` | Better Auth session helpers: `getAuthUser`, `requireAuth`, `requireRole` |
 | `src/lib/server/auth-actions.ts` | Server actions: `login`, `signup`, `changePassword` |
 | `src/lib/server/prisma.ts` | Single Prisma client instance |
-| `src/lib/server/api-helpers.ts` | `withAuth`, `withAuthAndRateLimit`, `parseBody`, `parsePagination`, `validateCuid` |
+| `src/lib/server/api-helpers.ts` | `withAuth`, `withAuthAndRateLimit`, `withAuthUser`, `withAuthUserAndRateLimit`, `withRole`, `withRoleAndRateLimit`, `parseBody`, `parsePagination`, `validateCuid` |
 | `src/lib/server/rate-limit.ts` | Rate limiting for auth and API routes |
 | `src/lib/server/services/` | Business logic (product, customer, user services; crud-factory) |
 | `src/config/nav.ts` | Dashboard sidebar nav items |
@@ -302,6 +304,8 @@ For full architecture rules, see [AGENTS.md](./AGENTS.md).
 1. Create the page at `src/app/dashboard/my-feature/page.tsx`
 2. Call `requireRole(["editor", "admin"])` at the top
 3. Add a sidebar link in `src/config/nav.ts`
+
+To introduce a **new role name** (not already in `ROLES`), follow [Adding a new role (end-to-end)](#adding-a-new-role-end-to-end) (section 7).
 
 **Code:**
 
@@ -549,21 +553,49 @@ See [Consolidated guide: adding features](#14-consolidated-guide-adding-features
 
 ### Auth in API Routes
 
-Use `withAuthAndRateLimit` for CRUD routes (combines auth + rate limiting):
+Use `withAuthAndRateLimit` for CRUD routes (combines auth + rate limiting). The handler receives only `request`; it does not receive the session user.
 
 ```ts
+import { NextRequest, NextResponse } from "next/server";
 import { withAuthAndRateLimit } from "@/lib/server/api-helpers";
 
 export const GET = withAuthAndRateLimit(async (request: NextRequest) => {
-  // User is authenticated; rate limit checked
-  const user = await requireAuth();  // if you need user in handler
-  // ... your logic
+  // User is authenticated; rate limit checked first
+  return NextResponse.json({ ok: true });
 });
 ```
 
 For routes that only need auth (no rate limit), use `withAuth` from `@/lib/server/api-helpers`.
 
-**Resource access:** The built-in products and customers APIs allow any authenticated user to access any record by ID (global list). For multi-tenant or per-user data, see [docs/MULTI_TENANT.md](./docs/MULTI_TENANT.md). Add a `userId` or `tenantId` to your model and enforce it in every service/API handler.
+#### Session user and roles in API handlers
+
+When the handler needs `user` (for example `user.id` for ownership checks), use `withAuthUserAndRateLimit` so you do not call `getAuthUser()` again:
+
+```ts
+import { NextRequest, NextResponse } from "next/server";
+import { withAuthUserAndRateLimit } from "@/lib/server/api-helpers";
+
+export const GET = withAuthUserAndRateLimit(async (request, user) => {
+  return NextResponse.json({ userId: user.id });
+});
+```
+
+For admin-only (or other role) APIs, use `withRoleAndRateLimit`. Allowed roles use the same `Role` union as `requireRole` (see `ROLES` in `src/lib/validation/user.ts`). Unauthorized users get **401**; authenticated users with the wrong role get **403** with `{ error: "Forbidden" }`.
+
+```ts
+import { NextRequest, NextResponse } from "next/server";
+import { withRoleAndRateLimit } from "@/lib/server/api-helpers";
+
+export const GET = withRoleAndRateLimit(["admin"], async (request, user) => {
+  return NextResponse.json({ message: "admin only" });
+});
+```
+
+`withAuthUser` and `withRole` (without rate limiting) are available when you need the same behavior on routes that should not use the API rate limiter.
+
+**New role strings:** Add the literal to `ROLES` in `src/lib/validation/user.ts` before using it in `withRole` / `withRoleAndRateLimit` or `requireRole`. Full checklist: [Adding a new role (end-to-end)](#adding-a-new-role-end-to-end).
+
+**Resource access:** Role wrappers do not enforce per-row ownership. The built-in products and customers APIs allow any authenticated user to access any record by ID (global list). For multi-tenant or per-user data, see [docs/MULTI_TENANT.md](./docs/MULTI_TENANT.md). Add a `userId` or `tenantId` to your model and enforce it in every service/API handler (for example `where: { id, userId: user.id }`).
 
 ### Validation with Zod
 
@@ -612,7 +644,7 @@ Each item in `dashboardNavItems` has this shape:
   label: string;        // Display text, e.g. "Customers"
   icon: LucideIcon;     // Icon component from lucide-react
   resource?: string;    // Optional: used by generate:resource script (e.g. "customers")
-  roles?: string[];     // Optional: show only to these roles (e.g. ["admin"])
+  roles?: Role[];       // Optional: show only to these roles (e.g. ["admin"]) — `Role` from `@/lib/validation/user`
   children?: NavItem[]; // Optional nested links (used by the Example Features group)
 }
 ```
@@ -650,11 +682,7 @@ To show an item only to certain roles, add the `roles` property:
 { href: "/dashboard/admin", label: "Administrator", icon: Shield, roles: ["admin"] }
 ```
 
-**Available roles** are defined in `src/lib/validation/user.ts`:
-
-```ts
-export const ROLES = ["admin", "user", "editor", "approval1", "approval2"] as const;
-```
+**Available roles** are the `ROLES` array in [`src/lib/validation/user.ts`](./src/lib/validation/user.ts). That file is the single source of truth: it defines the `Role` type, `roleSchema` (signup / validation), and everything that consumes `Role` (auth, APIs, nav) stays consistent.
 
 The Sidebar filters items by comparing `userRole` (from the layout) with each item's `roles` array. If `roles` is omitted, the item is shown to everyone.
 
@@ -677,6 +705,85 @@ export default async function AdminPage() {
 }
 ```
 
+### Adding a new role (end-to-end)
+
+Use this checklist whenever you add a role string (for example `support` or `billing`). One canonical list keeps TypeScript, Zod, pages, APIs, and the sidebar aligned.
+
+#### 1. Register the role in code
+
+In [`src/lib/validation/user.ts`](./src/lib/validation/user.ts), append a **string literal** to the `ROLES` array:
+
+```ts
+export const ROLES = [
+  "admin",
+  "user",
+  // ...
+  "support", // your new role
+] as const;
+```
+
+- `export type Role` and `roleSchema` (`z.enum(ROLES)`) update automatically—no separate enum to maintain.
+- Session normalization in [`src/lib/server/auth.ts`](./src/lib/server/auth.ts) uses `roleSchema`: values not in `ROLES` fall back to `"user"`, so typos in the database cannot produce a fake `Role`.
+
+#### 2. Persist the role for users
+
+The `User.role` column in PostgreSQL is a string ([`prisma/schema.prisma`](./prisma/schema.prisma)); you do **not** need a Prisma migration just to allow a new role value. Assign the role however you manage users today:
+
+- **Dashboard Admin** user table (role dropdown is driven by `ROLES` from the same file—new entries appear after step 1).
+- **Seed** ([`prisma/seed.ts`](./prisma/seed.ts)) or SQL / Prisma Studio for test accounts.
+
+Better Auth exposes `role` as an additional user field ([`src/lib/server/better-auth.ts`](./src/lib/server/better-auth.ts)); it stays a string in the DB.
+
+#### 3. Protect the page (Server Component)
+
+At the top of the page (or a nested `layout.tsx` for a subtree), call `requireRole` with a `readonly` array of `Role` values. Unauthenticated users go to `/login`; wrong role goes to `/dashboard?error=forbidden`.
+
+```tsx
+import { requireRole } from "@/lib/server/auth";
+
+export default async function SupportPage() {
+  await requireRole(["support", "admin"]);
+  return <div>Support tools</div>;
+}
+```
+
+#### 4. Protect API route handlers
+
+Use `withRole` or `withRoleAndRateLimit` from `@/lib/server/api-helpers` with the same role list. Wrong role yields **403** `{ "error": "Forbidden" }`; no session yields **401**.
+
+```ts
+import { NextRequest, NextResponse } from "next/server";
+import { withRoleAndRateLimit } from "@/lib/server/api-helpers";
+
+export const GET = withRoleAndRateLimit(["support", "admin"], async (_request, user) => {
+  return NextResponse.json({ ok: true, checkedAs: user.role });
+});
+```
+
+If the route only needs the signed-in user (not a role gate), use `withAuthUserAndRateLimit` instead. Role wrappers do **not** replace per-row ownership; see [docs/MULTI_TENANT.md](./docs/MULTI_TENANT.md) when data is per-user or per-tenant.
+
+#### 5. Sidebar / nav (optional UX)
+
+In [`src/config/nav.ts`](./src/config/nav.ts), add `roles` so only those users see the link. This hides the entry only—you still need step 3 (and 4 for APIs).
+
+```ts
+import { LifeBuoy } from "lucide-react";
+// ... inside dashboardNavItems:
+{ href: "/dashboard/support", label: "Support", icon: LifeBuoy, roles: ["support", "admin"] },
+```
+
+Use only role strings that exist on `ROLES`; TypeScript will type-check `roles` as `Role[]` via `NavItem`.
+
+#### Summary
+
+| Layer | What to do |
+|--------|------------|
+| Canonical list | Add string to `ROLES` in `src/lib/validation/user.ts` |
+| Data | Set `user.role` in DB to that string (admin UI, seed, etc.) |
+| Page | `requireRole([...])` in RSC or layout |
+| API | `withRole` / `withRoleAndRateLimit([...], handler)` |
+| Nav | `roles: [...]` on `NavItem` in `src/config/nav.ts` |
+
 ---
 
 ## 8. Quick Reference
@@ -686,6 +793,8 @@ export default async function AdminPage() {
 | Auth check (any user) | `requireAuth()` from `@/lib/server/auth` |
 | Role check | `requireRole(["admin", "editor"])` |
 | API route with auth + rate limit | `withAuthAndRateLimit(handler)` from `@/lib/server/api-helpers` |
+| API route with user in handler + rate limit | `withAuthUserAndRateLimit((request, user) => ...)` |
+| API route with role + rate limit | `withRoleAndRateLimit(["admin"], (request, user) => ...)` |
 | Validate request body | `parseBody(schema, body)` – returns `{ success, data }` or `{ success: false, error }` |
 | Validate `[id]` param | `validateCuid(id)` – returns `{ valid }` or `{ valid: false, error }` |
 | Add API route | `src/app/api/[name]/route.ts` |
@@ -693,6 +802,7 @@ export default async function AdminPage() {
 | Add nav item | `src/config/nav.ts` – add to `dashboardNavItems` |
 | Add role-gated nav item | `src/config/nav.ts` – add `roles: ["admin"]` to item |
 | Available roles | `ROLES` in `src/lib/validation/user.ts` |
+| Add a new role (pages, APIs, nav) | [Adding a new role (end-to-end)](#adding-a-new-role-end-to-end) in section 7 |
 | Generate CRUD resource | `npm run generate:resource <name>` |
 | Add validation schema | `src/lib/validation/[name].ts` |
 | Add Prisma model | `prisma/schema.prisma` then `npx prisma db push` |
@@ -1132,6 +1242,7 @@ Import `Package` from `lucide-react` if needed. For role-gated links, add `roles
 
 1. Call `requireRole(["admin"])` at the top of the page (or in a nested layout)
 2. Add nav entry with `roles: ["admin"]` so only admins see it
+3. If the role string is **new** to the app, register it in `ROLES` and wire APIs as needed—see [Adding a new role (end-to-end)](#adding-a-new-role-end-to-end)
 
 ```ts
 // src/app/dashboard/admin/page.tsx

@@ -2,12 +2,18 @@ import "server-only";
 
 import { cache } from "react";
 import { headers } from "next/headers";
+import { roleSchema, type Role } from "@/lib/validation/user";
 import { auth } from "./better-auth";
+
+function normalizeRole(raw: string | undefined): Role {
+  const parsed = roleSchema.safeParse(raw ?? "user");
+  return parsed.success ? parsed.data : "user";
+}
 
 export type AuthUser = {
   id: string;
   email: string;
-  role: string;
+  role: Role;
   emailVerified: boolean;
 };
 
@@ -25,7 +31,7 @@ export async function getAuthUser(): Promise<AuthUser | null> {
   return {
     id: u.id,
     email: u.email,
-    role: u.role ?? "user",
+    role: normalizeRole(u.role),
     emailVerified: u.emailVerified,
   };
 }
@@ -51,7 +57,7 @@ export const validateRequest = cache(
       user: {
         id: u.id,
         email: u.email,
-        role: u.role ?? "user",
+        role: normalizeRole(u.role),
         emailVerified: u.emailVerified,
       },
       session: { id: session.session.id },
@@ -69,7 +75,7 @@ export async function requireAuth(): Promise<AuthUser> {
   return user;
 }
 
-export async function requireRole(allowedRoles: string[]) {
+export async function requireRole(allowedRoles: readonly Role[]) {
   const user = await requireAuth();
   if (!allowedRoles.includes(user.role)) {
     const { redirect } = await import("next/navigation");

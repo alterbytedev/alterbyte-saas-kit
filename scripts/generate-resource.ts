@@ -115,6 +115,7 @@ import {
   isAllowed${Pascal}Order,
 } from "@/lib/server/services/${singular}.service";
 
+// For per-user data or role-gated APIs, switch to withAuthUserAndRateLimit / withRoleAndRateLimit (see USER_GUIDE §6).
 export const GET = withAuthAndRateLimit(async (request: NextRequest) => {
   const { searchParams } = new URL(request.url);
   const _sort = searchParams.get("_sort") ?? "createdAt";
@@ -175,6 +176,7 @@ import {
   delete${Pascal},
 } from "@/lib/server/services/${singular}.service";
 
+// For per-user data or role-gated APIs, switch to withAuthUserAndRateLimit / withRoleAndRateLimit (see USER_GUIDE §6).
 export const GET = withAuthAndRateLimit(
   async (
     _request: NextRequest,

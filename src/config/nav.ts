@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import type { Role } from "@/lib/validation/user";
 import {
   LayoutDashboard,
   Users,
@@ -19,7 +20,7 @@ export interface NavItem {
   /** Resource name for CRUD (e.g. "customers") - used by scaffold script */
   resource?: string;
   /** Show only for these roles. If omitted, visible to all authenticated users. */
-  roles?: string[];
+  roles?: Role[];
   /** Nested nav items (used for groups such as example features) */
   children?: NavItem[];
 }

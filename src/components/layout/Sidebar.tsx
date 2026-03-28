@@ -6,10 +6,11 @@ import { cn } from "@/lib/utils";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui";
+import type { Role } from "@/lib/validation/user";
 import { dashboardNavItems, type NavItem } from "@/config/nav";
 
 interface SidebarProps {
-  userRole?: string;
+  userRole?: Role;
 }
 
 export function Sidebar({ userRole }: SidebarProps) {
@@ -19,7 +20,8 @@ export function Sidebar({ userRole }: SidebarProps) {
 
   const visibleItems = dashboardNavItems.filter((item) => {
     if (!item.roles) return true;
-    return item.roles.includes(userRole ?? "");
+    if (userRole == null) return false;
+    return item.roles.includes(userRole);
   });
 
   const isActiveItem = (item: NavItem) =>

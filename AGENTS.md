@@ -279,6 +279,7 @@ src/app/api/projects/route.ts
 
 **Patterns:**
 - Use `withAuthAndRateLimit` from `@/lib/server/api-helpers` for CRUD routes (auth + rate limiting).
+- Use `withAuthUserAndRateLimit` when the handler needs the session user (e.g. ownership); use `withRoleAndRateLimit` for role-restricted APIs (403 if wrong role). `withAuthUser` / `withRole` exist without rate limiting when needed.
 - Use `parseBody(schema, body)` for request validation; returns `{ success, data }` or `{ success: false, error: string }`.
 - Use `validateCuid(id)` for `[id]` params before querying.
 - Use `parsePagination(searchParams)` for list endpoints.
