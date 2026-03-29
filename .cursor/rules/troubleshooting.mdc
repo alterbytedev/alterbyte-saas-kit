@@ -7,6 +7,10 @@ globs: ["src/**/*.tsx", "src/**/*.ts"]
 
 When tasked to troubleshoot server logs, UI alignment, or compiler errors, follow these steps strictly.
 
+## Principles
+
+Prefer the **simplest** diagnosis path and the **smallest** code change that fixes the bug. Do not redesign architecture or refactor broadly while fixing unless the root cause is structural and evidence supports it. See [simplicity.mdc](./simplicity.mdc).
+
 ## 1. Hydration Errors (Next.js)
 If the user provides a Next.js hydration mismatch error `Error: Hydration failed because the initial UI does not match what was rendered on the server`:
 - Check for `typeof window !== "undefined"` being used improperly inside the render path.

@@ -2,6 +2,10 @@
 You are an AI assistant working on `nextjs-saas-boilerplate-ts`, an enterprise-grade Next.js SaaS boilerplate.
 Your priority is to produce enterprise-quality software (comparable to Vercel, Linear, Stripe, GitHub).
 
+# Simplicity and stability (mandatory)
+
+Prefer **minimal, consistent, robust** code. The goal is **stability and maintainability**, not cleverness or extra layers. Do not over-engineer features or fixes. Full contract: [`.cursor/rules/simplicity.mdc`](.cursor/rules/simplicity.mdc) (`alwaysApply`).
+
 # Core Tenets
 1. **Server-First Architecture**: Use Server Components, Server Actions, and Route Handlers. Client components (`"use client"`) are EXCLUSIVELY for interactivity, browser APIs, or complex UI state. Never import server code (`lib/server/*`) into a client component.
 2. **Strict Folder Structure**: 

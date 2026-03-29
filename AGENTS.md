@@ -26,6 +26,20 @@ These rules ensure:
 
 ---
 
+# Simplicity and stability (non-negotiable)
+
+**Enterprise-grade** in this repo means **predictable, boring, maintainable** systems—readable by the next contributor, stable in production.
+
+- Prefer the **smallest change** that satisfies the task; reuse existing patterns (services, validation, shadcn/ui, CRUD factory, route-handler helpers) before adding new architecture.
+- Avoid speculative abstractions, framework-within-a-framework designs, and premature optimization.
+- Keep **one concern per change**—no unrelated refactors or scope creep unless explicitly requested.
+- Add dependencies or new subsystems only when clearly needed.
+- When **debugging**, use the simplest effective fix: reproduce, read the real error/log, address the root cause—do not rewrite large areas without evidence.
+
+Authoritative Cursor rule (always on): [`.cursor/rules/simplicity.mdc`](./.cursor/rules/simplicity.mdc).
+
+---
+
 # Quality gate and maintainability
 
 Long-term stability depends on a consistent **definition of done**. Treat **[`npm run check`](./package.json)** as the default bar before considering feature work complete. It runs [`scripts/test-deploy-clean.sh`](./scripts/test-deploy-clean.sh), which in order: verifies dependency resolution and peer dependencies, runs `prisma generate`, **ESLint**, **`tsc --noEmit`**, **Vitest** (`--run`), **`prisma validate`**, **`CI=true next build`**, and reports **`npm audit`** (high/critical). If a step is genuinely inapplicable, document why in the PR or task; do not skip checks silently.
@@ -604,6 +618,7 @@ For manual creation, follow the service-layer pattern: business logic in `lib/se
 | [`.cursor/rules/repo-map.mdc`](./.cursor/rules/repo-map.mdc) | Short repository map (server vs client, where to add code) |
 | [`.cursor/rules/spec-driven-development.mdc`](./.cursor/rules/spec-driven-development.mdc) | Spec-first feature work, AC-* checklist |
 | [`.cursor/rules/quality-gate.mdc`](./.cursor/rules/quality-gate.mdc) | Always-on: run `npm run check` before finishing substantive work |
+| [`.cursor/rules/simplicity.mdc`](./.cursor/rules/simplicity.mdc) | Always-on: simplicity, stability, minimal surface area, simple effective fixes |
 | [`.cursor/rules/typescript-data.mdc`](./.cursor/rules/typescript-data.mdc) | TypeScript, Zod, Prisma boundaries |
 
 ---
@@ -613,16 +628,18 @@ For manual creation, follow the service-layer pattern: business logic in `lib/se
 AI agents contributing code must follow these rules:
 
 1. Follow the existing architecture.
-2. Run **`npm run check`** after substantive feature or refactor work and fix failures before declaring the task complete.
-3. Avoid introducing new frameworks.
-4. Prefer minimal dependencies.
-5. Maintain production-grade UI quality.
-6. Keep code maintainable and predictable.
-7. Use the service layer for business logic; keep route handlers thin.
-8. Add or update **tests** when changing business logic or fragile UI (see [Testing](#testing)).
-9. Use `ConfirmDialog` instead of `window.confirm`; use `toast` (sonner) for feedback.
-10. Add `dashboard/error.tsx` or `ErrorBoundary` for error handling where appropriate.
-11. For **non-trivial features**, use a spec under `docs/specs/<slug>/SPEC.md` per [Spec-driven features](#spec-driven-features) and [docs/specs/README.md](./docs/specs/README.md).
+2. Prefer the **smallest effective** solution; avoid unnecessary abstraction and scope creep.
+3. When **debugging**, prefer simple targeted fixes over large rewrites unless the evidence demands a structural change.
+4. Run **`npm run check`** after substantive feature or refactor work and fix failures before declaring the task complete.
+5. Avoid introducing new frameworks.
+6. Prefer minimal dependencies.
+7. Maintain production-grade UI quality.
+8. Keep code maintainable and predictable.
+9. Use the service layer for business logic; keep route handlers thin.
+10. Add or update **tests** when changing business logic or fragile UI (see [Testing](#testing)).
+11. Use `ConfirmDialog` instead of `window.confirm`; use `toast` (sonner) for feedback.
+12. Add `dashboard/error.tsx` or `ErrorBoundary` for error handling where appropriate.
+13. For **non-trivial features**, use a spec under `docs/specs/<slug>/SPEC.md` per [Spec-driven features](#spec-driven-features) and [docs/specs/README.md](./docs/specs/README.md).
 
 If uncertain, prioritize:
 
