@@ -22,6 +22,7 @@ This document records what automated tests cover and where gaps remain. Use it w
 | API helpers (pure) | `tests/unit/api-helpers-pure.test.ts` | Parsing, validation helpers without full request mocks |
 | API helpers / auth wrappers | `tests/unit/api-helpers-auth.test.ts` | Auth + rate-limit composition |
 | Auth utilities | `tests/unit/auth.test.ts` | Server-side auth helpers |
+| RBAC | `tests/unit/rbac.test.ts` | Role and permission helpers (`src/lib/rbac/`) |
 | CRUD factory | `tests/unit/crud-factory.test.ts` | Generic CRUD service behavior |
 | Rate limiting | `tests/unit/rate-limit.test.ts` | In-memory rate limiter |
 | User service | `tests/unit/user.service.test.ts` | User/admin service behavior |
@@ -46,7 +47,7 @@ E2E helpers (e.g. `mark-user-email-verified.ts`) require `DATABASE_URL` and talk
 | Path / concern | Why it matters | Suggested follow-up |
 |----------------|----------------|---------------------|
 | `src/lib/server/r2.ts` | Uploads and signed URLs | Mock S3/R2 in unit tests or a narrow integration test with env |
-| Admin-only API routes (`/api/admin/*` or similar) | Privileged operations | Request tests with session cookies or handler-level tests |
+| Admin-only server actions (`src/lib/server/admin-actions.ts`) | Privileged operations | Covered indirectly via pages; add tests if you expand admin APIs |
 | Better Auth callbacks / session edge cases | Security-sensitive | Extend E2E or unit tests when changing `better-auth.ts` |
 | File upload route (`/api/upload` if present) | Auth + storage | E2E with test bucket or mocked adapter |
 

@@ -102,8 +102,11 @@ See [USER_GUIDE — AI prompting](./USER_GUIDE.md#19-consolidated-guide-ai-promp
 | `npm run test` | Unit tests (Vitest) |
 | `npm run test:e2e` | E2E tests (Playwright) |
 | `npm run generate:resource <name>` | Scaffold new CRUD resource |
-| `npm run ci:check` | Run a local "clean install" check to verify deployment readiness |
+| `npm run generate:spec <kebab-slug>` | Copy spec template to `docs/specs/<slug>/` |
+| `npm run check` | Full local quality gate (see [AGENTS.md](AGENTS.md)) — same steps as [`scripts/test-deploy-clean.sh`](scripts/test-deploy-clean.sh) |
+| `npm run ci:check` | Alias for `npm run check` |
 | `npm run lint` | Run ESLint |
+| `npm run typecheck` | `tsc --noEmit` |
 
 ## Testing
 
@@ -137,13 +140,15 @@ The E2E suite will automatically start the development server if it's not alread
 
 ## Deployment Verification
 
-To prevent deployment failures on Vercel or GitHub Actions (e.g. dependency conflicts or Prisma issues), run the verification script before pushing:
+Before pushing, run the same bar the repo uses as the definition of done:
 
 ```bash
-npm run ci:check
+npm run check
 ```
 
-This simulates a clean CI environment by running a dry-run installation and verifying peer dependencies and Prisma generation. The script exports minimal test env vars (including `BETTER_AUTH_SECRET`) before the production build step so `npm run ci:check` succeeds without a hand-edited `.env`.
+(`npm run ci:check` is an alias.) The script [`scripts/test-deploy-clean.sh`](scripts/test-deploy-clean.sh) runs, in order: dependency dry-run, peer dependency check, `prisma generate`, ESLint, `tsc --noEmit`, Vitest (`--run`), `prisma validate`, `CI=true next build`, and reports `npm audit` (high/critical). It sets minimal test env vars when needed so the build can succeed without a hand-edited `.env`.
+
+**CI vs local:** [GitHub Actions](.github/workflows/ci.yml) runs `npm run build` (migrate, seed, Next build) in the build job; local `npm run check` uses `next build` only in its build step—both validate compilation; align expectations when debugging CI-only failures.
 
 ## Troubleshooting
 
@@ -203,12 +208,15 @@ For a full production-style build in Docker, see the `Dockerfile`. Build with `d
 
 ```
 src/
-├── app/          # Routes (home, login, signup, dashboard, api)
-├── components/   # UI, layout, dashboard, auth
-├── config/       # Nav (sidebar), site config
-├── hooks/        # useCrudList, useCrudSingle, useCrudCreate, etc.
-└── lib/          # server (auth, prisma, r2), validation, types, api, utils
+├── app/            # Routes (home, login, signup, dashboard, api)
+├── components/     # UI, layout, dashboard, auth
+├── config/         # Nav (sidebar), env
+├── generated/      # Prisma client (see prisma/schema.prisma `output`)
+├── hooks/          # useCrudList, useCrudSingle, useCrudCreate, etc.
+└── lib/            # server (auth, prisma, better-auth, r2), rbac, validation, api helpers
 ```
+
+**API routes in the template:** `GET /api/health` and the Better Auth catch-all at `/api/auth/*`. `npm run generate:resource <name>` adds `/api/<plural>` and `/api/<plural>/[id]` for that resource.
 
 ## License
 

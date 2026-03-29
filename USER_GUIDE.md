@@ -83,14 +83,16 @@ This stack is a **production-style starter**: auth, dashboard, admin, CRUD patte
 ```
 src/
 ├── app/                 # Routes (App Router)
-│   ├── api/             # Route handlers
+│   ├── api/             # Route handlers (health + Better Auth; CRUD after generate:resource)
 │   ├── dashboard/       # Protected app (layout uses auth)
-│   ├── login/, signup/, home/
+│   ├── login/, signup/, home/, …
 ├── components/          # ui/, layout/, dashboard/, providers/
-├── config/nav.ts        # Sidebar items
+├── config/              # nav, env
+├── generated/prisma/    # Prisma client (output from prisma/schema.prisma)
 ├── hooks/               # useCrudList, useCrudSingle, useCrudCreate, …
 └── lib/
-    ├── server/          # auth, prisma, api-helpers, rate-limit, r2, services/
+    ├── rbac/            # permissions, role → permission map
+    ├── server/          # auth, prisma, better-auth, api-helpers, rate-limit, r2, services/
     ├── validation/      # Zod + entity types
     ├── api.ts, api-types.ts, types.ts
 ```
@@ -708,10 +710,10 @@ Error when [action]: [paste log]. Check troubleshooting.mdc and backend-security
 **Before push / deploy:**
 
 ```bash
-npm run ci:check
+npm run check
 ```
 
-Covers install sanity, Prisma generate, ESLint, TypeScript, etc.
+(`npm run ci:check` is the same script.) Covers dependency dry-run, peer deps, Prisma generate, ESLint, TypeScript, Vitest (`--run`), Prisma validate, `CI=true next build`, and high/critical audit output—see [`scripts/test-deploy-clean.sh`](./scripts/test-deploy-clean.sh) and [AGENTS.md](./AGENTS.md).
 
 ---
 

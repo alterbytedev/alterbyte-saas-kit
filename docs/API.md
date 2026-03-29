@@ -1,6 +1,8 @@
 # API Reference
 
-All API routes return JSON. Success: { data: T } or { data: T[], total: number }. Error: { error: string }.
+**Shipped in this template:** `GET /api/health` and the Better Auth catch-all at **`/api/auth/*`** (implementation: `src/app/api/auth/[...all]/route.ts`). Custom CRUD JSON routes appear after you run `npm run generate:resource <name>` (see [USER_GUIDE.md §15](../USER_GUIDE.md#15-consolidated-guide-api-reference)).
+
+All JSON API routes use a consistent shape. Success: `{ data: T }` or `{ data: T[], total: number }`. Error: `{ error: string }`.
 
 Authentication: Cookie-based session (Better Auth). Include credentials for same-origin requests.
 
@@ -10,15 +12,13 @@ Authentication: Cookie-based session (Better Auth). Include credentials for same
 
 No auth required.
 
-**Response:** { status: "ok" }
+**Response:** `{ status: "ok" }`
 
 ---
 
-## Auth
+## Auth (`/api/auth/*`)
 
-### POST /api/auth/sign-out
-
-Invalidates the current session (Better Auth sign-out).
+Better Auth handles sign-in, sign-up, session, OAuth callbacks, and other auth endpoints on this prefix. Example: **`POST /api/auth/sign-out`** invalidates the current session.
 
 ---
 

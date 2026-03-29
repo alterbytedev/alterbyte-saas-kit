@@ -9,6 +9,14 @@ updates:
       day: "monday"
     open-pull-requests-limit: 10
     groups:
+      vite-ecosystem:
+        patterns:
+          - "vite"
+          - "@vitejs/plugin-react"
+        update-types:
+          - "major"
+          - "minor"
+          - "patch"
       patch-and-minor:
         patterns:
           - "*"

@@ -123,11 +123,15 @@ app/
 
 components/
 
+generated/
+  prisma/        # Prisma client (schema generator output)
+
 lib/
   server/
     services/
   validation/
-  types/
+  rbac/
+  types/         # optional: feature-specific shared types (when not in validation)
 
 config/
 hooks/
@@ -138,7 +142,8 @@ tests/
   e2e/
 ```
 
-- `lib/server/` – server-only code (auth, prisma, r2, api-helpers, rate-limit)
+- `lib/server/` – server-only code (auth, prisma, Better Auth wiring, api-helpers, rate-limit, email, R2, site config)
+- `lib/rbac/` – permission catalog and role → permission mapping (used with `requireAllPermissions`, `withPermission*`)
 - `lib/server/services/` – business logic (`user.service.ts`, `crud-factory.ts`, plus resources you add via `generate:resource`)
 - `lib/validation/` – Zod schemas and CRUD entity types
 - `lib/types/` – feature-specific shared types (e.g. `src/lib/types/feature-name.ts` when a type is shared outside validation)
