@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { LayoutDashboard, Shield, Settings, House } from "lucide-react";
+import { LayoutDashboard, Shield, Settings, House, SendToBack } from "lucide-react";
 import type { Permission } from "@/lib/rbac";
 
 export interface NavItem {
@@ -13,7 +13,7 @@ export interface NavItem {
 }
 
 export const dashboardNavItems: NavItem[] = [
-  { href: "/home", label: "Home", icon: House },
+  
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   {
     href: "/dashboard/admin",
@@ -27,4 +27,5 @@ export const dashboardNavItems: NavItem[] = [
     icon: Settings,
     requiredPermissions: ["app:account"],
   },
+  { href: "/home", label: "Home Page", icon: SendToBack },
 ];
