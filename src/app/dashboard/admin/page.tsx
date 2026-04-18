@@ -7,6 +7,7 @@ export default async function AdminPage() {
   return (
     <AdminPageClient
       users={data.users}
+      roles={data.roles}
       siteConfig={data.siteConfig}
       currentUserId={data.currentUserId}
       canManageSite={data.canManageSite}

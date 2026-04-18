@@ -2,12 +2,8 @@ import "server-only";
 
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import {
-  roleHasAllPermissions,
-  roleHasAnyPermission,
-  type Permission,
-} from "@/lib/rbac";
-import type { Role } from "@/lib/validation/user";
+import { type Permission } from "@/lib/rbac";
+import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
 import type { AuthUser } from "./auth";
 import { getAuthUser } from "./auth";
 import { checkApiRateLimit } from "./rate-limit";
@@ -93,7 +89,7 @@ export function withAuthUserAndRateLimit<R extends Response>(
  * Authenticated handler restricted to allowed roles. Returns 403 if the role does not match.
  */
 export function withRole<R extends Response>(
-  allowedRoles: readonly Role[],
+  allowedRoles: readonly string[],
   handler: AuthedHandler<R>
 ): (request: NextRequest) => Promise<R | NextResponse> {
   return withAuthUser(async (request, user) => {
@@ -108,7 +104,7 @@ export function withRole<R extends Response>(
  * Rate limit, then role-restricted authenticated handler.
  */
 export function withRoleAndRateLimit<R extends Response>(
-  allowedRoles: readonly Role[],
+  allowedRoles: readonly string[],
   handler: AuthedHandler<R>
 ): (request: NextRequest) => Promise<R | NextResponse> {
   return withRateLimit(withRole(allowedRoles, handler));
@@ -124,10 +120,11 @@ export function withPermission<R extends Response>(
   options: { mode: "any" | "all" } = { mode: "all" }
 ): (request: NextRequest) => Promise<R | NextResponse> {
   return withAuthUser(async (request, user) => {
+    const userPerms = await getPermissionsForRoleAsync(user.role);
     const ok =
       options.mode === "any"
-        ? roleHasAnyPermission(user.role, permissions)
-        : roleHasAllPermissions(user.role, permissions);
+        ? permissions.some((p) => userPerms.includes(p))
+        : permissions.every((p) => userPerms.includes(p));
     if (!ok) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }

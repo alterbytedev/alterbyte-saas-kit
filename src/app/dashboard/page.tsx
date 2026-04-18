@@ -6,11 +6,12 @@ export const metadata: Metadata = {
 };
 
 import { requireVerifiedAllPermissions } from "@/lib/server/auth";
-import { roleHasPermission } from "@/lib/rbac";
+import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
 
 export default async function DashboardPage() {
   const user = await requireVerifiedAllPermissions("app:dashboard");
-  const canAccessAdmin = roleHasPermission(user.role, "admin:users");
+  const userPerms = await getPermissionsForRoleAsync(user.role);
+  const canAccessAdmin = userPerms.includes("admin:users");
 
   return (
     <section className="flex flex-col items-center justify-center min-h-[60vh] bg-background">

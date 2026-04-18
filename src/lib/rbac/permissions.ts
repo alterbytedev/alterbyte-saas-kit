@@ -14,3 +14,10 @@ export const PERMISSIONS = [
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
+
+export const PERMISSION_LABELS: Record<Permission, string> = {
+  "app:dashboard": "Access Dashboard",
+  "app:account": "Manage Own Account",
+  "admin:users": "Manage Users",
+  "admin:site": "Manage Site Configuration",
+};

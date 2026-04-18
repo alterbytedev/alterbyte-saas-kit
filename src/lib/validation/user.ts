@@ -5,6 +5,13 @@ export { ROLE_LABELS, ROLES, type Role };
 
 export const roleSchema = z.enum(ROLES);
 
+/** Validates any role name including custom DB-created roles. */
+export const dynamicRoleSchema = z
+  .string()
+  .min(1)
+  .max(50)
+  .regex(/^[a-z][a-z0-9_-]*$/, "Role name must be lowercase letters, numbers, hyphens, or underscores");
+
 export const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
   password: z.string().min(1, "Password is required"),
@@ -13,7 +20,7 @@ export const loginSchema = z.object({
 export const signupSchema = z.object({
   email: z.string().email("Invalid email address"),
   password: z.string().min(8, "Password must be at least 8 characters"),
-  role: roleSchema.optional().default("standard"),
+  role: dynamicRoleSchema.optional().default("standard"),
 });
 
 export const changePasswordSchema = z

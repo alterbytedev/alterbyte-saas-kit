@@ -3,12 +3,8 @@ import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
 import { VERIFY_EMAIL_PATH } from "@/config/auth-paths";
-import {
-  roleHasAllPermissions,
-  roleHasAnyPermission,
-  type Permission,
-} from "@/lib/rbac";
-import { roleSchema, type Role } from "@/lib/validation/user";
+import { type Permission } from "@/lib/rbac";
+import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
 import { auth } from "./better-auth";
 
 /**
@@ -30,16 +26,14 @@ async function getSessionOrSignOut() {
   }
 }
 
-function normalizeRole(raw: string | undefined): Role {
-  const key = raw ?? "standard";
-  const parsed = roleSchema.safeParse(key);
-  return parsed.success ? parsed.data : "standard";
+function normalizeRole(raw: string | undefined): string {
+  return raw && raw.trim() ? raw.trim() : "standard";
 }
 
 export type AuthUser = {
   id: string;
   email: string;
-  role: Role;
+  role: string;
   emailVerified: boolean;
 };
 
@@ -113,7 +107,8 @@ export async function requireAllPermissions(
   ...permissions: Permission[]
 ): Promise<AuthUser> {
   const user = await requireAuth();
-  if (!roleHasAllPermissions(user.role, permissions)) {
+  const userPerms = await getPermissionsForRoleAsync(user.role);
+  if (!permissions.every((p) => userPerms.includes(p))) {
     const { redirect } = await import("next/navigation");
     redirect("/dashboard?error=forbidden");
     throw new Error("Unreachable");
@@ -126,7 +121,8 @@ export async function requireAnyPermission(
   ...permissions: Permission[]
 ): Promise<AuthUser> {
   const user = await requireAuth();
-  if (!roleHasAnyPermission(user.role, permissions)) {
+  const userPerms = await getPermissionsForRoleAsync(user.role);
+  if (!permissions.some((p) => userPerms.includes(p))) {
     const { redirect } = await import("next/navigation");
     redirect("/dashboard?error=forbidden");
     throw new Error("Unreachable");
@@ -134,7 +130,7 @@ export async function requireAnyPermission(
   return user;
 }
 
-export async function requireRole(allowedRoles: readonly Role[]) {
+export async function requireRole(allowedRoles: readonly string[]) {
   const user = await requireAuth();
   if (!allowedRoles.includes(user.role)) {
     const { redirect } = await import("next/navigation");
@@ -148,7 +144,8 @@ export async function requireVerifiedAllPermissions(
   ...permissions: Permission[]
 ): Promise<AuthUser> {
   const user = await requireVerifiedAuth();
-  if (!roleHasAllPermissions(user.role, permissions)) {
+  const userPerms = await getPermissionsForRoleAsync(user.role);
+  if (!permissions.every((p) => userPerms.includes(p))) {
     const { redirect } = await import("next/navigation");
     redirect("/dashboard?error=forbidden");
     throw new Error("Unreachable");

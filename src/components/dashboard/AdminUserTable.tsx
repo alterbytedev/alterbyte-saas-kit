@@ -26,15 +26,15 @@ import {
   deleteUser,
 } from "@/lib/server/admin-actions";
 import { toast } from "sonner";
-import { ROLE_LABELS, ROLES } from "@/lib/validation/user";
-import type { UserSummary } from "@/lib/types";
+import type { RoleSummary, UserSummary } from "@/lib/types";
 
 interface AdminUserTableProps {
   users: UserSummary[];
   currentUserId: string;
+  availableRoles: RoleSummary[];
 }
 
-export function AdminUserTable({ users, currentUserId }: AdminUserTableProps) {
+export function AdminUserTable({ users, currentUserId, availableRoles }: AdminUserTableProps) {
   return (
     <Card>
       <CardHeader>
@@ -48,7 +48,7 @@ export function AdminUserTable({ users, currentUserId }: AdminUserTableProps) {
         </div>
       </CardHeader>
       <CardContent className="space-y-6">
-        <AdminAddUser />
+        <AdminAddUser availableRoles={availableRoles} />
         <div className="rounded-xl border border-border">
           <Table>
             <TableHeader>
@@ -80,6 +80,7 @@ export function AdminUserTable({ users, currentUserId }: AdminUserTableProps) {
                         userId={user.id}
                         currentRole={user.role}
                         disabled={user.id === currentUserId}
+                        availableRoles={availableRoles}
                       />
                     </TableCell>
                     <TableCell className="text-right">
@@ -185,10 +186,12 @@ function UserRoleSelect({
   userId,
   currentRole,
   disabled,
+  availableRoles,
 }: {
   userId: string;
   currentRole: string;
   disabled: boolean;
+  availableRoles: RoleSummary[];
 }) {
   const action = async (formData: FormData) => {
     await updateUserRole(userId, formData);
@@ -202,9 +205,9 @@ function UserRoleSelect({
         onChange={(e) => e.target.form?.requestSubmit()}
         className="h-8 min-w-[100px] rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm disabled:opacity-50"
       >
-        {ROLES.map((role) => (
-          <option key={role} value={role}>
-            {ROLE_LABELS[role]}
+        {availableRoles.map((role) => (
+          <option key={role.name} value={role.name}>
+            {role.label}
           </option>
         ))}
       </select>

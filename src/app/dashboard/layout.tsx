@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { requireVerifiedAuth } from "@/lib/server/auth";
-import { getPermissionsForRole } from "@/lib/rbac";
+import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
 import { Sidebar, Navbar } from "@/components/layout";
 import { DashboardToasts } from "@/components/dashboard/DashboardToasts";
 import { Suspense } from "react";
@@ -11,7 +11,7 @@ export default async function DashboardLayout({
   children: ReactNode;
 }) {
   const user = await requireVerifiedAuth();
-  const userPermissions = getPermissionsForRole(user.role);
+  const userPermissions = await getPermissionsForRoleAsync(user.role);
 
   return (
     <div className="flex min-h-screen">

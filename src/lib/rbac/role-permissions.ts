@@ -14,8 +14,8 @@ export const ROLE_LABELS: Record<Role, string> = {
 };
 
 /**
- * Canonical role → permissions. Replace with DB-driven config later without changing
- * {@link Permission} strings or call sites.
+ * Canonical role → permissions. Used as static fallback for unit tests and
+ * build-time type checks. Runtime uses DB-driven loader instead.
  */
 export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   admin: ["app:dashboard", "app:account", "admin:users", "admin:site"],
@@ -23,3 +23,4 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   standard: ["app:dashboard", "app:account"],
   viewer: ["app:dashboard"],
 };
+

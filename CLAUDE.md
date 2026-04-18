@@ -48,12 +48,18 @@ src/
 ├── lib/
 │   ├── server/       # SERVER-ONLY — never import into client components
 │   │   ├── better-auth.ts     # Auth configuration (Argon2)
-│   │   ├── auth.ts            # getAuthUser(), session validation, role checks
+│   │   ├── auth.ts            # getAuthUser(), session validation, role guards
 │   │   ├── api-helpers.ts     # withAuth*, withRole*, withPermission*, parseBody
-│   │   ├── services/          # Business logic (crud-factory.ts + resource services)
+│   │   ├── services/          # Business logic (crud-factory, user.service, role.service)
 │   │   ├── prisma.ts          # Singleton Prisma client
 │   │   └── rate-limit.ts      # IP-based rate limiting
-│   ├── rbac/         # permissions.ts, role-permissions.ts, checks.ts
+│   ├── rbac/
+│   │   ├── permissions.ts     # Permission catalog (client-safe)
+│   │   ├── role-permissions.ts# Static role→permission map + Role type (client-safe)
+│   │   ├── checks.ts          # Sync helpers: roleHasPermission etc. (client-safe)
+│   │   ├── role-cache.ts      # SERVER-ONLY: DB loader, React cache(), getPermissionsForRoleAsync
+│   │   ├── ability.ts         # SERVER-ONLY: CASL defineAbilityFor()
+│   │   └── index.ts           # Barrel (client-safe exports only)
 │   └── validation/   # Shared Zod schemas
 ├── hooks/            # TanStack Query wrappers: use-crud-list, use-crud-single, use-crud-mutation
 └── proxy.ts          # Security headers (CSP, HSTS), CORS middleware
@@ -87,7 +93,25 @@ After generation: add the model to `prisma/schema.prisma`, run `npm run db:migra
 
 ### Authentication
 
-Better Auth handles sessions. In Server Components / Route Handlers, use `getAuthUser(req)` from `src/lib/server/auth.ts` — returns the user or throws. RBAC permissions are checked via `roleHasPermission(role, permission)` from `src/lib/rbac`.
+Better Auth handles sessions. In Server Components / Route Handlers, use `getAuthUser()` from `src/lib/server/auth.ts`. Use `requireAllPermissions(...perms)` to guard pages and `withPermission(perms, handler)` to guard API routes.
+
+### RBAC
+
+Roles and permissions are DB-driven (`Role`, `Permission`, `RolePermission` tables). The four built-in roles (`admin`, `manager`, `standard`, `viewer`) are seeded with `isSystem: true` and cannot be deleted. Admins can create custom roles in the UI at `/dashboard/admin` → Roles tab.
+
+**Import rules — critical for the Next.js bundle:**
+- `@/lib/rbac` barrel exports **client-safe** exports only (static map, sync checks, types).
+- `getPermissionsForRoleAsync` and `getCachedRolePermissions` live in `@/lib/rbac/role-cache` — **server-only**, import directly, never via the barrel.
+- `defineAbilityFor` lives in `@/lib/rbac/ability` — **server-only**, same rule.
+- Never import `role-cache` or `ability` from a Client Component or any file reachable by one.
+
+```ts
+// In server guards (auth.ts, api-helpers.ts, server actions):
+import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
+
+// In client components or shared code:
+import { PERMISSIONS, PERMISSION_LABELS, roleHasPermission } from "@/lib/rbac";
+```
 
 ### Environment Variables
 

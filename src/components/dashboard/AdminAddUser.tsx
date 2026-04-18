@@ -5,9 +5,9 @@ import { toast } from "sonner";
 import { Button, Input, Label } from "@/components/ui";
 import { Plus } from "lucide-react";
 import { addUser } from "@/lib/server/admin-actions";
-import { ROLE_LABELS, ROLES } from "@/lib/validation/user";
+import type { RoleSummary } from "@/lib/types";
 
-export function AdminAddUser() {
+export function AdminAddUser({ availableRoles }: { availableRoles: RoleSummary[] }) {
   const [state, action] = useActionState(addUser, undefined);
 
   useEffect(() => {
@@ -51,9 +51,9 @@ export function AdminAddUser() {
             name="role"
             className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm"
           >
-            {ROLES.map((role) => (
-              <option key={role} value={role}>
-                {ROLE_LABELS[role]}
+            {availableRoles.map((role) => (
+              <option key={role.name} value={role.name}>
+                {role.label}
               </option>
             ))}
           </select>

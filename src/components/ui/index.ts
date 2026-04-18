@@ -47,6 +47,7 @@ export {
 export { DataTable } from "./data-table";
 export type { DataTableColumn, DataTableProps } from "./data-table";
 export { ConfirmDialog } from "./confirm-dialog";
+export { Tabs, TabsList, TabsTrigger, TabsContent } from "./tabs";
 export { ErrorBoundary } from "./error-boundary";
 export { FormField } from "./form-field";
 export type { FormFieldProps } from "./form-field";

@@ -26,7 +26,7 @@ describe("Auth (Better Auth)", () => {
     expect(user).toBeNull();
   });
 
-  it("getAuthUser maps unknown role to standard", async () => {
+  it("getAuthUser passes through unknown role names for dynamic RBAC", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue({
       session: { id: "sess-1" },
       user: {
@@ -38,7 +38,8 @@ describe("Auth (Better Auth)", () => {
     } as never);
 
     const user = await getAuthUser();
-    expect(user?.role).toBe("standard");
+    // Dynamic RBAC: unknown roles pass through; permission checks will return empty (safe)
+    expect(user?.role).toBe("legacy-unknown-role");
   });
 
   it("getAuthUser maps session user fields", async () => {

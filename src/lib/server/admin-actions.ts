@@ -1,7 +1,7 @@
 "use server";
 
 import type { Prisma } from "@/generated/prisma";
-import type { SiteConfig } from "@/lib/types";
+import type { RoleSummary, SiteConfig } from "@/lib/types";
 import { prisma } from "./prisma";
 import { requireAllPermissions } from "./auth";
 import { getSiteConfig } from "./site-config";
@@ -13,11 +13,19 @@ import {
   deleteUser as deleteUserService,
   getUserById,
 } from "./services/user.service";
-import { roleHasPermission } from "@/lib/rbac";
+import {
+  getRolesWithCounts,
+  getRoleById,
+  createRoleInDb,
+  updateRoleInDb,
+  deleteRoleInDb,
+} from "./services/role.service";
+import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
 import { updateSiteConfigSchema } from "@/lib/validation/site-config";
-import { adminUpdatePasswordSchema, roleSchema, signupSchema } from "@/lib/validation/user";
+import { adminUpdatePasswordSchema, dynamicRoleSchema, signupSchema } from "@/lib/validation/user";
 import * as argon2 from "argon2";
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 
 export type AdminActionResult = { error?: string; success?: boolean } | void;
 
@@ -111,9 +119,15 @@ export async function updateUserRole(
   await requireAllPermissions("admin:users");
 
   const role = formData.get("role");
-  const parsed = roleSchema.safeParse(role);
+  const parsed = dynamicRoleSchema.safeParse(role);
   if (!parsed.success) {
     return { error: "Invalid role" };
+  }
+
+  // Verify the role exists in DB
+  const roleExists = await prisma.role.findUnique({ where: { name: parsed.data } });
+  if (!roleExists) {
+    return { error: "Role not found" };
   }
 
   const user = await getUserById(userId);
@@ -171,21 +185,114 @@ export async function updateUserPassword(
 
 export async function getAdminData(): Promise<{
   users: Prisma.UserGetPayload<{ select: { id: true; email: true; role: true } }>[];
+  roles: RoleSummary[];
   siteConfig: SiteConfig;
   currentUserId: string;
   canManageSite: boolean;
 }> {
   const user = await requireAllPermissions("admin:users");
-  const canManageSite = roleHasPermission(user.role, "admin:site");
-  const [users, siteConfig] = await Promise.all([
+  const userPerms = await getPermissionsForRoleAsync(user.role);
+  const canManageSite = userPerms.includes("admin:site");
+  const [users, roles, siteConfig] = await Promise.all([
     getUsers(),
+    getRolesWithCounts(),
     getSiteConfig(),
   ]);
 
   return {
     users,
+    roles,
     siteConfig,
     currentUserId: user.id,
     canManageSite,
   };
+}
+
+const createRoleSchema = z.object({
+  name: dynamicRoleSchema,
+  label: z.string().min(1).max(100),
+  permissions: z.array(z.string()).min(0),
+});
+
+export async function createRole(
+  _prev: unknown,
+  formData: FormData
+): Promise<AdminActionResult> {
+  await requireAllPermissions("admin:site");
+
+  const parsed = createRoleSchema.safeParse({
+    name: formData.get("name"),
+    label: formData.get("label"),
+    permissions: formData.getAll("permissions"),
+  });
+
+  if (!parsed.success) {
+    return { error: parsed.error.errors[0]?.message ?? "Invalid input" };
+  }
+
+  const existing = await prisma.role.findUnique({ where: { name: parsed.data.name } });
+  if (existing) {
+    return { error: "A role with this name already exists" };
+  }
+
+  await createRoleInDb({ name: parsed.data.name, label: parsed.data.label, permissionKeys: parsed.data.permissions });
+  revalidatePath("/dashboard/admin");
+  return { success: true };
+}
+
+const updateRoleSchema = z.object({
+  label: z.string().min(1).max(100),
+  permissions: z.array(z.string()).min(0),
+});
+
+export async function updateRole(
+  roleId: string,
+  formData: FormData
+): Promise<AdminActionResult> {
+  await requireAllPermissions("admin:site");
+
+  const parsed = updateRoleSchema.safeParse({
+    label: formData.get("label"),
+    permissions: formData.getAll("permissions"),
+  });
+
+  if (!parsed.success) {
+    return { error: parsed.error.errors[0]?.message ?? "Invalid input" };
+  }
+
+  const role = await getRoleById(roleId);
+  if (!role) {
+    return { error: "Role not found" };
+  }
+
+  await updateRoleInDb(roleId, parsed.data.label, parsed.data.permissions);
+  revalidatePath("/dashboard/admin");
+  return { success: true };
+}
+
+export async function deleteRole(roleId: string): Promise<AdminActionResult> {
+  await requireAllPermissions("admin:site");
+
+  const role = await getRoleById(roleId);
+  if (!role) {
+    return { error: "Role not found" };
+  }
+
+  if (role.isSystem) {
+    return { error: "System roles cannot be deleted" };
+  }
+
+  const userCount = await prisma.user.count({ where: { role: role.name } });
+  if (userCount > 0) {
+    return { error: `Cannot delete role with ${userCount} assigned user(s)` };
+  }
+
+  await deleteRoleInDb(roleId);
+  revalidatePath("/dashboard/admin");
+  return { success: true };
+}
+
+export async function getRoles(): Promise<RoleSummary[]> {
+  await requireAllPermissions("admin:site");
+  return getRolesWithCounts();
 }
