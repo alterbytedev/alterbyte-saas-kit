@@ -1,0 +1,110 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Commands
+
+```bash
+npm run dev              # Start development server
+npm run dev:e2e          # Start dev server with auth rate limiting disabled (for E2E)
+npm run build            # Production build (migrates, generates Prisma, seeds, builds)
+npm run lint             # ESLint
+npm run typecheck        # TypeScript check (no emit)
+npm run test             # Vitest unit tests (watch mode)
+npm run test:coverage    # Vitest with coverage report
+npm run test:e2e         # Playwright E2E tests (requires running server)
+npm run check            # Full local quality gate (lint + typecheck + test + build)
+
+# Database
+npm run db:generate      # Generate Prisma client
+npm run db:push          # Push schema changes (dev only)
+npm run db:migrate       # Create and run migrations
+npm run db:seed          # Seed initial data
+
+# Scaffolding
+npm run generate:resource <name>   # Scaffold full CRUD resource (model, service, API, pages)
+npm run generate:spec <slug>       # Create spec template in docs/specs/<slug>/
+```
+
+Run a single test file: `npx vitest run tests/unit/your-file.test.ts`
+
+## Architecture
+
+**Stack:** Next.js 16 App Router · React 19 · TypeScript 5 (strict) · PostgreSQL + Prisma · Better Auth · TailwindCSS 4 + shadcn/ui · TanStack Query 5 · Vitest + Playwright
+
+### Core Principles
+
+- **Server-first:** Prefer Server Components and Server Actions; use client components only when interactivity requires it.
+- **Strict TypeScript + Zod at all boundaries:** Validate external input with Zod; never use `any`.
+- **No multi-tenancy built-in:** RBAC + per-user ownership handles isolation.
+
+### Folder Layout
+
+```
+src/
+├── app/              # Next.js App Router (pages, layouts, API routes)
+├── components/       # UI: ui/ (shadcn primitives), layout/, dashboard/, auth/
+├── config/           # env.ts (Zod-validated env), auth-paths.ts, nav.ts
+├── lib/
+│   ├── server/       # SERVER-ONLY — never import into client components
+│   │   ├── better-auth.ts     # Auth configuration (Argon2)
+│   │   ├── auth.ts            # getAuthUser(), session validation, role checks
+│   │   ├── api-helpers.ts     # withAuth*, withRole*, withPermission*, parseBody
+│   │   ├── services/          # Business logic (crud-factory.ts + resource services)
+│   │   ├── prisma.ts          # Singleton Prisma client
+│   │   └── rate-limit.ts      # IP-based rate limiting
+│   ├── rbac/         # permissions.ts, role-permissions.ts, checks.ts
+│   └── validation/   # Shared Zod schemas
+├── hooks/            # TanStack Query wrappers: use-crud-list, use-crud-single, use-crud-mutation
+└── proxy.ts          # Security headers (CSP, HSTS), CORS middleware
+```
+
+### API Route Pattern
+
+All API routes use helper decorators from `src/lib/server/api-helpers.ts`:
+
+```ts
+// withPermissionAndRateLimit wraps handler with auth + permission check + rate limit
+export const GET = withPermissionAndRateLimit("resource:read", async (req, { user }) => {
+  const items = await listItems(parsePagination(req.nextUrl.searchParams));
+  return NextResponse.json({ data: items });
+});
+```
+
+Use `parseBody(schema, body)` to validate request bodies. Never skip the permission/auth wrapper.
+
+### CRUD Scaffolding
+
+`npm run generate:resource <PascalName>` creates the complete stack:
+- Prisma model stub
+- Service file (uses `crud-factory`)
+- API routes (`/api/<kebab>/` + `/api/<kebab>/[id]`)
+- Dashboard pages (list, create, edit)
+- Form component
+- Unit + E2E test stubs
+
+After generation: add the model to `prisma/schema.prisma`, run `npm run db:migrate`, then add nav entry in `src/config/nav.ts`.
+
+### Authentication
+
+Better Auth handles sessions. In Server Components / Route Handlers, use `getAuthUser(req)` from `src/lib/server/auth.ts` — returns the user or throws. RBAC permissions are checked via `roleHasPermission(role, permission)` from `src/lib/rbac`.
+
+### Environment Variables
+
+Required: `DATABASE_URL`, `BETTER_AUTH_SECRET` (≥32 chars), `APP_URL`.  
+Optional: SMTP (`SMTP_*`), Cloudflare R2 (`R2_*`), Google OAuth (`GOOGLE_*`).  
+All env vars are validated at startup via `src/config/env.ts` — add new vars there first.
+
+### Testing Conventions
+
+- **Unit tests** (`tests/unit/`): business logic in `src/lib/server/services/` and utilities. Run with Vitest.
+- **E2E tests** (`tests/e2e/`): full auth, CRUD, and RBAC flows via Playwright (Chromium only, single worker).
+- Coverage is tracked for `src/lib/server/**`.
+
+### Quality Gate
+
+Before any PR: `npm run check` runs lint → typecheck → unit tests → build. CI runs both unit and E2E jobs.
+
+### Spec-Driven Development
+
+Non-trivial features should have a spec. Use `npm run generate:spec <slug>` to scaffold `docs/specs/<slug>/`. See `docs/ADDING_FEATURES.md` for the full workflow.

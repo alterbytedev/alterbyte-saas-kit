@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { prisma } from "../src/lib/server/prisma";
+import { prisma } from "@/lib/server/prisma";
 import * as argon2 from "argon2";
 import { randomUUID } from "node:crypto";
 
