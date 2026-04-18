@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { LayoutDashboard, Shield, Settings, House, SendToBack } from "lucide-react";
+import { LayoutDashboard, Shield, Settings, SendToBack } from "lucide-react";
 import type { Permission } from "@/lib/rbac";
 
 export interface NavItem {
