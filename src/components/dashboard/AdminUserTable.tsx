@@ -143,7 +143,7 @@ function ChangePasswordButton({
         className="fixed top-1/2 left-1/2 max-w-[90vw] rounded-lg border border-border bg-background p-6 shadow-lg backdrop:bg-black/50 -translate-x-1/2 -translate-y-1/2"
         onClose={() => setError(null)}
       >
-        <form action={handleSubmit} className="space-y-4 min-w-[280px]">
+        <form action={handleSubmit} className="space-y-4 min-w-70">
           <div>
             <h3 className="font-semibold">Change password</h3>
             <p className="text-sm text-muted-foreground mt-0.5">{userEmail}</p>
@@ -203,7 +203,7 @@ function UserRoleSelect({
         disabled={disabled}
         defaultValue={currentRole}
         onChange={(e) => e.target.form?.requestSubmit()}
-        className="h-8 min-w-[100px] rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm disabled:opacity-50"
+        className="h-8 min-w-25 rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm disabled:opacity-50"
       >
         {availableRoles.map((role) => (
           <option key={role.name} value={role.name}>

@@ -23,7 +23,7 @@ export function AdminAddUser({ availableRoles }: { availableRoles: RoleSummary[]
         action={action}
         className="flex flex-wrap items-end gap-4 rounded-lg border border-border p-4"
       >
-        <div className="space-y-2 min-w-[200px]">
+        <div className="space-y-2 min-w-50">
           <Label htmlFor="add-email">Email</Label>
           <Input
             id="add-email"
@@ -33,7 +33,7 @@ export function AdminAddUser({ availableRoles }: { availableRoles: RoleSummary[]
             required
           />
         </div>
-        <div className="space-y-2 min-w-[120px]">
+        <div className="space-y-2 min-w-30">
           <Label htmlFor="add-password">Password</Label>
           <Input
             id="add-password"
@@ -44,7 +44,7 @@ export function AdminAddUser({ availableRoles }: { availableRoles: RoleSummary[]
             required
           />
         </div>
-        <div className="space-y-2 min-w-[140px]">
+        <div className="space-y-2 min-w-35">
           <Label htmlFor="add-role">Role</Label>
           <select
             id="add-role"

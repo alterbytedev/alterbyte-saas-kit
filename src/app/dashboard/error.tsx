@@ -19,7 +19,7 @@ export default function DashboardError({ error, reset }: DashboardErrorProps) {
   }, [error]);
 
   return (
-    <div className="flex min-h-[400px] items-center justify-center p-6">
+    <div className="flex min-h-100 items-center justify-center p-6">
       <Card className="max-w-md border-destructive/50">
         <CardHeader>
           <CardTitle className="text-destructive">Something went wrong</CardTitle>
