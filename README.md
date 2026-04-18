@@ -218,6 +218,42 @@ src/
 
 **API routes in the template:** `GET /api/health` and the Better Auth catch-all at `/api/auth/*`. `npm run generate:resource <name>` adds `/api/<plural>` and `/api/<plural>/[id]` for that resource.
 
+## AI Agent / MCP Setup
+
+This project ships with [`.mcp.json`](.mcp.json) pre-configured so Claude Code agents can introspect the live database schema and run read queries without manual setup.
+
+### What's included
+
+- **`postgres` MCP server** — powered by [`@bytebase/dbhub`](https://github.com/bytebase/dbhub), connects read-only to your local PostgreSQL instance.
+
+### Usage
+
+The `.mcp.json` is picked up automatically by Claude Code. Update the DSN if your local DB credentials differ:
+
+```json
+{
+  "mcpServers": {
+    "postgres": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@bytebase/dbhub", "--dsn", "postgres://postgres:postgres@localhost:5432/app1?sslmode=disable"]
+    }
+  }
+}
+```
+
+Verify the connection is active:
+
+```bash
+claude mcp list
+```
+
+### Caveats
+
+- **Read-only** — the MCP server cannot run INSERT/UPDATE/DELETE.
+- **Local only** — `.mcp.json` points to `localhost`. For a remote DB, update the DSN (add `?sslmode=require` for NeonDB/production).
+- **Credentials** — do not commit real passwords. Use `.env.local` for secrets and reference them outside of `.mcp.json`, or use a read-only DB user.
+
 ## License
 
 This project is released under the [MIT License](LICENSE).
