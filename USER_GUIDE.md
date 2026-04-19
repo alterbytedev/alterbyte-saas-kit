@@ -38,7 +38,7 @@ Example: `DATABASE_URL="postgresql://user:password@localhost:5432/mydb?schema=pu
 
 ## Removing example features
 
-The older **`/dashboard/example-features`** demo bundle is **not** part of this template anymore. Add CRUD with [`npm run generate:resource`](#14-consolidated-guide-adding-features). If you are migrating from a fork that still had demo routes and models, delete those files and Prisma models, run `npx prisma migrate dev` (or `db push`), and regenerate the client.
+The older **`/dashboard/example-features`** demo bundle is **not** part of this template anymore. If you are migrating from a fork that still had demo routes and models, delete those files and Prisma models, run `npx prisma migrate dev` (or `db push`), and regenerate the client.
 
 ---
 
@@ -49,7 +49,7 @@ This stack is a **production-style starter**: auth, dashboard, admin, CRUD patte
 | Area | Boundary |
 |------|----------|
 | **Billing** | No subscription, invoice, or payment-provider integration in the schema or routes. Add Stripe (or similar) and entitlements when you need paid plans. |
-| **Per-user isolation** | CRUD from **`generate:resource`** defaults to **global** APIs (any logged-in user can access a row by ID). To restrict rows to the owning user, add ownership fields and checks — see [§17 Ownership and per-user data](#17-ownership-and-scoped-data). |
+| **Per-user isolation** | CRUD defaults to **global** APIs (any logged-in user can access a row by ID). To restrict rows to the owning user, add ownership fields and checks — see [§17 Ownership and per-user data](#17-ownership-and-scoped-data). |
 
 ---
 
@@ -71,7 +71,7 @@ This stack is a **production-style starter**: auth, dashboard, admin, CRUD patte
 | List pagination query | `parsePagination(searchParams)` |
 | Business logic | `src/lib/server/services/*.service.ts` — not in route files |
 | Prisma | `@/lib/server/prisma` only; server code only |
-| New CRUD | `npm run generate:resource <name>` then `npx prisma generate` + `db push` or migrate |
+| New CRUD | Add Prisma model, service, API routes, and pages manually |
 | Nav / sidebar | `src/config/nav.ts` → `dashboardNavItems` |
 | Permissions catalog | `src/lib/rbac/permissions.ts` — canonical list |
 | Role → permission map | `src/lib/rbac/role-permissions.ts` — static defaults |
@@ -87,7 +87,7 @@ This stack is a **production-style starter**: auth, dashboard, admin, CRUD patte
 ```
 src/
 ├── app/                 # Routes (App Router)
-│   ├── api/             # Route handlers (health + Better Auth; CRUD after generate:resource)
+│   ├── api/             # Route handlers (health + Better Auth)
 │   ├── dashboard/       # Protected app (layout uses auth)
 │   ├── login/, signup/, home/, …
 ├── components/          # ui/, layout/, dashboard/, providers/
@@ -109,7 +109,6 @@ src/
 | `src/lib/server/services/` | Services; route handlers stay thin |
 | `src/app/dashboard/layout.tsx` | Dashboard shell + auth |
 
-Generator: `scripts/generate-resource.ts` → `npm run generate:resource <name>`.
 
 ---
 
@@ -210,13 +209,7 @@ export function MyDataClient() {
 
 ### New CRUD resource
 
-```bash
-npm run generate:resource product
-npx prisma generate
-npx prisma db push   # or migrate dev
-```
-
-That adds model, Zod schema, service, APIs, pages, form, and a nav entry. Customize as needed. Manual steps: [Adding features (consolidated)](#14-consolidated-guide-adding-features).
+See [Adding features (consolidated)](#14-consolidated-guide-adding-features) for the full manual workflow.
 
 ### Delete with confirmation (not `window.confirm`)
 
@@ -327,7 +320,7 @@ export const GET = withRoleAndRateLimit(["admin"], async (_request, user) => {
 - No session → **401**. Wrong permissions/role → **403** `{ error: "Forbidden" }`.
 - Permissions are defined in `src/lib/rbac/permissions.ts` (catalog) and `src/lib/rbac/role-permissions.ts` (static defaults). DB-driven roles are editable via `/dashboard/admin`.
 
-**IDOR:** Default **`generate:resource`** APIs are **global** (any authed user can access any row by id). For per-user data, add `userId` and enforce in services on every query — see [Ownership and per-user data](#17-ownership-and-scoped-data).
+**IDOR:** CRUD APIs are **global** (any authed user can access any row by id) by default. For per-user data, add `userId` and enforce in services on every query — see [Ownership and per-user data](#17-ownership-and-scoped-data).
 
 ### Zod in handlers
 
@@ -373,7 +366,6 @@ Config: **`src/config/nav.ts`** (`dashboardNavItems`). Rendered by `Sidebar.tsx`
   href?: string;
   label: string;
   icon: LucideIcon;
-  resource?: string;              // optional; used by generate:resource
   requiredPermissions?: Permission[]; // optional; omit = all authenticated users (must have every listed permission)
   children?: NavItem[];
 }
@@ -501,13 +493,7 @@ Keep the client secret server-only; use HTTPS in production.
 
 ### Generator (fastest)
 
-```bash
-npm run generate:resource product
-npx prisma generate
-npx prisma db push   # or migrate dev
-```
-
-Creates Prisma model, Zod schema, service, `/api/<plural>` + `[id]`, list/create/edit pages under `/dashboard/<plural>/`, form component, and a sidebar nav entry.
+Follow the manual checklist below.
 
 ### Manual CRUD checklist
 
@@ -558,7 +544,7 @@ JSON only. **Auth:** cookie session (Better Auth); same-origin requests include 
 
 **Shape:** Success `{ data: T }` or `{ data: T[], total: number }`. Error `{ error: string }`.
 
-**Custom resources:** Running `generate:resource <name>` adds `/api/<plural>` and `/api/<plural>/[id]` with the patterns below. Wrap with appropriate permission gates and tighten access for per-user data ([§17](#17-ownership-and-scoped-data)).
+**Custom resources:** Create `/api/<plural>` and `/api/<plural>/[id]` with the patterns below. Wrap with appropriate permission gates and tighten access for per-user data ([§17](#17-ownership-and-scoped-data)).
 
 ### GET /api/health
 
@@ -568,13 +554,13 @@ No auth. `{ status: "ok" }`.
 
 Session and account endpoints are handled by Better Auth (see [docs/API.md](./docs/API.md)). Sign-out: `POST /api/auth/sign-out`.
 
-### `/api/<plural>` and `/api/<plural>/[id]` (generated CRUD)
+### Custom CRUD APIs
 
 Authenticated + rate-limited (e.g. 100 req / 15 min per IP).
 
 **GET list** query: `_start`, `_end`, `_sort` (e.g. `createdAt`, `name`), `_order` (`asc`/`desc`), `_search` (name contains, when enabled in service).
 
-**POST** body: fields from your Zod schema (default scaffold: `name`, optional `description`). **PUT/PATCH** same. **DELETE** → `{ data: null }` or 404.
+**POST** body: fields from your Zod schema. **PUT/PATCH** same. **DELETE** → `{ data: null }` or 404.
 
 ### Upload route (your implementation)
 

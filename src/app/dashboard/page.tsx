@@ -20,12 +20,8 @@ export default async function DashboardPage() {
           Welcome to your Dashboard
         </h1>
         <p className="text-muted-foreground text-lg mb-8">
-          The central hub for your SaaS operations.<br />
-          Add features with{" "}
-          <code className="rounded bg-muted px-1.5 py-0.5 text-sm font-mono text-foreground">
-            npm run generate:resource
-          </code>
-          , manage users from admin, and tune your account here.
+          The central hub for your SaaS operations.
+          Manage users from admin, and tune your account here.
         </p>
         <div className="flex flex-wrap gap-4 justify-center">
           <a

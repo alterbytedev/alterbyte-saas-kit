@@ -55,7 +55,7 @@ Dashboard users want a small widget that shows a per-session click counter so we
 - **Services:** N/A.
 - **API:** N/A.
 - **UI:** Optional `src/components/dashboard/` widget + a route under `src/app/dashboard/` if implemented.
-- **Scaffold:** No `generate:resource` for this example.
+- **Scaffold:** Non-CRUD — widget only.
 
 ## Security & access
 

@@ -24,9 +24,9 @@ const features = [
   },
   {
     icon: Layers,
-    title: "CRUD scaffolding",
+    title: "CRUD patterns",
     description:
-      "Run generate:resource for Prisma models, Zod validation, APIs, and dashboard pages—React Hook Form and TanStack Query included.",
+      "Prisma models, Zod validation, service layer, APIs, and dashboard pages—React Hook Form and TanStack Query included.",
   },
   {
     icon: Users,

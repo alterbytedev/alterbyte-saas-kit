@@ -37,8 +37,8 @@ globs: ["src/**/*.{ts,tsx}", "prisma/**/*.prisma", "tests/**/*.{ts,tsx}"]
 
 ## Scaffolding
 
-- New CRUD: `npm run generate:resource <name>` (see USER_GUIDE §14).
-- Non-CRUD features: spec first, then manual services/APIs or Server Actions per [docs/non-crud-features.md](../../docs/non-crud-features.md) (not generator-first).
+- New CRUD: Manual creation following USER_GUIDE §14.
+- Non-CRUD features: spec first, then manual services/APIs or Server Actions per [docs/non-crud-features.md](../../docs/non-crud-features.md).
 
 ## Tests
 

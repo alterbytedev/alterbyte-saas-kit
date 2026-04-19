@@ -55,11 +55,7 @@ The boilerplate is a **single deployed app** with **no built-in tenant or organi
    ```
    See [docs/specs/README.md](./docs/specs/README.md) for SDD workflow and how to prompt AI assistants.
 
-1. **CRUD resource**: Use the generator
-   ```bash
-   npm run generate:resource <resource-name>
-   ```
-   See [docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md) for details.
+1. **CRUD resource**: See [docs/ADDING_FEATURES.md](./docs/ADDING_FEATURES.md) for the manual CRUD workflow.
 
 2. **Protected page**: Add under `src/app/dashboard/`; use `requireRole` for admin-only routes.
 

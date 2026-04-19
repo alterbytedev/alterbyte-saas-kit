@@ -24,7 +24,7 @@ The **spec file is the contract**. In Cursor, attach it with **`@`** so the mode
 |-----------|----------------------------------------|
 | **Always** | `@docs/specs/<kebab-slug>/SPEC.md` — the feature spec for this work. |
 | **Recommended for implementation** | `@AGENTS.md` — architecture, API patterns, IDOR, quality gate. |
-| **Non-CRUD feature** (workflows, exports, webhooks, no `generate:resource` as main path) | `@docs/specs/<slug>/SPEC.md` and `@docs/non-crud-features.md`. |
+| **Non-CRUD feature** (workflows, exports, webhooks) | `@docs/specs/<slug>/SPEC.md` and `@docs/non-crud-features.md`. |
 | **Optional** | `@USER_GUIDE.md` for ownership/R2/OAuth sections if the spec references them. |
 
 Use **`@`**, not only a pasted path, so Cursor resolves the file reliably.
@@ -53,7 +53,7 @@ Implement this spec only. Map each AC-* to code and tests. Do not expand scope; 
 @docs/non-crud-features.md
 @AGENTS.md
 
-Implement this spec only. This is a non-CRUD feature: do not use generate:resource as the primary scaffold unless the spec explicitly adds a standard CRUD resource. Follow Technical approach in the spec; use Server Actions or route handlers as appropriate. Map each AC-* to code and tests. Run npm run check when done.
+Implement this spec only. This is a non-CRUD feature. Follow Technical approach in the spec; use Server Actions or route handlers as appropriate. Map each AC-* to code and tests. Run npm run check when done.
 ```
 
 ### Review-only prompt (no code)
@@ -127,7 +127,7 @@ When the spec matches team expectations and [AGENTS.md](../../AGENTS.md) (archit
 
 - Set `status: implementing` while work is active.
 - Implement **only** what the spec describes. If scope changes, **edit the spec first**, then code.
-- Prefer `npm run generate:resource <name>` when the spec calls for full CRUD scaffolding (see [docs/ADDING_FEATURES.md](../ADDING_FEATURES.md)).
+- Follow [docs/ADDING_FEATURES.md](../ADDING_FEATURES.md) for the manual CRUD workflow when the spec calls for CRUD scaffolding.
 
 ### Step 6 — Verify and close
 

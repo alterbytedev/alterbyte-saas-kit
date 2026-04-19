@@ -2,7 +2,7 @@
 
 Use this guide when you are adding a **new capability that is not** a standard list/create/edit/delete resource scaffold. Examples: a multi-step workflow, a data export, a webhook receiver, a settings area with custom server actions, an integration that calls external APIs, or a dashboard that composes existing data in a new way.
 
-**CRUD-heavy features** (new entity with generated APIs and dashboard CRUD pages) should follow [USER_GUIDE.md §14](../USER_GUIDE.md#14-consolidated-guide-adding-features) and `npm run generate:resource` after the spec is ready. This document is for everything else.
+**CRUD-heavy features** (new entity with APIs and dashboard CRUD pages) should follow [USER_GUIDE.md §14](../USER_GUIDE.md#14-consolidated-guide-adding-features) after the spec is ready. This document is for everything else.
 
 ### Prompting an AI agent from the spec
 
@@ -15,7 +15,7 @@ Treat **`docs/specs/<slug>/SPEC.md`** as the main attachment. In Cursor, use **`
 @docs/non-crud-features.md
 @AGENTS.md
 
-Implement this spec only. This is a non-CRUD feature: do not use generate:resource as the primary scaffold unless the spec explicitly adds a standard CRUD resource. Follow Technical approach and Security & access in SPEC.md. Map each AC-* to code and tests. Run npm run check when done.
+Implement this spec only. This is a non-CRUD feature. Follow Technical approach and Security & access in SPEC.md. Map each AC-* to code and tests. Run npm run check when done.
 ```
 
 Full agent workflow (minimal vs phased prompts, Plan mode, follow-ups): **[docs/specs/README.md](./specs/README.md)** → *Working with an AI agent (Cursor)*.
@@ -34,7 +34,7 @@ Non-trivial non-CRUD work still needs a **spec** so scope, security, and accepta
 
 Step-by-step SDD (human workflow): **[docs/specs/README.md](./specs/README.md)**.
 
-In **Technical approach**, set **Scaffold** to **no** (or describe partial reuse). Describe *where* code will live (see section 3 below) so reviewers and agents do not assume `generate:resource`.
+In **Technical approach**, set **Scaffold** to **no** (or describe partial reuse). Describe *where* code will live (see section 3 below).
 
 ---
 
@@ -42,7 +42,7 @@ In **Technical approach**, set **Scaffold** to **no** (or describe partial reuse
 
 | Topic | CRUD (generator) | Non-CRUD (this guide) |
 |--------|------------------|------------------------|
-| Scaffold | Often start with `npm run generate:resource <name>` | **Do not** use the generator as the main step unless you intentionally add a standard resource alongside the feature. |
+| Scaffold | Manual CRUD following [USER_GUIDE.md §14](../USER_GUIDE.md#14-consolidated-guide-adding-features) | Manual implementation following the service-layer pattern. |
 | APIs | Often REST-shaped list/create/get/update/delete | May be **Server Actions**, a **single** POST route, streaming, file download, webhook, etc. |
 | Data | New Prisma model + migration | May use **only** existing tables, **or** new tables—whatever the spec requires. |
 | UI | List + form patterns, CRUD hooks | Custom pages, wizards, buttons that trigger actions—still under `dashboard/` and `components/`. |

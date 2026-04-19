@@ -15,7 +15,6 @@ A Next.js SaaS boilerplate with authentication, dashboard, and CRUD features. Bu
 
 - **Auth**: Login, signup, logout with Better Auth + Argon2. RBAC: roles map to permissions in [`src/lib/rbac/`](src/lib/rbac/) (`admin`, `manager`, `standard`, `viewer`)
 - **Dashboard**: Vercel-style layout with sidebar, navbar, metric cards, activity table
-- **CRUD scaffolding**: `npm run generate:resource <name>` adds Prisma model, Zod schema, service, API routes, and dashboard list/create/edit pages (see [USER_GUIDE §14](USER_GUIDE.md#14-consolidated-guide-adding-features)).
 - **Admin**: User management, site config (signup toggle)
 
 ### What’s included vs not included
@@ -28,7 +27,6 @@ A Next.js SaaS boilerplate with authentication, dashboard, and CRUD features. Bu
 
 ### Limits and assumptions
 
-- **Generated CRUD APIs** (`generate:resource`) default to **global** rows: any authenticated user can read, update, or delete a record by id. For production SaaS data, add ownership (e.g. `userId`) and enforce it in services and APIs. See [AGENTS.md](AGENTS.md) (API routes) and [USER_GUIDE.md §17](USER_GUIDE.md#17-ownership-and-scoped-data).
 - **Tests**: Vitest covers services and helpers; Playwright E2E runs in GitHub Actions CI against PostgreSQL (see [docs/TEST_COVERAGE.md](docs/TEST_COVERAGE.md)).
 
 ## Prerequisites
@@ -101,7 +99,6 @@ See [USER_GUIDE — AI prompting](./USER_GUIDE.md#19-consolidated-guide-ai-promp
 | `npm run db:seed` | Run seed |
 | `npm run test` | Unit tests (Vitest) |
 | `npm run test:e2e` | E2E tests (Playwright) |
-| `npm run generate:resource <name>` | Scaffold new CRUD resource |
 | `npm run generate:spec <kebab-slug>` | Copy spec template to `docs/specs/<slug>/` |
 | `npm run check` | Full local quality gate (see [AGENTS.md](AGENTS.md)) — same steps as [`scripts/test-deploy-clean.sh`](scripts/test-deploy-clean.sh) |
 | `npm run ci:check` | Alias for `npm run check` |
@@ -216,7 +213,7 @@ src/
 └── lib/            # server (auth, prisma, better-auth, r2), rbac, validation, api helpers
 ```
 
-**API routes in the template:** `GET /api/health` and the Better Auth catch-all at `/api/auth/*`. `npm run generate:resource <name>` adds `/api/<plural>` and `/api/<plural>/[id]` for that resource.
+**API routes in the template:** `GET /api/health` and the Better Auth catch-all at `/api/auth/*`.
 
 ## AI Agent / MCP Setup
 

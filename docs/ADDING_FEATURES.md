@@ -8,10 +8,9 @@
 
 | You are building… | Follow |
 |-------------------|--------|
-| Standard resource (list, create, edit, delete) | **[USER_GUIDE.md §14 — Adding features](../USER_GUIDE.md#14-consolidated-guide-adding-features)** and `npm run generate:resource <name>` after the spec is ready. |
-| Workflows, exports, webhooks, custom dashboard behavior, integrations—**not** a generated CRUD scaffold | **[docs/non-crud-features.md](./non-crud-features.md)** — SDD plus service layer, APIs or Server Actions, and repo rules without relying on `generate:resource`. |
+| Standard resource (list, create, edit, delete) | **[USER_GUIDE.md §14 — Adding features](../USER_GUIDE.md#14-consolidated-guide-adding-features)** after the spec is ready. |
+| Workflows, exports, webhooks, custom dashboard behavior, integrations—**not** a generated CRUD scaffold | **[docs/non-crud-features.md](./non-crud-features.md)** — SDD plus service layer, APIs or Server Actions, and repo rules. |
 
 Quick commands:
 
 - `npm run generate:spec <kebab-slug>` — copy the feature spec template into `docs/specs/<slug>/`
-- `npm run generate:resource <name>` — scaffold model, Zod schema, service, API routes, dashboard pages, and nav entry (CRUD-shaped features)

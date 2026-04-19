@@ -13,7 +13,7 @@ Example quality targets:
 
 AI agents contributing to this repository must follow the rules defined in this file.
 
-**Source of truth:** Treat this file ([AGENTS.md](./AGENTS.md)) and [`.cursor/rules/repo-map.mdc`](./.cursor/rules/repo-map.mdc) as the primary map of where systems live and how to extend them. **New dashboard features** belong under their own route trees (e.g. `src/app/dashboard/projects/`). Use `npm run generate:resource <name>` for a full CRUD scaffold, then customize. Read **Resource access (IDOR)** under [API Routes](#9-api-routes): generated CRUD defaults to **global** rows (any authenticated user can access a record by id); add ownership for per-user data. **RBAC:** roles and permission strings live under [`src/lib/rbac/`](./src/lib/rbac/); prefer `requireAllPermissions` / `withPermission` over ad-hoc role checks for new code.
+**Source of truth:** Treat this file ([AGENTS.md](./AGENTS.md)) and [`.cursor/rules/repo-map.mdc`](./.cursor/rules/repo-map.mdc) as the primary map of where systems live and how to extend them. **New dashboard features** belong under their own route trees (e.g. `src/app/dashboard/projects/`). Read **Resource access (IDOR)** under [API Routes](#9-api-routes): CRUD APIs default to **global** rows (any authenticated user can access a record by id); add ownership for per-user data. **RBAC:** roles and permission strings live under [`src/lib/rbac/`](./src/lib/rbac/); prefer `requireAllPermissions` / `withPermission` over ad-hoc role checks for new code.
 
 These rules ensure:
 
@@ -158,7 +158,7 @@ tests/
 
 - `lib/server/` – server-only code (auth, prisma, Better Auth wiring, api-helpers, rate-limit, email, R2, site config)
 - `lib/rbac/` – permission catalog and role → permission mapping (used with `requireAllPermissions`, `withPermission*`)
-- `lib/server/services/` – business logic (`user.service.ts`, `crud-factory.ts`, plus resources you add via `generate:resource`)
+- `lib/server/services/` – business logic (`user.service.ts`, `crud-factory.ts`, plus resources you add)
 - `lib/validation/` – Zod schemas and CRUD entity types
 - `lib/types/` – feature-specific shared types (e.g. `src/lib/types/feature-name.ts` when a type is shared outside validation)
 - `config/` – nav, site config
@@ -230,7 +230,7 @@ Location:
 src/lib/server/services/
   user.service.ts
   crud-factory.ts
-  <resource>.service.ts   # from generate:resource or manual CRUD
+  <resource>.service.ts   # for CRUD resources
 ```
 
 - Route handlers and server actions call services; they handle HTTP/form concerns only.
@@ -333,7 +333,7 @@ src/app/api/projects/route.ts
 
 Prefer **Server Actions** over APIs when possible.
 
-**Resource access (IDOR):** CRUD APIs produced by `generate:resource` use `withAuthAndRateLimit` and are **global** by default (any authenticated user can read, update, or delete a row by id). For per-user data, see [USER_GUIDE.md §17](./USER_GUIDE.md#17-ownership-and-scoped-data). Add ownership (e.g. `userId` on the model) and enforce it in every service call and handler (e.g. `where: { id, userId: user.id }`).
+**Resource access (IDOR):** CRUD APIs use `withAuthAndRateLimit` and are **global** by default (any authenticated user can read, update, or delete a row by id). For per-user data, see [USER_GUIDE.md §17](./USER_GUIDE.md#17-ownership-and-scoped-data). Add ownership (e.g. `userId` on the model) and enforce it in every service call and handler (e.g. `where: { id, userId: user.id }`).
 
 ---
 
@@ -591,13 +591,7 @@ Large components must be split into smaller modules.
 
 Use the generator to scaffold a full CRUD resource:
 
-```bash
-npm run generate:resource <resource-name>
-```
-
-This creates: Prisma model, Zod schema, service (via crud-factory), API routes, pages, form component, nav entry. See [USER_GUIDE.md §14](./USER_GUIDE.md#14-consolidated-guide-adding-features).
-
-For manual creation, follow the service-layer pattern: business logic in `lib/server/services/{resource}.service.ts`, route handlers as thin wrappers.
+Follow the service-layer pattern: business logic in `lib/server/services/{resource}.service.ts`, route handlers as thin wrappers. See [USER_GUIDE.md §14](./USER_GUIDE.md#14-consolidated-guide-adding-features) for the manual CRUD checklist.
 
 ---
 
@@ -614,7 +608,7 @@ For manual creation, follow the service-layer pattern: business logic in `lib/se
 | [USER_GUIDE.md §18](./USER_GUIDE.md#18-consolidated-guide-prisma-relationships) | One-to-many relationships |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | Dev setup, conventions |
 | [docs/specs/README.md](./docs/specs/README.md) | Spec-Driven Development workflow, `generate:spec`, prompting patterns |
-| [docs/non-crud-features.md](./docs/non-crud-features.md) | SDD + repo rules for non-CRUD features (no `generate:resource` as the main path) |
+| [docs/non-crud-features.md](./docs/non-crud-features.md) | SDD + repo rules for non-CRUD features |
 | [`.cursor/rules/repo-map.mdc`](./.cursor/rules/repo-map.mdc) | Short repository map (server vs client, where to add code) |
 | [`.cursor/rules/spec-driven-development.mdc`](./.cursor/rules/spec-driven-development.mdc) | Spec-first feature work, AC-* checklist |
 | [`.cursor/rules/quality-gate.mdc`](./.cursor/rules/quality-gate.mdc) | Always-on: run `npm run check` before finishing substantive work |

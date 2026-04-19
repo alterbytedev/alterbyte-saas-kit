@@ -22,7 +22,6 @@ npm run db:migrate       # Create and run migrations
 npm run db:seed          # Seed initial data
 
 # Scaffolding
-npm run generate:resource <name>   # Scaffold full CRUD resource (model, service, API, pages)
 npm run generate:spec <slug>       # Create spec template in docs/specs/<slug>/
 ```
 
@@ -79,17 +78,6 @@ export const GET = withPermissionAndRateLimit("resource:read", async (req, { use
 
 Use `parseBody(schema, body)` to validate request bodies. Never skip the permission/auth wrapper.
 
-### CRUD Scaffolding
-
-`npm run generate:resource <PascalName>` creates the complete stack:
-- Prisma model stub
-- Service file (uses `crud-factory`)
-- API routes (`/api/<kebab>/` + `/api/<kebab>/[id]`)
-- Dashboard pages (list, create, edit)
-- Form component
-- Unit + E2E test stubs
-
-After generation: add the model to `prisma/schema.prisma`, run `npm run db:migrate`, then add nav entry in `src/config/nav.ts`.
 
 ### Authentication
 
