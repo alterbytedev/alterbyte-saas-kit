@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useActionState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
   Button,
   Card,
@@ -22,9 +23,20 @@ interface AdminRolesPanelProps {
   roles: RoleSummary[];
 }
 
-export function AdminRolesPanel({ roles }: AdminRolesPanelProps) {
+export function AdminRolesPanel({ roles: initialRoles }: AdminRolesPanelProps) {
+  const [roles, setRoles] = useState<RoleSummary[]>(initialRoles);
   const [editingRole, setEditingRole] = useState<RoleSummary | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+
+  useEffect(() => {
+    setRoles(initialRoles);
+  }, [initialRoles]);
+
+  function handleRoleSaved(roleId: string, label: string, permissions: string[]) {
+    setRoles((prev) =>
+      prev.map((r) => (r.id === roleId ? { ...r, label, permissions } : r))
+    );
+  }
 
   return (
     <Card>
@@ -63,6 +75,7 @@ export function AdminRolesPanel({ roles }: AdminRolesPanelProps) {
           <EditRoleDialog
             role={editingRole}
             onClose={() => setEditingRole(null)}
+            onSaved={handleRoleSaved}
           />
         )}
       </CardContent>
@@ -200,9 +213,18 @@ function CreateRoleForm({ onClose }: { onClose: () => void }) {
   );
 }
 
-function EditRoleDialog({ role, onClose }: { role: RoleSummary; onClose: () => void }) {
+function EditRoleDialog({
+  role,
+  onClose,
+  onSaved,
+}: {
+  role: RoleSummary;
+  onClose: () => void;
+  onSaved: (roleId: string, label: string, permissions: string[]) => void;
+}) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     dialogRef.current?.showModal();
@@ -216,14 +238,18 @@ function EditRoleDialog({ role, onClose }: { role: RoleSummary; onClose: () => v
       setError(result.error);
       return;
     }
+    const label = formData.get("label") as string;
+    const permissions = formData.getAll("permissions") as string[];
+    onSaved(role.id, label, permissions);
     toast.success("Role updated");
+    router.refresh();
     onClose();
   }
 
   return (
     <dialog
       ref={dialogRef}
-      className="fixed top-1/2 left-1/2 max-w-[90vw] w-full max-w-md rounded-lg border border-border bg-background p-6 shadow-lg backdrop:bg-black/50 -translate-x-1/2 -translate-y-1/2"
+      className="fixed top-1/2 left-1/2 w-full max-w-[min(90vw,28rem)] rounded-lg border border-border bg-background p-6 shadow-lg backdrop:bg-black/50 -translate-x-1/2 -translate-y-1/2"
       onClose={onClose}
     >
       <form action={handleSubmit} className="space-y-4">

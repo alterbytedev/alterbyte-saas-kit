@@ -54,6 +54,12 @@ The project uses **`strict`** TypeScript ([`tsconfig.json`](./tsconfig.json)). P
 
 Use **Tailwind** utilities and **shadcn/ui** tokens (`bg-background`, `text-muted-foreground`, etc.—see [`.cursor/rules/ui-components.mdc`](./.cursor/rules/ui-components.mdc)). **ESLint** is the lint gate; this repo does not ship Prettier—do not introduce conflicting formatters unless the project explicitly adds them.
 
+### Tailwind class rules
+
+- **Never use conflicting width constraints**: `max-w-[90vw] max-w-md` creates a conflict. Use `max-w-[min(90vw,28rem)]` for responsive clamping instead.
+- **Use canonical CSS variable syntax** in Tailwind: `hover:border-(--home-accent)/20` not `hover:border-[var(--home-accent)]/20`. The arbitrary `var()` syntax triggers lint warnings.
+- **Arbitrary values with CSS variables** must use the canonical form: `bg-(--var-name)/opacity` is valid; `bg-[var(--var-name)]/opacity` is not.
+
 ## Dependencies
 
 Prefer **minimal** new dependencies. When adding one, run **`npm run check`** afterward and note security or peer-dependency impact.

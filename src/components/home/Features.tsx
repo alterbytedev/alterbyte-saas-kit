@@ -67,7 +67,7 @@ export function Features() {
             return (
               <div
                 key={feature.title}
-                className="rounded-xl border border-border bg-card p-6 transition-colors hover:border-[var(--home-accent)]/20"
+                className="rounded-xl border border-border bg-card p-6 transition-colors hover:border-(--home-accent)/20"
               >
                 <div
                   className="mb-4 flex size-12 items-center justify-center rounded-lg"
@@ -91,7 +91,7 @@ export function Features() {
             href="https://github.com/ramadlana/nextjs-saas-boilerplate-ts"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-[var(--home-accent)]/30 hover:bg-[var(--home-accent-muted)]/50"
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-(--home-accent)/30 hover:bg-(--home-accent-muted)/50"
           >
             <GithubIcon className="size-5" style={{ color: "var(--home-accent)" }} />
             View on GitHub

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Table,
   TableBody,
@@ -193,21 +194,34 @@ function UserRoleSelect({
   disabled: boolean;
   availableRoles: RoleSummary[];
 }) {
+  const [role, setRole] = useState(currentRole);
+  const router = useRouter();
+
   const action = async (formData: FormData) => {
-    await updateUserRole(userId, formData);
+    const result = await updateUserRole(userId, formData);
+    if (result?.error) {
+      toast.error(result.error);
+      setRole(currentRole);
+      return;
+    }
+    router.refresh();
   };
+
   return (
     <form action={action} className="inline-block">
       <select
         name="role"
         disabled={disabled}
-        defaultValue={currentRole}
-        onChange={(e) => e.target.form?.requestSubmit()}
+        value={role}
+        onChange={(e) => {
+          setRole(e.target.value);
+          e.target.form?.requestSubmit();
+        }}
         className="h-8 min-w-25 rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm disabled:opacity-50"
       >
-        {availableRoles.map((role) => (
-          <option key={role.name} value={role.name}>
-            {role.label}
+        {availableRoles.map((r) => (
+          <option key={r.name} value={r.name}>
+            {r.label}
           </option>
         ))}
       </select>
@@ -225,6 +239,7 @@ function DeleteUserButton({
   disabled: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const router = useRouter();
 
   const handleConfirm = async () => {
     const result = await deleteUser(userId);
@@ -233,6 +248,7 @@ function DeleteUserButton({
       throw new Error(result.error);
     }
     toast.success("User removed");
+    router.refresh();
   };
 
   return (

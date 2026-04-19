@@ -110,7 +110,7 @@ export async function requireAllPermissions(
   const userPerms = await getPermissionsForRoleAsync(user.role);
   if (!permissions.every((p) => userPerms.includes(p))) {
     const { redirect } = await import("next/navigation");
-    redirect("/dashboard?error=forbidden");
+    redirect("/forbidden");
     throw new Error("Unreachable");
   }
   return user;
@@ -124,7 +124,7 @@ export async function requireAnyPermission(
   const userPerms = await getPermissionsForRoleAsync(user.role);
   if (!permissions.some((p) => userPerms.includes(p))) {
     const { redirect } = await import("next/navigation");
-    redirect("/dashboard?error=forbidden");
+    redirect("/forbidden");
     throw new Error("Unreachable");
   }
   return user;
@@ -134,7 +134,7 @@ export async function requireRole(allowedRoles: readonly string[]) {
   const user = await requireAuth();
   if (!allowedRoles.includes(user.role)) {
     const { redirect } = await import("next/navigation");
-    redirect("/dashboard?error=forbidden");
+    redirect("/forbidden");
   }
   return user;
 }
@@ -147,7 +147,7 @@ export async function requireVerifiedAllPermissions(
   const userPerms = await getPermissionsForRoleAsync(user.role);
   if (!permissions.every((p) => userPerms.includes(p))) {
     const { redirect } = await import("next/navigation");
-    redirect("/dashboard?error=forbidden");
+    redirect("/forbidden");
     throw new Error("Unreachable");
   }
   return user;

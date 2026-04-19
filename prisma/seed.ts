@@ -2,13 +2,9 @@ import "dotenv/config";
 import { prisma } from "@/lib/server/prisma";
 import * as argon2 from "argon2";
 import { randomUUID } from "node:crypto";
+import { PERMISSIONS, PERMISSION_LABELS } from "@/lib/rbac/permissions";
 
-const SEED_PERMISSIONS = [
-  { key: "app:dashboard", label: "Access Dashboard", description: "View the main dashboard" },
-  { key: "app:account", label: "Manage Own Account", description: "Edit profile and password" },
-  { key: "admin:users", label: "Manage Users", description: "List, create, update, delete users" },
-  { key: "admin:site", label: "Manage Site Config", description: "Toggle signup and feature flags" },
-] as const;
+const SEED_PERMISSIONS = PERMISSIONS.map((key) => ({ key, label: PERMISSION_LABELS[key] }));
 
 const SEED_ROLES = [
   { name: "admin", label: "Administrator", permissions: ["app:dashboard", "app:account", "admin:users", "admin:site"] },
@@ -21,7 +17,7 @@ async function seedRbac() {
   for (const perm of SEED_PERMISSIONS) {
     await prisma.permission.upsert({
       where: { key: perm.key },
-      update: { label: perm.label, description: perm.description },
+      update: { label: perm.label },
       create: perm,
     });
   }

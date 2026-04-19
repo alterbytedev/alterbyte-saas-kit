@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
   Card,
@@ -20,6 +20,8 @@ interface AdminSiteConfigProps {
 
 export function AdminSiteConfig({ siteConfig }: AdminSiteConfigProps) {
   const [state, action] = useActionState(updateSiteConfig, undefined);
+  const [signupEnabled, setSignupEnabled] = useState(siteConfig.signupEnabled ?? false);
+  const [forgotEnabled, setForgotEnabled] = useState(siteConfig.forgotPasswordEnabled ?? false);
 
   useEffect(() => {
     if (state && "success" in state && state.success) {
@@ -28,31 +30,25 @@ export function AdminSiteConfig({ siteConfig }: AdminSiteConfigProps) {
   }, [state]);
 
   function submitWithSignup(checked: boolean) {
+    setSignupEnabled(checked);
     const form = document.getElementById("config-form") as HTMLFormElement | null;
-    const signupInput = document.getElementById(
-      "signup-toggle-value"
-    ) as HTMLInputElement | null;
-    const forgotInput = document.getElementById(
-      "forgot-toggle-value"
-    ) as HTMLInputElement | null;
+    const signupInput = document.getElementById("signup-toggle-value") as HTMLInputElement | null;
+    const forgotInput = document.getElementById("forgot-toggle-value") as HTMLInputElement | null;
     if (form && signupInput && forgotInput) {
       signupInput.value = checked ? "true" : "false";
-      forgotInput.value = siteConfig.forgotPasswordEnabled ? "true" : "false";
+      forgotInput.value = forgotEnabled ? "true" : "false";
       form.requestSubmit();
     }
   }
 
   function submitWithForgotPassword(checked: boolean) {
+    setForgotEnabled(checked);
     const form = document.getElementById("config-form") as HTMLFormElement | null;
-    const signupInput = document.getElementById(
-      "signup-toggle-value"
-    ) as HTMLInputElement | null;
-    const forgotInput = document.getElementById(
-      "forgot-toggle-value"
-    ) as HTMLInputElement | null;
+    const signupInput = document.getElementById("signup-toggle-value") as HTMLInputElement | null;
+    const forgotInput = document.getElementById("forgot-toggle-value") as HTMLInputElement | null;
     if (form && signupInput && forgotInput) {
       forgotInput.value = checked ? "true" : "false";
-      signupInput.value = siteConfig.signupEnabled ? "true" : "false";
+      signupInput.value = signupEnabled ? "true" : "false";
       form.requestSubmit();
     }
   }
@@ -67,18 +63,8 @@ export function AdminSiteConfig({ siteConfig }: AdminSiteConfigProps) {
       </CardHeader>
       <CardContent className="space-y-6">
         <form id="config-form" action={action} className="space-y-6">
-          <input
-            type="hidden"
-            name="signupEnabled"
-            defaultValue={siteConfig.signupEnabled ? "true" : "false"}
-            id="signup-toggle-value"
-          />
-          <input
-            type="hidden"
-            name="forgotPasswordEnabled"
-            defaultValue={siteConfig.forgotPasswordEnabled ? "true" : "false"}
-            id="forgot-toggle-value"
-          />
+          <input type="hidden" name="signupEnabled" defaultValue={siteConfig.signupEnabled ? "true" : "false"} id="signup-toggle-value" />
+          <input type="hidden" name="forgotPasswordEnabled" defaultValue={siteConfig.forgotPasswordEnabled ? "true" : "false"} id="forgot-toggle-value" />
           <div className="flex items-center justify-between gap-4">
             <div className="space-y-0.5">
               <Label htmlFor="signup-enabled">Allow new signups</Label>
@@ -88,7 +74,7 @@ export function AdminSiteConfig({ siteConfig }: AdminSiteConfigProps) {
             </div>
             <Switch
               id="signup-enabled"
-              checked={siteConfig.signupEnabled ?? false}
+              checked={signupEnabled}
               onCheckedChange={submitWithSignup}
             />
           </div>
@@ -101,7 +87,7 @@ export function AdminSiteConfig({ siteConfig }: AdminSiteConfigProps) {
             </div>
             <Switch
               id="forgot-password-enabled"
-              checked={siteConfig.forgotPasswordEnabled ?? false}
+              checked={forgotEnabled}
               onCheckedChange={submitWithForgotPassword}
             />
           </div>

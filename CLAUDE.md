@@ -117,6 +117,12 @@ All env vars are validated at startup via `src/config/env.ts` — add new vars t
 
 Before any PR: `npm run check` runs lint → typecheck → unit tests → build. CI runs both unit and E2E jobs.
 
+### Tailwind CSS Rules
+
+- **Never use conflicting width constraints**: `max-w-[90vw] max-w-md` creates a conflict. Use `max-w-[min(90vw,28rem)]` for responsive clamping instead.
+- **Use canonical CSS variable syntax** in Tailwind: `hover:border-(--home-accent)/20` not `hover:border-[var(--home-accent)]/20`. The arbitrary `var()` syntax triggers lint warnings.
+- **Arbitrary values with CSS variables** must use the canonical form: `bg-(--var-name)/opacity` is valid; `bg-[var(--var-name)]/opacity` is not.
+
 ### Spec-Driven Development
 
 Non-trivial features should have a spec. Use `npm run generate:spec <slug>` to scaffold `docs/specs/<slug>/`. See `docs/ADDING_FEATURES.md` for the full workflow.
