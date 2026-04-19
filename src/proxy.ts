@@ -6,23 +6,28 @@ import { env } from "@/config/env";
  * Security headers for defense-in-depth.
  * Applied to all routes.
  */
+const DEV_CSP =
+  "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';";
+
+const PROD_CSP =
+  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;";
+
 const securityHeaders: Record<string, string> = {
   "X-Frame-Options": "DENY",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
-  "Content-Security-Policy":
-    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self';",
+  "Content-Security-Policy": env.isProduction ? PROD_CSP : DEV_CSP,
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "X-XSS-Protection": "1; mode=block",
+  "X-Permitted-Cross-Domain-Policies": "none",
+  "X-UA-Compatible": "IE=edge",
 };
 
-/** CORS: allow same-origin only. Uses request origin when it matches our host. */
+/** CORS: explicit allowlist — only APP_URL is trusted. */
 function getApiCorsHeaders(request: NextRequest): Record<string, string> {
   const origin = request.headers.get("origin");
-  const ourOrigin = request.nextUrl.origin;
-  const allowOrigin =
-    origin && (origin === ourOrigin || new URL(origin).host === new URL(ourOrigin).host)
-      ? origin
-      : ourOrigin;
+  const allowedOrigins = [env.APP_URL];
+  const allowOrigin = origin && allowedOrigins.includes(origin) ? origin : "null";
 
   return {
     "Access-Control-Allow-Origin": allowOrigin,
