@@ -58,11 +58,13 @@ This stack is a **production-style starter**: auth, dashboard, admin, CRUD patte
 | Task | Where / pattern |
 |------|-----------------|
 | Any logged-in user (page) | `await requireAuth()` — dashboard layout already enforces auth |
-| Permission-gated page | `await requireAllPermissions("admin:users")` from `@/lib/server/auth` (see `src/lib/rbac/`) |
+| Permission-gated page | `await requireAllPermissions("admin:users", "admin:roles")` from `@/lib/server/auth` |
+| Permission (any of) | `await requireAnyPermission("app:read", "app:write")` from `@/lib/server/auth` |
 | Role-gated page (legacy) | `await requireRole(["admin"])` from `@/lib/server/auth` |
-| API: auth + rate limit | `withAuthAndRateLimit` from `@/lib/server/api-helpers` |
+| API: auth + rate limit | `withAuthAndRateLimit((req) => …)` from `@/lib/server/api-helpers` |
 | API: need `user` in handler | `withAuthUserAndRateLimit((req, user) => …)` |
 | API: permission + rate limit | `withPermissionAndRateLimit(["admin:users"], (req, user) => …)` |
+| API: permission (any of) | `withPermissionAndRateLimit(["admin:users", "admin:roles"], (req, user) => …, { mode: "any" })` |
 | API: role + rate limit | `withRoleAndRateLimit(["admin"], (req, user) => …)` |
 | Validate body | `parseBody(schema, body)` |
 | Validate `[id]` | `validateCuid(id)` |
@@ -71,7 +73,9 @@ This stack is a **production-style starter**: auth, dashboard, admin, CRUD patte
 | Prisma | `@/lib/server/prisma` only; server code only |
 | New CRUD | `npm run generate:resource <name>` then `npx prisma generate` + `db push` or migrate |
 | Nav / sidebar | `src/config/nav.ts` → `dashboardNavItems` |
-| Roles / permissions | `src/lib/rbac/` (re-exported from `src/lib/validation/user.ts`) |
+| Permissions catalog | `src/lib/rbac/permissions.ts` — canonical list |
+| Role → permission map | `src/lib/rbac/role-permissions.ts` — static defaults |
+| DB-driven RBAC | `Role`, `Permission`, `RolePermission` tables (seeded with built-in roles) |
 | Toasts | `toast` from `sonner` |
 | Destructive confirm | `ConfirmDialog` from `@/components/ui` |
 | Legacy demo cleanup | [Removing example features](#removing-example-features) |
@@ -111,13 +115,11 @@ Generator: `scripts/generate-resource.ts` → `npm run generate:resource <name>`
 
 ## 5. Implementation examples
 
-### New page (role-gated)
+### New page (permission-gated)
 
 1. Add `src/app/dashboard/my-feature/page.tsx`.
-2. Call `requireRole([...])` at the top.
+2. Call `requireAllPermissions(...)` at the top with required permissions.
 3. Add a nav row in `src/config/nav.ts`.
-
-New role string? Follow [Adding a new role (end-to-end)](#adding-a-new-role-end-to-end) in [Navigation and sidebar](#7-adding-navigation-and-sidebar-items).
 
 ```tsx
 import { requireAllPermissions } from "@/lib/server/auth";
@@ -136,9 +138,13 @@ export default async function MyFeaturePage() {
 | Need | Use |
 |------|-----|
 | Any logged-in user | `requireAuth()` |
-| Admin only | `requireAllPermissions("admin:users")` or `requireRole(["admin"])` |
+| All of these permissions | `requireAllPermissions("admin:users", "admin:roles")` |
+| At least one permission | `requireAnyPermission("admin:users", "admin:roles")` |
+| Legacy: admin only | `requireRole(["admin"])` |
 
 Unauthorized → `/login` or `/dashboard?error=forbidden`.
+
+**Adding a new permission:** Add the string to `PERMISSIONS` in `src/lib/rbac/permissions.ts`, then map it to roles in `ROLE_PERMISSIONS` in `src/lib/rbac/role-permissions.ts`. Admins can create custom roles and permissions in the UI at `/dashboard/admin` → Roles tab.
 
 ### Page that fetches via TanStack Query
 
@@ -290,7 +296,27 @@ export const GET = withAuthUserAndRateLimit(async (_request, user) => {
 });
 ```
 
-Admin-only APIs:
+Permission-gated APIs (all permissions required):
+
+```ts
+export const GET = withPermissionAndRateLimit(["admin:users", "admin:roles"], async (_request, user) => {
+  return NextResponse.json({ ok: true });
+});
+```
+
+Permission-gated APIs (at least one permission):
+
+```ts
+export const GET = withPermissionAndRateLimit(
+  ["admin:users", "admin:roles"],
+  async (_request, user) => {
+    return NextResponse.json({ ok: true });
+  },
+  { mode: "any" }
+);
+```
+
+Role-based APIs (legacy):
 
 ```ts
 export const GET = withRoleAndRateLimit(["admin"], async (_request, user) => {
@@ -298,8 +324,8 @@ export const GET = withRoleAndRateLimit(["admin"], async (_request, user) => {
 });
 ```
 
-- No session → **401**. Wrong role → **403** `{ error: "Forbidden" }`.
-- Add roles in `src/lib/rbac/role-permissions.ts` and permissions in `src/lib/rbac/permissions.ts`; re-export validation from `src/lib/validation/user.ts` ([checklist below](#adding-a-new-role-end-to-end)).
+- No session → **401**. Wrong permissions/role → **403** `{ error: "Forbidden" }`.
+- Permissions are defined in `src/lib/rbac/permissions.ts` (catalog) and `src/lib/rbac/role-permissions.ts` (static defaults). DB-driven roles are editable via `/dashboard/admin`.
 
 **IDOR:** Default **`generate:resource`** APIs are **global** (any authed user can access any row by id). For per-user data, add `userId` and enforce in services on every query — see [Ownership and per-user data](#17-ownership-and-scoped-data).
 
@@ -361,23 +387,24 @@ import { BarChart3 } from "lucide-react";
 { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
 ```
 
-**Permission-only nav:** `requiredPermissions: ["admin:users"]`. Canonical permissions: `PERMISSIONS` in `src/lib/rbac/permissions.ts`; roles: `ROLES` in `src/lib/rbac/role-permissions.ts`.
+**Permission-only nav:** `requiredPermissions: ["admin:users"]`. Canonical permissions: `PERMISSIONS` in `src/lib/rbac/permissions.ts`; role defaults: `ROLE_PERMISSIONS` in `src/lib/rbac/role-permissions.ts`.
 
-**Important:** `requiredPermissions` on nav only **hides** the link. Always protect the route with `requireAllPermissions` / `requireVerifiedAllPermissions` or `requireAuth`.
+**Important:** `requiredPermissions` on nav only **hides** the link. Always protect the route with `requireAllPermissions`, `requireAnyPermission`, or `requireAuth`.
 
-### Adding a new role (end-to-end)
+### Adding a new permission (end-to-end)
 
-1. **Code:** Add the role to `ROLES` in `src/lib/rbac/role-permissions.ts`, map permissions in `ROLE_PERMISSIONS`, and add any new strings to `PERMISSIONS` in `src/lib/rbac/permissions.ts` when needed.
-2. **Data:** Set `user.role` in DB (admin UI, seed, Prisma Studio). No migration needed for a new string value on an existing string column.
-3. **Page:** `await requireAllPermissions("your:permission")` or `await requireRole(["yourRole", "admin"])` in the RSC or layout.
-4. **API:** `withPermissionAndRateLimit` / `withRoleAndRateLimit` as appropriate.
-5. **Nav:** `requiredPermissions: ["your:permission"]` on the item (or legacy `roles` if you still use role-only checks).
+1. **Catalog:** Add the permission string to `PERMISSIONS` in `src/lib/rbac/permissions.ts`.
+2. **Defaults:** Map it to built-in roles in `ROLE_PERMISSIONS` in `src/lib/rbac/role-permissions.ts` (or leave it empty to require custom role assignment).
+3. **Page:** `await requireAllPermissions("your:permission")` in the RSC or layout.
+4. **API:** `withPermissionAndRateLimit(["your:permission"], handler)` on the route.
+5. **Nav:** `requiredPermissions: ["your:permission"]` on the item.
+6. **Custom roles:** Admins can create roles with custom permission sets in the UI at `/dashboard/admin` → Roles tab (DB-driven).
 
 | Layer | Action |
 |--------|--------|
-| Source of truth | `src/lib/rbac/` |
-| Page | `requireAllPermissions` / `requireRole` |
-| API | `withPermission*` / `withRole*` |
+| Source of truth | `src/lib/rbac/permissions.ts` (catalog) + `src/lib/rbac/role-permissions.ts` (static defaults) + DB `Role`, `Permission`, `RolePermission` tables |
+| Page | `requireAllPermissions` / `requireAnyPermission` |
+| API | `withPermissionAndRateLimit` / `withRoleAndRateLimit` |
 | Nav | `requiredPermissions` on `NavItem` |
 
 ---
@@ -498,7 +525,7 @@ Creates Prisma model, Zod schema, service, `/api/<plural>` + `[id]`, list/create
 ### Protected pages
 
 - **Any user:** dashboard layout already requires auth; add `src/app/dashboard/.../page.tsx` + nav.
-- **Permissions:** `await requireAllPermissions("admin:users")` and nav `requiredPermissions: ["admin:users"]`. New role → [role checklist](#adding-a-new-role-end-to-end) in [Navigation and sidebar](#7-adding-navigation-and-sidebar-items).
+- **Permissions:** `await requireAllPermissions("admin:users")` and nav `requiredPermissions: ["admin:users"]`. New permission → [permission checklist](#adding-a-new-permission-end-to-end) in [Navigation and sidebar](#7-adding-navigation-and-sidebar-items).
 
 ### Reusable pieces
 
@@ -531,7 +558,7 @@ JSON only. **Auth:** cookie session (Better Auth); same-origin requests include 
 
 **Shape:** Success `{ data: T }` or `{ data: T[], total: number }`. Error `{ error: string }`.
 
-**Custom resources:** Running `generate:resource <name>` adds `/api/<plural>` and `/api/<plural>/[id]` with the patterns below. Tighten access for per-user data ([§17](#17-ownership-and-scoped-data)).
+**Custom resources:** Running `generate:resource <name>` adds `/api/<plural>` and `/api/<plural>/[id]` with the patterns below. Wrap with appropriate permission gates and tighten access for per-user data ([§17](#17-ownership-and-scoped-data)).
 
 ### GET /api/health
 
@@ -679,6 +706,7 @@ Add a CRUD resource [Name]. Follow .cursor/rules/create-crud.mdc.
 - Add `userId` (or another ownership foreign key) unless this is intentionally global data.
 - Zod in src/lib/validation, service in src/lib/server/services, thin routes with withAuthAndRateLimit and parseBody/validateCuid.
 - Dashboard list + create/edit with shadcn/ui, DataTable, existing hooks.
+- Protect with permission gates: withPermissionAndRateLimit(["resource:read"], ...) and nav requiredPermissions: ["resource:read"].
 ```
 
 **Non-CRUD feature**
@@ -686,7 +714,7 @@ Add a CRUD resource [Name]. Follow .cursor/rules/create-crud.mdc.
 ```text
 Build [description]. No new Prisma model unless necessary.
 Use a server action or route handler calling code under src/lib/server/services; client UI in src/components/dashboard/...
-Protect APIs with withAuthAndRateLimit. Match ui-components.mdc spacing and hierarchy.
+Protect pages with requireAllPermissions(...) and APIs with withPermissionAndRateLimit(...). Match ui-components.mdc spacing and hierarchy.
 ```
 
 **UI polish**
@@ -698,7 +726,7 @@ Refactor [path]: align with ui-components.mdc — spacing (gap-4/gap-6), border-
 **Debug**
 
 ```text
-Error when [action]: [paste log]. Check troubleshooting.mdc and backend-security.mdc — await params in App Router, Zod errors, CUID validation, service-layer access rules.
+Error when [action]: [paste log]. Check troubleshooting.mdc and backend-security.mdc — await params in App Router, Zod errors, CUID validation, permission/role checks in guards.
 ```
 
 ---
