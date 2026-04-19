@@ -1,9 +1,10 @@
 import "server-only";
 
+import { cache } from "react";
 import { prisma } from "./prisma";
 import type { SiteConfig } from "@/lib/types";
 
-export async function getSiteConfig(): Promise<SiteConfig> {
+export const getSiteConfig = cache(async (): Promise<SiteConfig> => {
   let config = await prisma.siteConfig.findFirst();
 
   if (!config) {
@@ -13,7 +14,7 @@ export async function getSiteConfig(): Promise<SiteConfig> {
   }
 
   return config;
-}
+});
 
 export async function isSignupEnabled(): Promise<boolean> {
   const config = await getSiteConfig();
