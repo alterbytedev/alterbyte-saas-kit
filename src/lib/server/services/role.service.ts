@@ -30,12 +30,12 @@ export async function createRoleInDb(data: {
   name: string;
   label: string;
   permissionKeys: string[];
-}): Promise<void> {
+}): Promise<RoleSummary> {
   const perms = await prisma.permission.findMany({
     where: { key: { in: data.permissionKeys } },
   });
 
-  await prisma.role.create({
+  const created = await prisma.role.create({
     data: {
       name: data.name,
       label: data.label,
@@ -45,6 +45,15 @@ export async function createRoleInDb(data: {
       },
     },
   });
+
+  return {
+    id: created.id,
+    name: created.name,
+    label: created.label,
+    isSystem: false,
+    permissions: data.permissionKeys,
+    userCount: 0,
+  };
 }
 
 export async function updateRoleInDb(

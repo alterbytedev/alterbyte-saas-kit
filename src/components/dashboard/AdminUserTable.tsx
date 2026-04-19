@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useOptimistic, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   Table,
@@ -33,9 +33,11 @@ interface AdminUserTableProps {
   users: UserSummary[];
   currentUserId: string;
   availableRoles: RoleSummary[];
+  onRoleChange: (userId: string, newRole: string) => void;
+  onUserAdded: (user: UserSummary) => void;
 }
 
-export function AdminUserTable({ users, currentUserId, availableRoles }: AdminUserTableProps) {
+export function AdminUserTable({ users, currentUserId, availableRoles, onRoleChange, onUserAdded }: AdminUserTableProps) {
   return (
     <Card>
       <CardHeader>
@@ -49,7 +51,7 @@ export function AdminUserTable({ users, currentUserId, availableRoles }: AdminUs
         </div>
       </CardHeader>
       <CardContent className="space-y-6">
-        <AdminAddUser availableRoles={availableRoles} />
+        <AdminAddUser availableRoles={availableRoles} onUserAdded={onUserAdded} />
         <div className="rounded-xl border border-border">
           <Table>
             <TableHeader>
@@ -82,6 +84,7 @@ export function AdminUserTable({ users, currentUserId, availableRoles }: AdminUs
                         currentRole={user.role}
                         disabled={user.id === currentUserId}
                         availableRoles={availableRoles}
+                        onRoleChange={onRoleChange}
                       />
                     </TableCell>
                     <TableCell className="text-right">
@@ -188,44 +191,46 @@ function UserRoleSelect({
   currentRole,
   disabled,
   availableRoles,
+  onRoleChange,
 }: {
   userId: string;
   currentRole: string;
   disabled: boolean;
   availableRoles: RoleSummary[];
+  onRoleChange: (userId: string, newRole: string) => void;
 }) {
-  const [role, setRole] = useState(currentRole);
-  const router = useRouter();
+  const [optimisticRole, setOptimisticRole] = useOptimistic(currentRole);
+  const [isPending, startTransition] = useTransition();
 
-  const action = async (formData: FormData) => {
-    const result = await updateUserRole(userId, formData);
-    if (result?.error) {
-      toast.error(result.error);
-      setRole(currentRole);
-      return;
-    }
-    router.refresh();
+  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newRole = e.target.value;
+    startTransition(async () => {
+      setOptimisticRole(newRole);
+      const formData = new FormData();
+      formData.set("role", newRole);
+      const result = await updateUserRole(userId, formData);
+      if (result?.error) {
+        toast.error(result.error);
+        return;
+      }
+      onRoleChange(userId, newRole);
+    });
   };
 
   return (
-    <form action={action} className="inline-block">
-      <select
-        name="role"
-        disabled={disabled}
-        value={role}
-        onChange={(e) => {
-          setRole(e.target.value);
-          e.target.form?.requestSubmit();
-        }}
-        className="h-8 min-w-25 rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm disabled:opacity-50"
-      >
-        {availableRoles.map((r) => (
-          <option key={r.name} value={r.name}>
-            {r.label}
-          </option>
-        ))}
-      </select>
-    </form>
+    <select
+      name="role"
+      disabled={disabled || isPending}
+      value={optimisticRole}
+      onChange={handleChange}
+      className="h-8 min-w-25 rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm disabled:opacity-50"
+    >
+      {availableRoles.map((r) => (
+        <option key={r.name} value={r.name}>
+          {r.label}
+        </option>
+      ))}
+    </select>
   );
 }
 

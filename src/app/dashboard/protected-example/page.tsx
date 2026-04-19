@@ -1,6 +1,7 @@
 // Mandatory import for protected page, its already secure and un-authenticated and no-permission user cannot access it
 import { requireVerifiedAllPermissions } from "@/lib/server/auth";
 
+// other import
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AlertCircle, CheckCircle2, Code, Shield } from "lucide-react";
 

@@ -27,7 +27,7 @@ import * as argon2 from "argon2";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-export type AdminActionResult = { error?: string; success?: boolean } | void;
+export type AdminActionResult = { error?: string; success?: boolean; data?: unknown } | void;
 
 export async function updateSiteConfig(
   _prev: unknown,
@@ -102,14 +102,14 @@ export async function addUser(
     type: argon2.argon2id,
   });
 
-  await addUserService({
+  const newUser = await addUserService({
     email: normalizedEmail,
     role,
     passwordHash,
   });
 
   revalidatePath("/dashboard/admin");
-  return { success: true };
+  return { success: true, data: newUser };
 }
 
 export async function updateUserRole(
@@ -235,9 +235,9 @@ export async function createRole(
     return { error: "A role with this name already exists" };
   }
 
-  await createRoleInDb({ name: parsed.data.name, label: parsed.data.label, permissionKeys: parsed.data.permissions });
+  const newRole = await createRoleInDb({ name: parsed.data.name, label: parsed.data.label, permissionKeys: parsed.data.permissions });
   revalidatePath("/dashboard/admin");
-  return { success: true };
+  return { success: true, data: newRole };
 }
 
 const updateRoleSchema = z.object({

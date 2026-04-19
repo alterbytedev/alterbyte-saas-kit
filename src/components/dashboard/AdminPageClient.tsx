@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { AdminSiteConfig } from "./AdminSiteConfig";
 import { AdminUserTable } from "./AdminUserTable";
 import { AdminRolesPanel } from "./AdminRolesPanel";
@@ -15,12 +16,24 @@ interface AdminPageClientProps {
 }
 
 export function AdminPageClient({
-  users,
+  users: initialUsers,
   roles,
   siteConfig,
   currentUserId,
   canManageSite,
 }: AdminPageClientProps) {
+  const [users, setUsers] = useState(initialUsers);
+
+  function handleRoleChange(userId: string, newRole: string) {
+    setUsers((prev) =>
+      prev.map((u) => (u.id === userId ? { ...u, role: newRole } : u))
+    );
+  }
+
+  function handleUserAdded(user: UserSummary) {
+    setUsers((prev) => [...prev, user].sort((a, b) => a.email.localeCompare(b.email)));
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -40,7 +53,13 @@ export function AdminPageClient({
         </TabsList>
 
         <TabsContent value="users" className="mt-4">
-          <AdminUserTable users={users} currentUserId={currentUserId} availableRoles={roles} />
+          <AdminUserTable
+            users={users}
+            currentUserId={currentUserId}
+            availableRoles={roles}
+            onRoleChange={handleRoleChange}
+            onUserAdded={handleUserAdded}
+          />
         </TabsContent>
 
         {canManageSite && (

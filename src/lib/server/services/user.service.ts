@@ -23,10 +23,10 @@ export async function addUser(data: {
   email: string;
   role: string;
   passwordHash: string;
-}): Promise<void> {
+}): Promise<UserSummary> {
   const id = randomUUID();
   const name = data.email.split("@")[0] || "User";
-  await prisma.user.create({
+  return prisma.user.create({
     data: {
       id,
       name,
@@ -42,6 +42,7 @@ export async function addUser(data: {
         },
       },
     },
+    select: { id: true, email: true, role: true },
   });
 }
 

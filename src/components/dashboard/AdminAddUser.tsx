@@ -5,16 +5,23 @@ import { toast } from "sonner";
 import { Button, Input, Label } from "@/components/ui";
 import { Plus } from "lucide-react";
 import { addUser } from "@/lib/server/admin-actions";
-import type { RoleSummary } from "@/lib/types";
+import type { RoleSummary, UserSummary } from "@/lib/types";
 
-export function AdminAddUser({ availableRoles }: { availableRoles: RoleSummary[] }) {
+export function AdminAddUser({
+  availableRoles,
+  onUserAdded,
+}: {
+  availableRoles: RoleSummary[];
+  onUserAdded: (user: UserSummary) => void;
+}) {
   const [state, action] = useActionState(addUser, undefined);
 
   useEffect(() => {
-    if (state && "success" in state && state.success) {
+    if (state && "success" in state && state.success && state.data) {
       toast.success("User added");
+      onUserAdded(state.data as UserSummary);
     }
-  }, [state]);
+  }, [state, onUserAdded]);
 
   return (
     <>

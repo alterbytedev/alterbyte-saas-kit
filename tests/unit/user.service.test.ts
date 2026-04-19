@@ -63,19 +63,21 @@ describe("user.service", () => {
         passwordHash: "argon2hash",
       });
 
-      expect(prisma.user.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({
-          email: "new@example.com",
-          role: "standard",
-          name: "new",
-          accounts: {
-            create: expect.objectContaining({
-              providerId: "credential",
-              password: "argon2hash",
-            }),
-          },
+      expect(prisma.user.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            email: "new@example.com",
+            role: "standard",
+            name: "new",
+            accounts: {
+              create: expect.objectContaining({
+                providerId: "credential",
+                password: "argon2hash",
+              }),
+            },
+          }),
         }),
-      });
+      );
       const call = vi.mocked(prisma.user.create).mock.calls[0]?.[0];
       expect(call?.data.id).toBeDefined();
     });

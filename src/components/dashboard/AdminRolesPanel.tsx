@@ -1,7 +1,6 @@
 "use client";
 
-import { useRef, useState, useActionState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRef, useState, useEffect } from "react";
 import {
   Button,
   Card,
@@ -32,10 +31,18 @@ export function AdminRolesPanel({ roles: initialRoles }: AdminRolesPanelProps) {
     setRoles(initialRoles);
   }, [initialRoles]);
 
+  function handleRoleCreated(role: RoleSummary) {
+    setRoles((prev) => [...prev, role]);
+  }
+
   function handleRoleSaved(roleId: string, label: string, permissions: string[]) {
     setRoles((prev) =>
       prev.map((r) => (r.id === roleId ? { ...r, label, permissions } : r))
     );
+  }
+
+  function handleRoleDeleted(roleId: string) {
+    setRoles((prev) => prev.filter((r) => r.id !== roleId));
   }
 
   return (
@@ -54,7 +61,10 @@ export function AdminRolesPanel({ roles: initialRoles }: AdminRolesPanelProps) {
       </CardHeader>
       <CardContent className="space-y-4">
         {showCreate && (
-          <CreateRoleForm onClose={() => setShowCreate(false)} />
+          <CreateRoleForm
+            onClose={() => setShowCreate(false)}
+            onCreated={handleRoleCreated}
+          />
         )}
 
         <div className="divide-y divide-border rounded-xl border border-border">
@@ -66,6 +76,7 @@ export function AdminRolesPanel({ roles: initialRoles }: AdminRolesPanelProps) {
                 key={role.id}
                 role={role}
                 onEdit={() => { setEditingRole(role); setShowCreate(false); }}
+                onDeleted={handleRoleDeleted}
               />
             ))
           )}
@@ -83,7 +94,15 @@ export function AdminRolesPanel({ roles: initialRoles }: AdminRolesPanelProps) {
   );
 }
 
-function RoleRow({ role, onEdit }: { role: RoleSummary; onEdit: () => void }) {
+function RoleRow({
+  role,
+  onEdit,
+  onDeleted,
+}: {
+  role: RoleSummary;
+  onEdit: () => void;
+  onDeleted: (roleId: string) => void;
+}) {
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const canDelete = !role.isSystem && role.userCount === 0;
@@ -95,6 +114,7 @@ function RoleRow({ role, onEdit }: { role: RoleSummary; onEdit: () => void }) {
       throw new Error(result.error);
     }
     toast.success("Role deleted");
+    onDeleted(role.id);
   };
 
   return (
@@ -168,20 +188,36 @@ function PermissionChecklist({ defaultSelected = [] }: { defaultSelected?: strin
   );
 }
 
-function CreateRoleForm({ onClose }: { onClose: () => void }) {
-  const [state, action] = useActionState(createRole, undefined);
+function CreateRoleForm({
+  onClose,
+  onCreated,
+}: {
+  onClose: () => void;
+  onCreated: (role: RoleSummary) => void;
+}) {
+  const [error, setError] = useState<string | null>(null);
+  const [isPending, setIsPending] = useState(false);
 
-  useEffect(() => {
-    if (state && "success" in state && state.success) {
+  async function handleSubmit(formData: FormData) {
+    setError(null);
+    setIsPending(true);
+    const result = await createRole(undefined, formData);
+    setIsPending(false);
+    if (result?.error) {
+      setError(result.error);
+      return;
+    }
+    if (result?.success && result.data) {
       toast.success("Role created");
+      onCreated(result.data as RoleSummary);
       onClose();
     }
-  }, [state, onClose]);
+  }
 
   return (
     <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-4">
       <h3 className="font-semibold text-sm">New Role</h3>
-      <form action={action} className="space-y-4">
+      <form action={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label htmlFor="create-name">Name (slug)</Label>
@@ -203,10 +239,10 @@ function CreateRoleForm({ onClose }: { onClose: () => void }) {
           <Label>Permissions</Label>
           <PermissionChecklist />
         </div>
-        {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
+        {error && <p className="text-sm text-destructive">{error}</p>}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
-          <Button type="submit">Create</Button>
+          <Button type="submit" disabled={isPending}>Create</Button>
         </div>
       </form>
     </div>
@@ -224,7 +260,6 @@ function EditRoleDialog({
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
 
   useEffect(() => {
     dialogRef.current?.showModal();
@@ -242,7 +277,6 @@ function EditRoleDialog({
     const permissions = formData.getAll("permissions") as string[];
     onSaved(role.id, label, permissions);
     toast.success("Role updated");
-    router.refresh();
     onClose();
   }
 
