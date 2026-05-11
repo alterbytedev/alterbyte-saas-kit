@@ -1,813 +1,454 @@
-# RBAC Setup Guide: Complete Tutorial
+# RBAC Guide
 
-This guide walks you through adding a new route with a new role and permission from scratch. We'll use a real example: **Creating an Invoicing Module accessible only to users with the `accountant` role.**
+Use this when you need to protect a page, API route, or feature with role-based permissions.
 
-## Table of Contents
+## TL;DR: Quick Reference
 
-1. [Understand the Architecture](#understand-the-architecture)
-2. [Step-by-Step Setup](#step-by-step-setup)
-3. [Example Scenario](#example-scenario)
-4. [Common Patterns](#common-patterns)
-5. [Troubleshooting](#troubleshooting)
+### Add a New Permission
 
----
+1. Add the permission key to [`src/lib/rbac/permissions.ts`](../src/lib/rbac/permissions.ts).
+2. Add its readable label to `PERMISSION_LABELS` in the same file.
+3. Optional: assign it to built-in roles in [`src/lib/rbac/role-permissions.ts`](../src/lib/rbac/role-permissions.ts).
+4. Guard the server page, route handler, or server action.
+5. Run `npm run check`.
+6. Deploy. Admins can then assign the permission to custom roles from `/dashboard/admin`.
 
-## Understand the Architecture
-
-Before we start, understand how RBAC works in this system:
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    PERMISSION                               │
-│            (Code-reviewed, hardcoded)                        │
-│  Example: "invoice:create", "invoice:approve"               │
-└─────────────────────────────────────────────────────────────┘
-                            ▲
-                            │
-            ┌───────────────┴───────────────┐
-            │                               │
-    ┌───────▼─────────┐          ┌─────────▼──────────┐
-    │  BUILT-IN ROLES │          │  CUSTOM ROLES      │
-    │  (Hardcoded)    │          │  (Database-driven) │
-    │  • admin        │          │  • accountant      │
-    │  • manager      │          │  • auditor         │
-    │  • standard     │          │  • hr-specialist   │
-    │  • viewer       │          │  (created by admins)
-    └─────────────────┘          └────────────────────┘
-            │                              │
-            └──────────────┬───────────────┘
-                           │
-                    ┌──────▼──────┐
-                    │ USER        │
-                    │ role: "admin"
-                    └─────────────┘
-```
-
-**Key Points:**
-- **Permissions** are code-reviewed and require deployment to add
-- **Built-in roles** are hardcoded (admin, manager, standard, viewer)
-- **Custom roles** are created in the admin UI with zero code changes
-- **At runtime**, the system checks: Does this user's role have this permission?
-
----
-
-## Step-by-Step Setup
-
-### Phase 1: Define the Permission (Code Change)
-
-#### Step 1.1: Add permission to `permissions.ts`
-
-Open `src/lib/rbac/permissions.ts` and add your permissions:
-
-```typescript
+```ts
+// src/lib/rbac/permissions.ts
 export const PERMISSIONS = [
   "app:dashboard",
   "app:account",
   "admin:users",
   "admin:site",
-  "invoice:read",     // ← Add: View invoices
-  "invoice:create",   // ← Add: Create new invoices
-  "invoice:approve",  // ← Add: Approve invoices for payment
-  "invoice:export",   // ← Add: Export invoices as PDF/CSV
+  "invoice:read",
+  "invoice:create",
 ] as const;
-```
 
-Then add labels for the UI:
-
-```typescript
 export const PERMISSION_LABELS: Record<Permission, string> = {
   "app:dashboard": "Access Dashboard",
   "app:account": "Manage Own Account",
   "admin:users": "Manage Users",
   "admin:site": "Manage Site Configuration",
-  "invoice:read": "View Invoices",            // ← Add this
-  "invoice:create": "Create Invoices",        // ← Add this
-  "invoice:approve": "Approve Invoices",      // ← Add this
-  "invoice:export": "Export Invoices",        // ← Add this
+  "invoice:read": "View Invoices",
+  "invoice:create": "Create Invoices",
 };
 ```
 
-**Why:** Permissions are the API contract. They're code-reviewed and stable.
+```ts
+// src/lib/rbac/role-permissions.ts
+export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
+  admin: ["app:dashboard", "app:account", "admin:users", "admin:site", "invoice:read", "invoice:create"],
+  manager: ["app:dashboard", "app:account", "admin:users", "invoice:read"],
+  standard: ["app:dashboard", "app:account"],
+  viewer: ["app:dashboard"],
+};
+```
 
----
+### Protect a Dashboard Page
 
-#### Step 1.2: Update `ROLE_PERMISSIONS` (optional)
+Use this in Server Components under `src/app/dashboard/...`.
 
-If you want to give invoice permissions to existing built-in roles, update `src/lib/rbac/role-permissions.ts`:
+```tsx
+import { requireAllPermissions } from "@/lib/server/auth";
 
-```typescript
+export default async function InvoicesPage() {
+  const user = await requireAllPermissions("invoice:read");
+
+  return <main>{user.email}</main>;
+}
+```
+
+Use `requireVerifiedAllPermissions(...)` when the page should also require verified email.
+
+### Protect an API Route
+
+Use this in route handlers under `src/app/api/...`.
+
+```ts
+import { NextResponse } from "next/server";
+import { withPermissionAndRateLimit } from "@/lib/server/api-helpers";
+
+export const GET = withPermissionAndRateLimit(["invoice:read"], async () => {
+  return NextResponse.json({ data: [] });
+});
+
+export const POST = withPermissionAndRateLimit(
+  ["invoice:create"],
+  async (request, user) => {
+    return NextResponse.json({ createdBy: user.id }, { status: 201 });
+  }
+);
+```
+
+Require at least one permission:
+
+```ts
+export const GET = withPermissionAndRateLimit(
+  ["invoice:read", "admin:site"],
+  async () => NextResponse.json({ ok: true }),
+  { mode: "any" }
+);
+```
+
+### Protect a Server Action
+
+```ts
+"use server";
+
+import { withActionPermission } from "@/lib/server/action-helpers";
+
+export async function createInvoice(formData: FormData) {
+  return withActionPermission(["invoice:create"], async (user) => {
+    // user is authenticated and has invoice:create
+  });
+}
+```
+
+### Show or Hide UI by Permission
+
+For built-in roles only, client-safe sync helpers are available from `@/lib/rbac`.
+
+```tsx
+"use client";
+
+import { roleHasPermission } from "@/lib/rbac";
+
+export function InvoiceActions({ role }: { role: "admin" | "manager" | "standard" | "viewer" }) {
+  if (!roleHasPermission(role, "invoice:create")) return null;
+
+  return <button type="button">Create invoice</button>;
+}
+```
+
+For custom roles, check permissions on the server with `getPermissionsForRoleAsync` and pass booleans to the client component.
+
+```tsx
+import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
+import { requireAllPermissions } from "@/lib/server/auth";
+
+export default async function InvoicesPage() {
+  const user = await requireAllPermissions("invoice:read");
+  const permissions = await getPermissionsForRoleAsync(user.role);
+
+  return <InvoiceActions canCreate={permissions.includes("invoice:create")} />;
+}
+```
+
+### Create a Custom Role
+
+No code change is needed after the permission exists.
+
+1. Go to `/dashboard/admin`.
+2. Open the Roles tab.
+3. Create a role such as `accountant`.
+4. Select permissions such as `invoice:read` and `invoice:create`.
+5. Assign users to the new role from the Users area.
+
+### Which Helper Should I Use?
+
+| Need | Use |
+| --- | --- |
+| Server page requires all permissions | `requireAllPermissions("a:b", "c:d")` |
+| Server page requires one of several permissions | `requireAnyPermission("a:b", "c:d")` |
+| Server page requires verified email plus permissions | `requireVerifiedAllPermissions("a:b")` |
+| API route requires permissions | `withPermissionAndRateLimit(["a:b"], handler)` |
+| API route requires a specific role string | `withRoleAndRateLimit(["admin"], handler)` |
+| Server action requires permissions | `withActionPermission(["a:b"], handler)` |
+| Load DB-backed custom role permissions on server | `getPermissionsForRoleAsync(role)` |
+| Client check for built-in roles only | `roleHasPermission(role, permission)` |
+
+## Practical Workflow: Add an Invoices Area
+
+### 1. Define Permissions
+
+Add resource-action permission names to `src/lib/rbac/permissions.ts`.
+
+```ts
+export const PERMISSIONS = [
+  // existing permissions...
+  "invoice:read",
+  "invoice:create",
+  "invoice:approve",
+  "invoice:export",
+] as const;
+```
+
+Then add labels:
+
+```ts
+export const PERMISSION_LABELS: Record<Permission, string> = {
+  // existing labels...
+  "invoice:read": "View Invoices",
+  "invoice:create": "Create Invoices",
+  "invoice:approve": "Approve Invoices",
+  "invoice:export": "Export Invoices",
+};
+```
+
+Use `resource:action` names. They are easy to grep and stable enough to treat like an API contract.
+
+### 2. Assign Built-In Roles, If Needed
+
+Only edit `ROLE_PERMISSIONS` when a built-in role should get the permission by default.
+
+```ts
 export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   admin: [
     "app:dashboard",
     "app:account",
     "admin:users",
     "admin:site",
-    "invoice:read",     // ← Add: admins can read invoices
-    "invoice:create",   // ← Add: admins can create invoices
-    "invoice:approve",  // ← Add: admins can approve invoices
-    "invoice:export",   // ← Add: admins can export invoices
+    "invoice:read",
+    "invoice:create",
+    "invoice:approve",
+    "invoice:export",
   ],
   manager: [
     "app:dashboard",
     "app:account",
     "admin:users",
-    "invoice:read",     // ← Managers can view invoices
-    "invoice:create",   // ← Managers can create invoices
+    "invoice:read",
+    "invoice:create",
   ],
-  standard: ["app:dashboard", "app:account", "invoice:read"],  // ← Standard users can only view
+  standard: ["app:dashboard", "app:account"],
   viewer: ["app:dashboard"],
 };
 ```
 
-**Note:** If you only want the custom `accountant` role to have invoice permissions, **skip this step**. Then accountants will have these permissions while standard users don't.
+Skip this step if only custom roles, such as `accountant`, should receive the permission. Custom roles are managed in the database from the admin UI.
 
----
+### 3. Guard the Dashboard Page
 
-#### Step 1.3: Verify TypeScript Compilation
-
-Run the type check to make sure there are no errors:
-
-```bash
-npm run typecheck
-```
-
-You should see no errors. This confirms the permission is correctly added.
-
----
-
-### Phase 2: Create the Route (Code Change)
-
-#### Step 2.1: Create the API routes
-
-Create a new file: `src/app/api/invoices/route.ts`
-
-```typescript
-import { NextResponse } from "next/server";
-import { withPermissionAndRateLimit } from "@/lib/server/api-helpers";
-import { prisma } from "@/lib/server/prisma";
-import { parseBody, parsePagination } from "@/lib/server/api-helpers";
-import { z } from "zod";
-
-// List invoices — requires "invoice:read" permission
-export const GET = withPermissionAndRateLimit(
-  "invoice:read",
-  async (req, { user }) => {
-    const pagination = parsePagination(req.nextUrl.searchParams);
-    const invoices = await prisma.invoice.findMany({
-      skip: pagination.skip,
-      take: pagination.take,
-      orderBy: { createdAt: "desc" },
-    });
-    return NextResponse.json({ data: invoices });
-  }
-);
-
-// Create invoice — requires "invoice:create" permission
-const createInvoiceSchema = z.object({
-  clientName: z.string().min(1),
-  amount: z.number().positive(),
-  dueDate: z.string().datetime(),
-  items: z.array(z.object({ description: z.string(), quantity: z.number() })),
-});
-
-export const POST = withPermissionAndRateLimit(
-  "invoice:create",
-  async (req, { user }) => {
-    const body = await parseBody(createInvoiceSchema, req);
-    
-    const invoice = await prisma.invoice.create({
-      data: {
-        clientName: body.clientName,
-        amount: body.amount,
-        dueDate: new Date(body.dueDate),
-        status: "draft",
-        createdBy: user.id,
-        items: { create: body.items },
-      },
-    });
-    
-    return NextResponse.json({ data: invoice }, { status: 201 });
-  }
-);
-```
-
-Create another file: `src/app/api/invoices/[id]/approve/route.ts`
-
-```typescript
-import { NextResponse } from "next/server";
-import { withPermissionAndRateLimit } from "@/lib/server/api-helpers";
-import { prisma } from "@/lib/server/prisma";
-
-// Approve invoice for payment — requires "invoice:approve" permission
-export const POST = withPermissionAndRateLimit(
-  "invoice:approve",
-  async (req, { user }, { params }) => {
-    const { id } = params;
-    
-    const invoice = await prisma.invoice.update({
-      where: { id },
-      data: {
-        status: "approved",
-        approvedBy: user.id,
-        approvedAt: new Date(),
-      },
-    });
-    
-    return NextResponse.json({ data: invoice });
-  }
-);
-```
-
-**How it works:**
-- `withPermissionAndRateLimit("invoice:read", handler)` checks the permission first
-- If the user lacks the permission, they get a 403 (Forbidden) response
-- Only users with that permission can reach your handler
-- The `user` object contains the authenticated user's data
-
----
-
-#### Step 2.2: Create the dashboard page
-
-Create `src/app/dashboard/invoices/page.tsx`:
-
-```typescript
+```tsx
 import { requireAllPermissions } from "@/lib/server/auth";
-import { getAuthUser } from "@/lib/server/auth";
+import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
 import { prisma } from "@/lib/server/prisma";
-import InvoiceList from "@/components/invoices/invoice-list";
-import CreateInvoiceButton from "@/components/invoices/create-invoice-button";
+import { InvoiceActions } from "@/components/dashboard/invoice-actions";
 
-export default async function InvoicesDashboard() {
-  const user = await getAuthUser();
-  
-  // Page requires at least 'invoice:read' permission to view
-  await requireAllPermissions("invoice:read");
+export default async function InvoicesPage() {
+  const user = await requireAllPermissions("invoice:read");
+  const permissions = await getPermissionsForRoleAsync(user.role);
 
-  // Fetch invoices
   const invoices = await prisma.invoice.findMany({
     orderBy: { createdAt: "desc" },
     take: 50,
   });
 
   return (
-    <div className="p-8">
-      <div className="flex items-center justify-between mb-6">
+    <main className="space-y-6">
+      <header className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Invoices</h1>
-          <p className="text-gray-600 mt-2">Manage and track all invoices</p>
+          <h1 className="text-2xl font-semibold tracking-tight">Invoices</h1>
+          <p className="text-sm text-muted-foreground">Manage customer invoices.</p>
         </div>
-        
-        {/* Show "Create Invoice" button only if user has permission */}
-        {user && (
-          <CreateInvoiceButton 
-            canCreate={user.role === "accountant" || user.role === "admin"} 
-          />
-        )}
-      </div>
+        <InvoiceActions canCreate={permissions.includes("invoice:create")} />
+      </header>
 
-      <InvoiceList invoices={invoices} user={user} />
-    </div>
+      {/* render invoices */}
+    </main>
   );
 }
 ```
 
-**Key functions:**
-- `requireAllPermissions("invoice:read")` — page requires this permission; redirects if user lacks it
-- Use `user.role` or permission checks to conditionally show features (create, approve buttons)
+Do not rely on hidden buttons as authorization. The page, API route, or action still needs the server-side guard.
 
----
+### 4. Guard API Routes
 
-### Phase 3: Create the Custom Role (Database & Admin UI)
-
-#### Step 3.1: Start the development server
-
-```bash
-npm run dev
-```
-
-Visit `http://localhost:3000`
-
----
-
-#### Step 3.2: Navigate to Admin Roles
-
-1. Log in as an admin user
-2. Go to `/dashboard/admin`
-3. Click the **"Roles"** tab (if it exists in your nav)
-4. Click **"Create Role"** button
-
----
-
-#### Step 3.3: Create the `accountant` role
-
-Fill in the form:
-
-| Field | Value |
-|-------|-------|
-| **Name** | `accountant` |
-| **Label** | `Accountant` |
-| **Description** | Users responsible for creating, managing, and approving invoices |
-| **Permissions** | Check: ✓ "View Invoices", ✓ "Create Invoices", ✓ "Approve Invoices", ✓ "Export Invoices" |
-
-Click **"Create"**.
-
-**Result:** A new `accountant` role is created in the database with invoice permissions.
-
----
-
-#### Step 3.4: Create another custom role (optional)
-
-You can also create a restricted role for employees who can only view invoices:
-
-| Field | Value |
-|-------|-------|
-| **Name** | `employee` |
-| **Label** | `Employee (View Only)` |
-| **Description** | Regular employees can view invoices but cannot create or approve |
-| **Permissions** | Check: ✓ "View Invoices" (nothing else) |
-
-Click **"Create"**.
-
----
-
-#### Step 3.5: Assign roles to test users
-
-1. Go to `/dashboard/admin` → **"Users"** tab
-2. Find or create test users
-3. Edit each user:
-   - **User 1:** Change role to **`accountant`** (full invoice access)
-   - **User 2:** Change role to **`employee`** (view-only access)
-   - **User 3:** Keep as **`standard`** (no invoice access)
-4. Click **"Save"** for each
-
----
-
-### Phase 4: Test the Setup
-
-#### Step 4.1: Test with the accountant role
-
-1. Log out if you're logged in
-2. Log in with the test user assigned to **`accountant`** role
-
----
-
-#### Step 4.2: Verify full access (accountant)
-
-**Test 1: List invoices**
-```bash
-curl http://localhost:3000/api/invoices
-```
-
-You should get a 200 response with invoice data:
-```json
-{
-  "data": [
-    {
-      "id": "invoice-1",
-      "clientName": "Acme Corp",
-      "amount": 5000,
-      "status": "approved",
-      "createdAt": "2026-04-19T10:00:00Z"
-    }
-  ]
-}
-```
-
-**Test 2: Create an invoice**
-```bash
-curl -X POST http://localhost:3000/api/invoices \
-  -H "Content-Type: application/json" \
-  -d '{
-    "clientName": "Tech Startup Inc",
-    "amount": 3500,
-    "dueDate": "2026-05-19T23:59:59Z",
-    "items": [
-      {"description": "Consulting Services", "quantity": 10}
-    ]
-  }'
-```
-
-Should return 201 with the created invoice.
-
-**Test 3: Approve an invoice**
-```bash
-curl -X POST http://localhost:3000/api/invoices/invoice-1/approve
-```
-
-Should return 200 with updated invoice status: `"status": "approved"`.
-
-**Test 4: Dashboard page loads**
-- Visit `http://localhost:3000/dashboard/invoices`
-- You should see the invoices list and a "Create Invoice" button
-
----
-
-#### Step 4.3: Test view-only access (employee)
-
-1. Log out
-2. Log in with the user assigned to **`employee`** role
-
-**Expected behavior:**
-- ✓ Can visit `/dashboard/invoices` and see the list
-- ✓ Can call `GET /api/invoices` successfully
-- ❌ **Cannot** see the "Create Invoice" button (conditional UI)
-- ❌ Cannot call `POST /api/invoices` → 403 Forbidden
-- ❌ Cannot call `/api/invoices/[id]/approve` → 403 Forbidden
-
----
-
-#### Step 4.4: Test no access (standard user)
-
-1. Log out
-2. Log in with a **`standard`** user (no invoice permissions)
-
-**Expected behavior:**
-- ❌ Cannot visit `/dashboard/invoices` → 403 Forbidden or redirect
-- ❌ Cannot call `GET /api/invoices` → 403 Forbidden
-- ❌ Cannot create or approve invoices
-
----
-
-### Phase 5: Deploy (Production)
-
-```bash
-npm run check          # Verify everything (lint, typecheck, test, build)
-git add .
-git commit -m "feat: add invoicing module with invoice permissions and accountant role"
-git push
-```
-
-Your permissions and routes are now in production. Admins can create or modify roles (like `accountant`) and assign invoice permissions without any code changes or re-deployment.
-
----
-
-## Example Scenario
-
-Let's walk through another real-world example: **"Add a Document Collaboration feature with granular permissions for different team roles."**
-
-### Scenario Setup
-
-You want to add a document management system where:
-- **Admins** can create, edit, delete, and share documents
-- **Managers** can create, edit, and share (but not delete)
-- **Team Leads** (new custom role) can create and edit their own documents, share with team
-- **Contributors** (new custom role) can edit documents shared with them but cannot create or delete
-- **Viewers** can only view documents
-
-### Permissions
-
-Add to `src/lib/rbac/permissions.ts`:
-
-```typescript
-export const PERMISSIONS = [
-  // ... existing permissions ...
-  "document:read",
-  "document:create",
-  "document:edit",
-  "document:delete",
-  "document:share",
-  "document:comment",
-] as const;
-
-export const PERMISSION_LABELS: Record<Permission, string> = {
-  // ... existing labels ...
-  "document:read": "View Documents",
-  "document:create": "Create New Documents",
-  "document:edit": "Edit Documents",
-  "document:delete": "Delete Documents",
-  "document:share": "Share Documents with Others",
-  "document:comment": "Add Comments to Documents",
-};
-```
-
-### Update Built-in Roles
-
-Update `src/lib/rbac/role-permissions.ts`:
-
-```typescript
-export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
-  admin: [
-    "app:dashboard",
-    "app:account",
-    "admin:users",
-    "admin:site",
-    "document:read",
-    "document:create",
-    "document:edit",
-    "document:delete",
-    "document:share",
-    "document:comment",
-  ],
-  manager: [
-    "app:dashboard",
-    "app:account",
-    "admin:users",
-    "document:read",
-    "document:create",
-    "document:edit",
-    "document:share",
-    "document:comment",
-  ],
-  standard: [
-    "app:dashboard",
-    "app:account",
-    "document:read",
-    "document:comment",
-  ],
-  viewer: ["app:dashboard", "document:read"],
-};
-```
-
-### Create the API Routes
-
-`src/app/api/documents/route.ts`:
-
-```typescript
+```ts
 import { NextResponse } from "next/server";
-import { withPermissionAndRateLimit } from "@/lib/server/api-helpers";
+import { z } from "zod";
+import {
+  parseBody,
+  withPermissionAndRateLimit,
+} from "@/lib/server/api-helpers";
+import { prisma } from "@/lib/server/prisma";
 
-// List documents — requires "document:read"
-export const GET = withPermissionAndRateLimit(
-  "document:read",
-  async (req, { user }) => {
-    const documents = await prisma.document.findMany({
-      where: {
-        OR: [
-          { ownerId: user.id },
-          { sharedWith: { some: { userId: user.id } } },
-        ],
+const createInvoiceSchema = z.object({
+  clientName: z.string().min(1),
+  amount: z.number().positive(),
+});
+
+export const GET = withPermissionAndRateLimit(["invoice:read"], async () => {
+  const invoices = await prisma.invoice.findMany({
+    orderBy: { createdAt: "desc" },
+  });
+
+  return NextResponse.json({ data: invoices });
+});
+
+export const POST = withPermissionAndRateLimit(
+  ["invoice:create"],
+  async (request, user) => {
+    const parsed = parseBody(createInvoiceSchema, await request.json());
+
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error }, { status: 400 });
+    }
+
+    const invoice = await prisma.invoice.create({
+      data: {
+        clientName: parsed.data.clientName,
+        amount: parsed.data.amount,
+        createdById: user.id,
       },
     });
-    return NextResponse.json({ data: documents });
-  }
-);
 
-// Create document — requires "document:create"
-export const POST = withPermissionAndRateLimit(
-  "document:create",
-  async (req, { user }) => {
-    const { title, content } = await req.json();
-    const doc = await prisma.document.create({
-      data: { title, content, ownerId: user.id },
-    });
-    return NextResponse.json({ data: doc }, { status: 201 });
+    return NextResponse.json({ data: invoice }, { status: 201 });
   }
 );
 ```
 
-`src/app/api/documents/[id]/route.ts`:
+For per-user resources, include ownership constraints in service/database calls. Never read, update, or delete protected user-owned records by `id` alone.
 
-```typescript
-// Update document — requires "document:edit"
-export const PATCH = withPermissionAndRateLimit(
-  "document:edit",
-  async (req, { user }, { params }) => {
-    const { id } = params;
-    const { title, content } = await req.json();
-    
-    const doc = await prisma.document.update({
-      where: { id },
-      data: { title, content, updatedAt: new Date() },
-    });
-    
-    return NextResponse.json({ data: doc });
-  }
-);
+### 5. Create the Custom Role
 
-// Delete document — requires "document:delete"
-export const DELETE = withPermissionAndRateLimit(
-  "document:delete",
-  async (req, { user }, { params }) => {
-    const { id } = params;
-    await prisma.document.delete({ where: { id } });
-    return NextResponse.json({ success: true });
-  }
-);
+After deploy, create the role in `/dashboard/admin`.
+
+Example:
+
+| Role | Permissions |
+| --- | --- |
+| `accountant` | `invoice:read`, `invoice:create`, `invoice:approve`, `invoice:export` |
+| `billing-viewer` | `invoice:read` |
+
+Then assign test users to each role and verify access.
+
+### 6. Verify
+
+Run:
+
+```bash
+npm run check
 ```
 
-### Create Custom Roles (Admin UI)
+At minimum, test:
 
-**Team Lead Role:**
-1. Go to `/dashboard/admin` → Roles → Create Role
-2. Fill in:
-   - **Name:** `team-lead`
-   - **Label:** `Team Lead`
-   - **Permissions:** document:read, document:create, document:edit, document:share, document:comment
+- user with permission can access the page and API route
+- user without permission is redirected to `/forbidden` for pages
+- user without permission gets `403` for API routes
+- custom role permissions work after assignment in `/dashboard/admin`
 
-**Contributor Role:**
-1. Create another role:
-   - **Name:** `contributor`
-   - **Label:** `Contributor`
-   - **Permissions:** document:read, document:edit, document:comment (no create, delete, share)
+## How RBAC Works Here
 
-### Result
+This project uses a hybrid RBAC model.
 
-Now you have:
-- **Admins** — full control
-- **Managers** — can create and share, but not delete
-- **Team Leads** — can create, edit, share documents with team
-- **Contributors** — can edit shared documents and comment
-- **Viewers** — read-only access
-- **Standard Users** — read documents they have access to + comment
+Permissions are code-defined in `src/lib/rbac/permissions.ts`. Adding a new permission requires a code change and deploy because permission keys are the application contract.
 
-All configured without changing code after initial deployment. To adjust permissions later, just edit the role in the admin UI.
+Built-in roles are defined in `src/lib/rbac/role-permissions.ts`:
 
----
+- `admin`
+- `manager`
+- `standard`
+- `viewer`
 
-## Common Patterns
+Custom roles are database-backed. Admins create and edit them in `/dashboard/admin` without code changes, but they can only assign permissions that already exist in the code-defined permission catalog.
 
-### Pattern 1: Fine-Grained Permissions
+Runtime permission lookup uses `getPermissionsForRoleAsync(role)`. It reads database role permissions first and falls back to the static built-in role map when needed.
 
-Create multiple permissions for one resource:
+## Rules of Thumb
 
-```typescript
-export const PERMISSIONS = [
-  "document:read",
-  "document:create",
-  "document:update",
-  "document:delete",
-] as const;
+- Prefer permissions over hardcoded role checks for feature access.
+- Use role checks only for truly role-specific behavior, such as admin-only system areas.
+- Add narrow permissions, such as `invoice:read` and `invoice:create`, instead of one broad permission when actions have different risk.
+- Keep permission names stable. Renaming a permission can break saved custom role assignments.
+- Keep route handlers and server actions thin. Put business logic in `src/lib/server/services/`.
+- Validate input with Zod at API and form boundaries.
+- Use `getPermissionsForRoleAsync` for custom roles. The sync helpers in `@/lib/rbac` are only for built-in role maps.
+
+## Common Mistakes
+
+### Passing a String to API Permission Helpers
+
+Use an array:
+
+```ts
+withPermissionAndRateLimit(["invoice:read"], handler);
 ```
 
-Then assign granularly:
+Do not use:
 
-```typescript
-export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
-  admin: ["document:read", "document:create", "document:update", "document:delete"],
-  manager: ["document:read", "document:create", "document:update"],
-  standard: ["document:read", "document:create"],
-  viewer: ["document:read"],
-};
+```ts
+withPermissionAndRateLimit("invoice:read", handler);
 ```
 
----
+### Checking Custom Roles With Built-In Role Helpers
 
-### Pattern 2: Conditional UI Rendering
+`roleHasPermission` uses the static built-in role map. It does not load custom roles from the database.
 
-In a Client Component, hide features if the user lacks permissions:
+For custom roles, do this on the server:
 
-```typescript
-"use client";
-
-import { useAuthStore } from "@/hooks/use-auth";
-import { roleHasPermission } from "@/lib/rbac";
-
-export function ExportButton() {
-  const { user } = useAuthStore();
-  
-  // Hide if user doesn't have permission
-  if (!user || !roleHasPermission(user.role, "report:export")) {
-    return null;
-  }
-
-  return <button onClick={handleExport}>Export Report</button>;
-}
+```ts
+const permissions = await getPermissionsForRoleAsync(user.role);
+const canCreate = permissions.includes("invoice:create");
 ```
 
----
+### Using UI Visibility as Security
 
-### Pattern 3: Multiple Permission Check
+Hiding a button is useful UX, not authorization. Always protect the server page, route handler, or server action.
 
-Require multiple permissions:
+### Updating or Deleting by ID Alone
 
-```typescript
-import { requireAllPermissions } from "@/lib/server/auth";
+If a resource belongs to a user, include ownership in the query.
 
-export default async function AdminPanel() {
-  // User must have ALL of these permissions
-  await requireAllPermissions("admin:users", "admin:site");
-  
-  return <div>Admin content</div>;
-}
+```ts
+await prisma.invoice.update({
+  where: {
+    id,
+    userId: user.id,
+  },
+  data,
+});
 ```
 
-Or check with `AND`:
-
-```typescript
-import { roleHasAllPermissions } from "@/lib/rbac";
-
-if (roleHasAllPermissions(user.role, "report:export", "report:schedule")) {
-  // Can export and schedule
-}
-```
-
----
-
-### Pattern 4: Custom Role with Limited Scope
-
-**Scenario:** Create a "content-editor" role that can only edit content, not manage users.
-
-**Steps:**
-
-1. Add permissions:
-```typescript
-export const PERMISSIONS = [
-  // ... existing ...
-  "content:read",
-  "content:edit",
-  "content:publish",
-] as const;
-```
-
-2. Create role in admin UI:
-   - **Name:** `content-editor`
-   - **Permissions:** content:read, content:edit, content:publish (NOT admin:users)
-
-3. Create the route:
-```typescript
-export const PATCH = withPermissionAndRateLimit(
-  "content:edit",
-  async (req, { user }) => {
-    // Only content editors can reach here
-  }
-);
-```
-
----
+Use the actual Prisma unique constraints available for the model. If the model does not support `where: { id, userId }`, enforce ownership with a read/check inside a service.
 
 ## Troubleshooting
 
-### Issue: "Permission not found" error
+### Permission Does Not Show in Admin UI
 
-**Cause:** You added the permission to the code but didn't build.
+Check:
 
-**Solution:**
-```bash
-npm run typecheck
-npm run build
+1. The key is in `PERMISSIONS`.
+2. The key has a label in `PERMISSION_LABELS`.
+3. The app has been rebuilt/restarted.
+4. Permission sync has run in the environment.
+
+### User Has Role But Still Gets Forbidden
+
+Check:
+
+1. The route/page guard uses the exact same permission string.
+2. The custom role has the permission selected in `/dashboard/admin`.
+3. The user is assigned to that role.
+4. The user signed out and back in if session data is stale.
+
+### TypeScript Rejects a Custom Role Name
+
+The `Role` type only includes built-in roles. Custom role names are plain strings from the database.
+
+```ts
+// Built-in role only
+const role: Role = "admin";
+
+// Custom role-capable
+const roleName: string = user.role;
 ```
 
----
+### `withPermissionAndRateLimit` Type Error
 
-### Issue: User can't access the route even with the permission
+The first argument must be `readonly Permission[]`.
 
-**Cause:** The permission string might be different in the database vs. code.
-
-**Solution:**
-1. Check spelling: `"testing:edit"` (code) vs. what's in the database
-2. Go to admin UI → Roles tab
-3. Click the role → verify the permission is checked
-4. Restart the dev server
-
----
-
-### Issue: Database migration failed
-
-**Cause:** You might have changed the schema in an incompatible way.
-
-**Solution:**
-```bash
-# Reset the database (dev only!)
-npm run db:reset
-
-# Or create a proper migration
-npm run db:migrate
+```ts
+withPermissionAndRateLimit(["invoice:read"], handler);
 ```
 
----
+If TypeScript rejects the permission string, add it to `PERMISSIONS` first.
 
-### Issue: "accountant is not a valid role" TypeScript error
+## Related Files
 
-**Cause:** You used a custom role name where the built-in `Role` type is expected.
-
-**Solution:** Use `string` instead of `Role` type for custom roles:
-
-```typescript
-// Wrong ❌
-const role: Role = "accountant";  // TypeScript error
-
-// Right ✓
-const role = "accountant"; // type is inferred as string
-```
-
-Or get the role from the database (it's already a string):
-
-```typescript
-const user = await getAuthUser();
-console.log(user.role); // Always a string (could be "accountant", "admin", etc.)
-```
-
----
-
-## Summary
-
-| Step | What | Where | Code Change? | Example |
-|------|------|-------|--------------|---------|
-| 1 | Add permissions | `src/lib/rbac/permissions.ts` | ✅ Yes | `"invoice:create"`, `"invoice:approve"` |
-| 2 | Update built-in roles (optional) | `src/lib/rbac/role-permissions.ts` | ✅ Yes | Give `manager` the `invoice:create` permission |
-| 3 | Create API routes | `src/app/api/...` | ✅ Yes | `POST /api/invoices` with `withPermissionAndRateLimit` |
-| 4 | Create dashboard pages | `src/app/dashboard/...` | ✅ Yes | `/dashboard/invoices` with `requireAllPermissions` |
-| 5 | Create custom role | Admin UI at `/dashboard/admin` | ❌ No | Create `accountant` role with invoice permissions |
-| 6 | Assign roles to users | Admin UI at `/dashboard/admin` | ❌ No | Assign `accountant` role to accounting team |
-| 7 | Deploy | Git push | ✅ Yes | All permissions & routes deployed |
-
-**Key Insight:** Steps 1-4 require code changes and deployment. Steps 5-6 are done by admins in the UI with zero re-deployment.
-
----
-
-## Next Steps
-
-- Read [CLAUDE.md](../CLAUDE.md) for architecture overview
-- Check [permissions.ts](../src/lib/rbac/permissions.ts) for existing permissions
-- Explore [api-helpers.ts](../src/lib/server/api-helpers.ts) for other guard types
-- Review [ability.ts](../src/lib/rbac/ability.ts) for fine-grained authorization (CASL)
+- [`src/lib/rbac/permissions.ts`](../src/lib/rbac/permissions.ts) - permission catalog and labels
+- [`src/lib/rbac/role-permissions.ts`](../src/lib/rbac/role-permissions.ts) - built-in role permission map
+- [`src/lib/rbac/role-cache.ts`](../src/lib/rbac/role-cache.ts) - DB-backed permission lookup
+- [`src/lib/server/auth.ts`](../src/lib/server/auth.ts) - server page auth and permission guards
+- [`src/lib/server/api-helpers.ts`](../src/lib/server/api-helpers.ts) - API auth, role, permission, and rate-limit helpers
+- [`src/lib/server/action-helpers.ts`](../src/lib/server/action-helpers.ts) - server action permission wrappers
