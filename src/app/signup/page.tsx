@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   description: "Create a new account to get started",
 };
 
+export const dynamic = "force-dynamic";
+
 export default async function SignupPage() {
   const signupAllowed = await isSignupEnabled();
   if (!signupAllowed) {

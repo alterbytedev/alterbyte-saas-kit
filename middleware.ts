@@ -1,10 +1,9 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { env } from "@/config/env";
 
 /**
- * Security headers for defense-in-depth.
- * Applied to all routes.
+ * Edge middleware for lightweight request gating and response headers.
+ * Full auth/session validation stays in server-side code.
  */
 const DEV_CSP =
   "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';";
@@ -23,7 +22,6 @@ const securityHeaders: Record<string, string> = {
   "X-UA-Compatible": "IE=edge",
 };
 
-/** CORS: explicit allowlist — only APP_URL is trusted. */
 function getApiCorsHeaders(request: NextRequest): Record<string, string> {
   const origin = request.headers.get("origin");
   const allowedOrigins = [env.APP_URL];
@@ -37,8 +35,20 @@ function getApiCorsHeaders(request: NextRequest): Record<string, string> {
   };
 }
 
-export function proxy(request: NextRequest) {
-  const isApiRoute = request.nextUrl.pathname.startsWith("/api/");
+export function middleware(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  const isApiRoute = pathname.startsWith("/api/");
+  const isProtectedRoute = pathname.startsWith("/dashboard");
+
+  if (isProtectedRoute) {
+    const sessionToken =
+      request.cookies.get("better-auth.session_token")?.value ?? null;
+    if (!sessionToken) {
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("callbackUrl", `${pathname}${request.nextUrl.search}`);
+      return NextResponse.redirect(loginUrl);
+    }
+  }
 
   if (request.method === "OPTIONS" && isApiRoute) {
     const response = new NextResponse(null, { status: 204 });
@@ -49,23 +59,23 @@ export function proxy(request: NextRequest) {
   }
 
   const response = NextResponse.next();
-
   for (const [key, value] of Object.entries(securityHeaders)) {
     response.headers.set(key, value);
   }
-
   if (isApiRoute) {
     for (const [key, value] of Object.entries(getApiCorsHeaders(request))) {
       response.headers.set(key, value);
     }
   }
-
   if (env.isProduction && request.nextUrl.protocol === "https:") {
     response.headers.set(
       "Strict-Transport-Security",
       "max-age=31536000; includeSubDomains; preload"
     );
   }
-
   return response;
 }
+
+export const config = {
+  matcher: ["/dashboard/:path*", "/api/:path*"],
+};

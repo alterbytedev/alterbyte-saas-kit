@@ -13,6 +13,8 @@ export const metadata: Metadata = {
   description: "User guide for nextjs-saas-boilerplate-ts",
 };
 
+export const dynamic = "force-dynamic";
+
 async function getDocContent(): Promise<string> {
   const filePath = join(process.cwd(), "USER_GUIDE.md");
   const content = await readFile(filePath, "utf-8");

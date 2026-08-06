@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   description: "Request a password reset link",
 };
 
+export const dynamic = "force-dynamic";
+
 export default async function ForgotPasswordPage() {
   const allowed = await isForgotPasswordEnabled();
   if (!allowed) {

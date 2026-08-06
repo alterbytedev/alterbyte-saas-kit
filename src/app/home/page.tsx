@@ -15,6 +15,8 @@ export const metadata: Metadata = {
     "nextjs-saas-boilerplate-ts — Enterprise-grade SaaS boilerplate. Auth, dashboard, and CRUD out of the box.",
 };
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const signupEnabled = await isSignupEnabled();
 
