@@ -4,8 +4,8 @@ import { QueryProvider } from "@/components/providers/query-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Next.js SaaS Boilerplate (TS)",
-  description: "Enterprise-grade SaaS boilerplate",
+  title: "alterbyte-saas-kit",
+  description: "Enterprise-grade SaaS template",
 };
 
 export default function RootLayout({

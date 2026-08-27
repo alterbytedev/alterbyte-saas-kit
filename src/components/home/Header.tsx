@@ -19,7 +19,7 @@ export function Header({ signupEnabled = true }: HeaderProps) {
             className="font-bold"
             style={{ color: "var(--home-accent)" }}
           >
-            Nextjs-saas-boilerplate-ts
+            alterbyte-saas-kit
           </span>
         </Link>
         <nav className="hidden items-center gap-8 md:flex">

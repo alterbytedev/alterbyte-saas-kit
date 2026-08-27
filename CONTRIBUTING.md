@@ -1,4 +1,4 @@
-# Contributing to nextjs-saas-boilerplate-ts
+# Contributing to alterbyte-saas-kit
 
 Thank you for your interest in contributing. This guide will help you get started.
 
@@ -12,7 +12,7 @@ Thank you for your interest in contributing. This guide will help you get starte
 2. **Clone and install**
    ```bash
    git clone <repo-url>
-   cd nextjs-saas-boilerplate-ts
+   cd alterbyte-saas-kit
    npm install
    ```
 

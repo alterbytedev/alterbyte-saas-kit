@@ -12,7 +12,7 @@ import { isSignupEnabled } from "@/lib/server/site-config";
 export const metadata: Metadata = {
   title: "Next SaaS - Build faster. Ship smarter.",
   description:
-    "nextjs-saas-boilerplate-ts — Enterprise-grade SaaS boilerplate. Auth, dashboard, and CRUD out of the box.",
+    "alterbyte-saas-kit — Enterprise-grade SaaS template. Auth, dashboard, and CRUD out of the box.",
 };
 
 export const dynamic = "force-dynamic";

@@ -1,4 +1,4 @@
-# User guide — nextjs-saas-boilerplate-ts
+# User guide — alterbyte-saas-kit
 
 Hands-on reference for this Next.js SaaS stack: **Better Auth**, **Prisma**, **Route Handlers + services**, **shadcn/ui**, and optional **R2** / **Google OAuth**. For full architecture rules, see [AGENTS.md](./AGENTS.md).
 

@@ -1,6 +1,6 @@
 # Codex Instructions
 
-This repository is **nextjs-saas-boilerplate-ts**, a Next.js SaaS boilerplate for production-grade full-stack apps.
+This repository is **alterbyte-saas-kit**, a Next.js SaaS template for production-grade full-stack apps.
 
 Use this file as the primary Codex contract. Treat [`.cursor/rules/repo-map.mdc`](./.cursor/rules/repo-map.mdc) as the detailed system map, and use the other `.cursor/rules/*.mdc` files for deeper rules on quality, simplicity, TypeScript/data boundaries, UI, backend security, CRUD, troubleshooting, and spec-driven work.
 
@@ -115,3 +115,13 @@ Key locations:
 - [`.cursor/rules/spec-driven-development.mdc`](./.cursor/rules/spec-driven-development.mdc) - spec-first feature workflow.
 - [USER_GUIDE.md](./USER_GUIDE.md) - setup and implementation guides.
 - [docs/non-crud-features.md](./docs/non-crud-features.md) - non-CRUD feature shape.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

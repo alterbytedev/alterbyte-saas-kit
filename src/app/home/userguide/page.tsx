@@ -10,7 +10,7 @@ import { isSignupEnabled } from "@/lib/server/site-config";
 
 export const metadata: Metadata = {
   title: "Documentation — Launchpad",
-  description: "User guide for nextjs-saas-boilerplate-ts",
+  description: "User guide for alterbyte-saas-kit",
 };
 
 export const dynamic = "force-dynamic";

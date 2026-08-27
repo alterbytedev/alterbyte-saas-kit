@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "nextjs-saas-boilerplate-ts",
+  "name": "alterbyte-saas-kit",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-08-05",
   "compatibility_flags": ["nodejs_compat"],

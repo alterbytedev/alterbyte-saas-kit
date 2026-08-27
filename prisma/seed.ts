@@ -98,7 +98,7 @@ async function main() {
     if (credential) {
       await prisma.account.update({
         where: { id: credential.id },
-        data: { password: passwordHash },
+        data: { password: passwordHash, issuer: "local:credential" },
       });
     } else {
       await prisma.account.create({
@@ -106,6 +106,7 @@ async function main() {
           id: randomUUID(),
           accountId: existing.id,
           providerId: "credential",
+          issuer: "local:credential",
           userId: existing.id,
           password: passwordHash,
         },
@@ -130,6 +131,7 @@ async function main() {
           id: randomUUID(),
           accountId: id,
           providerId: "credential",
+          issuer: "local:credential",
           password: passwordHash,
         },
       },

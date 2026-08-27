@@ -38,7 +38,7 @@ export function Hero({ signupEnabled = true }: HeroProps) {
           </h1>
           <p className="mt-6 text-lg text-muted-foreground md:text-xl">
             <code className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-sm">
-              nextjs-saas-boilerplate-ts
+              alterbyte-saas-kit
             </code>{" "}
             — Enterprise-grade SaaS boilerplate. Auth, dashboard, and CRUD out
             of the box—so you focus on your product, not your stack.
