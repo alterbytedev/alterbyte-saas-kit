@@ -18,7 +18,7 @@ function countFullAdmins(tx: Tx) {
 }
 
 /** Prisma reports a conflict during a query as P2034, and one at the end as a driver error. */
-function isWriteConflict(error: unknown): boolean {
+export function isWriteConflict(error: unknown): boolean {
   return (
     (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034") ||
     (error instanceof Error && error.message === "TransactionWriteConflict")

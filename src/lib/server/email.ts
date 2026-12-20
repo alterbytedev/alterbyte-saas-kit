@@ -63,6 +63,29 @@ export async function sendEmail({
   }
 }
 
+const escapeHtml = (text: string) =>
+  text.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
+
+/** Has no secret link: the invitation waits in the account with this email address. */
+export async function sendWorkspaceInviteEmail(email: string, workspace: string, invitedBy: string) {
+  const link = `${env.APP_URL}/dashboard/workspace`;
+  await sendEmail({
+    to: email,
+    subject: `Invitation to ${workspace}`,
+    text: `${invitedBy} invites you to ${workspace}. Sign in or sign up with ${email} to accept within 7 days: ${link}`,
+    html: `
+      <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;">
+        <h2 style="color: #111827; margin-top: 0;">Invitation to ${escapeHtml(workspace)}</h2>
+        <p style="color: #4b5563; line-height: 1.5;">${escapeHtml(invitedBy)} invites you to work together. Sign in or sign up with this email address to accept.</p>
+        <div style="margin: 32px 0;">
+          <a href="${link}" style="background-color: #111827; color: #ffffff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 500; display: inline-block;">View invitation</a>
+        </div>
+        <p style="color: #9ca3af; font-size: 12px;">The invitation ends after 7 days. If you do not know the sender, you can ignore this email.</p>
+      </div>
+    `,
+  });
+}
+
 /** Password reset link as sent by Better Auth (`sendResetPassword` callback). */
 export async function sendPasswordResetEmail(email: string, resetLink: string) {
   await sendEmail({

@@ -14,6 +14,7 @@ export const RATE_LIMITS = {
   signup: { max: 5, seconds: 15 * MINUTE },
   "resend-email": { max: 3, seconds: 15 * MINUTE },
   "forgot-password": { max: 5, seconds: 15 * MINUTE },
+  "workspace-invite": { max: 20, seconds: 60 * MINUTE },
   "browser-error": { max: 20, seconds: MINUTE },
   api: { max: 300, seconds: MINUTE },
 } as const;

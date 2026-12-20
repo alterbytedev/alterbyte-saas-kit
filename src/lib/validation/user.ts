@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { dynamicRoleSchema } from "./role";
 
-const emailSchema = z.string().trim().toLowerCase().email("Enter a valid email address");
+export const emailSchema = z.string().trim().toLowerCase().email("Enter a valid email address");
 
 /** For a password that is being chosen. The upper limit is the one of Better Auth. */
 const newPasswordSchema = z

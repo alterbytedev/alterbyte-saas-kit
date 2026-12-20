@@ -11,17 +11,18 @@ datasource db {
 }
 
 model User {
-  id            String    @id
+  id            String            @id
   name          String
   email         String
-  emailVerified Boolean   @default(false) @map("email_verified")
+  emailVerified Boolean           @default(false) @map("email_verified")
   image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  role          String    @default("standard")
-  roleRef       Role?     @relation("UserRole", fields: [role], references: [name])
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  role          String            @default("standard")
+  roleRef       Role?             @relation("UserRole", fields: [role], references: [name])
   sessions      Session[]
   accounts      Account[]
+  workspaces    WorkspaceMember[]
 
   @@unique([email])
   @@map("User")
@@ -170,3 +171,65 @@ model ErrorEvent {
 
   @@index([issueId, createdAt])
 }
+
+/// Where data lives: one person ("personal") or a company ("company").
+model Workspace {
+  id        String   @id @default(cuid())
+  name      String
+  kind      String   @default("personal")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members  WorkspaceMember[]
+  invites  WorkspaceInvite[]
+  // samples:start
+  projects Project[]
+  // samples:end
+}
+
+model WorkspaceMember {
+  id          String   @id @default(cuid())
+  workspaceId String
+  userId      String
+  /// "owner", "admin" or "member"
+  role        String
+  /// `<userId>:personal` or `<userId>:company`. Unique, so a person has one of each.
+  slot        String   @unique
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+}
+
+model WorkspaceInvite {
+  id          String   @id @default(cuid())
+  workspaceId String
+  email       String
+  role        String
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, email])
+  @@index([email])
+}
+
+// samples:start
+/// Example of data that belongs to a workspace.
+model Project {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+}
+
+// samples:end

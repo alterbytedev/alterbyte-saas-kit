@@ -19,6 +19,7 @@ import {
   deleteRoleInDb,
 } from "./services/role.service";
 import { AccessError, assertCanGive, assertCanManageUser, changeAccess } from "./services/access.service";
+import { leaveAllWorkspaces, WorkspaceError } from "./services/workspace.service";
 import { FULL_ACCESS_ROLE, PERMISSIONS } from "@/lib/rbac";
 import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
 import { fieldError, parseForm } from "@/lib/forms";
@@ -37,7 +38,7 @@ async function applyAccessChange(
     revalidatePath("/dashboard/admin", "layout");
     return data === undefined ? { success: true } : { success: true, data };
   } catch (error) {
-    if (error instanceof AccessError) return { error: error.message };
+    if (error instanceof AccessError || error instanceof WorkspaceError) return { error: error.message };
     throw error;
   }
 }
@@ -129,6 +130,7 @@ export async function deleteUser(userId: string): Promise<ActionResult> {
 
     return applyAccessChange(async (tx) => {
       await assertCanManageUser(tx, actor, userId);
+      await leaveAllWorkspaces(tx, userId);
       await deleteUserService(userId, tx);
     });
   });
