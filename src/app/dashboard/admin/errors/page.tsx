@@ -14,7 +14,7 @@ export default async function ErrorsPage() {
     <div className="space-y-4">
       <PageHeader
         title="Errors"
-        description="What went wrong in the app, newest first. Open one to copy a report for an AI."
+        description="What went wrong in the app, newest first. Open one to see the details."
       />
       <ErrorTable issues={issues} />
     </div>
