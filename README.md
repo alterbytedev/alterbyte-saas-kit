@@ -26,12 +26,13 @@ Open http://localhost:3000 and sign in with `admin@admin.com` and `admin123`
 - Sign-up, sign-in, email check and password reset
 - Roles and permissions that admins can change in the app
 - User management and site settings
+- A personal workspace for everyone, and company workspaces with invitations
 - Forms with checks in the browser and on the server, from one set of rules
 - An error log with the line of code, and a report to paste into an AI
 - Components for tables, charts, steps, forms, dialogs and more, on phone and desktop
 - Optional email (SMTP) and file storage (Cloudflare R2)
 
-Not included: billing, and organizations or teams.
+Not included: billing.
 
 <!-- samples:start -->
 ## Samples

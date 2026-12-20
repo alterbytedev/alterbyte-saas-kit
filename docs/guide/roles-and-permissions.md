@@ -99,11 +99,14 @@ enough.
 
 A permission says what someone may do, not to whose data. `invoice:read` alone
 lets a person open every invoice by changing the id in the address. If rows
-belong to someone, also ask for the owner in the query:
+belong to a person or a company, also ask for the workspace in the query:
 
 ```ts
-prisma.invoice.findFirst({ where: { id, userId: user.id } });
+const workspace = await getActiveWorkspace(user);
+prisma.invoice.findFirst({ where: { id, workspaceId: workspace.id } });
 ```
+
+[Workspaces](./workspaces.md) explains who is in a workspace and what they can do there.
 
 ## Show a button only to some people
 

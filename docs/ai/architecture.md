@@ -7,8 +7,9 @@ read_when: Finding where something lives, adding files, types or data access
 Next.js 16 App Router, React 19, TypeScript (strict), PostgreSQL with Prisma 7,
 Better Auth, Tailwind 4 with shadcn/ui on Base UI, TanStack Query, Vitest, Playwright.
 
-One app, no tenants: there are no organization tables. Access is by role and
-permission, plus a `userId` on rows that belong to one person.
+Data belongs to a **workspace**: everyone has a personal one, and may be in one
+company workspace. The app-wide role decides which pages open, the workspace
+decides whose rows they show. See [backend.md](./backend.md).
 
 ## Where things live
 

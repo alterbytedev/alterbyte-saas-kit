@@ -33,6 +33,7 @@ makes the tests fail.
 | Sign-up, sign-in, email check, forbidden pages, sign-out | `tests/e2e/auth.spec.ts` |
 | Access checks on pages and API routes | `tests/unit/auth.test.ts`, `api-helpers-*.test.ts`, `rbac.test.ts` |
 | Who can change whom, the last admin, sign-up turned off | `tests/unit/access.service.test.ts`, `auth-hooks.test.ts` |
+| Who can do what in a workspace, invitations, the last owner | `tests/unit/workspace.test.ts` |
 | Every dashboard page is protected and listed, roles after a deploy | `tests/unit/pages.test.ts`, `sync-access.test.ts` |
 | Limits on attempts, security headers | `tests/unit/rate-limit.test.ts`, `security-headers.test.ts` |
 | Reading and checking forms, the error log | `tests/unit/forms.test.ts`, `error-log.test.ts`, `errors-route.test.ts`, `browser-errors.test.ts` |

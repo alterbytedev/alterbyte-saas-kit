@@ -1,0 +1,59 @@
+# Workspaces
+
+A workspace holds data. Everyone has a **personal** workspace that only they
+can see, and can be in **one company** workspace that is shared with colleagues.
+The name in the top bar shows where you are; select it to switch.
+
+## Who can do what in a company
+
+| | Member | Admin | Owner |
+| --- | --- | --- | --- |
+| Work with the data, see who is in it, leave | Yes | Yes | Yes |
+| Invite people, withdraw invitations, change the name | | Yes | Yes |
+| Remove a member | | Yes | Yes |
+| Remove an admin or owner, change roles, delete the workspace | | | Yes |
+
+- Whoever creates the company is its owner. There can be several owners, and there is always at least one: the last one cannot leave before someone else is owner.
+- Someone who is removed or leaves loses access at once. What they made stays.
+- To join another company, leave the current one first.
+- Deleting a company workspace deletes everything in it, for everyone.
+
+## Invite someone
+
+1. Switch to the company and open **Workspace** in the menu.
+2. Choose **Invite**, enter the email and the role.
+3. They sign in, or sign up, with **that email address**. The invitation is at the top of every dashboard page, with **Accept** and **Decline**.
+
+An invitation is valid for 7 days. Inviting the same address again renews it.
+Without email set up (`SMTP_*`) no message is sent, but the invitation still
+shows after signing in.
+
+## Workspace roles and app roles
+
+They are two different things:
+
+| | Decides | Set by |
+| --- | --- | --- |
+| App role, such as `standard` | Which pages and actions someone has | Admins of the app, under **Users** and **Roles** |
+| Workspace role, such as Owner | What someone can do inside one company | Owners of that company |
+
+`workspace:read` opens the Workspace page. `workspace:manage` is needed to
+create a company and manage it. Take it from a role to stop those people from
+making companies.
+
+An admin of the app does **not** see the data of workspaces they are not in.
+They can remove accounts. An account that is the only owner of a company with
+other members cannot be removed until someone else is owner. When the last
+member's account is removed, the company and its data go with it.
+
+## Use it in your feature
+
+Give the table a `workspaceId`, and name the active workspace in every query:
+
+```ts
+const workspace = await getActiveWorkspace(user);
+const projects = await listProjects(workspace.id);
+```
+
+The [developer guide](./developer-guide.md#add-a-list-people-can-edit) has the
+whole example.

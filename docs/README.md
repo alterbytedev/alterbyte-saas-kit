@@ -7,6 +7,7 @@
 | [Getting started](./guide/getting-started.md) | Run the app, set it up, deploy it, solve setup problems |
 | [Developer guide](./guide/developer-guide.md) | Add pages, data and forms, with code you can copy |
 | [Roles and permissions](./guide/roles-and-permissions.md) | Decide who can see and do what |
+| [Workspaces](./guide/workspaces.md) | Understand personal and company data, and who can do what in a company |
 | [Errors](./guide/errors.md) | Find out what went wrong for a user, and let an AI fix it |
 | [Testing](./guide/testing.md) | Run the tests and see what they cover |
 | [Working with AI agents](./guide/ai-agents.md) | Get good results from Cursor, Codex or Claude |

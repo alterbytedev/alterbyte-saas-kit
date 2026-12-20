@@ -69,17 +69,24 @@ export const POST = withPermissionAndRateLimit(["project:create"], async (reques
 Take `formData`, read it with `parseForm` and answer with an `ActionResult`. See
 [forms.md](./forms.md). What to do with errors is in [errors.md](./errors.md).
 
-## Rows that belong to a user
+## Rows that belong to a workspace
 
 `createCrudService` and plain `where: { id }` queries are **not** scoped: any
-signed-in user could reach any row. For per-user data add `userId` to the model
-and to every read, update and delete.
+signed-in user could reach any row. Give the model a `workspaceId` (with
+`onDelete: Cascade` and an index) and name it in every read, update and delete.
 
 ```ts
-await prisma.project.updateMany({ where: { id, userId }, data });
+const workspace = await getActiveWorkspace(user); // @/lib/server/workspace
+await prisma.project.updateMany({ where: { id, workspaceId: workspace.id }, data });
 ```
 
-Answer 404, not 403, when the row belongs to someone else.
+- Take the workspace from `getActiveWorkspace`, never from the form, the address or the request body. It checks membership on every request.
+- Use the same code for personal and company data: a personal workspace has one member.
+- Only some members may do it: also check `hasWorkspaceRole(workspace.role, "admin")` (`owner`, `admin`, `member`). Company settings use `requireCompany(user, role)`.
+- A setting of the person, the same in every workspace: use `userId` instead.
+- Being an app-wide admin gives no access to workspace data. Do not add a way around it.
+- Change members and invitations only through `workspace.service.ts`: it keeps an owner and one company per person.
+- Answer 404, not 403, when the row belongs to someone else. Test that a foreign id finds nothing.
 
 ## Sign-in and secrets
 

@@ -20,8 +20,8 @@ prisma/           database tables
 A page or action checks who the user is and what they sent, calls a function in
 `src/lib/server/services`, and that function talks to the database.
 
-It comes with sign-in, roles, user management and site settings. It does not
-come with billing, or with organizations and teams. Add those when you need them.
+It comes with sign-in, roles, user management, site settings and
+[workspaces](./workspaces.md). It does not come with billing.
 
 ## Add a page
 
@@ -62,7 +62,12 @@ admins can open it until you tick it for other roles under **Roles**. See
 
 ## Add a list people can edit
 
-This example adds projects. Each user sees only their own.
+This example adds projects. Everyone sees the projects of the workspace they work in.
+
+<!-- samples:start -->
+A working version is in `src/app/dashboard/samples/projects`. Its table is also
+called `Project`, so use another name or remove the samples first.
+<!-- samples:end -->
 
 ### 1. Table
 
@@ -70,18 +75,18 @@ In `prisma/schema.prisma`, then run `npm run db:migrate`:
 
 ```prisma
 model Project {
-  id        String   @id @default(cuid())
-  name      String
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id          String    @id @default(cuid())
+  name        String
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
-  @@index([userId])
+  @@index([workspaceId])
 }
 ```
 
-Add `projects Project[]` to the `User` model.
+Add `projects Project[]` to the `Workspace` model.
 
 ### 2. Checks
 
@@ -99,8 +104,8 @@ export type ProjectInput = z.infer<typeof projectSchema>;
 
 ### 3. Database functions
 
-`src/lib/server/services/project.service.ts`. Every query names the user, so
-nobody can reach another person's project by guessing its id:
+`src/lib/server/services/project.service.ts`. Every query names the workspace, so
+nobody can reach another workspace's project by guessing its id:
 
 ```ts
 import "server-only";
@@ -108,17 +113,17 @@ import "server-only";
 import { prisma } from "@/lib/server/prisma";
 import type { ProjectInput } from "@/lib/validation/project";
 
-export function listProjects(userId: string) {
-  return prisma.project.findMany({ where: { userId }, orderBy: { createdAt: "desc" } });
+export function listProjects(workspaceId: string) {
+  return prisma.project.findMany({ where: { workspaceId }, orderBy: { createdAt: "desc" } });
 }
 
-export function createProject(userId: string, data: ProjectInput) {
-  return prisma.project.create({ data: { ...data, userId } });
+export function createProject(workspaceId: string, data: ProjectInput) {
+  return prisma.project.create({ data: { ...data, workspaceId } });
 }
 
-/** False when the project does not exist or belongs to someone else. */
-export async function deleteProject(userId: string, id: string): Promise<boolean> {
-  const { count } = await prisma.project.deleteMany({ where: { id, userId } });
+/** False when the project does not exist or belongs to another workspace. */
+export async function deleteProject(workspaceId: string, id: string): Promise<boolean> {
+  const { count } = await prisma.project.deleteMany({ where: { id, workspaceId } });
   return count > 0;
 }
 ```
@@ -134,13 +139,15 @@ import { revalidatePath } from "next/cache";
 import { parseForm } from "@/lib/forms";
 import { withActionPermission, type ActionResult } from "@/lib/server/action-helpers";
 import * as projects from "@/lib/server/services/project.service";
+import { getActiveWorkspace } from "@/lib/server/workspace";
 import { projectSchema } from "@/lib/validation/project";
 
 export async function addProject(formData: FormData): Promise<ActionResult> {
   return withActionPermission(["project:create"], async (user) => {
     const parsed = parseForm(projectSchema, formData);
     if (!parsed.success) return parsed;
-    await projects.createProject(user.id, parsed.data);
+    const workspace = await getActiveWorkspace(user);
+    await projects.createProject(workspace.id, parsed.data);
     revalidatePath("/dashboard/projects");
     return { success: true };
   });
@@ -148,7 +155,8 @@ export async function addProject(formData: FormData): Promise<ActionResult> {
 
 export async function removeProject(id: string): Promise<ActionResult> {
   return withActionPermission(["project:delete"], async (user) => {
-    if (!(await projects.deleteProject(user.id, id))) {
+    const workspace = await getActiveWorkspace(user);
+    if (!(await projects.deleteProject(workspace.id, id))) {
       return { error: "Project not found." };
     }
     revalidatePath("/dashboard/projects");
@@ -166,7 +174,8 @@ loads the projects and passes them on:
 ```tsx
 export default async function ProjectsPage() {
   const user = await requirePageAccess("/dashboard/projects");
-  const projects = await listProjects(user.id);
+  const workspace = await getActiveWorkspace(user);
+  const projects = await listProjects(workspace.id);
 
   return (
     <div className="space-y-4">
@@ -208,10 +217,12 @@ download, or another app. `src/app/api/projects/route.ts`:
 import { NextResponse } from "next/server";
 import { parseBody, withAuthUserAndRateLimit } from "@/lib/server/api-helpers";
 import { createProject, listProjects } from "@/lib/server/services/project.service";
+import { getActiveWorkspace } from "@/lib/server/workspace";
 import { projectSchema } from "@/lib/validation/project";
 
 export const GET = withAuthUserAndRateLimit(async (_request, user) => {
-  const data = await listProjects(user.id);
+  const workspace = await getActiveWorkspace(user);
+  const data = await listProjects(workspace.id);
   return NextResponse.json({ data, total: data.length });
 });
 
@@ -220,7 +231,8 @@ export const POST = withAuthUserAndRateLimit(async (request, user) => {
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error }, { status: 400 });
   }
-  return NextResponse.json({ data: await createProject(user.id, parsed.data) }, { status: 201 });
+  const workspace = await getActiveWorkspace(user);
+  return NextResponse.json({ data: await createProject(workspace.id, parsed.data) }, { status: 201 });
 });
 ```
 
@@ -282,13 +294,13 @@ add `tasks Task[]` to `Project`, and read both at once:
 
 ```ts
 prisma.task.findMany({
-  where: { project: { userId } },
+  where: { project: { workspaceId } },
   include: { project: { select: { name: true } } },
 });
 ```
 
 In the form, choose the project with a `NativeSelect`. On the server, check that
-the chosen project belongs to the user before saving.
+the chosen project belongs to the workspace before saving.
 
 ## Store files
 
