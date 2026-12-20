@@ -8,12 +8,12 @@ import type { Permission } from "./permissions";
  *
  * **Architecture (Hybrid Model):**
  * - Built-in roles: hardcoded here for type safety and static analysis
- * - Custom roles: created by admins in the database (at /dashboard/admin → Roles tab)
+ * - Custom roles: created by admins in the database (at /dashboard/admin/roles)
  * - Permissions: always hardcoded (see permissions.ts for why)
  * - Runtime resolution: DB-driven via getPermissionsForRoleAsync() → uses static fallback
  *
  * **Adding a custom role (no code change required):**
- * 1. Go to /dashboard/admin → Roles tab
+ * 1. Go to /dashboard/admin/roles
  * 2. Click "Create Role" → enter name (e.g., "testingRole")
  * 3. Select permissions to assign (e.g., "testing:edit")
  * 4. Users assigned to this role immediately gain those permissions

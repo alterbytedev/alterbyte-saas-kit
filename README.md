@@ -211,6 +211,10 @@ For a full production-style build in Docker, see the `Dockerfile`. Build with `d
 
 **First admin**: Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in your deploy env vars. The build runs `prisma db seed`, so the admin is created or updated to admin role on each deploy when those vars are set. The dev account `admin@admin.com` / `admin123` is only created when `NODE_ENV=development`; it is **not** created on a deploy. Use a strong `ADMIN_PASSWORD` in production, and rotate it after first login if desired.
 
+## Design System
+
+Every screen follows [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md): colours, sizes, page patterns and which component to use. Change the look in one place, `src/app/globals.css`.
+
 ## Project Structure
 
 ```

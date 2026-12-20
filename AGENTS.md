@@ -87,10 +87,12 @@ Key locations:
 
 ## UI Standards
 
+Read [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md) before adding or changing any screen or component. It holds the tokens, sizes, page patterns and the table of which component to use. New UI must follow it, and new shared components must be added to it.
+
 - Build enterprise-grade SaaS UI in the style of Vercel, Linear, Stripe, and GitHub: dense, clear, restrained, and predictable.
 - Use Tailwind utilities and shadcn/ui tokens such as `bg-background`, `text-muted-foreground`, and `border-border`.
 - Prefer existing shadcn/ui components from `src/components/ui/*`.
-- Build every page mobile-first and check it at 360px and 1280px. Reuse `PageHeader`, `Section`, `DataTable`, `FormField`, and `Modal` instead of writing one-off styles.
+- Build every page mobile-first and check it at 360px and 1280px. Reuse `PageHeader`, `ContentSection`, `DataTable`, `FormField`, `SidePanel` and `DetailPanel` instead of writing one-off styles.
 - Navigate with `Link` or `ButtonLink` from `@/components/ui` (they show the loading bar; ESLint blocks direct `next/link` imports) and submit forms with `SubmitButton`.
 - Use React Hook Form plus Zod resolver for non-trivial forms.
 - Use `toast` from `sonner` for feedback and `ConfirmDialog` for destructive confirmations; do not use `window.alert` or `window.confirm`.
@@ -108,6 +110,7 @@ Key locations:
 
 ## References
 
+- [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md) - design rules for every screen.
 - [`.cursor/rules/repo-map.mdc`](./.cursor/rules/repo-map.mdc) - detailed repository map.
 - [`.cursor/rules/simplicity.mdc`](./.cursor/rules/simplicity.mdc) - smallest effective solution.
 - [`.cursor/rules/quality-gate.mdc`](./.cursor/rules/quality-gate.mdc) - definition of done.

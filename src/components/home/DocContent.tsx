@@ -78,7 +78,7 @@ export function DocContent({ content }: DocContentProps) {
             <thead className="bg-muted">{children}</thead>
           ),
           th: ({ children }) => (
-            <th className="border border-border px-4 py-2 text-left font-medium text-foreground">
+            <th className="border border-border px-4 py-2 text-left font-medium whitespace-nowrap text-foreground">
               {children}
             </th>
           ),

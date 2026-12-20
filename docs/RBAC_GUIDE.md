@@ -139,7 +139,7 @@ export default async function InvoicesPage() {
 No code change is needed after the permission exists.
 
 1. Go to `/dashboard/admin`.
-2. Open the Roles tab.
+2. Open **Roles** in the sidebar.
 3. Create a role such as `accountant`.
 4. Select permissions such as `invoice:read` and `invoice:create`.
 5. Assign users to the new role from the Users area.

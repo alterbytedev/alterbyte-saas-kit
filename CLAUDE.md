@@ -85,7 +85,7 @@ Better Auth handles sessions. In Server Components / Route Handlers, use `getAut
 
 ### RBAC
 
-Roles and permissions are DB-driven (`Role`, `Permission`, `RolePermission` tables). The four built-in roles (`admin`, `manager`, `standard`, `viewer`) are seeded with `isSystem: true` and cannot be deleted. Admins can create custom roles in the UI at `/dashboard/admin` → Roles tab.
+Roles and permissions are DB-driven (`Role`, `Permission`, `RolePermission` tables). The four built-in roles (`admin`, `manager`, `standard`, `viewer`) are seeded with `isSystem: true` and cannot be deleted. Admins can create custom roles in the UI at `/dashboard/admin/roles`.
 
 **Import rules — critical for the Next.js bundle:**
 - `@/lib/rbac` barrel exports **client-safe** exports only (static map, sync checks, types).
@@ -117,10 +117,14 @@ All env vars are validated at startup via `src/config/env.ts` — add new vars t
 
 Before any PR: `npm run check` runs lint → typecheck → unit tests → build. CI runs both unit and E2E jobs.
 
+### UI Rules
+
+Read `docs/DESIGN_SYSTEM.md` before adding or changing any screen or component. It defines the tokens, sizes, page patterns and which component to use.
+
 ### Tailwind CSS Rules
 
 - **Never use conflicting width constraints**: `max-w-[90vw] max-w-md` creates a conflict. Use `max-w-[min(90vw,28rem)]` for responsive clamping instead.
-- **Use canonical CSS variable syntax** in Tailwind: `hover:border-(--home-accent)/20` not `hover:border-[var(--home-accent)]/20`. The arbitrary `var()` syntax triggers lint warnings.
+- **Use canonical CSS variable syntax** in Tailwind: `bg-(--var-name)/20` not `bg-[var(--var-name)]/20`. The arbitrary `var()` syntax triggers lint warnings.
 - **Arbitrary values with CSS variables** must use the canonical form: `bg-(--var-name)/opacity` is valid; `bg-[var(--var-name)]/opacity` is not.
 
 ### Spec-Driven Development

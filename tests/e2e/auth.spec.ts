@@ -26,7 +26,7 @@ test.describe("Auth and Authorization flows", () => {
     page,
   }) => {
     await submitSignup(page, TEST_EMAIL, TEST_PASSWORD);
-    await expect(page.getByText(/check your email/i)).toBeVisible();
+    await expect(page.getByRole("heading", { name: /check your email/i })).toBeVisible();
     await expect(page.getByText(TEST_EMAIL)).toBeVisible();
 
     const resendButton = page.getByRole("button", { name: /resend email/i });
@@ -44,7 +44,7 @@ test.describe("Auth and Authorization flows", () => {
     await page.context().clearCookies();
     await submitLogin(page, TEST_EMAIL, TEST_PASSWORD);
     await expectLoggedInVerifyEmail(page);
-    await expect(page.getByText(/check your email/i)).toBeVisible();
+    await expect(page.getByRole("heading", { name: /check your email/i })).toBeVisible();
   });
 
   test("login with invalid credentials shows error", async ({ page }) => {

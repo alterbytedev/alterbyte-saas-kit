@@ -72,7 +72,7 @@ This stack is a **production-style starter**: auth, dashboard, admin, CRUD patte
 | Business logic | `src/lib/server/services/*.service.ts` — not in route files |
 | Prisma | `@/lib/server/prisma` only; server code only |
 | New CRUD | Add Prisma model, service, API routes, and pages manually |
-| Nav / sidebar | `src/config/nav.ts` → `dashboardNavItems` |
+| Nav / sidebar | `src/config/nav.ts` → `dashboardNav` |
 | Permissions catalog | `src/lib/rbac/permissions.ts` — canonical list |
 | Role → permission map | `src/lib/rbac/role-permissions.ts` — static defaults |
 | DB-driven RBAC | `Role`, `Permission`, `RolePermission` tables (seeded with built-in roles) |
@@ -143,7 +143,7 @@ export default async function MyFeaturePage() {
 
 Unauthorized → `/login` or `/dashboard?error=forbidden`.
 
-**Adding a new permission:** Add the string to `PERMISSIONS` in `src/lib/rbac/permissions.ts`, then map it to roles in `ROLE_PERMISSIONS` in `src/lib/rbac/role-permissions.ts`. Admins can create custom roles and permissions in the UI at `/dashboard/admin` → Roles tab.
+**Adding a new permission:** Add the string to `PERMISSIONS` in `src/lib/rbac/permissions.ts`, then map it to roles in `ROLE_PERMISSIONS` in `src/lib/rbac/role-permissions.ts`. Admins can create custom roles and permissions in the UI at `/dashboard/admin/roles`.
 
 ### Page that fetches via TanStack Query
 
@@ -359,19 +359,21 @@ export async function GET(
 
 ## 7. Adding navigation and sidebar items
 
-Config: **`src/config/nav.ts`** (`dashboardNavItems`). Rendered by `Sidebar.tsx`.
+Config: **`src/config/nav.ts`** (`dashboardNav`). The sidebar, phone menu and breadcrumb all read from it. Items are grouped in sections:
 
 ```ts
 {
-  href?: string;
-  label: string;
-  icon: LucideIcon;
-  requiredPermissions?: Permission[]; // optional; omit = all authenticated users (must have every listed permission)
-  children?: NavItem[];
+  label?: string; // section heading, e.g. "Administration"
+  items: {
+    href: string;
+    label: string;
+    icon: LucideIcon;
+    requiredPermissions?: Permission[]; // omit = every signed-in user; otherwise all listed permissions are needed
+  }[];
 }
 ```
 
-**Add a link:** import an icon from `lucide-react`, append an object to `dashboardNavItems`, create the page at `href`.
+**Add a link:** import an icon from `lucide-react`, add an object to a section of `dashboardNav`, create the page at `href`.
 
 ```ts
 import { BarChart3 } from "lucide-react";
@@ -390,7 +392,7 @@ import { BarChart3 } from "lucide-react";
 3. **Page:** `await requireAllPermissions("your:permission")` in the RSC or layout.
 4. **API:** `withPermissionAndRateLimit(["your:permission"], handler)` on the route.
 5. **Nav:** `requiredPermissions: ["your:permission"]` on the item.
-6. **Custom roles:** Admins can create roles with custom permission sets in the UI at `/dashboard/admin` → Roles tab (DB-driven).
+6. **Custom roles:** Admins can create roles with custom permission sets in the UI at `/dashboard/admin/roles` (DB-driven).
 
 | Layer | Action |
 |--------|--------|
@@ -515,9 +517,14 @@ Follow the manual checklist below.
 
 ### Reusable pieces
 
+All screens follow the [design system](./docs/DESIGN_SYSTEM.md).
+
 | Component | Use |
 |-----------|-----|
-| `DataTable` | Lists |
+| `DataTable` | Lists: search, filters, sorting, paging |
+| `SidePanel` | Create and edit forms |
+| `DetailPanel` | Details of the selected row |
+| `StatGroup` | Headline figures |
 | `FormField` | Label + control + error |
 | `CrudPageLayout` | Create/edit chrome |
 | `Pagination` | List paging |
