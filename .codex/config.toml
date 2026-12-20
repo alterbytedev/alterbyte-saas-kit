@@ -3,6 +3,6 @@ args = [
     "-y",
     "@bytebase/dbhub",
     "--dsn",
-    "postgres://postgres:postgres@localhost:5432/app1?sslmode=disable",
+    "postgres://postgres:postgres@localhost:5432/nextjs_saas?sslmode=disable",
 ]
 command = "npx"

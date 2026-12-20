@@ -1,10 +1,14 @@
+---
+read_when: Adding or changing a rule or a document
+---
+
 # Documentation rules
 
 One fact lives in one place. Link to it; do not repeat it.
 
 | Content | Place | Listed in |
 | --- | --- | --- |
-| Rules an agent must follow | `docs/ai/*.md` | table in `AGENTS.md` |
+| Rules an agent must follow | `docs/ai/*.md` | table in `AGENTS.md`, by `npm run docs:sync` |
 | Explanations and how-to for people | `docs/guide/*.md` | `docs/README.md` |
 | What one feature must do | `docs/specs/<slug>/SPEC.md` | nothing |
 | Old reports, kept as a record | `docs/history/*.md` | `docs/README.md` |
@@ -12,8 +16,21 @@ One fact lives in one place. Link to it; do not repeat it.
 ## Add or change a rule
 
 1. Look for the topic in `docs/ai` and edit that file. Replace the old rule instead of adding a second one.
-2. Create a new file only for a topic no file covers. Add a row to the table in `AGENTS.md` that says when to read it.
-3. Run `npx vitest run tests/unit/docs.test.ts`.
+2. Create a new file only when no file covers the topic, or when a file would pass 200 lines. Then move one whole topic out and leave a link.
+3. A new file starts with these lines. `read_when` names the task, not the content:
+
+   ```md
+   ---
+   read_when: Sending emails
+   ---
+   ```
+
+4. Run `npm run docs:sync`. It writes the table in `AGENTS.md`; never edit that table by hand.
+5. Run `npx vitest run tests/unit/docs.test.ts`.
+
+Rules that are only true for the product built on this template go in their own
+file, `product.md` in `docs/ai`, so the other files can be updated from the
+template or copied to another project.
 
 ## Never
 

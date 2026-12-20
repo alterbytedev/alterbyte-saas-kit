@@ -62,7 +62,6 @@ export { StatGroup } from "./stat-group";
 export { Callout } from "./callout";
 export { CodeBlock, InlineCode, Kbd } from "./code";
 export { Tabs, TabsList, TabsTrigger, TabsContent } from "./tabs";
-export { ErrorBoundary } from "./error-boundary";
 export { FormField, FormError } from "./form-field";
 export type { FormFieldProps } from "./form-field";
 export { Pagination } from "./pagination";

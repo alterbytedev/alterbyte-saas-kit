@@ -54,6 +54,7 @@ The app checks them when it starts and names any that are missing.
 | `npm test`, `npm run test:e2e` | Tests, see [Testing](./testing.md) |
 | `npm run db:setup` | Creates tables and the local admin |
 | `npm run db:migrate` | Makes a migration after you change `prisma/schema.prisma` |
+| `npm run docs:sync` | Updates the list of AI rule files in `AGENTS.md` |
 | `npm run generate:spec <name>` | New [feature spec](../specs/README.md) |
 
 ## Deploy to Vercel
@@ -81,8 +82,9 @@ password there, not only in the app.
 ## Deploy elsewhere
 
 On Render or any Node host, use `npm run build` to build and `npm run start` to
-start, with the same variables. There are also a `Dockerfile` and the commands
-`npm run preview` and `npm run deploy` for Cloudflare.
+start, with the same variables. For Cloudflare there are `npm run preview` and
+`npm run deploy`. The `Dockerfile` does not build yet: it installs packages
+before it copies `prisma/`, uses Node 20, and the build needs a database.
 
 ## Problems
 
