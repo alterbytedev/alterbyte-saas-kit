@@ -75,7 +75,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted max-sm:group-data-[stacked=true]/table:block max-sm:group-data-[stacked=true]/table:px-2 max-sm:group-data-[stacked=true]/table:py-2",
+        "border-b transition-colors hover:bg-muted data-[state=selected]:bg-primary-soft max-sm:group-data-[stacked=true]/table:block max-sm:group-data-[stacked=true]/table:px-2 max-sm:group-data-[stacked=true]/table:py-2",
         className
       )}
       {...props}
@@ -88,7 +88,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
+        "h-8 bg-muted px-3 text-left align-middle text-xs font-medium whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -106,7 +106,7 @@ function TableCell({
       data-slot="table-cell"
       data-label={label}
       className={cn(
-        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        "h-9 px-3 py-1 align-middle pointer-coarse:h-11 whitespace-nowrap [&:has([role=checkbox])]:pr-0",
         "max-sm:group-data-[stacked=true]/table:flex max-sm:group-data-[stacked=true]/table:items-center max-sm:group-data-[stacked=true]/table:justify-between max-sm:group-data-[stacked=true]/table:gap-4 max-sm:group-data-[stacked=true]/table:text-right max-sm:group-data-[stacked=true]/table:wrap-anywhere max-sm:group-data-[stacked=true]/table:whitespace-normal",
         "max-sm:group-data-[stacked=true]/table:data-label:before:shrink-0 max-sm:group-data-[stacked=true]/table:data-label:before:font-normal max-sm:group-data-[stacked=true]/table:data-label:before:text-muted-foreground max-sm:group-data-[stacked=true]/table:data-label:before:content-[attr(data-label)]",
         className

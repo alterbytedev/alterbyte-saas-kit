@@ -1,5 +1,4 @@
 import {
-  CardSkeleton,
   LoadingBar,
   Skeleton,
   TableSkeleton,
@@ -11,22 +10,17 @@ import {
  */
 export default function DashboardLoading() {
   return (
-    <div role="status" className="space-y-6">
+    <div role="status" className="space-y-4">
       <LoadingBar />
       <span className="sr-only">Loading page…</span>
 
       <div className="space-y-2">
-        <Skeleton className="h-7 w-48" />
+        <Skeleton className="h-6 w-40" />
         <Skeleton className="h-4 w-full max-w-72" />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <CardSkeleton />
-        <CardSkeleton />
-        <CardSkeleton />
-      </div>
-
-      <TableSkeleton rows={5} columns={3} />
+      <Skeleton className="h-8 w-full max-w-64" />
+      <TableSkeleton rows={8} columns={4} />
     </div>
   );
 }

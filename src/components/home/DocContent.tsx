@@ -78,7 +78,7 @@ export function DocContent({ content }: DocContentProps) {
             <thead className="bg-muted">{children}</thead>
           ),
           th: ({ children }) => (
-            <th className="border border-border px-4 py-2 text-left font-medium text-foreground">
+            <th className="border border-border px-4 py-2 text-left font-medium whitespace-nowrap text-foreground">
               {children}
             </th>
           ),
@@ -88,18 +88,22 @@ export function DocContent({ content }: DocContentProps) {
             </td>
           ),
           tr: ({ children }) => <tr className="border-b border-border">{children}</tr>,
-          a: ({ href, children }) => (
-            <a
-              href={href}
-              className="font-medium text-home-accent underline underline-offset-4 hover:opacity-80"
-              target={href?.startsWith("http") ? "_blank" : undefined}
-              rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
-            >
-              {children}
-            </a>
-          ),
+          a: ({ href, children }) => {
+            // Links to other files work in the repository, not on this page.
+            if (href?.startsWith(".")) return <span className="font-medium">{children}</span>;
+            return (
+              <a
+                href={href}
+                className="font-medium text-primary underline underline-offset-4 hover:opacity-80"
+                target={href?.startsWith("http") ? "_blank" : undefined}
+                rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
+              >
+                {children}
+              </a>
+            );
+          },
           blockquote: ({ children }) => (
-            <blockquote className="border-l-4 border-home-accent pl-4 italic text-muted-foreground">
+            <blockquote className="border-l-4 border-primary pl-4 italic text-muted-foreground">
               {children}
             </blockquote>
           ),

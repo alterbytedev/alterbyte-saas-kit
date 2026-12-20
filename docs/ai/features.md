@@ -1,0 +1,40 @@
+# Building a feature
+
+## 1. Spec
+
+Write a spec first for new tables, APIs, dashboard areas or flows with several
+steps. Skip it for fixes, text and small changes.
+
+- `npm run generate:spec <slug>` creates `docs/specs/<slug>/SPEC.md`.
+- No spec and not a small change: draft it, then agree on scope with the user before touching `prisma/schema.prisma`.
+- Build only what the spec says. If the scope changes, change the spec first.
+- Each `AC-*` row is one thing to build and to check. Map tests to them.
+- Set `status` and `updated` as you go: `draft`, `ready`, `implementing`, `done`.
+
+## 2. Order
+
+Follow this order so types exist before they are used.
+
+| Step | Where | Notes |
+| --- | --- | --- |
+| 1. Model | `prisma/schema.prisma` | Owner field if rows belong to a user. `npm run db:migrate` |
+| 2. Validation | `src/lib/validation/<resource>.ts` | Zod schema, inferred types |
+| 3. Service | `src/lib/server/services/<resource>.service.ts` | All queries. `createCrudService` only for shared data |
+| 4. Permission | `src/lib/rbac/permissions.ts` | See [backend.md](./backend.md) |
+| 5. Action or route | `"use server"` file or `src/app/api/<resources>/` | Thin, guarded |
+| 6. Page | `src/app/dashboard/<feature>/page.tsx` | Guard, `metadata`, data, then components |
+| 7. Components | `src/components/dashboard/` | See [design-system.md](./design-system.md) |
+| 8. Menu | `src/config/nav.ts` | Sidebar, phone menu and breadcrumb follow |
+| 9. Tests | `tests/unit`, `tests/component` | See [quality.md](./quality.md) |
+
+Skip the steps a feature does not need.
+
+## Features that are not a list of records
+
+| Feature | Shape |
+| --- | --- |
+| Export | Service builds the data; route returns a `Response` with `Content-Disposition`. Rows already in the browser: `downloadCsv` in `src/lib/csv.ts` |
+| Webhook | Route checks the signature, then Zod, then a service that is safe to run twice |
+| Form in steps | One form, `trigger` per step, one action at the end that checks everything again. Save drafts only if the spec asks |
+| Long job | Store its state; the page shows it with `Stepper` or `Progress` |
+| Action on many rows | Check permission, run in one transaction, report how many changed |

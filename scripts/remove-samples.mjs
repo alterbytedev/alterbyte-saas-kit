@@ -1,0 +1,67 @@
+/**
+ * Removes the sample pages from the app: `npm run samples:remove`.
+ *
+ * Deletes the sample folder, every block between `samples:start` and
+ * `samples:end`, the npm script and this file. Reusable components stay.
+ * Nothing is committed, so `git diff` shows exactly what changed.
+ */
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const marked = [
+  "src/config/nav.ts",
+  "src/lib/rbac/permissions.ts",
+  "AGENTS.md",
+  "README.md",
+  "docs/README.md",
+  "docs/ai/design-system.md",
+];
+// The marker lines go too, with one blank line before them if there is one.
+const block = /(?:\n[ \t]*)?\n[^\n]*samples:start[\s\S]*?samples:end[^\n]*(?=\n|$)/g;
+
+const cleaned = marked
+  .map((file) => ({ file, path: join(root, file) }))
+  .filter(({ path }) => existsSync(path))
+  .map(({ file, path }) => {
+    const before = readFileSync(path, "utf8");
+    return { file, path, before, after: before.replace(block, "") };
+  });
+
+// Check every file before changing any, so a broken mark leaves the app as it was.
+const broken = cleaned.filter(({ after }) => /samples:(start|end)/.test(after));
+if (broken.length) {
+  console.error(
+    `Nothing was removed. A samples:start or samples:end mark has no partner in: ${broken.map(({ file }) => file).join(", ")}`
+  );
+  process.exit(1);
+}
+
+for (const { file, path, before, after } of cleaned) {
+  if (after === before) continue;
+  writeFileSync(path, after);
+  console.log(`Cleaned ${file}`);
+}
+
+for (const path of [
+  "src/app/dashboard/samples",
+  "docs/guide/samples.md",
+  ".next", // Build output still lists the old pages.
+  "scripts/remove-samples.mjs",
+]) {
+  rmSync(join(root, path), { recursive: true, force: true });
+  console.log(`Deleted ${path}`);
+}
+
+const packagePath = join(root, "package.json");
+const pkg = JSON.parse(readFileSync(packagePath, "utf8"));
+delete pkg.scripts["samples:remove"];
+writeFileSync(packagePath, `${JSON.stringify(pkg, null, 2)}\n`);
+
+console.log(`
+Samples removed. Next:
+  1. npm run typecheck && npm test -- --run
+  2. git diff, then commit.
+The unused "samples:protected" row can stay in the database. It gives access to nothing.
+To delete it: DELETE FROM "Permission" WHERE key = 'samples:protected';`);

@@ -9,23 +9,19 @@ interface FooterProps {
 export function Footer({ signupEnabled = true }: FooterProps) {
   const links = [
     ...marketingNavLinks,
-    { href: "/home#features", label: "Why us" },
     { href: "/login", label: "Sign in" },
     ...(signupEnabled ? [{ href: "/signup", label: "Sign up" }] : []),
   ];
 
   return (
     <footer>
-      <Container className="flex flex-col items-center justify-between gap-6 py-8 md:flex-row md:py-12">
+      <Container className="flex flex-col justify-between gap-3 py-6 md:flex-row md:items-center">
         <p className="text-sm text-muted-foreground">
-          <span className="font-semibold text-home-accent">
-            {siteConfig.name}
-          </span>{" "}
-          © {new Date().getFullYear()}
+          © {new Date().getFullYear()} {siteConfig.name}
         </p>
         <nav
           aria-label="Footer"
-          className="flex flex-wrap justify-center gap-x-2 gap-y-1"
+          className="-mx-3 flex flex-wrap gap-y-1"
         >
           {links.map((link) => (
             <ButtonLink

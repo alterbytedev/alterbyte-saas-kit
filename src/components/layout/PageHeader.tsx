@@ -7,7 +7,7 @@ interface PageHeaderProps {
   description?: ReactNode;
   /** Shows a back arrow before the title. */
   backHref?: string;
-  /** Buttons on the right; they move under the title on phones. */
+  /** Buttons on the right; they wrap under the title when space runs out. */
   actions?: ReactNode;
 }
 
@@ -19,8 +19,8 @@ export function PageHeader({
   actions,
 }: PageHeaderProps) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="flex min-w-0 items-start gap-2">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <div className="flex min-w-0 flex-1 basis-56 items-start gap-2">
         {backHref && (
           <ButtonLink
             href={backHref}
@@ -32,11 +32,11 @@ export function PageHeader({
           </ButtonLink>
         )}
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+          <h1 className="text-xl font-semibold tracking-tight">
             {title}
           </h1>
           {description && (
-            <p className="mt-1 text-sm text-muted-foreground sm:text-base">
+            <p className="text-muted-foreground">
               {description}
             </p>
           )}

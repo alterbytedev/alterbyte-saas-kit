@@ -9,7 +9,6 @@ export interface PaginationProps {
   pageSize: number;
   onPrevious: () => void;
   onNext: () => void;
-  showingCount?: number;
 }
 
 export function Pagination({
@@ -19,16 +18,14 @@ export function Pagination({
   pageSize,
   onPrevious,
   onNext,
-  showingCount,
 }: PaginationProps) {
   const start = (page - 1) * pageSize;
   const end = Math.min(start + pageSize, total);
-  const displayCount = showingCount ?? end - start;
 
   return (
     <div className="flex items-center justify-between">
       <p className="text-sm text-muted-foreground">
-        Showing {displayCount} of {total}
+        {total === 0 ? 0 : start + 1}–{end} of {total}
       </p>
       <div className="flex gap-2">
         <Button

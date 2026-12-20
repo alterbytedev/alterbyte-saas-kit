@@ -24,8 +24,10 @@ export const PERMISSIONS = [
   "admin:users",
   /** Toggle signup, forgot-password, and other site-wide flags */
   "admin:site",
-  /** Access protected example page */
-  "protectedpageexample:view",
+  // samples:start
+  /** Open the protected sample page */
+  "samples:protected",
+  // samples:end
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -35,5 +37,7 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   "app:account": "Manage Own Account",
   "admin:users": "Manage Users",
   "admin:site": "Manage Site Configuration",
-  "protectedpageexample:view": "View Protected Example",
+  // samples:start
+  "samples:protected": "Open the protected sample page",
+  // samples:end
 };

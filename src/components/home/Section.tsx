@@ -1,5 +1,5 @@
-import type { ComponentProps, ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
+import type { ComponentProps } from "react";
+import { ButtonLink } from "@/components/ui/button-link";
 import { cn } from "@/lib/utils";
 
 /** Page width and side padding shared by the header, footer and every section. */
@@ -16,10 +16,10 @@ export function Container({ className, ...props }: ComponentProps<"div">) {
 export function Section({ className, children, ...props }: ComponentProps<"section">) {
   return (
     <section
-      className={cn("scroll-mt-16 border-b border-border", className)}
+      className={cn("scroll-mt-14 border-b border-border", className)}
       {...props}
     >
-      <Container className="py-14 sm:py-20 md:py-28">{children}</Container>
+      <Container className="py-12 sm:py-16 lg:py-20">{children}</Container>
     </section>
   );
 }
@@ -27,61 +27,43 @@ export function Section({ className, children, ...props }: ComponentProps<"secti
 interface SectionHeadingProps {
   title: string;
   description: string;
-  align?: "center" | "left";
 }
 
-export function SectionHeading({
-  title,
-  description,
-  align = "center",
-}: SectionHeadingProps) {
+export function SectionHeading({ title, description }: SectionHeadingProps) {
   return (
-    <div className={cn(align === "center" && "mx-auto max-w-2xl text-center")}>
-      <h2 className="text-2xl font-bold tracking-tight text-balance sm:text-3xl md:text-4xl">
+    <div className="max-w-xl">
+      <h2 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
         {title}
       </h2>
-      <p className="mt-4 text-pretty text-muted-foreground">{description}</p>
+      <p className="mt-3 text-base text-pretty text-muted-foreground">
+        {description}
+      </p>
     </div>
   );
 }
 
-export interface IconCardItem {
-  icon: LucideIcon;
-  title: string;
-  description: string;
-}
-
-/** Responsive grid of icon cards. Pass the column classes for wider screens. */
-export function IconCardGrid({
-  items,
-  className,
-}: {
-  items: IconCardItem[];
-  className: string;
-}) {
+/** The two main links of the homepage, coloured for a solid `bg-primary` band. */
+export function BandActions({ signupEnabled }: { signupEnabled: boolean }) {
+  const solid = "bg-background text-primary hover:bg-background/90";
   return (
-    <div className={cn("mt-10 grid gap-4 md:mt-16 md:gap-6", className)}>
-      {items.map(({ icon: Icon, title, description }) => (
-        <div
-          key={title}
-          className="rounded-xl border border-border bg-card p-5 transition-colors hover:border-home-accent/30 sm:p-6"
-        >
-          <div className="mb-4 flex size-10 items-center justify-center rounded-lg bg-home-accent-muted text-home-accent">
-            <Icon className="size-5" aria-hidden="true" />
-          </div>
-          <h3 className="mb-2 font-semibold">{title}</h3>
-          <p className="text-sm text-muted-foreground">{description}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/** Call-to-action buttons: full width on phones, side by side from `sm`. */
-export function ActionRow({ children }: { children: ReactNode }) {
-  return (
-    <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row sm:gap-4">
-      {children}
+    <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+      {signupEnabled && (
+        <ButtonLink href="/signup" size="lg" className={solid}>
+          Create account
+        </ButtonLink>
+      )}
+      <ButtonLink
+        href="/dashboard"
+        size="lg"
+        variant="outline"
+        className={
+          signupEnabled
+            ? "border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+            : solid
+        }
+      >
+        Open dashboard
+      </ButtonLink>
     </div>
   );
 }

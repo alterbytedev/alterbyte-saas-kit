@@ -72,7 +72,7 @@ function loadEnv() {
       (issue) => `  - ${issue.path.length ? issue.path.join(".") : "env"}: ${issue.message}`
     );
     throw new Error(
-      `Invalid environment variables:\n${lines.join("\n")}\nCopy .env.example to .env and see README.md (Environment variables).`
+      `Invalid environment variables:\n${lines.join("\n")}\nCopy .env.example to .env and see docs/guide/getting-started.md (Settings).`
     );
   }
 

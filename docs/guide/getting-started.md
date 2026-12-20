@@ -1,0 +1,97 @@
+# Getting started
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org) 22 or later and PostgreSQL. With Docker,
+`docker compose up -d db` starts PostgreSQL for you.
+
+1. Install the packages and make your settings file:
+
+   ```bash
+   npm install
+   cp .env.example .env
+   ```
+
+2. In `.env`, set two values:
+
+   - `DATABASE_URL`. For the Docker database: `postgresql://postgres:postgres@localhost:5432/nextjs_saas`
+   - `BETTER_AUTH_SECRET`. Make one with `npx @better-auth/cli secret`
+
+3. Create the tables and start the app:
+
+   ```bash
+   npm run db:setup
+   npm run dev
+   ```
+
+4. Open http://localhost:3000 and sign in with `admin@admin.com` and `admin123`. This account exists only on your computer.
+
+## Settings
+
+Set these in `.env` on your computer and in the host's settings when you deploy.
+The app checks them when it starts and names any that are missing.
+
+| Variable | Needed | What it is |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | Address of the PostgreSQL database |
+| `BETTER_AUTH_SECRET` | Yes | Secret that signs sessions, at least 32 characters. Changing it signs everyone out |
+| `APP_URL` | When deployed | Public address, without a slash at the end. Used in email links |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | When deployed | First admin account. Created or reset on every build |
+| `BETTER_AUTH_URL` | No | Only if sign-in runs on another address than `APP_URL` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | For email | Without them, emails are printed in the terminal during development |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` | For files | Cloudflare R2 storage |
+| `R2_PUBLIC_URL` | No | Public address of the bucket |
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `npm run dev` | Starts the app for development |
+| `npm run build` | Updates the database, creates the admin, builds for production |
+| `npm run start` | Starts the built app |
+| `npm run check` | Full check before a push or deploy |
+| `npm run lint`, `npm run typecheck` | Code style, types |
+| `npm test`, `npm run test:e2e` | Tests, see [Testing](./testing.md) |
+| `npm run db:setup` | Creates tables and the local admin |
+| `npm run db:migrate` | Makes a migration after you change `prisma/schema.prisma` |
+| `npm run generate:spec <name>` | New [feature spec](../specs/README.md) |
+
+## Deploy to Vercel
+
+1. Create a PostgreSQL database, for example at [Neon](https://neon.tech), and copy its address.
+2. [Import the repository](https://vercel.com/new) in Vercel.
+3. Under **Settings > Environment Variables**, add these for Production, and for Preview if you test branches:
+
+   | Name | Example |
+   | --- | --- |
+   | `DATABASE_URL` | `postgresql://user:pass@host/db?sslmode=require` |
+   | `BETTER_AUTH_SECRET` | output of `npx @better-auth/cli secret` |
+   | `APP_URL` | `https://your-project.vercel.app` |
+   | `ADMIN_EMAIL` | `you@company.com` |
+   | `ADMIN_PASSWORD` | a strong password, not `admin123` |
+
+4. Deploy, then sign in at `/login` with the admin email and password.
+
+The build updates the database, so the database must be reachable from Vercel.
+Give Preview its own database: otherwise a test branch changes the real one.
+
+Because the build resets the admin password to `ADMIN_PASSWORD`, change the
+password there, not only in the app.
+
+## Deploy elsewhere
+
+On Render or any Node host, use `npm run build` to build and `npm run start` to
+start, with the same variables. There are also a `Dockerfile` and the commands
+`npm run preview` and `npm run deploy` for Cloudflare.
+
+## Problems
+
+| Problem | Try |
+| --- | --- |
+| Cannot connect to the database | Is PostgreSQL running, and is `DATABASE_URL` right? Hosted databases often need `?sslmode=require` |
+| "Invalid environment variables" | Set the ones it lists in `.env` |
+| Sign-in fails on a deployed site | Are `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `BETTER_AUTH_SECRET` and `APP_URL` set there? Deploy again after changing them |
+| "Too many attempts" | Wait 15 minutes, or restart the app on your computer |
+| Port 3000 is in use | `npm run dev -- -p 3001` |
+| `argon2` does not install | Install build tools: `build-essential` on Ubuntu, Xcode tools on macOS |
+| No email arrives | Without `SMTP_*`, look in the terminal |

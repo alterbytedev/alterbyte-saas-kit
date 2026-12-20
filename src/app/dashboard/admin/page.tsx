@@ -1,16 +1,26 @@
+import type { Metadata } from "next";
+import { AdminAddUser } from "@/components/dashboard/AdminAddUser";
+import { AdminUserTable } from "@/components/dashboard/AdminUserTable";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { getAdminData } from "@/lib/server/admin-actions";
-import { AdminPageClient } from "@/components/dashboard/AdminPageClient";
 
-export default async function AdminPage() {
-  const data = await getAdminData();
+export const metadata: Metadata = { title: "Users" };
+
+export default async function UsersPage() {
+  const { users, roles, currentUserId } = await getAdminData();
 
   return (
-    <AdminPageClient
-      users={data.users}
-      roles={data.roles}
-      siteConfig={data.siteConfig}
-      currentUserId={data.currentUserId}
-      canManageSite={data.canManageSite}
-    />
+    <div className="space-y-4">
+      <PageHeader
+        title="Users"
+        description="People who can sign in and what they can do."
+        actions={<AdminAddUser availableRoles={roles} />}
+      />
+      <AdminUserTable
+        users={users}
+        currentUserId={currentUserId}
+        availableRoles={roles}
+      />
+    </div>
   );
 }

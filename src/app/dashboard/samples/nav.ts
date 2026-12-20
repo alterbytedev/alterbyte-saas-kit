@@ -1,0 +1,145 @@
+import {
+  AppWindow,
+  ChartColumn,
+  FileText,
+  GalleryHorizontal,
+  Layers,
+  ListChecks,
+  Lock,
+  MessageSquareWarning,
+  MousePointerClick,
+  PanelTop,
+  SquarePen,
+  Table2,
+  TextCursorInput,
+  Ticket,
+  Type,
+  Waypoints,
+} from "lucide-react";
+import type { NavSection } from "@/config/nav";
+
+/** Building blocks, one page per kind. `about` is the text on the samples index. */
+export const sampleComponents = [
+  {
+    href: "/dashboard/samples/buttons",
+    label: "Buttons",
+    icon: MousePointerClick,
+    about: "Variants, sizes, icons, loading, groups, menus, on and off",
+    uses: ["Button", "ButtonGroup", "SegmentedControl", "DropdownMenu", "Spinner"],
+  },
+  {
+    href: "/dashboard/samples/text",
+    label: "Text",
+    icon: Type,
+    about: "Headings, paragraphs, lists, quotes, pictures, code, text sizes, on-this-page links",
+    uses: ["Prose", "Lead", "CodeBlock", "Kbd", "SectionNav"],
+  },
+  {
+    href: "/dashboard/samples/headers",
+    label: "Headers and navigation",
+    icon: PanelTop,
+    about: "Page, section and website headers, footer, breadcrumb, page numbers, tabs",
+    uses: ["PageHeader", "ContentSection", "Breadcrumbs", "PageNumbers", "Tabs"],
+  },
+  {
+    href: "/dashboard/samples/cards",
+    label: "Cards, lists and carousel",
+    icon: GalleryHorizontal,
+    about: "Cards, lists of links or choices, carousel, people",
+    uses: ["Card", "ListGroup", "Carousel", "Avatar"],
+  },
+  {
+    href: "/dashboard/samples/dialogs",
+    label: "Dialogs and panels",
+    icon: AppWindow,
+    about: "Centred, full screen, from every edge, confirmation, popover, tooltip",
+    uses: ["Modal", "SidePanel", "ConfirmDialog", "Popover", "Tooltip"],
+  },
+  {
+    href: "/dashboard/samples/inputs",
+    label: "Inputs",
+    icon: TextCursorInput,
+    about: "Fields with icons and units, search in a list, numbers, slider, password, code",
+    uses: ["InputGroup", "Combobox", "MultiCombobox", "NumberInput", "Slider", "CodeInput", "PasswordInput", "Chip"],
+  },
+  {
+    href: "/dashboard/samples/feedback",
+    label: "Messages",
+    icon: MessageSquareWarning,
+    about: "Notes, short messages, status and tags, empty and loading states, questions and answers",
+    uses: ["Callout", "toast", "Status", "Badge", "EmptyState", "Skeleton", "Disclosure"],
+  },
+  {
+    href: "/dashboard/samples/tables",
+    label: "Tables",
+    icon: Table2,
+    about: "Bulk actions, export, groups with subtotals, expandable rows, inline editing, empty and loading states",
+    uses: ["DataTable", "Table", "Status", "EmptyState"],
+  },
+  {
+    href: "/dashboard/samples/charts",
+    label: "Charts",
+    icon: ChartColumn,
+    about: "Key figures with trends, lines, columns, parts of a total, funnel, usage against a limit",
+    uses: ["StatGroup", "LineChart", "BarChart", "DonutChart", "BarList", "Progress"],
+  },
+  {
+    href: "/dashboard/samples/progress",
+    label: "Steps and progress",
+    icon: Waypoints,
+    about: "Numbered steps with a moving line, failed steps, progress bars and rings",
+    uses: ["Stepper", "Progress", "ProgressRing"],
+  },
+] as const;
+
+/** Finished screens made from them. */
+export const samplePages = [
+  {
+    href: "/dashboard/samples/wizard",
+    label: "Multi-step form",
+    icon: ListChecks,
+    about: "A form in four steps with checks per step, a review and a final confirmation",
+    uses: ["Stepper", "FormField", "Choice", "DescriptionList"],
+  },
+  {
+    href: "/dashboard/samples/tickets",
+    label: "Tickets",
+    icon: Ticket,
+    about: "A support queue as a list or a board, with conversation, owner, priority and due time",
+    uses: ["DataTable", "DetailPanel", "Timeline", "Tabs"],
+  },
+  {
+    href: "/dashboard/samples/record",
+    label: "Record page",
+    icon: FileText,
+    about: "One purchase request in full: line items, approval steps, files and history",
+    uses: ["PageHeader", "DescriptionList", "Stepper", "Timeline", "Tabs"],
+  },
+  {
+    href: "/dashboard/samples/forms",
+    label: "Forms",
+    icon: SquarePen,
+    about: "Every field type with hints and errors, and a save bar for unsaved changes",
+    uses: ["FormField", "Input", "Textarea", "NativeSelect", "Choice", "Switch", "FileDrop"],
+  },
+  {
+    href: "/dashboard/samples/protected",
+    label: "Protected page",
+    icon: Lock,
+    about: "A page that only roles with one specific permission can open",
+    uses: ["requireVerifiedAllPermissions"],
+  },
+] as const;
+
+const toItem = ({ href, label, icon }: NavSection["items"][number]) => ({ href, label, icon });
+
+export const samplesNav: NavSection[] = [
+  {
+    label: "Sample components",
+    items: [
+      { href: "/dashboard/samples", label: "All samples", icon: Layers },
+      ...sampleComponents.map(toItem),
+    ],
+  },
+  { label: "Sample pages", items: samplePages.map(toItem) },
+];

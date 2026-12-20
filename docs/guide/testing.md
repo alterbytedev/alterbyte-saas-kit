@@ -1,0 +1,41 @@
+# Testing
+
+| Command | Runs |
+| --- | --- |
+| `npm test` | Unit and component tests, again on every change |
+| `npm test -- --run` | The same, once |
+| `npx vitest run tests/unit/auth.test.ts` | One file |
+| `npm run test:coverage` | Once, with a report in `coverage/` |
+| `npm run test:e2e` | Whole journeys in a real browser |
+| `npm run check` | Everything needed before a deploy, except the browser tests |
+
+`npm run check` also looks at dependencies, the database schema, code style and
+types, and makes a production build. No automatic checks run on GitHub, so run
+it yourself before you push.
+
+## Browser tests
+
+They need a database with the tables in place, and a browser once:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+Playwright starts the app for you. If it is already running, start it with
+`npm run dev:e2e` instead of `npm run dev`, or the limit on sign-in attempts
+makes the tests fail.
+
+## What is covered
+
+| Area | Where |
+| --- | --- |
+| Sign-up, sign-in, email check, forbidden pages, sign-out | `tests/e2e/auth.spec.ts` |
+| Access checks on pages and API routes | `tests/unit/auth.test.ts`, `api-helpers-*.test.ts`, `rbac.test.ts` |
+| Users, roles, shared list logic, request limits | other files in `tests/unit` |
+| Table, steps, menu | `tests/component` |
+| Documents: links and rule files | `tests/unit/docs.test.ts` |
+
+Not covered yet: file storage (`src/lib/server/r2.ts`), the admin actions
+(`src/lib/server/admin-actions.ts`), email links and password reset. Add tests
+when you change these, and always for payment, sign-in and who can see which data.

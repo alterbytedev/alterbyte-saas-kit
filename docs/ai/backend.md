@@ -1,0 +1,74 @@
+# Backend and security
+
+## Choose the entry point
+
+| Need | Use |
+| --- | --- |
+| Show data on a page | Server component calling a service |
+| A form or button in this app | Server action |
+| Webhook, download, outside client, client-side paging | Route handler |
+
+## Guards
+
+Permissions are written `resource:action` and listed in `src/lib/rbac/permissions.ts`.
+
+| Where | Use |
+| --- | --- |
+| Page | `await requireVerifiedAllPermissions("admin:users")` as the first line |
+| Page, one of several | `await requireAnyPermission("a:b", "c:d")` |
+| Server action | `withActionPermission(["admin:users"], async (user) => { ... })` |
+| Route handler | `withPermissionAndRateLimit(["admin:users"], async (request, user) => { ... })` |
+| Route handler, any signed-in user | `withAuthUserAndRateLimit(async (request, user) => { ... })` |
+| Menu item | `requiredPermissions` in `src/config/nav.ts` (only hides the link) |
+
+- The permission argument of the `with...` helpers is an **array**.
+- Check permissions, not role names. Custom roles live in the database, so `roleHasPermission` (built-in roles only) is wrong for them. Use `getPermissionsForRoleAsync(user.role)` on the server and pass a boolean to the client.
+- Failed page and action guards go to `/login`, `/verify-email` or `/forbidden`. Route handlers answer 401 or 403.
+
+### Add a permission
+
+1. Add the key and label in `src/lib/rbac/permissions.ts`.
+2. Give it to built-in roles in `src/lib/rbac/role-permissions.ts` **and** in `SEED_ROLES` in `prisma/seed.ts`. The database wins over the static map, so doing only the first has no effect.
+3. Guard the page, action and route.
+4. Never rename a key in use: saved roles point to it.
+
+## Route handlers
+
+```ts
+export const POST = withPermissionAndRateLimit(["project:create"], async (request, user) => {
+  const parsed = parseBody(projectSchema, await request.json());
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error }, { status: 400 });
+  }
+  const project = await createProject(parsed.data, user.id);
+  return NextResponse.json({ data: project }, { status: 201 });
+});
+```
+
+- Success: `{ data }` or `{ data, total }`. Failure: `{ error: string }`. The client helpers `apiFetch` and `apiFetchList` depend on it.
+- Status codes: 400 bad input, 401 signed out, 403 not allowed, 404 not found, 429 too many requests, 503 service not set up.
+- `params` is a promise: `const { id } = await params;`. Check ids of your own models with `validateCuid(id)`. User ids are not cuids.
+- Lists get `_start`, `_end`, `_sort`, `_order` and `_search` from `useCrudList`. `parsePagination` reads the first two safely. Sort only by allowed fields.
+
+## Rows that belong to a user
+
+`createCrudService` and plain `where: { id }` queries are **not** scoped: any
+signed-in user could reach any row. For per-user data add `userId` to the model
+and to every read, update and delete.
+
+```ts
+await prisma.project.updateMany({ where: { id, userId }, data });
+```
+
+Answer 404, not 403, when the row belongs to someone else.
+
+## Sign-in and secrets
+
+- Better Auth with Argon2, set up in `src/lib/server/better-auth.ts`. Extend it there. Never compare passwords or create sessions yourself.
+- Never log passwords, tokens, reset links or `env` values.
+- Auth actions use `checkAuthRateLimit`; the route helpers above include the API limit.
+
+## Files
+
+- Upload through `putObject`, `getSignedUrlForKey` and `deleteObject` in `src/lib/server/r2.ts`. Store the key in PostgreSQL, never the file.
+- Check type and size on the server. Build the key yourself; never use the file name as the path.

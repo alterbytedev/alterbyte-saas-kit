@@ -1,6 +1,6 @@
 #!/bin/bash
 # scripts/test-deploy-clean.sh
-# Simulates the clean installation and build environment of Vercel/GitHub CI.
+# Runs the checks a clean build on Vercel would hit.
 
 set -e
 
@@ -17,7 +17,7 @@ echo -e "${BLUE}=== Simulating Vercel/CI Build State ===${NC}"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # Load local env first so day-to-day checks use your dev DB and secrets without manual exports.
-# CI machines typically have no .env; defaults below match .github/workflows/ci.yml.
+# CI machines typically have no .env; the defaults below are for checks only.
 if [[ -f "$REPO_ROOT/.env" || -f "$REPO_ROOT/.env.local" ]]; then
   set -a
   # shellcheck disable=SC1091
@@ -27,7 +27,7 @@ if [[ -f "$REPO_ROOT/.env" || -f "$REPO_ROOT/.env.local" ]]; then
   set +a
 fi
 
-# Minimal env for any vars still unset (matches .github/workflows/ci.yml; not for production).
+# Minimal env for any vars still unset (not for production).
 export DATABASE_URL="${DATABASE_URL:-postgresql://test:test@127.0.0.1:5432/test}"
 export BETTER_AUTH_SECRET="${BETTER_AUTH_SECRET:-ci-test-better-auth-secret-min-32-chars!!}"
 export APP_URL="${APP_URL:-http://localhost:3000}"

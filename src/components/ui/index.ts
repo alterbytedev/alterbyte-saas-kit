@@ -45,9 +45,9 @@ export {
   SelectValue,
 } from "./select";
 export { DataTable } from "./data-table";
-export type { DataTableColumn, DataTableProps } from "./data-table";
+export type { DataTableColumn, DataTableFilter, DataTableProps } from "./data-table";
 export { ConfirmDialog } from "./confirm-dialog";
-export { Modal, ModalActions } from "./modal";
+export { Modal, ModalActions, SidePanel } from "./modal";
 export type { ModalProps } from "./modal";
 export { Link } from "./link";
 export { ButtonLink } from "./button-link";
@@ -55,8 +55,12 @@ export { SubmitButton } from "./submit-button";
 export { LoadingBar } from "./loading-bar";
 export { Badge, badgeVariants } from "./badge";
 export { NativeSelect, NativeSelectOption } from "./native-select";
+export { DetailPanel } from "./detail-panel";
+export { DescriptionList } from "./description-list";
+export { Status } from "./status";
+export { StatGroup } from "./stat-group";
 export { Callout } from "./callout";
-export { CodeBlock, InlineCode } from "./code";
+export { CodeBlock, InlineCode, Kbd } from "./code";
 export { Tabs, TabsList, TabsTrigger, TabsContent } from "./tabs";
 export { ErrorBoundary } from "./error-boundary";
 export { FormField, FormError } from "./form-field";
@@ -81,3 +85,30 @@ export {
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
 } from "./dropdown-menu";
+export { Stepper, type StepItem } from "./stepper";
+export { Progress, ProgressRing } from "./progress";
+export { Timeline, type TimelineItem } from "./timeline";
+export { EmptyState } from "./empty-state";
+export { Textarea } from "./textarea";
+export { Checkbox, Choice } from "./checkbox";
+export { FileDrop } from "./file-drop";
+export { Disclosure } from "./disclosure";
+export { BarList, type BarListItem } from "./bar-list";
+export { Spinner } from "./spinner";
+export { ButtonGroup } from "./button-group";
+export { SegmentedControl } from "./segmented-control";
+export { Tooltip } from "./tooltip";
+export { Popover, PopoverClose } from "./popover";
+export { Breadcrumbs } from "./breadcrumbs";
+export { PageNumbers } from "./page-numbers";
+export { InputGroup, InputGroupText } from "./input-group";
+export { PasswordInput } from "./password-input";
+export { NumberInput } from "./number-input";
+export { Slider } from "./slider";
+export { CodeInput } from "./code-input";
+export { Combobox, MultiCombobox, type ComboboxOption } from "./combobox";
+export { Chip } from "./chip";
+export { ListGroup, ListGroupItem } from "./list-group";
+export { Carousel } from "./carousel";
+export { Prose, Lead } from "./prose";
+export { SectionNav } from "./section-nav";

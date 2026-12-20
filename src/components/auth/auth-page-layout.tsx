@@ -1,11 +1,4 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui";
+import { Brand } from "@/components/layout/Brand";
 
 interface AuthPageLayoutProps {
   title: string;
@@ -14,6 +7,7 @@ interface AuthPageLayoutProps {
   footer: React.ReactNode;
 }
 
+/** Page frame for sign-in, sign-up, password and "no access" pages. */
 export function AuthPageLayout({
   title,
   description,
@@ -21,15 +15,16 @@ export function AuthPageLayout({
   footer,
 }: AuthPageLayoutProps) {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center p-4 sm:p-8">
-      <Card className="w-full max-w-md">
-        <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-semibold">{title}</CardTitle>
-          <CardDescription>{description}</CardDescription>
-        </CardHeader>
-        {children && <CardContent>{children}</CardContent>}
-        <CardFooter>{footer}</CardFooter>
-      </Card>
-    </div>
+    <main className="flex min-h-dvh flex-col items-center justify-center bg-muted px-4 py-10">
+      <div className="w-full max-w-sm">
+        <Brand href="/home" />
+        <div className="mt-4 rounded-lg border border-border bg-card p-5 sm:p-6">
+          <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+          <p className="mt-1 text-pretty text-muted-foreground">{description}</p>
+          {children && <div className="mt-5">{children}</div>}
+          <div className="mt-5">{footer}</div>
+        </div>
+      </div>
+    </main>
   );
 }
