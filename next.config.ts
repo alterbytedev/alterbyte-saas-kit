@@ -5,15 +5,6 @@ const nextConfig: NextConfig = {
   // omits the root NFT file when both are enabled, but the adapter still
   // expects it during post-build packaging.
   output: process.env.VERCEL ? undefined : "standalone",
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "picsum.photos",
-        pathname: "/**",
-      },
-    ],
-  },
 };
 
 export default nextConfig;

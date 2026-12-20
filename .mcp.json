@@ -3,7 +3,7 @@
     "postgres": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@bytebase/dbhub", "--dsn", "postgres://postgres:postgres@localhost:5432/app1?sslmode=disable"]
+      "args": ["-y", "@bytebase/dbhub", "--dsn", "postgres://postgres:postgres@localhost:5432/nextjs_saas?sslmode=disable"]
     }
   }
 }
