@@ -79,7 +79,7 @@ export default async function ErrorPage({
               { label: "User", value: event.userEmail ?? (event.userId ? "Removed user" : "Not signed in") },
               { label: "Address", value: event.path ?? "Unknown" },
               { label: "Where", value: [...new Set([issue.source, event.kind])].join(", ") },
-              { label: "Error code", value: event.code ?? "None" },
+              { label: "Error ID", value: event.code ?? "None" },
               { label: "Version", value: event.release?.slice(0, 7) ?? "Unknown" },
               { label: "Environment", value: event.environment ?? "Unknown" },
             ]}

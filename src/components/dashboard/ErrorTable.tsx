@@ -74,7 +74,7 @@ export function ErrorTable({ issues }: { issues: ErrorIssueRow[] }) {
       searchText={(issue) =>
         [issue.name, issue.message, issue.location, issue.route, issue.keywords].join(" ")
       }
-      searchPlaceholder="Search error code, email or text"
+      searchPlaceholder="Search error ID, email or text"
       filters={[
         {
           key: "status",

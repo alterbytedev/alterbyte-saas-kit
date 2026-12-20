@@ -13,7 +13,7 @@ Errors nobody catches are saved in the database by themselves and shown at
 | Work outside a request, start of the server | `register` in the same file |
 | Browser: click, effect, rejected promise | `src/instrumentation-client.ts` |
 | Browser: while drawing a page | `error.tsx` with `ErrorView` |
-| Server action called by `Form` or `ConfirmDialog` | They show the error code |
+| Server action called by `Form` or `ConfirmDialog` | They show the error ID |
 
 ## When you write code
 

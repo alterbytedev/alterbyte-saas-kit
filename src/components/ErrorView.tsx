@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { InlineCode } from "@/components/ui/code";
+import { CopyButton } from "@/components/ui/copy-button";
 import { reportBrowserError } from "@/lib/browser-errors";
 
 export interface ErrorViewProps {
@@ -26,12 +27,16 @@ export function ErrorView({ error, retry, home }: ErrorViewProps) {
       <div className="max-w-md space-y-4" role="alert">
         <h1 className="text-xl font-semibold">Something went wrong</h1>
         <p className="text-muted-foreground">
-          The problem was recorded. Try again, and if it keeps happening, send us this code.
+          The problem was recorded. Try again, and if it keeps happening, send the error ID to your administrator.
         </p>
         {code && (
-          <p>
-            Error code <InlineCode>{code}</InlineCode>
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <span>Error ID</span>
+            <InlineCode>{code}</InlineCode>
+            <CopyButton text={code} variant="outline" size="sm">
+              Copy error ID
+            </CopyButton>
+          </div>
         )}
         <div className="flex gap-2">
           <Button onClick={retry}>Try again</Button>

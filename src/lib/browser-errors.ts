@@ -12,7 +12,7 @@ export function explainError(error: unknown): string {
     return "No connection. Check your internet and try again.";
   }
   const code = reportBrowserError(error);
-  return `Something went wrong. Reload the page and try again.${code ? ` Error code: ${code}` : ""}`;
+  return `Something went wrong. Reload the page and try again.${code ? ` Error ID: ${code}` : ""}`;
 }
 
 /** Remembers a step, so a report shows what led to the error. Never pass what people type. */

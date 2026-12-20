@@ -46,7 +46,7 @@ export function buildErrorReport({ issue, event, route, source, stack }: ReportI
     ["Browser", event.userAgent],
     ["Commit", event.release],
     ["Environment", event.environment],
-    ["Error code", event.code],
+    ["Error ID", event.code],
     ["Built with", stack],
   ];
 

@@ -94,4 +94,4 @@ does nothing once the account exists.
 | Port 3000 is in use | `npm run dev -- -p 3001` |
 | `argon2` does not install | Install build tools: `build-essential` on Ubuntu, Xcode tools on macOS |
 | No email arrives | Without `SMTP_*`, look in the terminal. Deployed: look under **Errors** in the dashboard |
-| "Something went wrong" in the app | Search the code under **Errors**, see [Errors](./errors.md) |
+| "Something went wrong" in the app | Search the error ID under **Errors**, see [Errors](./errors.md) |

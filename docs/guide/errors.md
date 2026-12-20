@@ -5,8 +5,8 @@ of code. Admins see them under **Errors** in the dashboard.
 
 ## Someone reports a problem
 
-1. Ask for the error code on their screen. No code? Their email address is enough.
-2. Open **Errors** and search for the code or the address.
+1. Ask for the **error ID** on their screen. The person presses **Copy error ID** and sends it to you. No ID? Their email address is enough.
+2. Open **Errors** and search for the ID or the address, like a ticket number.
 3. Open the error and press **Copy Error Context**.
 4. Paste it into Claude, Cursor or Codex with this project open.
 
@@ -22,7 +22,7 @@ of the app. It never contains the name or the email address of the person.
 | --- | --- |
 | Times | How often it happened. The same error is one row |
 | Place | The file and line in our code |
-| Error code | What the person saw. Every time has its own when it happened in the browser |
+| Error ID | What the person saw. Every time has its own when it happened in the browser |
 | Version | The commit that was running |
 | Last times | The last 20, with who it happened to. Click one to see that one |
 

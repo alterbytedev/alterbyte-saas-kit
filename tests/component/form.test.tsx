@@ -100,12 +100,12 @@ describe("Form", () => {
     expect(field("name").value).toBe("");
   });
 
-  it("gives an error code when the server fails, and keeps the input", async () => {
+  it("gives an error ID when the server fails, and keeps the input", async () => {
     action.mockRejectedValue(Object.assign(new Error("boom"), { digest: "12345" }));
     type("name", "Ana");
     type("email", "ana@example.com");
     await submit();
-    expect(messages()[0]).toContain("Error code: 12345");
+    expect(messages()[0]).toContain("Error ID: 12345");
     expect(field("name").value).toBe("Ana");
   });
 });

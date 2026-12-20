@@ -56,7 +56,7 @@ the server action checks them again with the same one.
 
 | Part | Does |
 | --- | --- |
-| `Form` | Shows each error at its field, goes to the first one, removes it once fixed, keeps the input after an error, empties the form after success, shows an error code when the server fails |
+| `Form` | Shows each error at its field, goes to the first one, removes it once fixed, keeps the input after an error, empties the form after success, shows an error ID when the server fails |
 | `FormField name` | Gives its one control the `id`, `name` and error. Do not set these yourself |
 | `SubmitButton` | Shows that the form is sending |
 | `parseForm` | Turns text into what the schema asks: `z.number()`, `z.date()`, `z.boolean()` for a checkbox, `z.array()` for several values with one name. An empty optional field is `undefined` |
