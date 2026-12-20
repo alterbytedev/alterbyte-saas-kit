@@ -29,6 +29,7 @@ predictable: people read tables, change records and leave. Nothing decorates.
 | Lines | `border-border` | `#e2e5e9` |
 | Field borders | `border-input` | `#cfd4da` |
 | Good, needs attention, failed | `success` `warning` `destructive` | `#146c43` `#8a5200` `#b42318` |
+| Chart series 1 to 5 | `chart-1` to `chart-5` | used by the chart components only |
 
 Dark values are defined under `.dark` in the same file but no switch is
 connected yet. Code that uses tokens only will work when it is.
@@ -79,15 +80,27 @@ The dashboard layout sets the page padding. Pages do not add their own.
 | Titled block inside a page | `ContentSection` |
 | Any list of records | `DataTable` |
 | Fixed comparison or matrix | `Table` inside a `rounded-lg border` box |
-| A few headline figures | `StatGroup`, once per page at most |
+| Act on several rows at once | `DataTable` with `bulkActions` |
+| Export rows on screen | `downloadCsv` from `src/lib/csv.ts` |
+| A few headline figures | `StatGroup`, once per page at most; `change` and `trend` for movement |
+| Charts | see [Charts](#charts) |
 | Label and value pairs | `DescriptionList` |
 | State of a record | `Status` |
 | Short category tag | `Badge` |
+| Position in a process with named steps | `Stepper` |
+| How much is done, or used of a limit | `Progress`, `ProgressRing` in tight spaces |
+| What happened, newest first; comments | `Timeline` |
+| A place with no records yet | `EmptyState` |
+| Loading | `Skeleton` in the shape of the content |
+| Questions and answers, optional detail | `Disclosure` |
 | Details of the selected row | `DetailPanel` |
 | Create or edit form | `SidePanel` |
 | One short question or field | `Modal` |
 | Confirm something destructive | `ConfirmDialog` |
-| Field with label, hint and error | `FormField` |
+| Field with label, hint and error | `FormField` around `Input`, `Textarea` or `NativeSelect` |
+| One choice of a few, or several choices | `Choice` with `type="radio"` or `"checkbox"` |
+| Setting that applies at once | `Switch` |
+| Pick files | `FileDrop` |
 | Submit button | `SubmitButton` |
 | Note the reader must not miss | `Callout` |
 | Result of an action | `toast` from `sonner` |
@@ -149,6 +162,17 @@ const columns: DataTableColumn<Project>[] = [
 - Selecting a row opens a `DetailPanel` to read and act, or a `SidePanel` to edit. Put row actions there, not in a column of icons.
 - Keep the selected **id** in state and find the record in the props, so the panel shows fresh data after a save.
 
+### Record page
+
+One record in full. `PageHeader` with the state and its actions, a `Stepper` if
+it moves through approval, then details beside history (`lg:grid-cols-[3fr_2fr]`).
+
+### Form in steps
+
+For forms too long for a `SidePanel`. `Stepper` on top, one group of fields per
+step, Back and Continue below, a review as the last step. Check each step before
+the next one opens and keep what was typed when going back.
+
 ### Settings page
 
 Used by Site settings and Account settings. `max-w-3xl`, then one bordered list
@@ -164,6 +188,48 @@ link each block to the page where they do it.
 ### Sign-in and message page
 
 `AuthPageLayout` with a title, one sentence and one form or button.
+
+## Charts
+
+From `@/components/ui/charts`. They share axes, legend, read-out on hover or
+arrow keys, and a button to see the same numbers as a table.
+
+| Question | Use |
+| --- | --- |
+| How did it change over time? | `LineChart` (`area` for one series, `target` for a goal) |
+| How do periods or groups compare? | `BarChart` (`layout="grouped"` or `"stacked"`) |
+| Which is largest? Where do people drop out? | `BarList` |
+| How is one total divided? | `DonutChart`, five parts at most |
+| Which way is a headline figure going? | `trend` in `StatGroup` |
+| How much of a limit is used? | `Progress` |
+
+- The title says what is measured, the description the unit and period.
+- Five series at most. Put the rest in "Other" or make a second chart.
+- A series keeps its place in `series`, so it keeps its colour when others are filtered out.
+- One value axis. Two units means two charts.
+- Chart colours tell series apart. For good and bad use `success` and `destructive`, with a word.
+- No chart library: these components cover the need. Ask before adding one.
+
+<!-- samples:start -->
+## Samples
+
+Finished screens to copy from, at `/dashboard/samples` in the running app:
+
+| Need | Folder in `src/app/dashboard/samples` |
+| --- | --- |
+| Bulk actions, export, subtotals, expandable rows, edit in place | `tables` |
+| Every chart and figure | `charts` |
+| Steps, live progress, bars | `progress` |
+| Form in steps | `wizard` |
+| List, board and details side by side | `tickets` |
+| Record page with approval | `record` |
+| Every field type, save bar | `forms` |
+| Messages, dialogs, empty and loading states | `feedback` |
+| Page behind a permission | `protected` |
+
+Copy a sample into your feature folder and change it there. Never import from
+`samples`.
+<!-- samples:end -->
 
 ## Adding a page to the menu
 

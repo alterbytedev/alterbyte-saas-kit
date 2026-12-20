@@ -1,0 +1,37 @@
+# Documentation
+
+## For people
+
+| Guide | Read it to |
+| --- | --- |
+| [Getting started](./guide/getting-started.md) | Run the app, set it up, deploy it, solve setup problems |
+| [Developer guide](./guide/developer-guide.md) | Add pages, data and forms, with code you can copy |
+| [Roles and permissions](./guide/roles-and-permissions.md) | Decide who can see and do what |
+| [Testing](./guide/testing.md) | Run the tests and see what they cover |
+| [Working with AI agents](./guide/ai-agents.md) | Get good results from Cursor, Codex or Claude |
+| [Feature specs](./specs/README.md) | Describe a feature before building it |
+
+<!-- samples:start -->
+The app also ships with sample pages. [Samples](./guide/samples.md) explains how
+to use them and how to remove them when your product is ready.
+<!-- samples:end -->
+
+## For AI agents
+
+Agents start at [AGENTS.md](../AGENTS.md), which links the rule files in
+`docs/ai`. Those files are the rules this project follows, so they are worth
+reading for people too, most of all the
+[design system](./ai/design-system.md).
+
+## Records
+
+Old reports, kept as they were written. They do not describe the code today.
+
+- [Security audit, April 2026](./history/security-audit-2026-04-19.md)
+- [Dependency audit, December 2026](./history/security-audit-2026-12-20.md)
+
+## Adding a document
+
+Guides go in `docs/guide` and get a row above. AI rules go in `docs/ai` and get
+a row in `AGENTS.md`. The test `tests/unit/docs.test.ts` checks both, and every
+link.

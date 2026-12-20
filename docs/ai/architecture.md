@@ -1,0 +1,62 @@
+# Architecture
+
+Next.js 16 App Router, React 19, TypeScript (strict), PostgreSQL with Prisma 7,
+Better Auth, Tailwind 4 with shadcn/ui on Base UI, TanStack Query, Vitest, Playwright.
+
+One app, no tenants: there are no organization tables. Access is by role and
+permission, plus a `userId` on rows that belong to one person.
+
+## Where things live
+
+| Path | Holds |
+| --- | --- |
+| `src/app/` | Pages, layouts, route handlers |
+| `src/app/dashboard/<feature>/` | One signed-in feature per folder |
+| `src/app/api/` | Route handlers: `health`, `auth/[...all]`, yours |
+| `src/components/ui/` | Generic parts, exported from `index.ts`; charts in `ui/charts` |
+| `src/components/layout/` | Page frame: `PageHeader`, `ContentSection`, sidebar, navbar |
+| `src/components/dashboard/` | Parts of one feature |
+| `src/config/` | `env.ts` (checked settings), `nav.ts` (menu), `site.ts`, `auth-paths.ts` |
+| `src/hooks/` | `useCrudList`, `useCrudSingle`, `useCrudCreate` / `Update` / `Delete` and UI hooks |
+| `src/lib/server/` | Server-only code |
+| `src/lib/server/services/` | Business logic and database queries |
+| `src/lib/validation/` | Zod schemas and the types made from them |
+| `src/lib/rbac/` | Permission list and role map |
+| `src/generated/prisma/` | Generated. Never edit |
+| `prisma/` | `schema.prisma`, migrations, seed |
+| `middleware.ts` | Sign-in redirect for `/dashboard`, security headers for `/dashboard` and `/api` |
+| `tests/unit`, `tests/component`, `tests/e2e` | Tests |
+
+## Flow
+
+```text
+page or server action or route handler   checks access, checks input
+  -> service in src/lib/server/services  decides and queries
+    -> prisma from src/lib/server/prisma
+```
+
+- Pages, actions and handlers stay thin. Rules and queries go in services.
+- `src/lib/server/prisma.ts` is the only Prisma client. Never create another.
+- Start every new file in `src/lib/server` with `import "server-only";`. Files with server actions start with `"use server";` instead.
+- Read settings from `env` in `src/config/env.ts`, not `process.env`. Add a new setting there and in `.env.example`.
+
+## Server and client
+
+- Client code gets data as props from a page, from a server action, or from an API route through the hooks.
+- ESLint blocks `@/lib/server/*` in `src/components` and `src/hooks`. Fetch in the page and pass props; do not work around it.
+- `@/lib/rbac` is safe in client code. `@/lib/rbac/role-cache` and `@/lib/rbac/ability` are server-only: import them directly, never add them to the barrel.
+
+## Types and data
+
+- Input types come from Zod: `z.infer<typeof schema>`. Entity types come from Prisma: `Prisma.ProjectGetPayload<object>`. Do not write either by hand.
+- Avoid `any` and `!`. Use `unknown` and narrow it.
+- IDs are `String @id @default(cuid())`. Models have `createdAt` and `updatedAt`.
+
+| Type | Place |
+| --- | --- |
+| Entity, form or API input | `src/lib/validation/<resource>.ts` |
+| Shared, not from the database | `src/lib/types.ts` |
+| API response wrapper | `src/lib/api-types.ts` |
+| Component props | The component's file |
+
+Keep files under about 250 lines. Split by purpose, not by length alone.

@@ -12,14 +12,14 @@ import { DocContent } from "@/components/home/DocContent";
 import { isSignupEnabled } from "@/lib/server/site-config";
 
 export const metadata: Metadata = {
-  title: "User guide",
-  description: `User guide for ${siteConfig.name}`,
+  title: "Developer guide",
+  description: `Developer guide for ${siteConfig.name}`,
 };
 
 export const dynamic = "force-dynamic";
 
 async function getDocContent(): Promise<string> {
-  const filePath = join(process.cwd(), "USER_GUIDE.md");
+  const filePath = join(process.cwd(), "docs/guide/developer-guide.md");
   const content = await readFile(filePath, "utf-8");
   return content;
 }

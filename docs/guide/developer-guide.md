@@ -1,0 +1,295 @@
+# Developer guide
+
+How to add things to this app, with code you can copy. To install and deploy it,
+see [Getting started](./getting-started.md).
+
+## How the app is built
+
+```text
+src/
+  app/            pages and API routes
+  components/     ui (generic), layout (page frame), dashboard (features)
+  config/         settings, menu, site name
+  hooks/          loading and saving data from the browser
+  lib/server/     database, sign-in, business logic (never reaches the browser)
+  lib/validation/ checks for forms and APIs
+  lib/rbac/       permissions and roles
+prisma/           database tables
+```
+
+A page or action checks who the user is and what they sent, calls a function in
+`src/lib/server/services`, and that function talks to the database.
+
+It comes with sign-in, roles, user management and site settings. It does not
+come with billing, or with organizations and teams. Add those when you need them.
+
+## Add a page
+
+1. Create `src/app/dashboard/reports/page.tsx`:
+
+   ```tsx
+   import type { Metadata } from "next";
+   import { PageHeader } from "@/components/layout/PageHeader";
+   import { requireVerifiedAllPermissions } from "@/lib/server/auth";
+
+   export const metadata: Metadata = { title: "Reports" };
+
+   export default async function ReportsPage() {
+     await requireVerifiedAllPermissions("app:dashboard");
+
+     return (
+       <div className="space-y-4">
+         <PageHeader title="Reports" description="Monthly figures for your team." />
+       </div>
+     );
+   }
+   ```
+
+2. Add it to a section of `dashboardNav` in `src/config/nav.ts`. Choose an icon from [Lucide](https://lucide.dev/icons):
+
+   ```ts
+   { href: "/dashboard/reports", label: "Reports", icon: ChartColumn },
+   ```
+
+The sidebar, the phone menu and the breadcrumb pick it up. To limit the page to
+some roles, see [Roles and permissions](./roles-and-permissions.md).
+
+## Add a list people can edit
+
+This example adds projects. Each user sees only their own.
+
+### 1. Table
+
+In `prisma/schema.prisma`, then run `npm run db:migrate`:
+
+```prisma
+model Project {
+  id        String   @id @default(cuid())
+  name      String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+```
+
+Add `projects Project[]` to the `User` model.
+
+### 2. Checks
+
+`src/lib/validation/project.ts`:
+
+```ts
+import { z } from "zod";
+
+export const projectSchema = z.object({
+  name: z.string().trim().min(2, "Use at least 2 characters.").max(80),
+});
+
+export type ProjectInput = z.infer<typeof projectSchema>;
+```
+
+### 3. Database functions
+
+`src/lib/server/services/project.service.ts`. Every query names the user, so
+nobody can reach another person's project by guessing its id:
+
+```ts
+import "server-only";
+
+import { prisma } from "@/lib/server/prisma";
+import type { ProjectInput } from "@/lib/validation/project";
+
+export function listProjects(userId: string) {
+  return prisma.project.findMany({ where: { userId }, orderBy: { createdAt: "desc" } });
+}
+
+export function createProject(userId: string, data: ProjectInput) {
+  return prisma.project.create({ data: { ...data, userId } });
+}
+
+/** False when the project does not exist or belongs to someone else. */
+export async function deleteProject(userId: string, id: string): Promise<boolean> {
+  const { count } = await prisma.project.deleteMany({ where: { id, userId } });
+  return count > 0;
+}
+```
+
+### 4. Actions
+
+`src/lib/server/project-actions.ts`:
+
+```ts
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { withActionPermission, type ActionResult } from "@/lib/server/action-helpers";
+import * as projects from "@/lib/server/services/project.service";
+import { projectSchema } from "@/lib/validation/project";
+
+export async function addProject(formData: FormData): Promise<ActionResult> {
+  return withActionPermission(["app:dashboard"], async (user) => {
+    const parsed = projectSchema.safeParse({ name: formData.get("name") });
+    if (!parsed.success) {
+      return { error: parsed.error.issues[0]?.message ?? "Check the form." };
+    }
+    await projects.createProject(user.id, parsed.data);
+    revalidatePath("/dashboard/projects");
+    return { success: true };
+  });
+}
+
+export async function removeProject(id: string): Promise<ActionResult> {
+  return withActionPermission(["app:dashboard"], async (user) => {
+    if (!(await projects.deleteProject(user.id, id))) {
+      return { error: "Project not found." };
+    }
+    revalidatePath("/dashboard/projects");
+    return { success: true };
+  });
+}
+```
+
+### 5. Page and components
+
+The page loads the projects and passes them on:
+
+```tsx
+export default async function ProjectsPage() {
+  const user = await requireVerifiedAllPermissions("app:dashboard");
+  const projects = await listProjects(user.id);
+
+  return (
+    <div className="space-y-4">
+      <PageHeader title="Projects" actions={<AddProject />} />
+      <ProjectTable projects={projects} />
+    </div>
+  );
+}
+```
+
+Two working components to copy from:
+
+- `src/components/dashboard/AdminAddUser.tsx`: a button that opens a panel with a form.
+- `src/components/dashboard/AdminUserTable.tsx`: a table with search, filters and details.
+
+The [design system](../ai/design-system.md) shows the table code and says which
+component fits which need.
+
+## Add an API route
+
+Pages and forms in this app do not need one. Add a route for a webhook, a
+download, or another app. `src/app/api/projects/route.ts`:
+
+```ts
+import { NextResponse } from "next/server";
+import { parseBody, withAuthUserAndRateLimit } from "@/lib/server/api-helpers";
+import { createProject, listProjects } from "@/lib/server/services/project.service";
+import { projectSchema } from "@/lib/validation/project";
+
+export const GET = withAuthUserAndRateLimit(async (_request, user) => {
+  const data = await listProjects(user.id);
+  return NextResponse.json({ data, total: data.length });
+});
+
+export const POST = withAuthUserAndRateLimit(async (request, user) => {
+  const parsed = parseBody(projectSchema, await request.json());
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error }, { status: 400 });
+  }
+  return NextResponse.json({ data: await createProject(user.id, parsed.data) }, { status: 201 });
+});
+```
+
+Answers are always `{ data }`, `{ data, total }` or `{ error }`. Each address may
+make 100 requests in 15 minutes.
+
+| Code | Meaning |
+| --- | --- |
+| 400 | Something in the request is wrong |
+| 401 | Not signed in |
+| 403 | Signed in, but not allowed |
+| 404 | Not found |
+| 429 | Too many requests |
+| 503 | A service, such as file storage, is not set up |
+
+The app ships with `GET /api/health`, which answers `{ "status": "ok" }`, and
+`/api/auth/*`, which belongs to Better Auth.
+
+### Long lists
+
+`DataTable` searches and sorts rows already in the browser, which is fine for a
+few thousand. For more, load one page at a time with `useCrudList` from
+`@/hooks`:
+
+```tsx
+const { data, total, isLoading } = useCrudList<Project>("projects", {
+  page,
+  pageSize: 20,
+  sort: "createdAt",
+  order: "desc",
+  search,
+});
+```
+
+It sends `_start`, `_end`, `_sort`, `_order` and `_search` to `/api/projects`.
+The route reads the range with `parsePagination`.
+
+## Ask before deleting
+
+```tsx
+<ConfirmDialog
+  open={confirming}
+  onOpenChange={setConfirming}
+  title="Delete project"
+  description={`Delete ${project.name}? This cannot be undone.`}
+  confirmLabel="Delete"
+  variant="destructive"
+  onConfirm={() => removeProject(project.id)}
+/>
+```
+
+## Connect two tables
+
+For tasks that belong to a project, give `Task` a `projectId` with a `@relation`,
+add `tasks Task[]` to `Project`, and read both at once:
+
+```ts
+prisma.task.findMany({
+  where: { project: { userId } },
+  include: { project: { select: { name: true } } },
+});
+```
+
+In the form, choose the project with a `NativeSelect`. On the server, check that
+the chosen project belongs to the user before saving.
+
+## Store files
+
+Files go to Cloudflare R2. Set the `R2_*` variables from
+[Getting started](./getting-started.md#settings), then use
+`src/lib/server/r2.ts`:
+
+| Function | Does |
+| --- | --- |
+| `putObject(key, body, contentType)` | Saves a file |
+| `getSignedUrlForKey(key, expiresIn)` | Makes a link that expires |
+| `deleteObject(key)` | Deletes a file |
+
+Check type and size on the server, and save only the key in the database.
+
+## Add Google sign-in
+
+It is not switched on. To add it:
+
+1. In Google Cloud, create a web client with the redirect address `{APP_URL}/api/auth/callback/google`.
+2. Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to `.env` and to `src/config/env.ts`.
+3. Add the provider in `src/lib/server/better-auth.ts`, as in the [Better Auth guide](https://www.better-auth.com/docs/authentication/google).
+4. Add a button to the sign-in form that calls `authClient.signIn.social({ provider: "google" })`.
+
+## Change the look
+
+Colours, text sizes and corners are in `src/app/globals.css`, the product name in
+`src/config/site.ts` and the menu in `src/config/nav.ts`.

@@ -47,7 +47,7 @@ Each AC should be testable (manual, unit, or e2e). Map tests in the PR or in `te
 
 ## Technical approach (this repo)
 
-<!-- Align with AGENTS.md: server-first, service layer, Zod, single Prisma client. -->
+<!-- Follow the order in docs/ai/features.md. -->
 
 - **Data:** <!-- Prisma model(s)? New migration? -->
 - **Validation:** `src/lib/validation/` — <!-- schema file(s) -->
@@ -61,7 +61,7 @@ Each AC should be testable (manual, unit, or e2e). Map tests in the PR or in `te
 <!-- This boilerplate is single-app (no tenant/org models). Describe auth, RBAC, and row ownership (e.g. userId). -->
 
 - **Auth / roles:** <!-- e.g. any authenticated user, admin only -->
-- **Ownership / IDOR:** <!-- e.g. `where: { id, userId }` on every read/write; see AGENTS.md API Routes -->
+- **Ownership / IDOR:** <!-- e.g. `where: { id, userId }` on every read/write; see docs/ai/backend.md -->
 - **Secrets / PII:** <!-- none / notes -->
 
 ## Observability / errors
@@ -72,9 +72,9 @@ Each AC should be testable (manual, unit, or e2e). Map tests in the PR or in `te
 ## Definition of done
 
 - [ ] Spec `status` updated (`implementing` → `done` when merged).
-- [ ] `npm run check` passes (see `.cursor/rules/quality-gate.mdc`).
+- [ ] `npm run check` passes.
 - [ ] Acceptance criteria **AC-*** satisfied or explicitly deferred in spec with reason.
-- [ ] Tests added/updated for non-trivial logic (see `docs/TEST_COVERAGE.md`).
+- [ ] Tests added/updated for non-trivial logic (see `docs/ai/quality.md`).
 
 ## Open questions
 

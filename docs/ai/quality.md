@@ -1,0 +1,49 @@
+# Quality
+
+## Done means
+
+- [ ] It does what was asked and nothing else.
+- [ ] `npm run check` passes. For documents only, run `npx vitest run tests/unit/docs.test.ts`.
+- [ ] Changed logic has a test.
+- [ ] Changed screens pass the list at the end of [design-system.md](./design-system.md).
+- [ ] Documents that describe the change are updated.
+- [ ] You report honestly: what you ran, what failed, what you skipped.
+
+`npm run check` runs a dependency check, Prisma generate and validate, ESLint,
+TypeScript, Vitest, a production build and an audit. If it stops, run that step
+alone and fix the cause. A failure that was there before your change: say so, do
+not hide it.
+
+## Simple
+
+- Boring and predictable beats clever. No abstraction before the second real use.
+- Extra complexity needs a proven reason: security, correctness or a measured problem. Keep it in one place.
+- Comment only what the code cannot say: the reason.
+
+## Tests
+
+| Change | Test |
+| --- | --- |
+| Service, helper, calculation | `tests/unit/*.test.ts` |
+| Component with behaviour | `tests/component/*.test.tsx` |
+| Sign-in, access, main user journey | `tests/e2e/*.spec.ts` |
+
+- Test what a user or caller sees, not internals. A test that cannot fail is worth nothing.
+- Use `createRoot` with `act` as in `tests/component/data-table.test.tsx`. There is no testing-library.
+- Always test: access denied, another user's row, bad input.
+
+## Fixing a bug
+
+Reproduce it, read the real error, find the cause, make the smallest fix, add a
+test that failed before. Do not redesign while fixing.
+
+| Symptom | Look for |
+| --- | --- |
+| Hydration mismatch | `Date`, `Intl`, `Math.random` or `window` while rendering; a `div` inside a `p`. Use `formatDate` from `src/lib/utils.ts` |
+| Field is empty, then fills in | Form values only set in the browser: also pass `defaultValue` |
+| Route answers 500 | Missing `await`, `params` not awaited, Zod `parse` instead of `parseBody` |
+| Custom role is refused | Permission missing in the database, or checked with `roleHasPermission` |
+| "server-only" build error | Server code reached a client component. Pass props instead |
+| Page scrolls sideways | A child wider than the screen. Add `min-w-0` to the flex or grid child |
+| Type errors in `.next/types` after deleting a page | Delete `.next` and build again |
+| `ERESOLVE` on install | Align versions, or use `overrides` in `package.json` |
