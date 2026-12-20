@@ -1,14 +1,14 @@
 "use client";
 
 import { useActionState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, Button, Input, Label } from "@/components/ui";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, FormError, FormField, Input, SubmitButton } from "@/components/ui";
 import { changePassword } from "@/lib/server/auth-actions";
 
 export function SettingsClient() {
   const [state, action] = useActionState(changePassword, undefined);
 
   return (
-    <Card className="mt-6 max-w-md">
+    <Card className="max-w-lg">
       <CardHeader>
         <CardTitle>Change password</CardTitle>
         <CardDescription>
@@ -17,8 +17,7 @@ export function SettingsClient() {
       </CardHeader>
       <CardContent>
         <form action={action} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="current-password">Current password</Label>
+          <FormField id="current-password" label="Current password">
             <Input
               id="current-password"
               name="currentPassword"
@@ -26,9 +25,8 @@ export function SettingsClient() {
               placeholder="••••••••"
               required
             />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="new-password">New password</Label>
+          </FormField>
+          <FormField id="new-password" label="New password">
             <Input
               id="new-password"
               name="newPassword"
@@ -37,9 +35,8 @@ export function SettingsClient() {
               minLength={8}
               required
             />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="confirm-password">Confirm new password</Label>
+          </FormField>
+          <FormField id="confirm-password" label="Confirm new password">
             <Input
               id="confirm-password"
               name="confirmPassword"
@@ -48,14 +45,12 @@ export function SettingsClient() {
               minLength={8}
               required
             />
-          </div>
-          {state?.error && (
-            <p className="text-sm text-destructive">{state.error}</p>
-          )}
+          </FormField>
+          <FormError message={state?.error} />
           {state?.success && (
             <p className="text-sm text-muted-foreground">Password updated successfully.</p>
           )}
-          <Button type="submit">Update password</Button>
+          <SubmitButton>Update password</SubmitButton>
         </form>
       </CardContent>
     </Card>

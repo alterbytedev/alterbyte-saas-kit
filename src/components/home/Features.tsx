@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   Lock,
   Gauge,
@@ -7,9 +6,18 @@ import {
   Database,
   Wrench,
 } from "lucide-react";
+import { ButtonLink } from "@/components/ui/button-link";
 import { GithubIcon } from "@/components/ui/github-icon";
+import { siteConfig } from "@/config/site";
+import {
+  ActionRow,
+  IconCardGrid,
+  Section,
+  SectionHeading,
+  type IconCardItem,
+} from "./Section";
 
-const features = [
+const features: IconCardItem[] = [
   {
     icon: Lock,
     title: "Role-based auth",
@@ -50,54 +58,24 @@ const features = [
 
 export function Features() {
   return (
-    <section id="features" className="border-b border-border">
-      <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
-        <div className="mb-16 text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-            Your product, delivered.
-          </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
-            Security, speed, and scale included—so you focus on your users, not
-            your infrastructure.
-          </p>
-        </div>
-        <div className="grid gap-8 md:grid-cols-3">
-          {features.map((feature) => {
-            const Icon = feature.icon;
-            return (
-              <div
-                key={feature.title}
-                className="rounded-xl border border-border bg-card p-6 transition-colors hover:border-(--home-accent)/20"
-              >
-                <div
-                  className="mb-4 flex size-12 items-center justify-center rounded-lg"
-                  style={{ backgroundColor: "var(--home-accent-muted)" }}
-                >
-                  <Icon
-                    className="size-6"
-                    style={{ color: "var(--home-accent)" }}
-                  />
-                </div>
-                <h3 className="mb-2 text-lg font-semibold text-foreground">
-                  {feature.title}
-                </h3>
-                <p className="text-muted-foreground">{feature.description}</p>
-              </div>
-            );
-          })}
-        </div>
-        <div className="mt-16 flex justify-center">
-          <Link
-            href="https://github.com/ramadlana/nextjs-saas-boilerplate-ts"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-(--home-accent)/30 hover:bg-(--home-accent-muted)/50"
-          >
-            <GithubIcon className="size-5" style={{ color: "var(--home-accent)" }} />
-            View on GitHub
-          </Link>
-        </div>
-      </div>
-    </section>
+    <Section id="features">
+      <SectionHeading
+        title="Your product, delivered."
+        description="Security, speed, and scale included—so you focus on your users, not your infrastructure."
+      />
+      <IconCardGrid items={features} className="sm:grid-cols-2 lg:grid-cols-3" />
+      <ActionRow>
+        <ButtonLink
+          href={siteConfig.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          size="lg"
+          variant="outline"
+        >
+          <GithubIcon className="size-5 text-home-accent" />
+          View on GitHub
+        </ButtonLink>
+      </ActionRow>
+    </Section>
   );
 }

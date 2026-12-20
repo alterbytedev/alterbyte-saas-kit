@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState } from "react";
 import { login } from "@/lib/server/auth-actions";
-import { Button, Input, Label } from "@/components/ui";
+import { FormError, FormField, Input, Link, SubmitButton } from "@/components/ui";
 
 interface LoginFormProps {
   showForgotPassword?: boolean;
@@ -14,11 +13,8 @@ export function LoginForm({ showForgotPassword }: LoginFormProps) {
 
   return (
     <form action={formAction} className="space-y-4">
-      {state?.error && (
-        <p className="text-sm text-destructive">{state.error}</p>
-      )}
-      <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+      <FormError message={state?.error} />
+      <FormField id="email" label="Email">
         <Input
           id="email"
           name="email"
@@ -27,19 +23,21 @@ export function LoginForm({ showForgotPassword }: LoginFormProps) {
           required
           autoComplete="email"
         />
-      </div>
-      <div className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <Label htmlFor="password">Password</Label>
-          {showForgotPassword ? (
+      </FormField>
+      <FormField
+        id="password"
+        label="Password"
+        labelAction={
+          showForgotPassword && (
             <Link
               href="/forgot-password"
               className="text-xs text-muted-foreground underline-offset-4 hover:underline"
             >
               Forgot password?
             </Link>
-          ) : null}
-        </div>
+          )
+        }
+      >
         <Input
           id="password"
           name="password"
@@ -47,10 +45,10 @@ export function LoginForm({ showForgotPassword }: LoginFormProps) {
           required
           autoComplete="current-password"
         />
-      </div>
-      <Button type="submit" className="w-full">
+      </FormField>
+      <SubmitButton className="w-full">
         Sign in
-      </Button>
+      </SubmitButton>
     </form>
   );
 }

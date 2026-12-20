@@ -12,6 +12,9 @@ Avoid generic templates, purely symmetrical flat layouts, oversized text, or gar
 - **Use `shadcn/ui`**: Always defer to `src/components/ui/*`. If a primitive is missing (like a Command menu or Avatar), tell the user to run `npx shadcn@latest add <component>` rather than coding a custom one from scratch.
 - **Form Patterns**: Forms must use React Hook Form + ZodResolver inside the shadcn `<Form>` provider wrapper. Use `<FormField>`, `<FormItem>`, `<FormLabel>`, `<FormControl>`, `<FormMessage>`.
 - **Layout Patterns**: The dashboard should use `<Sidebar>`, a `<Navbar>`, and the Content area. Provide generous but consistent padding in the content section (e.g., `p-6` or `p-8`).
+- **Responsive**: Design mobile-first. Below `md` the dashboard menu opens from `<MobileMenu>`; `<DataTable>` (or `<Table stacked>` with `<TableCell label>`) turns rows into cards on phones.
+- **Navigation & loading**: Use `Link`/`ButtonLink` from `@/components/ui`, never `next/link`. They show the shared `<LoadingBar>` on every page. Use `<SubmitButton>` in forms.
+- **Dialogs & panels**: Use `<Modal>` (native `<dialog>`, `side="center" | "left" | "right"`) instead of styling a new dialog.
 
 ## 2. Styling Rules
 - **Spacing**: Use standard spacing rhythms: `gap-2`, `gap-4`, `gap-6` (8px, 16px, 24px).

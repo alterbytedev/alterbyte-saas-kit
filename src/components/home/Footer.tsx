@@ -1,52 +1,44 @@
-import Link from "next/link";
+import { ButtonLink } from "@/components/ui/button-link";
+import { marketingNavLinks, siteConfig } from "@/config/site";
+import { Container } from "./Section";
 
 interface FooterProps {
   signupEnabled?: boolean;
 }
 
-const footerLinks = [
-  { href: "/home#categories", label: "Features" },
-  { href: "/home#features", label: "Why us" },
-  { href: "/home/userguide", label: "Docs" },
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/login", label: "Sign in" },
-];
-
 export function Footer({ signupEnabled = true }: FooterProps) {
+  const links = [
+    ...marketingNavLinks,
+    { href: "/home#features", label: "Why us" },
+    { href: "/login", label: "Sign in" },
+    ...(signupEnabled ? [{ href: "/signup", label: "Sign up" }] : []),
+  ];
+
   return (
-    <footer className="border-t border-border">
-      <div className="mx-auto max-w-6xl px-6 py-12">
-        <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span
-              className="font-semibold text-foreground"
-              style={{ color: "var(--home-accent)" }}
+    <footer>
+      <Container className="flex flex-col items-center justify-between gap-6 py-8 md:flex-row md:py-12">
+        <p className="text-sm text-muted-foreground">
+          <span className="font-semibold text-home-accent">
+            {siteConfig.name}
+          </span>{" "}
+          © {new Date().getFullYear()}
+        </p>
+        <nav
+          aria-label="Footer"
+          className="flex flex-wrap justify-center gap-x-2 gap-y-1"
+        >
+          {links.map((link) => (
+            <ButtonLink
+              key={link.href}
+              href={link.href}
+              variant="ghost"
+              className="font-normal text-muted-foreground"
             >
-              Launchpad
-            </span>
-            <span>© {new Date().getFullYear()}</span>
-          </div>
-          <nav className="flex flex-wrap justify-center gap-6 md:gap-8">
-            {footerLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {link.label}
-              </Link>
-            ))}
-            {signupEnabled && (
-              <Link
-                href="/signup"
-                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-              >
-                Sign up
-              </Link>
-            )}
-          </nav>
-        </div>
-      </div>
+              {link.label}
+            </ButtonLink>
+          ))}
+        </nav>
+      </Container>
     </footer>
   );
 }

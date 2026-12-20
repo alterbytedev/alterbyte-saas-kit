@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { requestPasswordReset } from "@/lib/server/auth-actions";
-import { Button, Input, Label } from "@/components/ui";
+import { FormError, FormField, Input, SubmitButton } from "@/components/ui";
 
 export function ForgotPasswordForm() {
   const [state, formAction] = useActionState(requestPasswordReset, undefined);
@@ -17,11 +17,8 @@ export function ForgotPasswordForm() {
 
   return (
     <form action={formAction} className="space-y-4">
-      {state?.error && (
-        <p className="text-sm text-destructive">{state.error}</p>
-      )}
-      <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+      <FormError message={state?.error} />
+      <FormField id="email" label="Email">
         <Input
           id="email"
           name="email"
@@ -30,10 +27,10 @@ export function ForgotPasswordForm() {
           required
           autoComplete="email"
         />
-      </div>
-      <Button type="submit" className="w-full">
+      </FormField>
+      <SubmitButton className="w-full">
         Send reset link
-      </Button>
+      </SubmitButton>
     </form>
   );
 }

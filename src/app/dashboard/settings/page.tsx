@@ -1,4 +1,5 @@
 import { requireVerifiedAllPermissions } from "@/lib/server/auth";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { SettingsClient } from "@/components/dashboard/SettingsClient";
 
 export default async function SettingsPage() {
@@ -6,14 +7,10 @@ export default async function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Account Settings
-        </h1>
-        <p className="mt-1 text-muted-foreground">
-          Manage your account and security preferences.
-        </p>
-      </div>
+      <PageHeader
+        title="Account Settings"
+        description="Manage your account and security preferences."
+      />
       <SettingsClient />
     </div>
   );

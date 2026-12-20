@@ -1,16 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { resendVerificationEmail } from "@/lib/server/auth-actions";
+import { useSignOut } from "@/hooks/use-sign-out";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 
 export function VerifyEmailActions() {
-  const router = useRouter();
+  const { signOut, isPending: signOutLoading } = useSignOut();
   const [resendLoading, setResendLoading] = useState(false);
-  const [signOutLoading, setSignOutLoading] = useState(false);
 
   const handleResend = async () => {
     setResendLoading(true);
@@ -25,28 +24,6 @@ export function VerifyEmailActions() {
       toast.error("An error occurred. Please try again.");
     } finally {
       setResendLoading(false);
-    }
-  };
-
-  const handleSignOut = async () => {
-    setSignOutLoading(true);
-    try {
-      const res = await fetch("/api/auth/sign-out", {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: "{}",
-      });
-      if (!res.ok) {
-        toast.error("Could not sign out. Please try again.");
-        return;
-      }
-      router.push("/login");
-      router.refresh();
-    } catch {
-      toast.error("Could not sign out. Please try again.");
-    } finally {
-      setSignOutLoading(false);
     }
   };
 
@@ -71,7 +48,7 @@ export function VerifyEmailActions() {
         type="button"
         variant="outline"
         className="w-full sm:w-auto"
-        onClick={handleSignOut}
+        onClick={signOut}
         disabled={resendLoading || signOutLoading}
       >
         {signOutLoading ? (

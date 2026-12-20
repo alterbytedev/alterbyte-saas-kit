@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import {
   Button,
   DropdownMenu,
@@ -9,31 +8,22 @@ import {
   DropdownMenuTrigger,
   Avatar,
   AvatarFallback,
+  LoadingBar,
 } from "@/components/ui";
 import { LogOut, User } from "lucide-react";
-import { toast } from "sonner";
+import { siteConfig } from "@/config/site";
+import { useSignOut } from "@/hooks/use-sign-out";
+import type { Permission } from "@/lib/rbac";
+import { MobileMenu } from "./MobileMenu";
+import { SidebarNav } from "./SidebarNav";
 
 interface NavbarProps {
   user: { email: string; role: string };
+  userPermissions: readonly Permission[];
 }
 
-export function Navbar({ user }: NavbarProps) {
-  const router = useRouter();
-
-  async function handleLogout() {
-    const res = await fetch("/api/auth/sign-out", {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: "{}",
-    });
-    if (!res.ok) {
-      toast.error("Could not sign out. Please try again.");
-      return;
-    }
-    router.push("/login");
-    router.refresh();
-  }
+export function Navbar({ user, userPermissions }: NavbarProps) {
+  const { signOut, isPending } = useSignOut();
 
   const initials = user.email
     .split("@")[0]
@@ -41,11 +31,13 @@ export function Navbar({ user }: NavbarProps) {
     .toUpperCase();
 
   return (
-    <header className="flex h-14 items-center justify-between border-b border-border bg-background px-6">
-      <div className="flex items-center gap-4">
-        <h1 className="text-sm font-medium text-muted-foreground">
-          Dashboard
-        </h1>
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-border bg-background px-4 md:px-6">
+      {isPending && <LoadingBar />}
+      <div className="flex items-center gap-2">
+        <MobileMenu title={siteConfig.name}>
+          <SidebarNav userPermissions={userPermissions} />
+        </MobileMenu>
+        <p className="text-sm font-medium text-muted-foreground">Dashboard</p>
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger
@@ -55,6 +47,7 @@ export function Navbar({ user }: NavbarProps) {
               variant="ghost"
               size="icon"
               className="rounded-full"
+              aria-label="User menu"
               data-testid="user-menu-trigger"
               {...props}
             >
@@ -68,14 +61,14 @@ export function Navbar({ user }: NavbarProps) {
         />
         <DropdownMenuContent align="end" className="w-56">
           <div className="px-2 py-2">
-            <p className="text-sm font-medium">{user.email}</p>
+            <p className="text-sm font-medium wrap-anywhere">{user.email}</p>
             <p className="text-xs text-muted-foreground capitalize">{user.role}</p>
           </div>
           <DropdownMenuItem disabled>
             <User className="mr-2 size-4" />
             Profile
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={handleLogout}>
+          <DropdownMenuItem onClick={signOut} disabled={isPending}>
             <LogOut className="mr-2 size-4" />
             Sign out
           </DropdownMenuItem>
