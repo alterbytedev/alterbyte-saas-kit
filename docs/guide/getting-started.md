@@ -53,6 +53,7 @@ The app checks them when it starts and names any that are missing.
 | `npm run lint`, `npm run typecheck` | Code style, types |
 | `npm test`, `npm run test:e2e` | Tests, see [Testing](./testing.md) |
 | `npm run db:setup` | Creates tables and the local admin |
+| `npm run db:deploy` | Applies new migrations, part of `npm run build` |
 | `npm run db:migrate` | Makes a migration after you change `prisma/schema.prisma` |
 | `npm run docs:sync` | Updates the list of AI rule files in `AGENTS.md` |
 | `npm run generate:spec <name>` | New [feature spec](../specs/README.md) |
@@ -85,7 +86,7 @@ does nothing once the account exists.
 | Problem | Try |
 | --- | --- |
 | Cannot connect to the database | Is PostgreSQL running, and is `DATABASE_URL` right? Hosted databases often need `?sslmode=require` |
-| Build stops with `P1002` and "advisory lock" | Another build is updating the same database, or a lock was left behind. Wait five minutes and deploy again |
+| Build stops with `P1002` and "advisory lock" | Another build is changing the same database right now. Deploy again when it is done |
 | "Invalid environment variables" | Set the ones it lists in `.env` |
 | Sign-in fails on a deployed site | Are `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `BETTER_AUTH_SECRET` and `APP_URL` set there? Deploy again after changing them |
 | Admin password is lost | Use "Forgot password" (needs `SMTP_*`). Without email, delete that user in the database and deploy again |
