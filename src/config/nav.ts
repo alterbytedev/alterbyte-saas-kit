@@ -3,12 +3,14 @@ import {
   Globe,
   KeyRound,
   LayoutDashboard,
-  Lock,
   SlidersHorizontal,
   UserRound,
   Users,
 } from "lucide-react";
 import type { Permission } from "@/lib/rbac";
+// samples:start
+import { samplesNav } from "@/app/dashboard/samples/nav";
+// samples:end
 
 export interface NavItem {
   href: string;
@@ -64,17 +66,9 @@ export const dashboardNav: NavSection[] = [
       { href: "/home", label: "Public site", icon: Globe },
     ],
   },
-  {
-    label: "Examples",
-    items: [
-      {
-        href: "/dashboard/protected-example",
-        label: "Protected page",
-        icon: Lock,
-        requiredPermissions: ["protectedpageexample:view"],
-      },
-    ],
-  },
+  // samples:start
+  samplesNav,
+  // samples:end
 ];
 
 /** Keeps the items the user may open. A section left without items is dropped. */
