@@ -3,7 +3,7 @@ import "server-only";
 import { type Permission } from "@/lib/rbac";
 import { requireAnyPermission, requireVerifiedAllPermissions, type AuthUser } from "./auth";
 
-export type ActionResult<T = unknown> = { error?: string; success?: boolean; data?: T } | void;
+export type { ActionResult } from "@/lib/forms";
 
 /**
  * Wraps a Server Action body to enforce permission checks before execution.

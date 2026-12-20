@@ -18,54 +18,46 @@ import {
 } from "@/lib/validation/user";
 import { isForgotPasswordEnabled, isSignupEnabled } from "./site-config";
 import { env } from "@/config/env";
+import { fieldError, parseForm, type ActionResult } from "@/lib/forms";
+import { reportError } from "./report-error";
 import { APIError } from "better-auth";
 
-export type ActionResult = { error?: string; success?: boolean } | void;
-
-function actionErrorFromUnknown(e: unknown, fallback: string): string {
-  if (e instanceof APIError) {
-    return e.message || fallback;
-  }
-  if (e instanceof Error) {
-    return e.message || fallback;
-  }
-  return fallback;
+/**
+ * The text to show for a failed call. Only Better Auth writes messages that are
+ * meant for people; everything else goes to the error log.
+ */
+async function explain(error: unknown, fallback: string): Promise<string> {
+  if (error instanceof APIError && error.statusCode < 500) return error.message || fallback;
+  await reportError(error, "auth");
+  return `${fallback} Try again in a moment.`;
 }
 
-export async function signup(_prev: unknown, formData: FormData): Promise<ActionResult> {
+export async function signup(formData: FormData): Promise<ActionResult> {
   const signupAllowed = await isSignupEnabled();
   if (!signupAllowed) {
     return { error: "Signup is currently disabled" };
   }
 
-  const parsed = signupSchema.safeParse({
-    email: formData.get("email"),
-    password: formData.get("password"),
-  });
-
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
-  }
+  const parsed = parseForm(signupSchema, formData);
+  if (!parsed.success) return parsed;
 
   const { email, password } = parsed.data;
-  const normalizedEmail = email.toLowerCase().trim();
-  const name = normalizedEmail.split("@")[0] || "User";
+  const name = email.split("@")[0] || "User";
 
   try {
     await auth.api.signUpEmail({
       body: {
         name,
-        email: normalizedEmail,
+        email,
         password,
       },
       headers: await headers(),
     });
   } catch (e) {
-    const msg = actionErrorFromUnknown(e, "Failed to sign up");
-    if (/already|exists|registered/i.test(msg)) {
-      return { error: "Email already registered" };
-    }
-    return { error: msg };
+    const message = await explain(e, "Could not create your account.");
+    return /already|exists|registered/i.test(message)
+      ? fieldError("email", "This email already has an account")
+      : { error: message };
   }
 
   const user = await getAuthUser();
@@ -90,38 +82,31 @@ export async function resendVerificationEmail(): Promise<ActionResult> {
       headers: await headers(),
     });
   } catch (e) {
-    return { error: actionErrorFromUnknown(e, "Failed to send verification email") };
+    return { error: await explain(e, "Could not send the email.") };
   }
 
   return { success: true };
 }
 
-export async function login(_prev: unknown, formData: FormData): Promise<ActionResult> {
-  const parsed = loginSchema.safeParse({
-    email: formData.get("email"),
-    password: formData.get("password"),
-  });
-
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
-  }
+export async function login(formData: FormData): Promise<ActionResult> {
+  const parsed = parseForm(loginSchema, formData);
+  if (!parsed.success) return parsed;
 
   const { email, password } = parsed.data;
-  const normalizedEmail = email.toLowerCase().trim();
 
   try {
     await auth.api.signInEmail({
       body: {
-        email: normalizedEmail,
+        email,
         password,
       },
       headers: await headers(),
     });
   } catch (e) {
-    if (e instanceof APIError && e.status === "TOO_MANY_REQUESTS") {
-      return { error: e.message };
+    if (e instanceof APIError && e.statusCode === 401) {
+      return { error: "Invalid email or password" };
     }
-    return { error: "Invalid email or password" };
+    return { error: await explain(e, "Could not sign you in.") };
   }
 
   const user = await getAuthUser();
@@ -131,21 +116,11 @@ export async function login(_prev: unknown, formData: FormData): Promise<ActionR
   redirect("/dashboard");
 }
 
-export async function changePassword(
-  _prev: unknown,
-  formData: FormData
-): Promise<ActionResult> {
+export async function changePassword(formData: FormData): Promise<ActionResult> {
   await requireAuth();
 
-  const parsed = changePasswordSchema.safeParse({
-    currentPassword: formData.get("currentPassword"),
-    newPassword: formData.get("newPassword"),
-    confirmPassword: formData.get("confirmPassword"),
-  });
-
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
-  }
+  const parsed = parseForm(changePasswordSchema, formData);
+  if (!parsed.success) return parsed;
 
   try {
     await auth.api.changePassword({
@@ -157,64 +132,43 @@ export async function changePassword(
       headers: await headers(),
     });
   } catch (e) {
-    const msg = actionErrorFromUnknown(e, "Failed to change password");
-    if (/current|incorrect|invalid password/i.test(msg)) {
-      return { error: "Current password is incorrect" };
-    }
-    return { error: msg };
+    const message = await explain(e, "Could not change your password.");
+    return /incorrect|invalid password/i.test(message)
+      ? fieldError("currentPassword", "This is not your current password")
+      : { error: message };
   }
 
   revalidatePath("/dashboard/settings");
   return { success: true };
 }
 
-export async function requestPasswordReset(
-  _prev: unknown,
-  formData: FormData
-): Promise<ActionResult> {
-  const parsed = forgotPasswordRequestSchema.safeParse({
-    email: formData.get("email"),
-  });
-
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
-  }
+export async function requestPasswordReset(formData: FormData): Promise<ActionResult> {
+  const parsed = parseForm(forgotPasswordRequestSchema, formData);
+  if (!parsed.success) return parsed;
 
   const forgotAllowed = await isForgotPasswordEnabled();
   if (!forgotAllowed) {
     return { success: true };
   }
 
-  const normalizedEmail = parsed.data.email.toLowerCase().trim();
-
   try {
     await auth.api.requestPasswordReset({
       body: {
-        email: normalizedEmail,
+        email: parsed.data.email,
         redirectTo: `${env.APP_URL}${RESET_PASSWORD_PATH}`,
       },
       headers: await headers(),
     });
   } catch (e) {
-    return { error: actionErrorFromUnknown(e, "Failed to send reset email") };
+    return { error: await explain(e, "Could not send the email.") };
   }
 
   return { success: true };
 }
 
-export async function resetPasswordWithToken(
-  _prev: unknown,
-  formData: FormData
-): Promise<ActionResult> {
-  const parsed = resetPasswordWithTokenSchema.safeParse({
-    token: formData.get("token"),
-    newPassword: formData.get("newPassword"),
-    confirmPassword: formData.get("confirmPassword"),
-  });
-
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
-  }
+export async function resetPasswordWithToken(formData: FormData): Promise<ActionResult> {
+  const parsed = parseForm(resetPasswordWithTokenSchema, formData);
+  if (!parsed.success) return parsed;
 
   try {
     await auth.api.resetPassword({
@@ -225,7 +179,7 @@ export async function resetPasswordWithToken(
       headers: await headers(),
     });
   } catch (e) {
-    const msg = actionErrorFromUnknown(e, "Failed to reset password");
+    const msg = await explain(e, "Could not change your password.");
     if (/invalid|expired|token/i.test(msg)) {
       return {
         error:

@@ -1,14 +1,16 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { Copy, Download, Mail, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
+import { z } from "zod";
 import {
   Button,
   Choice,
   Combobox,
   ConfirmDialog,
   DescriptionList,
+  Form,
   FormField,
   Input,
   ListGroup,
@@ -18,9 +20,20 @@ import {
   Popover,
   PopoverClose,
   SidePanel,
+  SubmitButton,
   Textarea,
 } from "@/components/ui";
 import { countries } from "../inputs/data";
+
+const announcementSchema = z.object({
+  title: z.string().trim().min(1, "Enter a title"),
+  text: z.string().trim().min(1, "Write the announcement"),
+});
+const contactSchema = z.object({
+  name: z.string().trim().min(1, "Enter a name"),
+  country: z.string().min(1, "Choose a country"),
+});
+const renameSchema = z.object({ name: z.string().trim().min(1, "Enter a name") });
 
 /** Which dialog is open, with a handler that closes it. */
 function useDialog<T extends string>() {
@@ -114,18 +127,19 @@ export function FullScreenDialog() {
           </>
         }
       >
-        <form
+        <Form
           id="announcement"
+          key={String(dialog.props("full").open)}
+          schema={announcementSchema}
           className="mx-auto w-full max-w-2xl space-y-4"
-          onSubmit={(event) => {
-            event.preventDefault();
+          onSuccess={() => {
             dialog.close();
             toast.success("Announcement published");
           }}
         >
-          <FormField id="announcement-title" label="Title"><Input id="announcement-title" required /></FormField>
-          <FormField id="announcement-text" label="Text"><Textarea id="announcement-text" className="min-h-64" /></FormField>
-        </form>
+          <FormField name="title" label="Title"><Input /></FormField>
+          <FormField name="text" label="Text"><Textarea className="min-h-64" /></FormField>
+        </Form>
       </Modal>
     </>
   );
@@ -135,8 +149,7 @@ export function EdgePanels() {
   const dialog = useDialog<"right" | "left" | "top" | "bottom">();
   const [country, setCountry] = useState<string | null>(null);
 
-  function save(event: FormEvent) {
-    event.preventDefault();
+  function save() {
     dialog.close();
     toast.success("Contact added");
   }
@@ -149,16 +162,16 @@ export function EdgePanels() {
       <Button variant="outline" onClick={() => dialog.show("bottom")}>Bottom</Button>
 
       <SidePanel {...dialog.props("right")} title="Add contact" description="The page behind stays in place, so nothing is lost.">
-        <form className="space-y-4" onSubmit={save}>
-          <FormField id="contact-name" label="Name"><Input id="contact-name" required /></FormField>
-          <FormField id="contact-country" label="Country">
-            <Combobox id="contact-country" options={countries} value={country} onValueChange={setCountry} placeholder="Search countries" />
+        <Form key={String(dialog.props("right").open)} schema={contactSchema} className="space-y-4" onSuccess={save}>
+          <FormField name="name" label="Name"><Input /></FormField>
+          <FormField name="country" label="Country">
+            <Combobox options={countries} value={country} onValueChange={setCountry} placeholder="Search countries" />
           </FormField>
           <ModalActions>
             <Button variant="outline" onClick={dialog.close}>Cancel</Button>
-            <Button type="submit">Add contact</Button>
+            <SubmitButton>Add contact</SubmitButton>
           </ModalActions>
-        </form>
+        </Form>
       </SidePanel>
       <SidePanel {...dialog.props("left")} side="left" title="Help topics">
         <ListGroup>
@@ -189,22 +202,23 @@ export function QuestionDialogs() {
       <Button variant="destructive" onClick={() => dialog.show("delete")}>Confirm a deletion</Button>
 
       <Modal {...dialog.props("rename")} title="Rename report">
-        <form
+        <Form
+          key={String(dialog.props("rename").open)}
+          schema={renameSchema}
           className="space-y-4"
-          onSubmit={(event) => {
-            event.preventDefault();
+          onSuccess={() => {
             dialog.close();
             toast.success("Report renamed");
           }}
         >
-          <FormField id="report-name" label="Name">
-            <Input id="report-name" defaultValue="Sales by region" required />
+          <FormField name="name" label="Name">
+            <Input defaultValue="Sales by region" />
           </FormField>
           <ModalActions>
             <Button variant="outline" onClick={dialog.close}>Cancel</Button>
-            <Button type="submit">Rename</Button>
+            <SubmitButton>Rename</SubmitButton>
           </ModalActions>
-        </form>
+        </Form>
       </Modal>
       <ConfirmDialog
         {...dialog.props("delete")}

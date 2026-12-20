@@ -2,7 +2,7 @@
 
 import type { RoleSummary, UserSummary } from "@/lib/types";
 import { prisma } from "./prisma";
-import { withActionPermission } from "./action-helpers";
+import { withActionPermission, type ActionResult } from "./action-helpers";
 import {
   getUsers,
   addUser as addUserService,
@@ -21,13 +21,12 @@ import {
 import { AccessError, assertCanGive, assertCanManageUser, changeAccess } from "./services/access.service";
 import { FULL_ACCESS_ROLE, PERMISSIONS } from "@/lib/rbac";
 import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
+import { fieldError, parseForm } from "@/lib/forms";
 import { updateSiteConfigSchema } from "@/lib/validation/site-config";
-import { adminUpdatePasswordSchema, dynamicRoleSchema, signupSchema } from "@/lib/validation/user";
+import { createRoleSchema, updateRoleSchema } from "@/lib/validation/role";
+import { addUserSchema, adminUpdatePasswordSchema, updateUserRoleSchema } from "@/lib/validation/user";
 import * as argon2 from "argon2";
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
-
-export type AdminActionResult = { error?: string; success?: boolean; data?: unknown } | void;
 
 /** Runs a change to users or roles. A rule that forbids it becomes the message to show. */
 async function applyAccessChange(
@@ -43,19 +42,10 @@ async function applyAccessChange(
   }
 }
 
-export async function updateSiteConfig(
-  _prev: unknown,
-  formData: FormData
-): Promise<AdminActionResult> {
+export async function updateSiteConfig(formData: FormData): Promise<ActionResult> {
   return withActionPermission(["admin:site"], async () => {
-    const parsed = updateSiteConfigSchema.safeParse({
-      signupEnabled: formData.get("signupEnabled") === "true",
-      forgotPasswordEnabled: formData.get("forgotPasswordEnabled") === "true",
-    });
-
-    if (!parsed.success) {
-      return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
-    }
+    const parsed = parseForm(updateSiteConfigSchema, formData);
+    if (!parsed.success) return parsed;
 
     let config = await prisma.siteConfig.findFirst();
     if (!config) {
@@ -85,30 +75,19 @@ export async function updateSiteConfig(
   });
 }
 
-export async function addUser(
-  _prev: unknown,
-  formData: FormData
-): Promise<AdminActionResult> {
+export async function addUser(formData: FormData): Promise<ActionResult> {
   return withActionPermission(["admin:users"], async (actor) => {
-    const parsed = signupSchema.safeParse({
-      email: formData.get("email"),
-      password: formData.get("password"),
-      role: formData.get("role") ?? "standard",
-    });
-
-    if (!parsed.success) {
-      return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
-    }
+    const parsed = parseForm(addUserSchema, formData);
+    if (!parsed.success) return parsed;
 
     const { email, password, role } = parsed.data;
-    const normalizedEmail = email.toLowerCase().trim();
 
     const existing = await prisma.user.findUnique({
-      where: { email: normalizedEmail },
+      where: { email },
     });
 
     if (existing) {
-      return { error: "Email already registered" };
+      return fieldError("email", "This email already has an account");
     }
 
     const passwordHash = await argon2.hash(password, {
@@ -117,7 +96,7 @@ export async function addUser(
 
     return applyAccessChange(async (tx) => {
       await assertCanGive(tx, actor, role);
-      return addUserService({ email: normalizedEmail, role, passwordHash }, tx);
+      return addUserService({ email, role, passwordHash }, tx);
     });
   });
 }
@@ -125,13 +104,10 @@ export async function addUser(
 export async function updateUserRole(
   userId: string,
   formData: FormData
-): Promise<AdminActionResult> {
+): Promise<ActionResult> {
   return withActionPermission(["admin:users"], async (actor) => {
-    const role = formData.get("role");
-    const parsed = dynamicRoleSchema.safeParse(role);
-    if (!parsed.success) {
-      return { error: "Invalid role" };
-    }
+    const parsed = parseForm(updateUserRoleSchema, formData);
+    if (!parsed.success) return parsed;
 
     if (userId === actor.id) {
       return { error: "You cannot change your own role." };
@@ -139,13 +115,13 @@ export async function updateUserRole(
 
     return applyAccessChange(async (tx) => {
       await assertCanManageUser(tx, actor, userId);
-      await assertCanGive(tx, actor, parsed.data);
-      await updateUserRoleService(userId, parsed.data, tx);
+      await assertCanGive(tx, actor, parsed.data.role);
+      await updateUserRoleService(userId, parsed.data.role, tx);
     });
   });
 }
 
-export async function deleteUser(userId: string): Promise<AdminActionResult> {
+export async function deleteUser(userId: string): Promise<ActionResult> {
   return withActionPermission(["admin:users"], async (actor) => {
     if (userId === actor.id) {
       return { error: "You cannot remove yourself." };
@@ -161,15 +137,10 @@ export async function deleteUser(userId: string): Promise<AdminActionResult> {
 export async function updateUserPassword(
   userId: string,
   formData: FormData
-): Promise<AdminActionResult> {
+): Promise<ActionResult> {
   return withActionPermission(["admin:users"], async (actor) => {
-    const parsed = adminUpdatePasswordSchema.safeParse({
-      newPassword: formData.get("newPassword"),
-    });
-
-    if (!parsed.success) {
-      return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
-    }
+    const parsed = parseForm(adminUpdatePasswordSchema, formData);
+    if (!parsed.success) return parsed;
 
     const passwordHash = await argon2.hash(parsed.data.newPassword, {
       type: argon2.argon2id,
@@ -198,30 +169,14 @@ export async function getAdminData(): Promise<{
   });
 }
 
-const createRoleSchema = z.object({
-  name: dynamicRoleSchema,
-  label: z.string().min(1).max(100),
-  permissions: z.array(z.string()).min(0),
-});
-
-export async function createRole(
-  _prev: unknown,
-  formData: FormData
-): Promise<AdminActionResult> {
+export async function createRole(formData: FormData): Promise<ActionResult> {
   return withActionPermission(["admin:site"], async () => {
-    const parsed = createRoleSchema.safeParse({
-      name: formData.get("name"),
-      label: formData.get("label"),
-      permissions: formData.getAll("permissions"),
-    });
-
-    if (!parsed.success) {
-      return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
-    }
+    const parsed = parseForm(createRoleSchema, formData);
+    if (!parsed.success) return parsed;
 
     const existing = await prisma.role.findUnique({ where: { name: parsed.data.name } });
     if (existing) {
-      return { error: "A role with this name already exists" };
+      return fieldError("name", "A role with this key already exists");
     }
 
     const newRole = await createRoleInDb({ name: parsed.data.name, label: parsed.data.label, permissionKeys: parsed.data.permissions });
@@ -230,24 +185,13 @@ export async function createRole(
   });
 }
 
-const updateRoleSchema = z.object({
-  label: z.string().min(1).max(100),
-  permissions: z.array(z.string()).min(0),
-});
-
 export async function updateRole(
   roleId: string,
   formData: FormData
-): Promise<AdminActionResult> {
+): Promise<ActionResult> {
   return withActionPermission(["admin:site"], async () => {
-    const parsed = updateRoleSchema.safeParse({
-      label: formData.get("label"),
-      permissions: formData.getAll("permissions"),
-    });
-
-    if (!parsed.success) {
-      return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
-    }
+    const parsed = parseForm(updateRoleSchema, formData);
+    if (!parsed.success) return parsed;
 
     const role = await getRoleById(roleId);
     if (!role) {
@@ -262,7 +206,7 @@ export async function updateRole(
   });
 }
 
-export async function deleteRole(roleId: string): Promise<AdminActionResult> {
+export async function deleteRole(roleId: string): Promise<ActionResult> {
   return withActionPermission(["admin:site"], async () => {
     const role = await getRoleById(roleId);
     if (!role) {

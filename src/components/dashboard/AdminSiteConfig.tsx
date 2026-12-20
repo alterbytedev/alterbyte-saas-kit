@@ -46,7 +46,7 @@ export function AdminSiteConfig({ siteConfig }: AdminSiteConfigProps) {
       for (const setting of settings) {
         formData.set(setting.field, String(next[setting.field]));
       }
-      const result = await updateSiteConfig(undefined, formData);
+      const result = await updateSiteConfig(formData);
       if (result?.error) {
         toast.error(result.error);
         return;

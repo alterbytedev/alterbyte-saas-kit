@@ -10,6 +10,7 @@ node_modules
 
 # Build & output
 .next
+source-maps.json.gz
 out
 build
 dist

@@ -1,19 +1,20 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
 import {
   Button,
-  FormError,
+  Form,
   FormField,
   Input,
   ModalActions,
   SidePanel,
   SubmitButton,
 } from "@/components/ui";
-import { addUser, type AdminActionResult } from "@/lib/server/admin-actions";
+import { addUser } from "@/lib/server/admin-actions";
 import type { RoleSummary } from "@/lib/types";
+import { addUserSchema } from "@/lib/validation/user";
 import { RoleSelect } from "./RoleSelect";
 
 /** "Add user" button and the panel with its form. */
@@ -23,17 +24,6 @@ export function AdminAddUser({
   availableRoles: RoleSummary[];
 }) {
   const [open, setOpen] = useState(false);
-  const [state, action] = useActionState(
-    async (prev: AdminActionResult, formData: FormData) => {
-      const result = await addUser(prev, formData);
-      if (result?.success) {
-        toast.success("User added");
-        setOpen(false);
-      }
-      return result;
-    },
-    undefined
-  );
 
   return (
     <>
@@ -47,46 +37,33 @@ export function AdminAddUser({
         title="Add user"
         description="They can sign in with this email and password once their email is verified."
       >
-        <form id="add-user-form" action={action} className="space-y-4">
-          <FormField id="add-email" label="Email">
-            <Input
-              id="add-email"
-              name="email"
-              type="email"
-              placeholder="name@company.com"
-              required
-            />
+        <Form
+          // Opens empty every time.
+          key={String(open)}
+          schema={addUserSchema}
+          action={addUser}
+          onSuccess={() => {
+            toast.success("User added");
+            setOpen(false);
+          }}
+          className="space-y-4"
+        >
+          <FormField name="email" label="Email">
+            <Input type="email" placeholder="name@company.com" />
           </FormField>
-          <FormField
-            id="add-password"
-            label="Password"
-            hint="At least 8 characters"
-          >
-            <Input
-              id="add-password"
-              name="password"
-              type="password"
-              minLength={8}
-              autoComplete="new-password"
-              required
-            />
+          <FormField name="password" label="Password" hint="At least 8 characters">
+            <Input type="password" autoComplete="new-password" />
           </FormField>
-          <FormField id="add-role" label="Role">
-            <RoleSelect
-              id="add-role"
-              roles={availableRoles}
-              defaultValue="standard"
-              className="w-full"
-            />
+          <FormField name="role" label="Role">
+            <RoleSelect roles={availableRoles} defaultValue="standard" className="w-full" />
           </FormField>
-          <FormError message={state?.error} />
           <ModalActions>
             <Button variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>
             <SubmitButton>Add user</SubmitButton>
           </ModalActions>
-        </form>
+        </Form>
       </SidePanel>
     </>
   );

@@ -41,7 +41,9 @@ from `@/components/layout`. How it should look is in
 | Short explanation or a few options next to a button | `Popover` |
 | Name of an icon button | `Tooltip` plus `aria-label` |
 | Confirm something destructive | `ConfirmDialog` |
-| Field with label, hint and error | `FormField` around `Input`, `Textarea` or `NativeSelect` |
+| Any form | `Form` with a Zod schema, see [forms.md](./forms.md) |
+| Field with label, hint and error | `FormField` around one control: `Input`, `Textarea`, `NativeSelect` or another |
+| Copy a text | `CopyButton` |
 | Field with an icon, unit or button at its end | `InputGroup` with `InputGroupText` |
 | One choice of a few, or several choices | `Choice` with `type="radio"` or `"checkbox"` |
 | One choice of up to about ten | `NativeSelect`; `Select` only when options need icons or groups |

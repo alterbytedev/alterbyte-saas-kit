@@ -103,10 +103,10 @@ fi
 # Step 8: Next.js production build (CI=true; Postgres required if the build touches the DB — use .env locally)
 echo -e "${BLUE}[8/9] Verifying production build (Next.js)...${NC}"
 # Use CI=true for stricter build behavior
-if CI=true npx next build > /dev/null 2>&1; then
+if CI=true npm run build:app > /dev/null 2>&1; then
     echo -e "${GREEN}✓ Production build successful.${NC}"
 else
-    echo -e "${RED}✗ Production build failed! Run 'npx next build' for details.${NC}"
+    echo -e "${RED}✗ Production build failed! Run 'npm run build:app' for details.${NC}"
     exit 1
 fi
 

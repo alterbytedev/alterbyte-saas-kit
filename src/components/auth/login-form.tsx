@@ -1,31 +1,21 @@
 "use client";
 
-import { useActionState } from "react";
 import { login } from "@/lib/server/auth-actions";
-import { FormError, FormField, Input, Link, SubmitButton } from "@/components/ui";
+import { loginSchema } from "@/lib/validation/user";
+import { Form, FormField, Input, Link, SubmitButton } from "@/components/ui";
 
 interface LoginFormProps {
   showForgotPassword?: boolean;
 }
 
 export function LoginForm({ showForgotPassword }: LoginFormProps) {
-  const [state, formAction] = useActionState(login, undefined);
-
   return (
-    <form action={formAction} className="space-y-4">
-      <FormError message={state?.error} />
-      <FormField id="email" label="Email">
-        <Input
-          id="email"
-          name="email"
-          type="email"
-          placeholder="you@example.com"
-          required
-          autoComplete="email"
-        />
+    <Form schema={loginSchema} action={login} className="space-y-4">
+      <FormField name="email" label="Email">
+        <Input type="email" placeholder="you@example.com" autoComplete="email" />
       </FormField>
       <FormField
-        id="password"
+        name="password"
         label="Password"
         labelAction={
           showForgotPassword && (
@@ -38,17 +28,9 @@ export function LoginForm({ showForgotPassword }: LoginFormProps) {
           )
         }
       >
-        <Input
-          id="password"
-          name="password"
-          type="password"
-          required
-          autoComplete="current-password"
-        />
+        <Input type="password" autoComplete="current-password" />
       </FormField>
-      <SubmitButton className="w-full">
-        Sign in
-      </SubmitButton>
-    </form>
+      <SubmitButton className="w-full">Sign in</SubmitButton>
+    </Form>
   );
 }

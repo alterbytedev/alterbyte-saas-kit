@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { SOURCE_MAPS_FILE } from "./src/lib/source-map-pack";
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -30,6 +31,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Made and then packed by scripts/build-app.ts, for readable errors in the error log.
+  productionBrowserSourceMaps: process.env.SOURCE_MAPS === "1",
+  outputFileTracingIncludes: { "/**": [`./${SOURCE_MAPS_FILE}`] },
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
 };
 

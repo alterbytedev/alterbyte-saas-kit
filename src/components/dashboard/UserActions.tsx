@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import {
   Button,
   ConfirmDialog,
-  FormError,
+  Form,
   FormField,
   Input,
   Modal,
@@ -19,6 +19,7 @@ import {
   updateUserRole,
 } from "@/lib/server/admin-actions";
 import type { RoleSummary, UserSummary } from "@/lib/types";
+import { adminUpdatePasswordSchema } from "@/lib/validation/user";
 import { RoleSelect } from "./RoleSelect";
 
 export function ChangePasswordButton({
@@ -29,24 +30,6 @@ export function ChangePasswordButton({
   disabled: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const inputId = `new-password-${user.id}`;
-
-  function handleOpenChange(next: boolean) {
-    setOpen(next);
-    if (!next) setError(null);
-  }
-
-  async function handleSubmit(formData: FormData) {
-    setError(null);
-    const result = await updateUserPassword(user.id, formData);
-    if (result?.error) {
-      setError(result.error);
-      return;
-    }
-    toast.success("Password updated");
-    handleOpenChange(false);
-  }
 
   return (
     <>
@@ -55,29 +38,30 @@ export function ChangePasswordButton({
       </Button>
       <Modal
         open={open}
-        onOpenChange={handleOpenChange}
+        onOpenChange={setOpen}
         title="Change password"
         description={user.email}
       >
-        <form action={handleSubmit} className="space-y-4 text-left">
-          <FormField id={inputId} label="New password">
-            <Input
-              id={inputId}
-              name="newPassword"
-              type="password"
-              minLength={8}
-              autoComplete="new-password"
-              required
-            />
+        <Form
+          key={String(open)}
+          schema={adminUpdatePasswordSchema}
+          action={updateUserPassword.bind(null, user.id)}
+          onSuccess={() => {
+            toast.success("Password updated");
+            setOpen(false);
+          }}
+          className="space-y-4 text-left"
+        >
+          <FormField name="newPassword" label="New password" hint="At least 8 characters">
+            <Input type="password" autoComplete="new-password" />
           </FormField>
-          <FormError message={error} />
           <ModalActions>
-            <Button variant="outline" onClick={() => handleOpenChange(false)}>
+            <Button variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>
             <SubmitButton>Update</SubmitButton>
           </ModalActions>
-        </form>
+        </Form>
       </Modal>
     </>
   );
@@ -129,10 +113,7 @@ export function DeleteUserButton({
 
   const handleConfirm = async () => {
     const result = await deleteUser(user.id);
-    if (result?.error) {
-      toast.error(result.error);
-      throw new Error(result.error);
-    }
+    if (result?.error) return result;
     toast.success("User removed");
     router.refresh();
   };

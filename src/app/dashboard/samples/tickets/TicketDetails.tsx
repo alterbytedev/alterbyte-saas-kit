@@ -1,20 +1,23 @@
 "use client";
 
-import { useState } from "react";
 import { MessageSquare } from "lucide-react";
 import { toast } from "sonner";
+import { z } from "zod";
 import {
-  Button,
   DescriptionList,
   DetailPanel,
+  Form,
   FormField,
   NativeSelect,
   NativeSelectOption,
+  SubmitButton,
   Textarea,
   Timeline,
 } from "@/components/ui";
 import { agents, statuses, statusKeys, type Ticket, type TicketStatus } from "./data";
 import { Priority, TimeLeft } from "./TicketParts";
+
+const replySchema = z.object({ reply: z.string().trim().min(1, "Write a reply first") });
 
 interface TicketDetailsProps {
   ticket: Ticket;
@@ -23,17 +26,14 @@ interface TicketDetailsProps {
 }
 
 export function TicketDetails({ ticket, onChange, onClose }: TicketDetailsProps) {
-  const [reply, setReply] = useState("");
-
-  function send() {
+  function send(reply: string) {
     onChange({
       status: "waiting",
       messages: [
         ...ticket.messages,
-        { id: crypto.randomUUID(), from: "You", time: "Just now", text: reply.trim() },
+        { id: crypto.randomUUID(), from: "You", time: "Just now", text: reply },
       ],
     });
-    setReply("");
     toast.success("Reply sent");
   }
 
@@ -86,23 +86,12 @@ export function TicketDetails({ ticket, onChange, onClose }: TicketDetailsProps)
           body: message.text,
         }))}
       />
-      <form
-        className="space-y-2"
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (reply.trim()) send();
-        }}
-      >
-        <Textarea
-          aria-label="Reply"
-          placeholder={`Reply to ${ticket.customer}`}
-          value={reply}
-          onChange={(event) => setReply(event.target.value)}
-        />
-        <Button type="submit" disabled={!reply.trim()}>
-          Send reply
-        </Button>
-      </form>
+      <Form schema={replySchema} onSuccess={({ reply }) => send(reply)} className="space-y-2">
+        <FormField name="reply" label="Reply">
+          <Textarea placeholder={`Reply to ${ticket.customer}`} />
+        </FormField>
+        <SubmitButton>Send reply</SubmitButton>
+      </Form>
     </DetailPanel>
   );
 }

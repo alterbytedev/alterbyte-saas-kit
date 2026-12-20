@@ -64,6 +64,11 @@ export const POST = withPermissionAndRateLimit(["project:create"], async (reques
 - `params` is a promise: `const { id } = await params;`. Check ids of your own models with `validateCuid(id)`. User ids are not cuids.
 - Lists get `_start`, `_end`, `_sort`, `_order` and `_search` from `useCrudList`. `parsePagination` reads the first two safely. Sort only by allowed fields.
 
+## Server actions
+
+Take `formData`, read it with `parseForm` and answer with an `ActionResult`. See
+[forms.md](./forms.md). What to do with errors is in [errors.md](./errors.md).
+
 ## Rows that belong to a user
 
 `createCrudService` and plain `where: { id }` queries are **not** scoped: any

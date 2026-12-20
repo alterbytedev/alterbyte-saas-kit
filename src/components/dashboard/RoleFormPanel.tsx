@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import {
   Button,
   ConfirmDialog,
-  FormError,
+  Form,
   FormField,
   InlineCode,
   Input,
@@ -16,6 +16,7 @@ import {
 import { FULL_ACCESS_ROLE, PERMISSIONS } from "@/lib/rbac";
 import { createRole, deleteRole, updateRole } from "@/lib/server/admin-actions";
 import type { RoleSummary } from "@/lib/types";
+import { createRoleSchema, updateRoleSchema } from "@/lib/validation/role";
 import { PermissionPicker } from "./PermissionPicker";
 
 interface RoleFormPanelProps {
@@ -26,21 +27,7 @@ interface RoleFormPanelProps {
 
 /** One form for both creating and editing a role. Mount it to open it. */
 export function RoleFormPanel({ role, onClose }: RoleFormPanelProps) {
-  const [error, setError] = useState<string | null>(null);
   const fullAccess = role?.name === FULL_ACCESS_ROLE;
-
-  async function handleSubmit(formData: FormData) {
-    setError(null);
-    const result = role
-      ? await updateRole(role.id, formData)
-      : await createRole(undefined, formData);
-    if (result?.error) {
-      setError(result.error);
-      return;
-    }
-    toast.success(role ? "Role updated" : "Role created");
-    onClose();
-  }
 
   return (
     <SidePanel
@@ -56,32 +43,22 @@ export function RoleFormPanel({ role, onClose }: RoleFormPanelProps) {
         )
       }
     >
-      <form
-        action={handleSubmit}
-        // React empties a form after its action. After an error the input must stay.
-        onReset={(event) => event.preventDefault()}
+      <Form
+        schema={role ? updateRoleSchema : createRoleSchema}
+        action={role ? updateRole.bind(null, role.id) : createRole}
+        onSuccess={() => {
+          toast.success(role ? "Role updated" : "Role created");
+          onClose();
+        }}
         className="space-y-4"
       >
         {!role && (
-          <FormField id="role-name" label="Key" hint="Lowercase letters, numbers, hyphens and underscores">
-            <Input
-              id="role-name"
-              name="name"
-              placeholder="e.g. billing"
-              pattern="^[a-z][a-z0-9_\-]*$"
-              title="Lowercase letters, numbers, hyphens, underscores"
-              required
-            />
+          <FormField name="name" label="Key" hint="Lowercase letters, numbers, hyphens and underscores">
+            <Input placeholder="e.g. billing" />
           </FormField>
         )}
-        <FormField id="role-label" label="Display label">
-          <Input
-            id="role-label"
-            name="label"
-            placeholder="e.g. Billing Manager"
-            defaultValue={role?.label}
-            required
-          />
+        <FormField name="label" label="Display label">
+          <Input placeholder="e.g. Billing Manager" defaultValue={role?.label} />
         </FormField>
         {fullAccess && (
           <p className="text-muted-foreground">
@@ -92,14 +69,13 @@ export function RoleFormPanel({ role, onClose }: RoleFormPanelProps) {
           defaultValue={fullAccess ? PERMISSIONS : role?.permissions}
           disabled={fullAccess}
         />
-        <FormError message={error} />
         <ModalActions>
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
           <SubmitButton>{role ? "Save changes" : "Create role"}</SubmitButton>
         </ModalActions>
-      </form>
+      </Form>
       {role && <DeleteRole role={role} onDeleted={onClose} />}
     </SidePanel>
   );
@@ -122,10 +98,7 @@ function DeleteRole({
 
   async function handleDelete() {
     const result = await deleteRole(role.id);
-    if (result?.error) {
-      toast.error(result.error);
-      throw new Error(result.error);
-    }
+    if (result?.error) return result;
     toast.success("Role deleted");
     onDeleted();
   }

@@ -1,0 +1,78 @@
+---
+read_when: Any form, field or input check
+---
+
+# Forms
+
+Every form uses `Form` with a Zod schema. The browser checks the fields with it,
+the server action checks them again with the same one.
+
+## Make a form
+
+1. Schema in `src/lib/validation/<resource>.ts`. Every rule has a message that says what to do.
+
+   ```ts
+   export const projectSchema = z.object({
+     name: z.string().trim().min(1, "Enter a name").max(80, "Use at most 80 characters"),
+     budget: z.number("Enter an amount").min(0, "Use 0 or more").optional(),
+   });
+   ```
+
+2. Server action that reads the form with `parseForm`:
+
+   ```ts
+   export async function addProject(formData: FormData): Promise<ActionResult> {
+     return withActionPermission(["project:create"], async (user) => {
+       const parsed = parseForm(projectSchema, formData);
+       if (!parsed.success) return parsed;
+       if (await nameExists(user.id, parsed.data.name)) {
+         return fieldError("name", "You already have a project with this name");
+       }
+       await createProject(user.id, parsed.data);
+       revalidatePath("/dashboard/projects");
+       return { success: true };
+     });
+   }
+   ```
+
+3. Form:
+
+   ```tsx
+   <Form schema={projectSchema} action={addProject} onSuccess={onClose} className="space-y-4">
+     <FormField name="name" label="Name">
+       <Input />
+     </FormField>
+     <FormField name="budget" label="Budget" hint="In USD">
+       <Input inputMode="decimal" />
+     </FormField>
+     <SubmitButton>Add project</SubmitButton>
+   </Form>
+   ```
+
+`parseForm`, `fieldError` and `ActionResult` are in `src/lib/forms.ts`. Copy from
+`src/components/dashboard/AdminAddUser.tsx`.
+
+## What you get
+
+| Part | Does |
+| --- | --- |
+| `Form` | Shows each error at its field, goes to the first one, removes it once fixed, keeps the input after an error, empties the form after success, shows an error ID when the server fails |
+| `FormField name` | Gives its one control the `id`, `name` and error. Do not set these yourself |
+| `SubmitButton` | Shows that the form is sending |
+| `parseForm` | Turns text into what the schema asks: `z.number()`, `z.date()`, `z.boolean()` for a checkbox, `z.array()` for several values with one name. An empty optional field is `undefined` |
+
+## Rules
+
+- Never write a raw `<form>`, call `formData.get` or keep field errors in state. ESLint stops the first two.
+- The server action always calls `parseForm`, also when the browser checked already.
+- Do not add `required`, `minLength` or `pattern` to a control. The rule lives in the schema.
+- A value that is not typed, such as an id: bind it, `action={updateProject.bind(null, project.id)}`, and check on the server that the user may touch it.
+- No `action` for a form that stays in the browser: use the checked data in `onSuccess={(data) => ...}`.
+- In a dialog that stays mounted, `key={String(open)}` gives an empty form every time.
+- Two fields that depend on each other: `.refine(..., { path: ["confirmPassword"] })`, as in `src/lib/validation/user.ts`.
+
+## react-hook-form
+
+Only when fields must react to each other while typing: steps, rows that are
+added, a save bar. Then use `zodResolver` with the same schema, `noValidate` on
+the form, `FormField id` with `error`, and `parseForm` or `parseBody` on the server.

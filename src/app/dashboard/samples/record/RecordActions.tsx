@@ -3,15 +3,18 @@
 import { useState } from "react";
 import { Check, Paperclip, Send } from "lucide-react";
 import { toast } from "sonner";
+import { z } from "zod";
 import { ContentSection } from "@/components/layout/ContentSection";
 import { PageHeader } from "@/components/layout/PageHeader";
 import {
   Button,
+  Form,
   FormField,
   Modal,
   ModalActions,
   Status,
   Stepper,
+  SubmitButton,
   Textarea,
   Timeline,
   type TimelineItem,
@@ -29,6 +32,8 @@ const history: TimelineItem[] = [
   { id: "2", icon: Paperclip, title: "Hannah Vogel added quote-4471.pdf", time: "15 Dec, 10:05" },
   { id: "1", icon: Send, title: "Hannah Vogel sent the request", time: "15 Dec, 09:58" },
 ];
+
+const rejectSchema = z.object({ reason: z.string().trim().min(1, "Say why you reject it") });
 
 type Decision = "approved" | "rejected";
 
@@ -102,30 +107,24 @@ export function RecordActions({ children }: { children: React.ReactNode }) {
         title="Reject request"
         description="Hannah Vogel will see your reason."
       >
-        <form
-          className="space-y-4"
-          onSubmit={(event) => {
-            event.preventDefault();
+        <Form
+          schema={rejectSchema}
+          onSuccess={(data) => {
+            setReason(data.reason);
             decide("rejected");
           }}
+          className="space-y-4"
         >
-          <FormField id="reason" label="Reason">
-            <Textarea
-              id="reason"
-              required
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
-            />
+          <FormField name="reason" label="Reason">
+            <Textarea />
           </FormField>
           <ModalActions>
             <Button variant="outline" onClick={() => setRejecting(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="destructive">
-              Reject request
-            </Button>
+            <SubmitButton variant="destructive">Reject request</SubmitButton>
           </ModalActions>
-        </form>
+        </Form>
       </Modal>
     </div>
   );

@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  Bug,
   Globe,
   KeyRound,
   LayoutDashboard,
@@ -66,6 +67,13 @@ const sections = [
         label: "Site settings",
         icon: SlidersHorizontal,
         permission: "admin:site",
+      },
+      {
+        href: "/dashboard/admin/errors",
+        label: "Errors",
+        icon: Bug,
+        permission: "admin:errors",
+        note: "Shows who had an error and parts of the source code.",
       },
     ],
   },

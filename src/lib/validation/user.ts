@@ -1,55 +1,41 @@
 import { z } from "zod";
+import { dynamicRoleSchema } from "./role";
 
-/** Validates any role name including custom DB-created roles. */
-export const dynamicRoleSchema = z
+const emailSchema = z.string().trim().toLowerCase().email("Enter a valid email address");
+
+/** For a password that is being chosen. The upper limit is the one of Better Auth. */
+const newPasswordSchema = z
   .string()
-  .min(1)
-  .max(50)
-  .regex(/^[a-z][a-z0-9_-]*$/, "Role name must be lowercase letters, numbers, hyphens, or underscores");
+  .min(8, "Use at least 8 characters")
+  .max(128, "Use at most 128 characters");
+
+const passwordPair = {
+  newPassword: newPasswordSchema,
+  confirmPassword: z.string().min(1, "Type the new password again"),
+};
+const samePasswords = (data: { newPassword: string; confirmPassword: string }) =>
+  data.newPassword === data.confirmPassword;
+const notTheSame = { message: "The passwords are not the same", path: ["confirmPassword"] };
 
 export const loginSchema = z.object({
-  email: z.string().email("Invalid email address"),
-  password: z.string().min(1, "Password is required"),
+  email: emailSchema,
+  password: z.string().min(1, "Enter your password"),
 });
 
-export const signupSchema = z.object({
-  email: z.string().email("Invalid email address"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
-  role: dynamicRoleSchema.optional().default("standard"),
-});
+export const signupSchema = z.object({ email: emailSchema, password: newPasswordSchema });
+
+export const addUserSchema = signupSchema.extend({ role: dynamicRoleSchema });
+
+export const updateUserRoleSchema = z.object({ role: dynamicRoleSchema });
 
 export const changePasswordSchema = z
-  .object({
-    currentPassword: z.string().min(1, "Current password is required"),
-    newPassword: z.string().min(8, "New password must be at least 8 characters"),
-    confirmPassword: z.string().min(1, "Please confirm your password"),
-  })
-  .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "Passwords do not match",
-    path: ["confirmPassword"],
-  });
+  .object({ currentPassword: z.string().min(1, "Enter your current password"), ...passwordPair })
+  .refine(samePasswords, notTheSame);
 
-export const adminUpdatePasswordSchema = z.object({
-  newPassword: z.string().min(8, "Password must be at least 8 characters"),
-});
+export const adminUpdatePasswordSchema = z.object({ newPassword: newPasswordSchema });
 
-export const forgotPasswordRequestSchema = z.object({
-  email: z.string().email("Invalid email address"),
-});
+export const forgotPasswordRequestSchema = z.object({ email: emailSchema });
 
 export const resetPasswordWithTokenSchema = z
-  .object({
-    token: z.string().min(1, "Reset link is invalid or expired"),
-    newPassword: z.string().min(8, "Password must be at least 8 characters"),
-    confirmPassword: z.string().min(1, "Please confirm your password"),
-  })
-  .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "Passwords do not match",
-    path: ["confirmPassword"],
-  });
-
-export type LoginInput = z.infer<typeof loginSchema>;
-export type SignupInput = z.infer<typeof signupSchema>;
-export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
-export type ForgotPasswordRequestInput = z.infer<typeof forgotPasswordRequestSchema>;
-export type ResetPasswordWithTokenInput = z.infer<typeof resetPasswordWithTokenSchema>;
+  .object({ token: z.string().min(1, "This reset link is invalid or has expired"), ...passwordPair })
+  .refine(samePasswords, notTheSame);

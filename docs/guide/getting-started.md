@@ -93,4 +93,5 @@ does nothing once the account exists.
 | "Too many attempts" | Wait 15 minutes, or empty the `RateLimit` table in your local database |
 | Port 3000 is in use | `npm run dev -- -p 3001` |
 | `argon2` does not install | Install build tools: `build-essential` on Ubuntu, Xcode tools on macOS |
-| No email arrives | Without `SMTP_*`, look in the terminal |
+| No email arrives | Without `SMTP_*`, look in the terminal. Deployed: look under **Errors** in the dashboard |
+| "Something went wrong" in the app | Search the error ID under **Errors**, see [Errors](./errors.md) |
