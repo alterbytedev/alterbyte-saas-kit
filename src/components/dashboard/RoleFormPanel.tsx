@@ -13,9 +13,10 @@ import {
   SidePanel,
   SubmitButton,
 } from "@/components/ui";
-import { PERMISSIONS, PERMISSION_LABELS } from "@/lib/rbac";
+import { FULL_ACCESS_ROLE, PERMISSIONS } from "@/lib/rbac";
 import { createRole, deleteRole, updateRole } from "@/lib/server/admin-actions";
 import type { RoleSummary } from "@/lib/types";
+import { PermissionPicker } from "./PermissionPicker";
 
 interface RoleFormPanelProps {
   /** The role to edit. Leave it out to create a new one. */
@@ -26,6 +27,7 @@ interface RoleFormPanelProps {
 /** One form for both creating and editing a role. Mount it to open it. */
 export function RoleFormPanel({ role, onClose }: RoleFormPanelProps) {
   const [error, setError] = useState<string | null>(null);
+  const fullAccess = role?.name === FULL_ACCESS_ROLE;
 
   async function handleSubmit(formData: FormData) {
     setError(null);
@@ -54,7 +56,12 @@ export function RoleFormPanel({ role, onClose }: RoleFormPanelProps) {
         )
       }
     >
-      <form action={handleSubmit} className="space-y-4">
+      <form
+        action={handleSubmit}
+        // React empties a form after its action. After an error the input must stay.
+        onReset={(event) => event.preventDefault()}
+        className="space-y-4"
+      >
         {!role && (
           <FormField id="role-name" label="Key" hint="Lowercase letters, numbers, hyphens and underscores">
             <Input
@@ -76,29 +83,15 @@ export function RoleFormPanel({ role, onClose }: RoleFormPanelProps) {
             required
           />
         </FormField>
-        <fieldset>
-          <legend className="mb-1 text-sm font-medium">Permissions</legend>
-          {PERMISSIONS.map((permission) => (
-            <label
-              key={permission}
-              className="flex cursor-pointer items-start gap-3 rounded-md py-1.5 text-sm pointer-coarse:py-2.5"
-            >
-              <input
-                type="checkbox"
-                name="permissions"
-                value={permission}
-                defaultChecked={role?.permissions.includes(permission)}
-                className="mt-0.5 size-4 shrink-0 accent-primary"
-              />
-              <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:justify-between sm:gap-2">
-                {PERMISSION_LABELS[permission]}
-                <code className="font-mono text-xs wrap-anywhere text-muted-foreground">
-                  {permission}
-                </code>
-              </span>
-            </label>
-          ))}
-        </fieldset>
+        {fullAccess && (
+          <p className="text-muted-foreground">
+            Administrators can always do everything, also in pages added later.
+          </p>
+        )}
+        <PermissionPicker
+          defaultValue={fullAccess ? PERMISSIONS : role?.permissions}
+          disabled={fullAccess}
+        />
         <FormError message={error} />
         <ModalActions>
           <Button variant="outline" onClick={onClose}>

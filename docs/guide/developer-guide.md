@@ -30,12 +30,12 @@ come with billing, or with organizations and teams. Add those when you need them
    ```tsx
    import type { Metadata } from "next";
    import { PageHeader } from "@/components/layout/PageHeader";
-   import { requireVerifiedAllPermissions } from "@/lib/server/auth";
+   import { requirePageAccess } from "@/lib/server/auth";
 
    export const metadata: Metadata = { title: "Reports" };
 
    export default async function ReportsPage() {
-     await requireVerifiedAllPermissions("app:dashboard");
+     await requirePageAccess("/dashboard/reports");
 
      return (
        <div className="space-y-4">
@@ -45,14 +45,20 @@ come with billing, or with organizations and teams. Add those when you need them
    }
    ```
 
-2. Add it to a section of `dashboardNav` in `src/config/nav.ts`. Choose an icon from [Lucide](https://lucide.dev/icons):
+2. Add it to a section in `src/config/nav.ts`. Choose an icon from [Lucide](https://lucide.dev/icons):
 
    ```ts
-   { href: "/dashboard/reports", label: "Reports", icon: ChartColumn },
+   {
+     href: "/dashboard/reports",
+     label: "Reports",
+     icon: ChartColumn,
+     permission: "report:read",
+   },
    ```
 
-The sidebar, the phone menu and the breadcrumb pick it up. To limit the page to
-some roles, see [Roles and permissions](./roles-and-permissions.md).
+The sidebar, the phone menu, the breadcrumb and the Roles page pick it up. Only
+admins can open it until you tick it for other roles under **Roles**. See
+[Roles and permissions](./roles-and-permissions.md).
 
 ## Add a list people can edit
 
@@ -130,7 +136,7 @@ import * as projects from "@/lib/server/services/project.service";
 import { projectSchema } from "@/lib/validation/project";
 
 export async function addProject(formData: FormData): Promise<ActionResult> {
-  return withActionPermission(["app:dashboard"], async (user) => {
+  return withActionPermission(["project:create"], async (user) => {
     const parsed = projectSchema.safeParse({ name: formData.get("name") });
     if (!parsed.success) {
       return { error: parsed.error.issues[0]?.message ?? "Check the form." };
@@ -142,7 +148,7 @@ export async function addProject(formData: FormData): Promise<ActionResult> {
 }
 
 export async function removeProject(id: string): Promise<ActionResult> {
-  return withActionPermission(["app:dashboard"], async (user) => {
+  return withActionPermission(["project:delete"], async (user) => {
     if (!(await projects.deleteProject(user.id, id))) {
       return { error: "Project not found." };
     }
@@ -154,11 +160,13 @@ export async function removeProject(id: string): Promise<ActionResult> {
 
 ### 5. Page and components
 
-The page loads the projects and passes them on:
+Add the page to `src/config/nav.ts` with `permission: "project:read"` and
+`actions: { "project:create": "Add", "project:delete": "Delete" }`. The page
+loads the projects and passes them on:
 
 ```tsx
 export default async function ProjectsPage() {
-  const user = await requireVerifiedAllPermissions("app:dashboard");
+  const user = await requirePageAccess("/dashboard/projects");
   const projects = await listProjects(user.id);
 
   return (

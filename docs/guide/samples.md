@@ -29,8 +29,7 @@ When your product is ready:
 npm run samples:remove
 ```
 
-This deletes the sample pages, their menu entries, the `samples:protected`
-permission, this guide, the notes about samples in other documents and the
+This deletes the sample pages, their menu entries, their permissions, this guide, the notes about samples in other documents and the
 command itself. The components in `src/components/ui` stay.
 
 Then check and commit:
@@ -43,16 +42,14 @@ git diff --stat
 Changed your mind before committing? `git restore .` brings everything back
 (and drops your other uncommitted changes, so commit those first).
 
-The database may keep an unused permission row. It gives access to nothing. To
-delete it:
+The database may keep unused permission rows. They give access to nothing. To
+delete them:
 
 ```sql
-DELETE FROM "Permission" WHERE key = 'samples:protected';
+DELETE FROM "Permission" WHERE key LIKE 'samples:%';
 ```
 
 ## Remove one sample
 
 Delete its folder in `src/app/dashboard/samples/` and its entry in
-`src/app/dashboard/samples/nav.ts`. For `protected`, also delete the lines
-between the `samples:start` and `samples:end` marks in
-`src/lib/rbac/permissions.ts`.
+`src/app/dashboard/samples/nav.ts`.

@@ -19,6 +19,7 @@ import {
   deleteRoleInDb,
 } from "./services/role.service";
 import { AccessError, assertCanGive, assertCanManageUser, changeAccess } from "./services/access.service";
+import { FULL_ACCESS_ROLE, PERMISSIONS } from "@/lib/rbac";
 import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
 import { updateSiteConfigSchema } from "@/lib/validation/site-config";
 import { adminUpdatePasswordSchema, dynamicRoleSchema, signupSchema } from "@/lib/validation/user";
@@ -253,8 +254,10 @@ export async function updateRole(
       return { error: "Role not found" };
     }
 
+    const permissions =
+      role.name === FULL_ACCESS_ROLE ? [...PERMISSIONS] : parsed.data.permissions;
     return applyAccessChange((tx) =>
-      updateRoleInDb(tx, roleId, parsed.data.label, parsed.data.permissions)
+      updateRoleInDb(tx, roleId, parsed.data.label, permissions)
     );
   });
 }

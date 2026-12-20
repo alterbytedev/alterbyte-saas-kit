@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { CodeBlock, InlineCode, Kbd, Lead, Link, Prose, SectionNav } from "@/components/ui";
+import { requirePageAccess } from "@/lib/server/auth";
 import warehouse from "../cards/warehouse.svg";
 
 export const metadata: Metadata = { title: "Text" };
@@ -30,7 +31,9 @@ const styles = [
   ["text-sm text-destructive", "Failed"],
 ];
 
-export default function TextPage() {
+export default async function TextPage() {
+  await requirePageAccess("/dashboard/samples/text");
+
   return (
     <div className="max-w-5xl space-y-8">
       <PageHeader

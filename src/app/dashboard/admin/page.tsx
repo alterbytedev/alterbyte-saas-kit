@@ -4,10 +4,12 @@ import { AdminUserTable } from "@/components/dashboard/AdminUserTable";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { canManage } from "@/lib/rbac";
 import { getAdminData } from "@/lib/server/admin-actions";
+import { requirePageAccess } from "@/lib/server/auth";
 
 export const metadata: Metadata = { title: "Users" };
 
 export default async function UsersPage() {
+  await requirePageAccess("/dashboard/admin");
   const { users, roles, currentUser } = await getAdminData();
 
   return (

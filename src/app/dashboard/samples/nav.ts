@@ -16,7 +16,7 @@ import {
   Type,
   Waypoints,
 } from "lucide-react";
-import type { NavSection } from "@/config/nav";
+import type { NavItem, NavSection } from "@/config/nav";
 
 /** Building blocks, one page per kind. `about` is the text on the samples index. */
 export const sampleComponents = [
@@ -122,24 +122,33 @@ export const samplePages = [
     about: "Every field type with hints and errors, and a save bar for unsaved changes",
     uses: ["FormField", "Input", "Textarea", "NativeSelect", "Choice", "Switch", "FileDrop"],
   },
-  {
-    href: "/dashboard/samples/protected",
-    label: "Protected page",
-    icon: Lock,
-    about: "A page that only roles with one specific permission can open",
-    uses: ["requireVerifiedAllPermissions"],
-  },
 ] as const;
 
-const toItem = ({ href, label, icon }: NavSection["items"][number]) => ({ href, label, icon });
+/** Has its own permissions, so it is easy to see what a role changes. */
+export const protectedSample = {
+  href: "/dashboard/samples/protected",
+  label: "Protected page",
+  icon: Lock,
+  permission: "samples:protected",
+  actions: { "samples:run": "Use the button" },
+} as const;
 
-export const samplesNav: NavSection[] = [
+const permission = "samples:view" as const;
+
+const toItem = <Href extends string>({ href, label, icon }: Pick<NavItem, "label" | "icon"> & { href: Href }) => ({
+  href,
+  label,
+  icon,
+  permission,
+});
+
+export const samplesNav = [
   {
     label: "Sample components",
     items: [
-      { href: "/dashboard/samples", label: "All samples", icon: Layers },
+      { href: "/dashboard/samples", label: "All samples", icon: Layers, permission },
       ...sampleComponents.map(toItem),
     ],
   },
-  { label: "Sample pages", items: samplePages.map(toItem) },
-];
+  { label: "Sample pages", items: [...samplePages.map(toItem), protectedSample] },
+] as const satisfies readonly NavSection[];

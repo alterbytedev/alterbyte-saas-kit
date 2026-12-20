@@ -15,7 +15,7 @@ Used by Users and Roles. Header, toolbar, table, pager, in that order.
 export const metadata: Metadata = { title: "Projects" };
 
 export default async function ProjectsPage() {
-  await requireVerifiedAllPermissions("projects:view");
+  await requirePageAccess("/dashboard/projects");
   const projects = await listProjects();
 
   return (
@@ -89,7 +89,7 @@ link each block to the page where they do it.
 
 ## Adding a page to the menu
 
-Add it to a section of `dashboardNav` in `src/config/nav.ts` with its
-`requiredPermissions`. The sidebar, phone menu and breadcrumb read from there.
+Add it to a section in `src/config/nav.ts` with its `permission` and `actions`.
+The sidebar, phone menu, breadcrumb and Roles page read from there.
 Hiding a link is not access control: the page must also call a guard from
 `src/lib/server/auth.ts`.

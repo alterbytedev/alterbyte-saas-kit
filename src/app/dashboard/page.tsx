@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { DescriptionList } from "@/components/ui/description-list";
 import { PERMISSION_LABELS, PERMISSIONS } from "@/lib/rbac";
 import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
-import { requireVerifiedAllPermissions } from "@/lib/server/auth";
+import { requirePageAccess } from "@/lib/server/auth";
 import { getRolesWithCounts } from "@/lib/server/services/role.service";
 import { getUserOverview } from "@/lib/server/services/user.service";
 import { getSiteConfig } from "@/lib/server/site-config";
@@ -14,7 +14,7 @@ import { getSiteConfig } from "@/lib/server/site-config";
 export const metadata: Metadata = { title: "Overview" };
 
 export default async function DashboardPage() {
-  const user = await requireVerifiedAllPermissions("app:dashboard");
+  const user = await requirePageAccess("/dashboard");
   const permissions = await getPermissionsForRoleAsync(user.role);
 
   if (permissions.includes("admin:users")) {

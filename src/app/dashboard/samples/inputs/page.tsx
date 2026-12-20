@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Search } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button, FormField, Input, InputGroup, InputGroupText, Kbd, PasswordInput } from "@/components/ui";
+import { requirePageAccess } from "@/lib/server/auth";
 import { Example } from "../Example";
 import { ActiveFilters, Amounts, Choices, OneTimeCode } from "./InputDemos";
 
@@ -9,7 +10,9 @@ export const metadata: Metadata = { title: "Inputs" };
 
 const stack = "max-w-md space-y-4";
 
-export default function InputsPage() {
+export default async function InputsPage() {
+  await requirePageAccess("/dashboard/samples/inputs");
+
   return (
     <div className="max-w-5xl space-y-8">
       <PageHeader

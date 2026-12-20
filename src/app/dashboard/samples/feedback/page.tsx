@@ -8,11 +8,14 @@ import { Disclosure } from "@/components/ui/disclosure";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton, TableSkeleton } from "@/components/ui/skeleton";
 import { Status } from "@/components/ui/status";
+import { requirePageAccess } from "@/lib/server/auth";
 import { DismissibleNote, ToastButtons } from "./MessageDemos";
 
 export const metadata: Metadata = { title: "Messages" };
 
-export default function FeedbackPage() {
+export default async function FeedbackPage() {
+  await requirePageAccess("/dashboard/samples/feedback");
+
   return (
     <div className="max-w-5xl space-y-8">
       <PageHeader

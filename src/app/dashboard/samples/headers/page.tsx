@@ -3,6 +3,7 @@ import { Download, Plus } from "lucide-react";
 import { ContentSection } from "@/components/layout/ContentSection";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Breadcrumbs, Button, Status } from "@/components/ui";
+import { requirePageAccess } from "@/lib/server/auth";
 import { Example } from "../Example";
 import { Pages, TabStyles } from "./NavigationDemos";
 import { AppHeader, HeroHeader, SiteFooter, SiteHeader } from "./SiteHeaders";
@@ -11,7 +12,9 @@ export const metadata: Metadata = { title: "Headers and navigation" };
 
 const frame = "space-y-4 border-t border-border pt-3";
 
-export default function HeadersPage() {
+export default async function HeadersPage() {
+  await requirePageAccess("/dashboard/samples/headers");
+
   return (
     <div className="max-w-5xl space-y-8">
       <PageHeader

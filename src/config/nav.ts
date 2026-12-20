@@ -7,7 +7,6 @@ import {
   UserRound,
   Users,
 } from "lucide-react";
-import type { Permission } from "@/lib/rbac";
 // samples:start
 import { samplesNav } from "@/app/dashboard/samples/nav";
 // samples:end
@@ -16,20 +15,35 @@ export interface NavItem {
   href: string;
   label: string;
   icon: LucideIcon;
-  /** If set, the user must have every listed permission to see the item. */
-  requiredPermissions?: Permission[];
+  /** Opens the page, as `resource:action`. Every page under /dashboard needs one. */
+  permission?: string;
+  /** What people can do on the page besides opening it: permission and its name on the Roles page. */
+  actions?: Readonly<Record<string, string>>;
+  /** Shown next to the permission when an admin gives it to a role. */
+  note?: string;
 }
 
 export interface NavSection {
   /** Heading above the items; also the first step of the breadcrumb. */
   label?: string;
-  items: NavItem[];
+  items: readonly NavItem[];
 }
 
-/** The dashboard menu. Add a page here and the sidebar, mobile menu and breadcrumb follow. */
-export const dashboardNav: NavSection[] = [
+/**
+ * Every dashboard page, in menu order. Add a page here and the menu, the
+ * breadcrumb, its permissions and the Roles page follow. Saved roles point to
+ * the permissions, so never rename one that is in use.
+ */
+const sections = [
   {
-    items: [{ href: "/dashboard", label: "Overview", icon: LayoutDashboard }],
+    items: [
+      {
+        href: "/dashboard",
+        label: "Overview",
+        icon: LayoutDashboard,
+        permission: "app:dashboard",
+      },
+    ],
   },
   {
     label: "Administration",
@@ -38,19 +52,20 @@ export const dashboardNav: NavSection[] = [
         href: "/dashboard/admin",
         label: "Users",
         icon: Users,
-        requiredPermissions: ["admin:users"],
+        permission: "admin:users",
       },
       {
         href: "/dashboard/admin/roles",
         label: "Roles",
         icon: KeyRound,
-        requiredPermissions: ["admin:site"],
+        permission: "admin:site",
+        note: "Full control: decides what every role can do.",
       },
       {
         href: "/dashboard/admin/site",
         label: "Site settings",
         icon: SlidersHorizontal,
-        requiredPermissions: ["admin:site"],
+        permission: "admin:site",
       },
     ],
   },
@@ -61,7 +76,7 @@ export const dashboardNav: NavSection[] = [
         href: "/dashboard/settings",
         label: "Account settings",
         icon: UserRound,
-        requiredPermissions: ["app:account"],
+        permission: "app:account",
       },
       { href: "/home", label: "Public site", icon: Globe },
     ],
@@ -69,18 +84,30 @@ export const dashboardNav: NavSection[] = [
   // samples:start
   ...samplesNav,
   // samples:end
-];
+] as const satisfies readonly NavSection[];
+
+export const dashboardNav: readonly NavSection[] = sections;
+
+type Item = (typeof sections)[number]["items"][number];
+type DashboardItem = Extract<Item, { permission: string }>;
+type ActionOf<T> = T extends { actions: infer Actions } ? keyof Actions & string : never;
+
+/** Everything a role can allow. */
+export type Permission = DashboardItem["permission"] | ActionOf<DashboardItem>;
+
+/** Address of a page in the menu. */
+export type DashboardPath = DashboardItem["href"];
 
 /** Keeps the items the user may open. A section left without items is dropped. */
 export function getVisibleNav(
-  sections: NavSection[],
-  permissions: readonly Permission[]
+  sections: readonly NavSection[],
+  permissions: readonly string[]
 ): NavSection[] {
   return sections
     .map((section) => ({
       ...section,
-      items: section.items.filter((item) =>
-        (item.requiredPermissions ?? []).every((p) => permissions.includes(p))
+      items: section.items.filter(
+        ({ permission }) => !permission || permissions.includes(permission)
       ),
     }))
     .filter((section) => section.items.length > 0);
@@ -91,7 +118,7 @@ export function getVisibleNav(
  * is not the current page on "/dashboard/admin".
  */
 export function getCurrentNav(
-  sections: NavSection[],
+  sections: readonly NavSection[],
   pathname: string
 ): { section?: string; item: NavItem } | undefined {
   return sections

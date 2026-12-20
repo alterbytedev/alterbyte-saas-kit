@@ -12,6 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { requirePageAccess } from "@/lib/server/auth";
 import { money } from "../tables/data";
 import { RecordActions } from "./RecordActions";
 
@@ -27,7 +28,9 @@ const files = [
   { name: "floor-plan.png", size: "1.8 MB" },
 ];
 
-export default function RecordPage() {
+export default async function RecordPage() {
+  await requirePageAccess("/dashboard/samples/record");
+
   return (
     <div className="max-w-6xl">
       <RecordActions>

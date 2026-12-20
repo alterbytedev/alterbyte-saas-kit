@@ -20,12 +20,12 @@ permission, plus a `userId` on rows that belong to one person.
 | `src/components/ui/` | Generic parts, exported from `index.ts`; charts in `ui/charts` |
 | `src/components/layout/` | Page frame: `PageHeader`, `ContentSection`, sidebar, navbar |
 | `src/components/dashboard/` | Parts of one feature |
-| `src/config/` | `env.ts` (checked settings), `nav.ts` (menu), `site.ts`, `auth-paths.ts` |
+| `src/config/` | `env.ts` (checked settings), `nav.ts` (every dashboard page with its permissions), `site.ts`, `auth-paths.ts` |
 | `src/hooks/` | `useCrudList`, `useCrudSingle`, `useCrudCreate` / `Update` / `Delete` and UI hooks |
 | `src/lib/server/` | Server-only code |
 | `src/lib/server/services/` | Business logic and database queries |
 | `src/lib/validation/` | Zod schemas and the types made from them |
-| `src/lib/rbac/` | Permission list and role map |
+| `src/lib/rbac/` | Permissions read from `nav.ts`, built-in roles |
 | `src/generated/prisma/` | Generated. Never edit |
 | `prisma/` | `schema.prisma`, migrations, seed |
 | `middleware.ts` | Sign-in redirect for `/dashboard`, CORS for `/api` |

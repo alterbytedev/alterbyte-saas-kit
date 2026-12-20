@@ -4,16 +4,30 @@ import { Callout } from "@/components/ui/callout";
 import { InlineCode } from "@/components/ui/code";
 import { Link } from "@/components/ui/link";
 import { ContentSection } from "@/components/layout/ContentSection";
-import { sampleComponents, samplePages } from "./nav";
+import { requirePageAccess } from "@/lib/server/auth";
+import { protectedSample, sampleComponents, samplePages } from "./nav";
 
 const groups = [
   { title: "Components", description: "The parts screens are made of.", items: sampleComponents },
-  { title: "Pages", description: "Finished screens made from those parts.", items: samplePages },
+  {
+    title: "Pages",
+    description: "Finished screens made from those parts.",
+    items: [
+      ...samplePages,
+      {
+        ...protectedSample,
+        about: "A page and a button that each need their own permission",
+        uses: ["requirePageAccess", "withActionPermission"],
+      },
+    ],
+  },
 ];
 
 export const metadata: Metadata = { title: "Samples" };
 
-export default function SamplesPage() {
+export default async function SamplesPage() {
+  await requirePageAccess("/dashboard/samples");
+
   return (
     <div className="max-w-5xl space-y-6">
       <PageHeader
@@ -48,7 +62,7 @@ export default function SamplesPage() {
         <p>
           Ready to ship your own product? Run{" "}
           <InlineCode>npm run samples:remove</InlineCode> to delete these pages,
-          their menu entries and their permission. The components stay.
+          their menu entries and their permissions. The components stay.
         </p>
       </Callout>
     </div>

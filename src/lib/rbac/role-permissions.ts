@@ -1,4 +1,4 @@
-import type { Permission } from "./permissions";
+import { PERMISSIONS, type Permission } from "./permissions";
 
 /**
  * Built-in roles. Admins can add others on the Roles page; those live in the
@@ -7,6 +7,9 @@ import type { Permission } from "./permissions";
 export const ROLES = ["admin", "manager", "standard", "viewer"] as const;
 
 export type Role = (typeof ROLES)[number];
+
+/** Always has every permission, so nobody can lock everyone out of a page. */
+export const FULL_ACCESS_ROLE: Role = "admin";
 
 /** Human-readable labels for UI (dropdowns, tables). */
 export const ROLE_LABELS: Record<Role, string> = {
@@ -17,13 +20,31 @@ export const ROLE_LABELS: Record<Role, string> = {
 };
 
 /**
- * Permissions of the built-in roles. `prisma/seed.ts` writes them to the database
- * on every deploy, and the app only reads the database.
+ * What the built-in roles start with. A permission that is new in the code is
+ * given to these roles once, on the next deploy. After that the Roles page
+ * decides, and changes made there stay.
  */
 export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
-  admin: ["app:dashboard", "app:account", "admin:users", "admin:site"],
-  manager: ["app:dashboard", "app:account", "admin:users"],
-  standard: ["app:dashboard", "app:account"],
-  viewer: ["app:dashboard"],
+  admin: PERMISSIONS,
+  manager: [
+    "app:dashboard",
+    "app:account",
+    "admin:users",
+    // samples:start
+    "samples:view",
+    // samples:end
+  ],
+  standard: [
+    "app:dashboard",
+    "app:account",
+    // samples:start
+    "samples:view",
+    // samples:end
+  ],
+  viewer: [
+    "app:dashboard",
+    // samples:start
+    "samples:view",
+    // samples:end
+  ],
 };
-

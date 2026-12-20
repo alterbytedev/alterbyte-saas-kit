@@ -71,7 +71,7 @@ describe("nav helpers", () => {
         ...section.items.map((item) => item.label),
       ]);
 
-    expect(labels([]).slice(0, 4)).toEqual([undefined, "Overview", "Account", "Public site"]);
+    expect(labels([])).toEqual(["Account", "Public site"]);
     expect(labels(["admin:users"])).toContain("Users");
     expect(labels(["admin:users"])).not.toContain("Roles");
     expect(labels(PERMISSIONS)).toContain("Roles");

@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { ArrowRight, Download, Pencil, Plus, RefreshCw, Search, Settings, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button, ButtonLink, Spinner, Tooltip } from "@/components/ui";
+import { requirePageAccess } from "@/lib/server/auth";
 import { Example } from "../Example";
 import { GroupedButtons, LoadingButtons, Toggles } from "./ButtonDemos";
 
 export const metadata: Metadata = { title: "Buttons" };
 
-export default function ButtonsPage() {
+export default async function ButtonsPage() {
+  await requirePageAccess("/dashboard/samples/buttons");
+
   return (
     <div className="max-w-5xl space-y-8">
       <PageHeader
