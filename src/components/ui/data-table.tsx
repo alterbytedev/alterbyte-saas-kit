@@ -120,7 +120,8 @@ export function DataTable<T>({
   const cellClass = (column: DataTableColumn<T>) =>
     cn(
       column.className,
-      listOnPhone && "max-sm:block max-sm:h-auto max-sm:p-0",
+      // "!" because the base cell sets a height of its own on touch screens.
+      listOnPhone && "max-sm:block max-sm:h-auto! max-sm:p-0",
       listOnPhone && mobileCell[column.mobile ?? "hidden"]
     );
 
