@@ -58,10 +58,10 @@ Each AC should be testable (manual, unit, or e2e). Map tests in the PR or in `te
 
 ## Security & access
 
-<!-- This boilerplate is single-app (no tenant/org models). Describe auth, RBAC, and row ownership (e.g. userId). -->
+<!-- Rows belong to a workspace (personal or company). Describe permissions, workspace roles and row ownership. -->
 
 - **Auth / roles:** <!-- e.g. any authenticated user, admin only -->
-- **Ownership / IDOR:** <!-- e.g. `where: { id, userId }` on every read/write; see docs/ai/backend.md -->
+- **Ownership / IDOR:** <!-- e.g. `where: { id, workspaceId }` on every read/write; see docs/ai/backend.md -->
 - **Secrets / PII:** <!-- none / notes -->
 
 ## Observability / errors
