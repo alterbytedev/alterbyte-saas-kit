@@ -32,6 +32,6 @@ Old reports, kept as they were written. They do not describe the code today.
 
 ## Adding a document
 
-Guides go in `docs/guide` and get a row above. AI rules go in `docs/ai` and get
-a row in `AGENTS.md`. The test `tests/unit/docs.test.ts` checks both, and every
-link.
+Guides go in `docs/guide` and get a row above. AI rules go in `docs/ai`, and
+`npm run docs:sync` lists them in `AGENTS.md`. The test
+`tests/unit/docs.test.ts` checks both, and every link.

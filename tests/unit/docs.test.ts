@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
+import { withRuleTable } from "../../scripts/sync-docs.mjs";
 
 const root = join(__dirname, "../..");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
@@ -23,10 +24,33 @@ const files = findFiles();
 const documents = files.filter((path) => path.endsWith(".md"));
 
 describe("documentation", () => {
-  it("lists every AI rule file in AGENTS.md", () => {
+  it("has an up-to-date table of AI rule files in AGENTS.md", () => {
     const entry = read("AGENTS.md");
-    const missing = inFolder("docs/ai").filter((name) => !entry.includes(`(./docs/ai/${name})`));
-    expect(missing, "Add a row to the table in AGENTS.md").toEqual([]);
+    expect(entry, "Run: npm run docs:sync").toBe(withRuleTable(entry));
+  });
+
+  it("keeps files for AI short", () => {
+    const limits = [["AGENTS.md", 100], ...inFolder("docs/ai").map((name) => [`docs/ai/${name}`, 200])] as const;
+    const tooLong = limits.filter(([path, limit]) => read(String(path)).split("\n").length > Number(limit));
+    expect(tooLong, "Move one topic to its own file, see docs/ai/documentation.md").toEqual([]);
+  });
+
+  it("says when to use every shared component", () => {
+    const guide = read("docs/ai/components.md");
+    // Parts that other components use; nobody picks them for a screen.
+    const internal = ["data-table-toolbar", "github-icon", "loading-bar", "pagination", "popup-container"];
+    const missing = readdirSync(join(root, "src/components/ui"))
+      .filter((name) => /\.tsx?$/.test(name) && name !== "index.ts")
+      .filter((name) => !internal.includes(name.replace(/\.tsx?$/, "")))
+      .filter((name) => {
+        const source = read(`src/components/ui/${name}`);
+        const names = [
+          ...[...source.matchAll(/export function ([A-Z]\w+)/g)].map((match) => match[1]),
+          ...[...source.matchAll(/export \{([^}]*)\}/g)].flatMap((match) => match[1].match(/\b[A-Z]\w+/g) ?? []),
+        ];
+        return !names.some((component) => new RegExp(`\\b${component}\\b`).test(guide));
+      });
+    expect(missing, "Add a row to the first table in docs/ai/components.md").toEqual([]);
   });
 
   it("lists every guide and report in docs/README.md", () => {

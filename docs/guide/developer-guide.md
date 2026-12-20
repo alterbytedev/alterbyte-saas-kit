@@ -175,8 +175,8 @@ Two working components to copy from:
 - `src/components/dashboard/AdminAddUser.tsx`: a button that opens a panel with a form.
 - `src/components/dashboard/AdminUserTable.tsx`: a table with search, filters and details.
 
-The [design system](../ai/design-system.md) shows the table code and says which
-component fits which need.
+[Page patterns](../ai/page-patterns.md) shows the table code, and
+[Components](../ai/components.md) says which part fits which need.
 
 ## Add an API route
 

@@ -16,7 +16,7 @@ const marked = [
   "AGENTS.md",
   "README.md",
   "docs/README.md",
-  "docs/ai/design-system.md",
+  "docs/ai/components.md",
 ];
 // The marker lines go too, with one blank line before them if there is one.
 const block = /(?:\n[ \t]*)?\n[^\n]*samples:start[\s\S]*?samples:end[^\n]*(?=\n|$)/g;

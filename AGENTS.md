@@ -20,15 +20,20 @@ The starting point for every AI agent (Codex, Cursor, Claude and others) in
 
 Read only the files that match the task.
 
+<!-- rules:start: written by `npm run docs:sync`, do not edit -->
 | Task | Read first |
 | --- | --- |
-| Find where something lives, add files, types or data access | [docs/ai/architecture.md](./docs/ai/architecture.md) |
+| Finding where something lives, adding files, types or data access | [docs/ai/architecture.md](./docs/ai/architecture.md) |
 | API route, server action, sign-in, permissions, uploads | [docs/ai/backend.md](./docs/ai/backend.md) |
-| Any screen, component, chart or text a user sees | [docs/ai/design-system.md](./docs/ai/design-system.md) |
-| A new feature, with or without its own table | [docs/ai/features.md](./docs/ai/features.md) |
-| Fixing a bug, testing, finishing a task | [docs/ai/quality.md](./docs/ai/quality.md) |
+| Choosing, changing or adding a component or a chart | [docs/ai/components.md](./docs/ai/components.md) |
+| Any screen or text a user sees | [docs/ai/design-system.md](./docs/ai/design-system.md) |
 | Adding or changing a rule or a document | [docs/ai/documentation.md](./docs/ai/documentation.md) |
-| A feature that has a spec | `docs/specs/<slug>/SPEC.md` |
+| A new feature, with or without its own table | [docs/ai/features.md](./docs/ai/features.md) |
+| Building or rearranging a whole page, adding it to the menu | [docs/ai/page-patterns.md](./docs/ai/page-patterns.md) |
+| Fixing a bug, testing, finishing a task | [docs/ai/quality.md](./docs/ai/quality.md) |
+<!-- rules:end -->
+
+A feature with a spec: also read `docs/specs/<slug>/SPEC.md`.
 
 <!-- samples:start -->
 Working examples of every component and of whole screens are in
@@ -45,14 +50,15 @@ npm run typecheck && npm test -- --run      # quick check
 npm run check                               # full check before finishing
 npm run db:migrate                          # after a change to prisma/schema.prisma
 npm run generate:spec <slug>                # new spec from the template
+npm run docs:sync                           # after adding a file to docs/ai
 ```
 
 ## New rules
 
-A new rule for AI goes into the matching file in `docs/ai`, not here and not in
-a tool's own rule file. A new file in `docs/ai` needs a row in the table above.
-`tests/unit/docs.test.ts` fails when a file is missing here, a link is broken or
-a rule file appears somewhere else.
+Asked to add a rule? Put it in the matching file in `docs/ai`. No file fits:
+create one, start it with `read_when`, and run `npm run docs:sync` to list it
+above. Never write rules here or in a tool's own rule file. Details are in
+[documentation.md](./docs/ai/documentation.md).
 
 <!-- BEGIN:nextjs-agent-rules -->
 

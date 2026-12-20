@@ -1,3 +1,7 @@
+---
+read_when: API route, server action, sign-in, permissions, uploads
+---
+
 # Backend and security
 
 ## Choose the entry point

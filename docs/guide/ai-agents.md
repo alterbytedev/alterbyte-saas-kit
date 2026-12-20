@@ -14,11 +14,22 @@ task.
 
 ## Add a rule
 
-Ask the agent: "Add this as a project rule: ...". It should edit the matching
-file in `docs/ai`. If you write it yourself, edit that file directly. For a new
-topic, create a file there and add a row to the table in `AGENTS.md`.
+Ask the agent: "Add this as a project rule: ...". It edits the matching file in
+`docs/ai`, or makes a new one when no file fits, and links it in `AGENTS.md`.
 
-`npm test` fails if a rule file is not listed, a link is broken, or a tool has
+To do it yourself, edit the file directly. A new file starts with the task it is
+for; then run `npm run docs:sync`, which writes the link:
+
+```md
+---
+read_when: Sending emails
+---
+
+# Emails
+```
+
+`npm test` fails if the list in `AGENTS.md` is out of date, a link is broken, a rule file has grown
+past 200 lines, or a tool has
 created its own rule file such as `.cursorrules`.
 
 ## Prompts that work

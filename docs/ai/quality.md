@@ -1,3 +1,7 @@
+---
+read_when: Fixing a bug, testing, finishing a task
+---
+
 # Quality
 
 ## Done means

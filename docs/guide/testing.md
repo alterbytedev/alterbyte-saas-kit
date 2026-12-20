@@ -33,8 +33,8 @@ makes the tests fail.
 | Sign-up, sign-in, email check, forbidden pages, sign-out | `tests/e2e/auth.spec.ts` |
 | Access checks on pages and API routes | `tests/unit/auth.test.ts`, `api-helpers-*.test.ts`, `rbac.test.ts` |
 | Users, roles, shared list logic, request limits | other files in `tests/unit` |
-| Table, steps, menu | `tests/component` |
-| Documents: links and rule files | `tests/unit/docs.test.ts` |
+| Table, steps, menu, buttons | `tests/component` |
+| Documents: links, rule files, components that have no description | `tests/unit/docs.test.ts` |
 
 Not covered yet: file storage (`src/lib/server/r2.ts`), the admin actions
 (`src/lib/server/admin-actions.ts`), email links and password reset. Add tests
