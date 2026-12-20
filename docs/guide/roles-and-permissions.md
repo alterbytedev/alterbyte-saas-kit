@@ -17,6 +17,7 @@ code. A **role** is a set of permissions, such as Manager. A user has one role.
 - Nobody can change their own role or remove themselves.
 - At least one person always keeps `admin:users` and `admin:site`. The app refuses the change that would take it from the last one.
 - A new role or password applies at once. A new password also signs the person out everywhere.
+- A role without permissions allows nothing. Someone who has not verified their email cannot use the dashboard or its actions.
 
 Give each role only what the job needs. It is easier to add a permission later
 than to find out who should not have had it.
@@ -125,4 +126,5 @@ the API must answer 403.
 | The permission is missing on the Roles page | It has a label, and the app was restarted |
 | A role has the permission but is refused | The key is spelled the same in the role and in the guard |
 | A built-in role lost a permission after a deploy | It is missing in `src/lib/rbac/role-permissions.ts` |
+| A role or button on the Users page is locked | That person has more access than you |
 | TypeScript refuses the key | It is missing in `PERMISSIONS` |
