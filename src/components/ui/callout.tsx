@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { CheckCircle2, CircleX, Info, TriangleAlert } from "lucide-react";
+import { CheckCircle2, CircleX, Info, TriangleAlert, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const calloutVariants = cva(
@@ -28,16 +28,28 @@ const icons = {
 
 interface CalloutProps extends VariantProps<typeof calloutVariants> {
   className?: string;
+  /** Adds a button to hide the note. Keep that choice in state. */
+  onDismiss?: () => void;
   children: ReactNode;
 }
 
 /** Highlighted note inside a page or card. */
-export function Callout({ variant, className, children }: CalloutProps) {
+export function Callout({ variant, className, onDismiss, children }: CalloutProps) {
   const Icon = icons[variant ?? "info"];
   return (
     <div className={cn(calloutVariants({ variant }), className)}>
       <Icon aria-hidden="true" />
       <div className="min-w-0 flex-1 space-y-2">{children}</div>
+      {onDismiss && (
+        <button
+          type="button"
+          aria-label="Dismiss"
+          onClick={onDismiss}
+          className="-m-1.5 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&>svg]:size-4"
+        >
+          <X aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }

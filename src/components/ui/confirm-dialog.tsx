@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Loader2 } from "lucide-react";
 import { Button } from "./button";
 import { Modal, ModalActions } from "./modal";
 
@@ -59,8 +58,7 @@ export function ConfirmDialog({
         >
           {cancelLabel}
         </Button>
-        <Button variant={variant} onClick={handleConfirm} disabled={isLoading}>
-          {isLoading && <Loader2 className="animate-spin" aria-hidden="true" />}
+        <Button variant={variant} onClick={handleConfirm} loading={isLoading}>
           {confirmLabel}
         </Button>
       </ModalActions>

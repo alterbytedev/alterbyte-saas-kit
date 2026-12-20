@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { CircleCheck, Loader2 } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import { Button, DescriptionList, EmptyState, Stepper } from "@/components/ui";
 import { categories, steps, supplierSchema, terms, type Supplier } from "./schema";
 import { WizardFields } from "./WizardFields";
@@ -95,8 +95,7 @@ export function SupplierWizard() {
         >
           Back
         </Button>
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting && <Loader2 className="animate-spin" aria-hidden="true" />}
+        <Button type="submit" loading={isSubmitting}>
           {isReview ? "Send request" : "Continue"}
         </Button>
       </div>
