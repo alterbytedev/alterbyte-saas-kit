@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSessionCookie } from "better-auth/cookies";
 import { env } from "@/config/env";
 
 /**
@@ -41,9 +42,8 @@ export function middleware(request: NextRequest) {
   const isProtectedRoute = pathname.startsWith("/dashboard");
 
   if (isProtectedRoute) {
-    const sessionToken =
-      request.cookies.get("better-auth.session_token")?.value ?? null;
-    if (!sessionToken) {
+    // Over https the cookie name starts with "__Secure-". This helper knows both.
+    if (!getSessionCookie(request)) {
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("callbackUrl", `${pathname}${request.nextUrl.search}`);
       return NextResponse.redirect(loginUrl);
