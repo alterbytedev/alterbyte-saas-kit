@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { CircleHelp } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button, Popover, Tooltip } from "@/components/ui";
+import { requirePageAccess } from "@/lib/server/auth";
 import { Example } from "../Example";
 import { CentredDialogs, EdgePanels, FilterPopover, FullScreenDialog, QuestionDialogs } from "./DialogDemos";
 
 export const metadata: Metadata = { title: "Dialogs and panels" };
 
-export default function DialogsPage() {
+export default async function DialogsPage() {
+  await requirePageAccess("/dashboard/samples/dialogs");
+
   return (
     <div className="max-w-5xl space-y-8">
       <PageHeader

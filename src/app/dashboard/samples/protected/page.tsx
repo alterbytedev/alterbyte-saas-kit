@@ -2,31 +2,53 @@ import type { Metadata } from "next";
 import { ContentSection } from "@/components/layout/ContentSection";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { CodeBlock, InlineCode } from "@/components/ui/code";
-import { requireVerifiedAllPermissions } from "@/lib/server/auth";
+import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
+import { requirePageAccess } from "@/lib/server/auth";
+import { RunButton } from "./RunButton";
 
 export const metadata: Metadata = { title: "Protected page" };
 
 export default async function ProtectedPage() {
-  // The first line of every protected page. Without the permission the user
-  // is sent to /forbidden and nothing below runs.
-  await requireVerifiedAllPermissions("samples:protected");
+  // The first line of every page. Without the permission the user is sent to
+  // /forbidden and nothing below runs.
+  const user = await requirePageAccess("/dashboard/samples/protected");
+  const permissions = await getPermissionsForRoleAsync(user.role);
 
   return (
     <div className="max-w-3xl space-y-6">
       <PageHeader
         title="Protected page"
-        description="You can read this because your role has the permission for it."
+        description="You can read this because your role may open it. Change that under Roles."
       />
       <ContentSection
-        title="How it is protected"
-        description="The check runs on the server, before the page is built."
+        title="An action with its own permission"
+        description="A role can open the page without being allowed to use the button."
       >
-        <CodeBlock title="src/app/dashboard/samples/protected/page.tsx">
-          {`export default async function ProtectedPage() {
-  await requireVerifiedAllPermissions("samples:protected");
-  // ...
+        <RunButton allowed={permissions.includes("samples:run")} />
+      </ContentSection>
+      <ContentSection
+        title="How it is protected"
+        description="One entry in the menu lists the permissions. The page and the action each check their own."
+      >
+        <div className="space-y-3">
+          <CodeBlock title="src/config/nav.ts">
+            {`{
+  href: "/dashboard/samples/protected",
+  label: "Protected page",
+  icon: Lock,
+  permission: "samples:protected",
+  actions: { "samples:run": "Use the button" },
 }`}
-        </CodeBlock>
+          </CodeBlock>
+          <CodeBlock title="page.tsx">
+            {`await requirePageAccess("/dashboard/samples/protected");`}
+          </CodeBlock>
+          <CodeBlock title="actions.ts">
+            {`return withActionPermission(["samples:run"], async () => {
+  // ...
+});`}
+          </CodeBlock>
+        </div>
       </ContentSection>
       <p className="text-muted-foreground">
         To protect your own page, follow{" "}

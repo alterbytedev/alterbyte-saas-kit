@@ -33,9 +33,10 @@ makes the tests fail.
 | Sign-up, sign-in, email check, forbidden pages, sign-out | `tests/e2e/auth.spec.ts` |
 | Access checks on pages and API routes | `tests/unit/auth.test.ts`, `api-helpers-*.test.ts`, `rbac.test.ts` |
 | Who can change whom, the last admin, sign-up turned off | `tests/unit/access.service.test.ts`, `auth-hooks.test.ts` |
+| Every dashboard page is protected and listed, roles after a deploy | `tests/unit/pages.test.ts`, `sync-access.test.ts` |
 | Limits on attempts, security headers | `tests/unit/rate-limit.test.ts`, `security-headers.test.ts` |
 | Users, roles, shared list logic | other files in `tests/unit` |
-| Table, steps, menu, buttons | `tests/component` |
+| Table, steps, menu, buttons, choosing permissions | `tests/component` |
 | Documents: links, rule files, components that have no description | `tests/unit/docs.test.ts` |
 
 Not covered yet: file storage (`src/lib/server/r2.ts`), the admin actions

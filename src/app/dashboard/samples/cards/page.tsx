@@ -23,13 +23,16 @@ import {
   Progress,
   Status,
 } from "@/components/ui";
+import { requirePageAccess } from "@/lib/server/auth";
 import { Example } from "../Example";
 import { ArticleCarousel, PhotoCarousel, PlanList } from "./CardDemos";
 import office from "./office.svg";
 
 export const metadata: Metadata = { title: "Cards, lists and carousel" };
 
-export default function CardsPage() {
+export default async function CardsPage() {
+  await requirePageAccess("/dashboard/samples/cards");
+
   return (
     <div className="max-w-5xl space-y-8">
       <PageHeader

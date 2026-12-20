@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { StatGroup } from "@/components/ui/stat-group";
+import { requirePageAccess } from "@/lib/server/auth";
 import { ChartGallery } from "./ChartGallery";
 
 export const metadata: Metadata = { title: "Charts" };
 
-export default function ChartsPage() {
+export default async function ChartsPage() {
+  await requirePageAccess("/dashboard/samples/charts");
+
   return (
     <div className="space-y-4">
       <PageHeader

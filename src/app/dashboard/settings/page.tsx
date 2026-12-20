@@ -4,12 +4,12 @@ import { UserStatus } from "@/components/dashboard/UserDetails";
 import { ContentSection } from "@/components/layout/ContentSection";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { DescriptionList } from "@/components/ui/description-list";
-import { requireVerifiedAllPermissions } from "@/lib/server/auth";
+import { requirePageAccess } from "@/lib/server/auth";
 
 export const metadata: Metadata = { title: "Account settings" };
 
 export default async function SettingsPage() {
-  const user = await requireVerifiedAllPermissions("app:account");
+  const user = await requirePageAccess("/dashboard/settings");
 
   return (
     <div className="max-w-3xl space-y-6">

@@ -24,12 +24,11 @@ Follow this order so types exist before they are used.
 | 1. Model | `prisma/schema.prisma` | Owner field if rows belong to a user. `npm run db:migrate` |
 | 2. Validation | `src/lib/validation/<resource>.ts` | Zod schema, inferred types |
 | 3. Service | `src/lib/server/services/<resource>.service.ts` | All queries. `createCrudService` only for shared data |
-| 4. Permission | `src/lib/rbac/permissions.ts` | See [backend.md](./backend.md) |
+| 4. Menu and permissions | `src/config/nav.ts` | Menu and Roles page follow. See [backend.md](./backend.md) |
 | 5. Action or route | `"use server"` file or `src/app/api/<resources>/` | Thin, guarded |
 | 6. Page | `src/app/dashboard/<feature>/page.tsx` | Guard, `metadata`, data, then components. See [page-patterns.md](./page-patterns.md) |
 | 7. Components | `src/components/dashboard/` | See [components.md](./components.md) |
-| 8. Menu | `src/config/nav.ts` | Sidebar, phone menu and breadcrumb follow |
-| 9. Tests | `tests/unit`, `tests/component` | See [quality.md](./quality.md) |
+| 8. Tests | `tests/unit`, `tests/component` | See [quality.md](./quality.md) |
 
 Skip the steps a feature does not need.
 

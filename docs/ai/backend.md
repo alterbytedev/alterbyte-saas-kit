@@ -14,16 +14,15 @@ read_when: API route, server action, sign-in, permissions, uploads
 
 ## Guards
 
-Permissions are written `resource:action` and listed in `src/lib/rbac/permissions.ts`.
+Permissions are written `resource:action` and come from the pages in `src/config/nav.ts`. Admins give them to roles in the app.
 
 | Where | Use |
 | --- | --- |
-| Page | `await requireVerifiedAllPermissions("admin:users")` as the first line |
-| Page, one of several | `await requireAnyPermission("a:b", "c:d")` |
+| Page | `await requirePageAccess("/dashboard/admin")` as the first line, with the address from `nav.ts`. A page below it passes the same address |
+| Page, extra permission | after that line: `await requireVerifiedAllPermissions("invoice:create")` |
 | Server action | `withActionPermission(["admin:users"], async (user) => { ... })` |
 | Route handler | `withPermissionAndRateLimit(["admin:users"], async (request, user) => { ... })` |
 | Route handler, any signed-in user | `withAuthUserAndRateLimit(async (request, user) => { ... })` |
-| Menu item | `requiredPermissions` in `src/config/nav.ts` (only hides the link) |
 
 - The permission argument of the `with...` helpers is an **array**.
 - Check permissions, never role names: admins add roles in the database. On the server use `getPermissionsForRoleAsync(user.role)` and pass a boolean to the client.
@@ -32,9 +31,9 @@ Permissions are written `resource:action` and listed in `src/lib/rbac/permission
 
 ### Add a permission
 
-1. Add the key and label in `src/lib/rbac/permissions.ts`.
-2. Give it to built-in roles in `src/lib/rbac/role-permissions.ts`. The seed writes them to the database on deploy.
-3. Guard the page, action and route.
+1. Add it to the page in `src/config/nav.ts`: `permission` opens the page, `actions` lists the rest with their names. The type, the menu and the Roles page follow.
+2. Guard the page, every action and every route. `tests/unit/pages.test.ts` checks the pages, nothing checks the actions.
+3. `admin` gets it by itself. Add it in `src/lib/rbac/role-permissions.ts` only when another built-in role should start with it.
 4. Never rename a key in use: saved roles point to it.
 
 ### Change users or roles

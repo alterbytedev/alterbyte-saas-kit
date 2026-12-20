@@ -3,6 +3,7 @@ import { ContentSection } from "@/components/layout/ContentSection";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Progress, ProgressRing } from "@/components/ui/progress";
 import { Stepper } from "@/components/ui/stepper";
+import { requirePageAccess } from "@/lib/server/auth";
 import { LiveRun } from "./LiveRun";
 
 export const metadata: Metadata = { title: "Steps and progress" };
@@ -21,7 +22,9 @@ const release = [
   { label: "Deploy to production" },
 ];
 
-export default function ProgressPage() {
+export default async function ProgressPage() {
+  await requirePageAccess("/dashboard/samples/progress");
+
   return (
     <div className="max-w-5xl space-y-8">
       <PageHeader

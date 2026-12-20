@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const marked = [
   "src/config/nav.ts",
-  "src/lib/rbac/permissions.ts",
+  "src/lib/rbac/role-permissions.ts",
   "AGENTS.md",
   "README.md",
   "docs/README.md",
@@ -63,5 +63,5 @@ console.log(`
 Samples removed. Next:
   1. npm run typecheck && npm test -- --run
   2. git diff, then commit.
-The unused "samples:protected" row can stay in the database. It gives access to nothing.
-To delete it: DELETE FROM "Permission" WHERE key = 'samples:protected';`);
+The unused "samples:" rows can stay in the database. They give access to nothing.
+To delete them: DELETE FROM "Permission" WHERE key LIKE 'samples:%';`);

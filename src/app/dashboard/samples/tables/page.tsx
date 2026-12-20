@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ContentSection } from "@/components/layout/ContentSection";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { requirePageAccess } from "@/lib/server/auth";
 import { BudgetTable } from "./BudgetTable";
 import { InvoiceTable } from "./InvoiceTable";
 import { OrderTable } from "./OrderTable";
@@ -9,7 +10,9 @@ import { TableStates } from "./TableStates";
 
 export const metadata: Metadata = { title: "Tables" };
 
-export default function TablesPage() {
+export default async function TablesPage() {
+  await requirePageAccess("/dashboard/samples/tables");
+
   return (
     <div className="space-y-6">
       <PageHeader

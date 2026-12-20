@@ -1,11 +1,12 @@
 # Roles and permissions
 
-A **permission** allows one thing, such as `invoice:create`. It is defined in
-code. A **role** is a set of permissions, such as Manager. A user has one role.
+A **permission** opens a page or allows one action on it, such as adding an
+invoice. Developers list the pages and actions in the code. A **role**, such as
+Manager, is a choice from that list, and admins make it in the app. A user has one role.
 
 | Built-in role | Can |
 | --- | --- |
-| `admin` | Use the dashboard, manage users, roles and site settings |
+| `admin` | Everything, also pages added later. This cannot be changed |
 | `manager` | Use the dashboard, manage everyone except admins |
 | `standard` | Use the dashboard, manage their own account |
 | `viewer` | Open the dashboard |
@@ -22,51 +23,56 @@ code. A **role** is a set of permissions, such as Manager. A user has one role.
 Give each role only what the job needs. It is easier to add a permission later
 than to find out who should not have had it.
 
-## Make a role in the app
+## Decide what a role can open
 
-1. Open **Roles** in the menu (`/dashboard/admin/roles`) and choose **New role**.
-2. Give it a key such as `accountant` and tick its permissions.
-3. Open **Users**, select a person and choose the new role.
+1. Open **Roles** in the menu (`/dashboard/admin/roles`).
+2. Select a role, or choose **New role** and give it a key such as `accountant`.
+3. Every dashboard page is listed with its address. Search, then tick the pages and the actions on them.
+4. Save. It applies at once, without a deploy.
+5. For a new role: open **Users**, select a person and choose the role.
 
-No code change is needed.
+Ticking an action also ticks its page. Pages that share a permission are one
+choice. **Pages by role**, below the list, shows all roles side by side.
 
-Built-in roles are set back to the list in `src/lib/rbac/role-permissions.ts` on
-every deploy. To change one for good, change it there. Roles you made yourself are left alone.
+The built-in roles can be changed too, except `admin`. Later deploys leave your changes alone.
 
-## Add a permission
+## Add a page with permissions
 
 This example protects an invoices area.
 
-1. Add the key and its label in `src/lib/rbac/permissions.ts`:
+1. Add the page to a section in `src/config/nav.ts`:
 
    ```ts
-   // in PERMISSIONS
-   "invoice:read",
-   "invoice:create",
-
-   // in PERMISSION_LABELS
-   "invoice:read": "View invoices",
-   "invoice:create": "Create invoices",
+   {
+     href: "/dashboard/invoices",
+     label: "Invoices",
+     icon: Receipt,
+     permission: "invoice:read",
+     actions: { "invoice:create": "Add", "invoice:delete": "Delete" },
+   },
    ```
 
-2. If built-in roles should have it, add it to the role in `src/lib/rbac/role-permissions.ts`.
-3. Protect the page, the actions and the API routes, as shown below.
-4. Deploy. The app adds the permission to the database when it starts, and it appears on the Roles page.
+   `permission` opens the page. `actions` are the other things people can do there; leave it out if there are none.
 
-Do not rename a key later: roles that use it would lose the access.
+2. Start the page with a check on the same address:
 
-## Protect a page
+   ```tsx
+   export default async function InvoicesPage() {
+     const user = await requirePageAccess("/dashboard/invoices");
+     // ...
+   }
+   ```
 
-```tsx
-export default async function InvoicesPage() {
-  const user = await requireVerifiedAllPermissions("invoice:read");
-  // ...
-}
-```
+3. Protect the actions and the API routes, as shown below.
+4. Should a built-in role other than `admin` start with it? Add it to the role in `src/lib/rbac/role-permissions.ts`. They get it once, on the next deploy.
+5. Deploy. The page is in the menu and on the Roles page, closed for everyone but admins until a role gets it.
 
-People without the permission go to `/forbidden`. Also set
-`requiredPermissions: ["invoice:read"]` on the menu entry in `src/config/nav.ts`,
-so they do not see a link they cannot use.
+People without the permission do not see the link, and the address leads them to
+`/forbidden`. A page below it, such as `/dashboard/invoices/[id]`, uses the same
+line with `"/dashboard/invoices"`. `npm test` fails when a dashboard page is not
+in the list or does not start with the check.
+
+Do not rename a permission later: roles that use it would lose the access.
 
 ## Protect an action
 
@@ -104,7 +110,7 @@ prisma.invoice.findFirst({ where: { id, userId: user.id } });
 Check on the server and pass the answer to the component:
 
 ```tsx
-const user = await requireVerifiedAllPermissions("invoice:read");
+const user = await requirePageAccess("/dashboard/invoices");
 const permissions = await getPermissionsForRoleAsync(user.role);
 
 return <InvoiceTable canCreate={permissions.includes("invoice:create")} />;
@@ -123,8 +129,8 @@ the API must answer 403.
 
 | Problem | Check |
 | --- | --- |
-| The permission is missing on the Roles page | It has a label, and the app was restarted |
-| A role has the permission but is refused | The key is spelled the same in the role and in the guard |
-| A built-in role lost a permission after a deploy | It is missing in `src/lib/rbac/role-permissions.ts` |
+| A page is missing on the Roles page | It is in `src/config/nav.ts` with a `permission`, and the app was restarted |
+| A role has the permission but is refused | The key in `withActionPermission` is the one in `src/config/nav.ts` |
+| Ticking one page also opens another | They share a permission. Give one its own in `src/config/nav.ts` |
 | A role or button on the Users page is locked | That person has more access than you |
-| TypeScript refuses the key | It is missing in `PERMISSIONS` |
+| TypeScript refuses the key | It is missing in `src/config/nav.ts` |

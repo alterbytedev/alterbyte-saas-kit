@@ -2,6 +2,7 @@ import "server-only";
 
 import { headers } from "next/headers";
 import { VERIFY_EMAIL_PATH } from "@/config/auth-paths";
+import { dashboardNav, type DashboardPath } from "@/config/nav";
 import { type Permission } from "@/lib/rbac";
 import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
 import { auth } from "./better-auth";
@@ -93,6 +94,18 @@ async function requirePermissions(
     throw new Error("Unreachable");
   }
   return user;
+}
+
+/**
+ * First line of every page in the menu: verified email and the permission that
+ * `src/config/nav.ts` gives to this address. A page below it, such as
+ * `/dashboard/invoices/[id]`, passes the address of its menu page.
+ */
+export function requirePageAccess(href: DashboardPath): Promise<AuthUser> {
+  const page = dashboardNav.flatMap(({ items }) => items).find((item) => item.href === href);
+  // Never open a page because its permission is missing.
+  if (!page?.permission) throw new Error(`No permission for ${href} in src/config/nav.ts`);
+  return requirePermissions([page.permission as Permission], "all");
 }
 
 /** Verified email and every listed permission. */

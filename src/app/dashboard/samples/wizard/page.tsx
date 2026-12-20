@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { requirePageAccess } from "@/lib/server/auth";
 import { SupplierWizard } from "./SupplierWizard";
 
 export const metadata: Metadata = { title: "Multi-step form" };
 
-export default function WizardPage() {
+export default async function WizardPage() {
+  await requirePageAccess("/dashboard/samples/wizard");
+
   return (
     <div className="max-w-4xl space-y-6">
       <PageHeader
