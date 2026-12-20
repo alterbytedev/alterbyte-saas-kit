@@ -85,3 +85,12 @@ export {
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
 } from "./dropdown-menu";
+export { Stepper, type StepItem } from "./stepper";
+export { Progress, ProgressRing } from "./progress";
+export { Timeline, type TimelineItem } from "./timeline";
+export { EmptyState } from "./empty-state";
+export { Textarea } from "./textarea";
+export { Checkbox, Choice } from "./checkbox";
+export { FileDrop } from "./file-drop";
+export { Disclosure } from "./disclosure";
+export { BarList, type BarListItem } from "./bar-list";

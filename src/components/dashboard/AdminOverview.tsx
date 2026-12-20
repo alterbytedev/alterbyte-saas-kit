@@ -1,4 +1,5 @@
 import { ContentSection } from "@/components/layout/ContentSection";
+import { BarList } from "@/components/ui/bar-list";
 import { DescriptionList } from "@/components/ui/description-list";
 import { Link } from "@/components/ui/link";
 import { StatGroup } from "@/components/ui/stat-group";
@@ -77,25 +78,13 @@ export function AdminOverview({
               )
             }
           >
-            <ul className="border-t border-border pt-1">
-              {roles.map((role) => (
-                <li
-                  key={role.id}
-                  className="grid min-h-8 grid-cols-[8rem_1fr_2rem] items-center gap-3"
-                >
-                  <span className="truncate">{role.label}</span>
-                  <span className="h-2 rounded-xs bg-accent" aria-hidden="true">
-                    <span
-                      className="block h-full rounded-xs bg-primary"
-                      style={{
-                        width: `${(role.userCount / Math.max(users.total, 1)) * 100}%`,
-                      }}
-                    />
-                  </span>
-                  <span className="text-right tabular-nums">{role.userCount}</span>
-                </li>
-              ))}
-            </ul>
+            <BarList
+              max={users.total}
+              items={roles.map((role) => ({
+                label: role.label,
+                value: role.userCount,
+              }))}
+            />
           </ContentSection>
           <ContentSection
             title="Site settings"

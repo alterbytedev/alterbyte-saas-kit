@@ -49,7 +49,7 @@ export function DataTableToolbar<T>({
           aria-label={filter.label}
           value={view.filterValues[filter.key] ?? ""}
           onChange={(event) => view.filter(filter.key, event.target.value)}
-          className="max-sm:flex-1"
+          className="max-sm:flex-1 max-sm:basis-[40%]"
         >
           <NativeSelectOption value="">{filter.label}: All</NativeSelectOption>
           {filter.options.map((option) => (

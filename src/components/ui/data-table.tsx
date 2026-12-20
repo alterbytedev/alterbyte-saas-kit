@@ -1,10 +1,12 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 import { useTableView, type TableSort } from "@/hooks/use-table-view";
 import { cn } from "@/lib/utils";
+import { Checkbox } from "./checkbox";
 import { DataTableToolbar, type DataTableFilter } from "./data-table-toolbar";
+import { Button } from "./button";
 import { Pagination } from "./pagination";
 import { Skeleton } from "./skeleton";
 import {
@@ -46,6 +48,11 @@ export interface DataTableProps<T> {
   /** Makes rows selectable. The first column becomes the keyboard target. */
   onRowSelect?: (item: T) => void;
   selectedId?: string;
+  /**
+   * Adds a checkbox to each row. While rows are ticked, these buttons replace
+   * the toolbar. Call `clear` after the action is done.
+   */
+  bulkActions?: (checkedIds: string[], clear: () => void) => ReactNode;
   actions?: (item: T) => ReactNode;
   actionsHeader?: string;
   className?: string;
@@ -79,6 +86,7 @@ export function DataTable<T>({
   pageSize,
   onRowSelect,
   selectedId,
+  bulkActions,
   actions,
   actionsHeader = "Actions",
   className,
@@ -90,7 +98,24 @@ export function DataTable<T>({
     pageSize,
     sortValues: Object.fromEntries(columns.map((c) => [c.key, c.sortValue])),
   });
-  const colCount = columns.length + (actions ? 1 : 0);
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
+  // Rows that left the data (deleted, refreshed) stop counting as ticked.
+  const checkedIds = data.map(getRowId).filter((id) => ticked.has(id));
+  const pageIds = view.visibleRows.map(getRowId);
+  const pageChecked = pageIds.filter((id) => ticked.has(id)).length;
+
+  function tick(ids: string[], on: boolean) {
+    setTicked((prev) => {
+      const next = new Set(prev);
+      for (const id of ids) {
+        if (on) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
+  }
+
+  const colCount = columns.length + (actions ? 1 : 0) + (bulkActions ? 1 : 0);
   const listOnPhone = columns.some((c) => c.mobile);
   const cellClass = (column: DataTableColumn<T>) =>
     cn(
@@ -101,7 +126,18 @@ export function DataTable<T>({
 
   return (
     <div className={cn("min-w-0 space-y-3", className)}>
-      {(searchText || filters) && (
+      {bulkActions && checkedIds.length > 0 && (
+        <div className="flex min-h-8 flex-wrap items-center gap-2">
+          <p className="mr-2 font-medium" aria-live="polite">
+            {checkedIds.length} selected
+          </p>
+          {bulkActions(checkedIds, () => setTicked(new Set()))}
+          <Button variant="ghost" onClick={() => setTicked(new Set())}>
+            Clear selection
+          </Button>
+        </div>
+      )}
+      {(searchText || filters) && checkedIds.length === 0 && (
         <DataTableToolbar
           view={view}
           filters={filters}
@@ -112,6 +148,17 @@ export function DataTable<T>({
         <Table stacked={!listOnPhone} className={cn(listOnPhone && "max-sm:block")}>
           <TableHeader className={cn(listOnPhone && "max-sm:sr-only")}>
             <TableRow>
+              {bulkActions && (
+                <TableHead className="w-8 pr-0">
+                  <Checkbox
+                    aria-label="Select all rows on this page"
+                    className="block"
+                    checked={pageChecked > 0 && pageChecked === pageIds.length}
+                    indeterminate={pageChecked > 0 && pageChecked < pageIds.length}
+                    onChange={(event) => tick(pageIds, event.target.checked)}
+                  />
+                </TableHead>
+              )}
               {columns.map((column) => (
                 <TableHead
                   key={column.key}
@@ -163,14 +210,30 @@ export function DataTable<T>({
                 return (
                   <TableRow
                     key={id}
-                    data-state={id === selectedId ? "selected" : undefined}
+                    data-state={
+                      id === selectedId || ticked.has(id) ? "selected" : undefined
+                    }
                     onClick={onRowSelect && (() => onRowSelect(item))}
                     className={cn(
                       onRowSelect && "cursor-pointer",
                       listOnPhone &&
-                        "max-sm:grid max-sm:min-h-14 max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:content-center max-sm:gap-x-4 max-sm:px-3 max-sm:py-2"
+                        "max-sm:grid max-sm:min-h-14 max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:content-center max-sm:gap-x-4 max-sm:px-3 max-sm:py-2",
+                      bulkActions && "max-sm:relative max-sm:pl-11!"
                     )}
                   >
+                    {bulkActions && (
+                      <TableCell
+                        className="w-8 pr-0 max-sm:absolute max-sm:inset-y-0 max-sm:left-0 max-sm:flex max-sm:h-auto! max-sm:items-center"
+                        onClick={(event) => event.stopPropagation()}
+                      >
+                        <Checkbox
+                          aria-label={columns[0].sortValue ? `Select ${columns[0].sortValue(item)}` : "Select row"}
+                          className="block"
+                          checked={ticked.has(id)}
+                          onChange={(event) => tick([id], event.target.checked)}
+                        />
+                      </TableCell>
+                    )}
                     {columns.map((column, index) => (
                       <TableCell
                         key={column.key}

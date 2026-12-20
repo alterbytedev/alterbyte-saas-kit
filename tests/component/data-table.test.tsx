@@ -107,4 +107,36 @@ describe("DataTable", () => {
     act(() => button("Amir").click());
     expect(onRowSelect).toHaveBeenCalledExactlyOnceWith(rows[1]);
   });
+
+  it("offers bulk actions for ticked rows, across pages, until cleared", () => {
+    const onBulk = vi.fn();
+    act(() =>
+      root.render(
+        <DataTable
+          data={rows}
+          getRowId={(row) => row.id}
+          columns={[
+            { key: "name", header: "Name", sortValue: (row) => row.name, cell: (row) => row.name },
+          ]}
+          pageSize={2}
+          bulkActions={(ids, clear) => (
+            <button type="button" onClick={() => { onBulk(ids); clear(); }}>
+              Archive
+            </button>
+          )}
+        />
+      )
+    );
+    const tick = (label: string) =>
+      act(() => container.querySelector<HTMLInputElement>(`[aria-label="${label}"]`)!.click());
+
+    expect(button("Archive")).toBeUndefined();
+    tick("Select Citra");
+    act(() => button("Next").click());
+    tick("Select all rows on this page");
+    expect(container.textContent).toContain("2 selected");
+    act(() => button("Archive").click());
+    expect(onBulk).toHaveBeenCalledExactlyOnceWith(["1", "3"]);
+    expect(button("Archive")).toBeUndefined();
+  });
 });
