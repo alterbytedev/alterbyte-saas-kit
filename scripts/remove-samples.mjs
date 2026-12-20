@@ -11,12 +11,14 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const marked = [
+  "prisma/schema.prisma",
   "src/config/nav.ts",
   "src/lib/rbac/role-permissions.ts",
   "AGENTS.md",
   "README.md",
   "docs/README.md",
   "docs/ai/components.md",
+  "docs/guide/developer-guide.md",
 ];
 // The marker lines go too, with one blank line before them if there is one.
 const block = /(?:\n[ \t]*)?\n[^\n]*samples:start[\s\S]*?samples:end[^\n]*(?=\n|$)/g;
@@ -47,6 +49,7 @@ for (const { file, path, before, after } of cleaned) {
 for (const path of [
   "src/app/dashboard/samples",
   "docs/guide/samples.md",
+  "tests/unit/samples-projects.test.ts",
   ".next", // Build output still lists the old pages.
   "scripts/remove-samples.mjs",
 ]) {
@@ -61,7 +64,8 @@ writeFileSync(packagePath, `${JSON.stringify(pkg, null, 2)}\n`);
 
 console.log(`
 Samples removed. Next:
-  1. npm run typecheck && npm test -- --run
-  2. git diff, then commit.
+  1. npm run db:migrate, which drops the Project table of the samples.
+  2. npm run typecheck && npm test -- --run
+  3. git diff, then commit.
 The unused "samples:" rows can stay in the database. They give access to nothing.
 To delete them: DELETE FROM "Permission" WHERE key LIKE 'samples:%';`);

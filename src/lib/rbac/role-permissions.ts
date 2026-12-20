@@ -29,22 +29,32 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   manager: [
     "app:dashboard",
     "app:account",
+    "workspace:read",
+    "workspace:manage",
     "admin:users",
     // samples:start
     "samples:view",
+    "samples:projects",
+    "samples:projects-edit",
     // samples:end
   ],
   standard: [
     "app:dashboard",
     "app:account",
+    "workspace:read",
+    "workspace:manage",
     // samples:start
     "samples:view",
+    "samples:projects",
+    "samples:projects-edit",
     // samples:end
   ],
   viewer: [
     "app:dashboard",
+    "workspace:read",
     // samples:start
     "samples:view",
+    "samples:projects",
     // samples:end
   ],
 };

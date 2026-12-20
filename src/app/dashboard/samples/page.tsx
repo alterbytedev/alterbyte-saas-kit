@@ -5,7 +5,7 @@ import { InlineCode } from "@/components/ui/code";
 import { Link } from "@/components/ui/link";
 import { ContentSection } from "@/components/layout/ContentSection";
 import { requirePageAccess } from "@/lib/server/auth";
-import { protectedSample, sampleComponents, samplePages } from "./nav";
+import { projectsSample, protectedSample, sampleComponents, samplePages } from "./nav";
 
 const groups = [
   { title: "Components", description: "The parts screens are made of.", items: sampleComponents },
@@ -13,6 +13,11 @@ const groups = [
     title: "Pages",
     description: "Finished screens made from those parts.",
     items: [
+      {
+        ...projectsSample,
+        about: "A small feature from database to screen, with rows that belong to a workspace",
+        uses: ["getActiveWorkspace", "Form", "parseForm", "DataTable"],
+      },
       ...samplePages,
       {
         ...protectedSample,

@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Bug,
+  Building2,
   Globe,
   KeyRound,
   LayoutDashboard,
@@ -80,6 +81,13 @@ const sections = [
   {
     label: "Account",
     items: [
+      {
+        href: "/dashboard/workspace",
+        label: "Workspace",
+        icon: Building2,
+        permission: "workspace:read",
+        actions: { "workspace:manage": "Create a company and manage its members" },
+      },
       {
         href: "/dashboard/settings",
         label: "Account settings",

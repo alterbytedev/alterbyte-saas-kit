@@ -2,6 +2,7 @@ import {
   AppWindow,
   ChartColumn,
   FileText,
+  FolderKanban,
   GalleryHorizontal,
   Layers,
   ListChecks,
@@ -124,6 +125,15 @@ export const samplePages = [
   },
 ] as const;
 
+/** Saves to the database, so it has a permission for changes. */
+export const projectsSample = {
+  href: "/dashboard/samples/projects",
+  label: "Projects",
+  icon: FolderKanban,
+  permission: "samples:projects",
+  actions: { "samples:projects-edit": "Add and delete projects" },
+} as const;
+
 /** Has its own permissions, so it is easy to see what a role changes. */
 export const protectedSample = {
   href: "/dashboard/samples/protected",
@@ -150,5 +160,5 @@ export const samplesNav = [
       ...sampleComponents.map(toItem),
     ],
   },
-  { label: "Sample pages", items: [...samplePages.map(toItem), protectedSample] },
+  { label: "Sample pages", items: [projectsSample, ...samplePages.map(toItem), protectedSample] },
 ] as const satisfies readonly NavSection[];

@@ -2,6 +2,9 @@ import type { ReactNode } from "react";
 import { requireVerifiedAuth } from "@/lib/server/auth";
 import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
 import { Sidebar, Navbar } from "@/components/layout";
+import { InvitesForMe } from "@/components/dashboard/workspace/InvitesForMe";
+import { listInvitesFor } from "@/lib/server/services/workspace.service";
+import { getActiveWorkspace, getMyWorkspaces } from "@/lib/server/workspace";
 import { DashboardToasts } from "@/components/dashboard/DashboardToasts";
 import { Suspense } from "react";
 
@@ -11,7 +14,12 @@ export default async function DashboardLayout({
   children: ReactNode;
 }) {
   const user = await requireVerifiedAuth();
-  const userPermissions = await getPermissionsForRoleAsync(user.role);
+  const [userPermissions, workspaces, activeWorkspace, invites] = await Promise.all([
+    getPermissionsForRoleAsync(user.role),
+    getMyWorkspaces(user.id),
+    getActiveWorkspace(user),
+    listInvitesFor(user.email),
+  ]);
 
   return (
     <div className="flex min-h-screen">
@@ -20,8 +28,14 @@ export default async function DashboardLayout({
       </Suspense>
       <Sidebar userPermissions={userPermissions} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <Navbar user={user} userPermissions={userPermissions} />
+        <Navbar
+          user={user}
+          userPermissions={userPermissions}
+          workspaces={workspaces}
+          activeWorkspace={activeWorkspace}
+        />
         <main className="w-full max-w-400 flex-1 p-4 md:px-5">
+          <InvitesForMe invites={invites} />
           {children}
         </main>
       </div>

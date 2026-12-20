@@ -1,11 +1,11 @@
 # Samples
 
-The menu has two groups with made-up data. `/dashboard/samples` lists them all.
+The menu has two groups with sample data. `/dashboard/samples` lists them all.
 
 | Group | Pages |
 | --- | --- |
 | Sample components | Buttons, text, headers and navigation, cards and carousel, dialogs, inputs, messages, tables, charts, steps |
-| Sample pages | Form in steps, tickets, record page, forms, protected page |
+| Sample pages | Projects (real rows in the database, per workspace), form in steps, tickets, record page, forms, protected page |
 
 ## Use a sample
 
@@ -32,9 +32,10 @@ npm run samples:remove
 This deletes the sample pages, their menu entries, their permissions, this guide, the notes about samples in other documents and the
 command itself. The components in `src/components/ui` stay.
 
-Then check and commit:
+Then drop the table of the Projects sample, check and commit:
 
 ```bash
+npm run db:migrate
 npm run typecheck && npm test -- --run
 git diff --stat
 ```
@@ -52,4 +53,7 @@ DELETE FROM "Permission" WHERE key LIKE 'samples:%';
 ## Remove one sample
 
 Delete its folder in `src/app/dashboard/samples/` and its entry in
-`src/app/dashboard/samples/nav.ts`.
+`src/app/dashboard/samples/nav.ts`. For Projects also delete the `Project` model
+in `prisma/schema.prisma`, the `samples:projects` lines in
+`src/lib/rbac/role-permissions.ts` and `tests/unit/samples-projects.test.ts`,
+then run `npm run db:migrate`.
