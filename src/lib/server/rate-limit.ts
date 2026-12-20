@@ -1,133 +1,90 @@
 import "server-only";
 
-import { headers } from "next/headers";
-import type { NextRequest } from "next/server";
+import { createHash } from "node:crypto";
+import { prisma } from "./prisma";
 
-/**
- * In-memory store for rate limit counters.
- * Key: "${action}:${identifier}" (e.g. "login:192.168.1.1")
- * Value: { count, resetAt }
- */
-const store = new Map<string, { count: number; resetAt: number }>();
+const MINUTE = 60;
 
-const WINDOW_MS = 15 * 60 * 1000; // 15 minutes
-
+/** `max` attempts per `seconds`, counted in the database so every server shares them. */
 export const RATE_LIMITS = {
-  login: { maxAttempts: 10, windowMs: WINDOW_MS },
-  signup: { maxAttempts: 5, windowMs: WINDOW_MS },
-  api: { maxAttempts: 100, windowMs: WINDOW_MS },
-  "resend-email": { maxAttempts: 3, windowMs: WINDOW_MS },
-  "forgot-password": { maxAttempts: 5, windowMs: WINDOW_MS },
+  /** One person guessing one account. */
+  login: { max: 10, seconds: 15 * MINUTE },
+  /** One address over all accounts. Higher, because an office shares one address. */
+  "login-address": { max: 50, seconds: 15 * MINUTE },
+  signup: { max: 5, seconds: 15 * MINUTE },
+  "resend-email": { max: 3, seconds: 15 * MINUTE },
+  "forgot-password": { max: 5, seconds: 15 * MINUTE },
+  api: { max: 300, seconds: MINUTE },
 } as const;
 
-/**
- * Returns a best-effort client identifier (IP) from request headers.
- * Used for rate limiting auth actions.
- */
-export async function getClientIdentifier(): Promise<string> {
-  const h = await headers();
-  const forwarded = h.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  const realIp = h.get("x-real-ip");
-  if (realIp) return realIp;
-  return "unknown";
+type RateLimitAction = keyof typeof RATE_LIMITS;
+
+/** The visitor's IP address. Vercel sets these headers itself, so a visitor cannot fake them. */
+export function getClientIdentifier(headers: Headers | undefined): string {
+  const forwarded = headers?.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded || headers?.get("x-real-ip") || "unknown";
 }
 
 /**
- * Checks rate limit for the given action and identifier.
- * Returns true if the request is allowed, false if rate limited.
- * Call this at the start of login/signup server actions.
+ * Counts one attempt and says whether it is allowed. One statement, so attempts
+ * at the same moment are all counted.
  */
-export function checkRateLimit(
-  action: keyof typeof RATE_LIMITS,
+export async function checkRateLimit(
+  action: RateLimitAction,
   identifier: string
-): { allowed: boolean } {
-  const { maxAttempts, windowMs } = RATE_LIMITS[action];
-  const key = `${action}:${identifier}`;
-  const now = Date.now();
+): Promise<{ allowed: boolean }> {
+  const { max, seconds } = RATE_LIMITS[action];
+  // Hashed: no addresses or emails in this table.
+  const key = `${action}:${createHash("sha256").update(identifier).digest("hex")}`;
 
-  let entry = store.get(key);
-  if (!entry) {
-    store.set(key, { count: 1, resetAt: now + windowMs });
-    return { allowed: true };
-  }
+  const [row] = await prisma.$queryRaw<{ count: number }[]>`
+    INSERT INTO "RateLimit" ("key", "count", "resetAt")
+    VALUES (${key}, 1, now() + ${seconds} * interval '1 second')
+    ON CONFLICT ("key") DO UPDATE SET
+      "count" = CASE WHEN "RateLimit"."resetAt" <= now() THEN 1 ELSE "RateLimit"."count" + 1 END,
+      "resetAt" = CASE WHEN "RateLimit"."resetAt" <= now() THEN EXCLUDED."resetAt" ELSE "RateLimit"."resetAt" END
+    RETURNING "count"`;
+  const count = row?.count ?? 1;
 
-  if (now >= entry.resetAt) {
-    entry = { count: 1, resetAt: now + windowMs };
-    store.set(key, entry);
-    return { allowed: true };
+  // A new count is a good moment to clear out the old ones.
+  if (count === 1) {
+    await prisma.$executeRaw`DELETE FROM "RateLimit" WHERE "resetAt" <= now()`;
   }
-
-  entry.count += 1;
-  if (entry.count > maxAttempts) {
-    return { allowed: false };
-  }
-  return { allowed: true };
+  return { allowed: count <= max };
 }
 
 /**
- * Prune expired entries to avoid unbounded memory growth.
- * Call occasionally; we do it on every check for simplicity (O(n) scan).
- */
-function pruneExpired(): void {
-  const now = Date.now();
-  for (const [k, v] of store.entries()) {
-    if (now >= v.resetAt) store.delete(k);
-  }
-}
-
-/**
- * Returns client identifier (IP) from NextRequest headers.
- * Used for rate limiting API routes.
- */
-export function getClientIdentifierFromRequest(request: NextRequest): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  const realIp = request.headers.get("x-real-ip");
-  if (realIp) return realIp;
-  return "unknown";
-}
-
-/**
- * Check auth rate limit using client IP. Returns error message if limited.
- * Use at the start of login or signup server action.
+ * The limit for a Better Auth path, or nothing when the path has none. Runs inside
+ * Better Auth, so it counts our forms and direct calls to /api/auth alike.
  */
 export async function checkAuthRateLimit(
-  action: keyof typeof RATE_LIMITS
+  path: string,
+  headers: Headers | undefined,
+  email: unknown
 ): Promise<{ error?: string }> {
-  /** Playwright `webServer` sets this so auth e2e can run repeatedly against a fresh dev server without exhausting the in-memory limiter (client id is often `unknown` locally). */
-  if (process.env.E2E_SKIP_AUTH_RATE_LIMIT === "1") {
-    return {};
+  // Set by Playwright: its tests sign in many times from one address.
+  if (process.env.E2E_SKIP_AUTH_RATE_LIMIT === "1") return {};
+
+  const address = getClientIdentifier(headers);
+  const checks: [RateLimitAction, string][] = [];
+  if (path === "/sign-in/email") {
+    checks.push(["login-address", address]);
+    checks.push(["login", `${address} ${String(email).toLowerCase().trim()}`]);
   }
-  pruneExpired();
-  const identifier = await getClientIdentifier();
-  const { allowed } = checkRateLimit(action, identifier);
-  if (!allowed) {
-    return {
-      error: "Too many attempts. Please try again in 15 minutes.",
-    };
+  if (path === "/sign-up/email") checks.push(["signup", address]);
+  if (path === "/send-verification-email") checks.push(["resend-email", address]);
+  if (path === "/request-password-reset") checks.push(["forgot-password", address]);
+
+  for (const [action, identifier] of checks) {
+    if (!(await checkRateLimit(action, identifier)).allowed) {
+      return { error: "Too many attempts. Please try again in 15 minutes." };
+    }
   }
   return {};
 }
 
-/**
- * Check API rate limit using request IP. Returns error message if limited.
- * Use at the start of CRUD API route handlers.
- */
-export function checkApiRateLimit(request: NextRequest): { error?: string } {
-  pruneExpired();
-  const identifier = getClientIdentifierFromRequest(request);
-  const { allowed } = checkRateLimit("api", identifier);
-  if (!allowed) {
-    return {
-      error: "Too many requests. Please try again in 15 minutes.",
-    };
-  }
-  return {};
+/** Use through the `with...RateLimit` helpers in `api-helpers`. */
+export async function checkApiRateLimit(request: Request): Promise<{ error?: string }> {
+  const { allowed } = await checkRateLimit("api", getClientIdentifier(request.headers));
+  return allowed ? {} : { error: "Too many requests. Please try again in a minute." };
 }

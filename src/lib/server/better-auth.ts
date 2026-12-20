@@ -6,6 +6,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import * as argon2 from "argon2";
 import { prisma } from "./prisma";
+import { checkAuthRateLimit } from "./rate-limit";
 import { env } from "@/config/env";
 import { sendPasswordResetEmail, sendVerificationEmailLink } from "./email";
 import { isForgotPasswordEnabled, isSignupEnabled } from "./site-config";
@@ -64,8 +65,12 @@ export const auth = betterAuth({
   }),
   plugins: [nextCookies()],
   hooks: {
-    // The sign-up page checks this too, but /api/auth can be called without it.
+    // Here and not in the forms, because /api/auth can be called without them.
     before: createAuthMiddleware(async (ctx) => {
+      const limit = await checkAuthRateLimit(ctx.path, ctx.headers, ctx.body?.email);
+      if (limit.error) {
+        throw new APIError("TOO_MANY_REQUESTS", { message: limit.error });
+      }
       if (ctx.path === "/sign-up/email" && !(await isSignupEnabled())) {
         throw new APIError("FORBIDDEN", { message: "Sign-up is turned off." });
       }
