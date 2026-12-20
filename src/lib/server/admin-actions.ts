@@ -9,7 +9,7 @@ import {
   updateUserRole as updateUserRoleService,
   updateUserPassword as updateUserPasswordService,
   deleteUser as deleteUserService,
-  getUserById,
+  endSessions,
 } from "./services/user.service";
 import {
   getRolesWithCounts,
@@ -18,6 +18,8 @@ import {
   updateRoleInDb,
   deleteRoleInDb,
 } from "./services/role.service";
+import { AccessError, assertCanGive, assertCanManageUser, changeAccess } from "./services/access.service";
+import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
 import { updateSiteConfigSchema } from "@/lib/validation/site-config";
 import { adminUpdatePasswordSchema, dynamicRoleSchema, signupSchema } from "@/lib/validation/user";
 import * as argon2 from "argon2";
@@ -25,6 +27,20 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 export type AdminActionResult = { error?: string; success?: boolean; data?: unknown } | void;
+
+/** Runs a change to users or roles. A rule that forbids it becomes the message to show. */
+async function applyAccessChange(
+  change: Parameters<typeof changeAccess>[0]
+): Promise<{ success: true; data?: unknown } | { error: string }> {
+  try {
+    const data = await changeAccess(change);
+    revalidatePath("/dashboard/admin", "layout");
+    return data === undefined ? { success: true } : { success: true, data };
+  } catch (error) {
+    if (error instanceof AccessError) return { error: error.message };
+    throw error;
+  }
+}
 
 export async function updateSiteConfig(
   _prev: unknown,
@@ -72,7 +88,7 @@ export async function addUser(
   _prev: unknown,
   formData: FormData
 ): Promise<AdminActionResult> {
-  return withActionPermission(["admin:users"], async () => {
+  return withActionPermission(["admin:users"], async (actor) => {
     const parsed = signupSchema.safeParse({
       email: formData.get("email"),
       password: formData.get("password"),
@@ -98,14 +114,10 @@ export async function addUser(
       type: argon2.argon2id,
     });
 
-    const newUser = await addUserService({
-      email: normalizedEmail,
-      role,
-      passwordHash,
+    return applyAccessChange(async (tx) => {
+      await assertCanGive(tx, actor, role);
+      return addUserService({ email: normalizedEmail, role, passwordHash }, tx);
     });
-
-    revalidatePath("/dashboard/admin", "layout");
-    return { success: true, data: newUser };
   });
 }
 
@@ -113,40 +125,35 @@ export async function updateUserRole(
   userId: string,
   formData: FormData
 ): Promise<AdminActionResult> {
-  return withActionPermission(["admin:users"], async () => {
+  return withActionPermission(["admin:users"], async (actor) => {
     const role = formData.get("role");
     const parsed = dynamicRoleSchema.safeParse(role);
     if (!parsed.success) {
       return { error: "Invalid role" };
     }
 
-    const roleExists = await prisma.role.findUnique({ where: { name: parsed.data } });
-    if (!roleExists) {
-      return { error: "Role not found" };
+    if (userId === actor.id) {
+      return { error: "You cannot change your own role." };
     }
 
-    const user = await getUserById(userId);
-    if (!user) {
-      return { error: "User not found" };
-    }
-
-    await updateUserRoleService(userId, parsed.data);
-
-    revalidatePath("/dashboard/admin", "layout");
-    return { success: true };
+    return applyAccessChange(async (tx) => {
+      await assertCanManageUser(tx, actor, userId);
+      await assertCanGive(tx, actor, parsed.data);
+      await updateUserRoleService(userId, parsed.data, tx);
+    });
   });
 }
 
 export async function deleteUser(userId: string): Promise<AdminActionResult> {
-  return withActionPermission(["admin:users"], async () => {
-    const user = await getUserById(userId);
-    if (!user) {
-      return { error: "User not found" };
+  return withActionPermission(["admin:users"], async (actor) => {
+    if (userId === actor.id) {
+      return { error: "You cannot remove yourself." };
     }
 
-    await deleteUserService(userId);
-
-    revalidatePath("/dashboard/admin", "layout");
+    return applyAccessChange(async (tx) => {
+      await assertCanManageUser(tx, actor, userId);
+      await deleteUserService(userId, tx);
+    });
   });
 }
 
@@ -154,7 +161,7 @@ export async function updateUserPassword(
   userId: string,
   formData: FormData
 ): Promise<AdminActionResult> {
-  return withActionPermission(["admin:users"], async () => {
+  return withActionPermission(["admin:users"], async (actor) => {
     const parsed = adminUpdatePasswordSchema.safeParse({
       newPassword: formData.get("newPassword"),
     });
@@ -163,30 +170,30 @@ export async function updateUserPassword(
       return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
     }
 
-    const user = await getUserById(userId);
-    if (!user) {
-      return { error: "User not found" };
-    }
-
     const passwordHash = await argon2.hash(parsed.data.newPassword, {
       type: argon2.argon2id,
     });
 
-    await updateUserPasswordService(userId, passwordHash);
-
-    revalidatePath("/dashboard/admin", "layout");
-    return { success: true };
+    return applyAccessChange(async (tx) => {
+      await assertCanManageUser(tx, actor, userId);
+      await updateUserPasswordService(userId, passwordHash, tx);
+      await endSessions(userId, actor.sessionId, tx);
+    });
   });
 }
 
 export async function getAdminData(): Promise<{
   users: UserSummary[];
   roles: RoleSummary[];
-  currentUserId: string;
+  currentUser: { id: string; permissions: readonly string[] };
 }> {
   return withActionPermission(["admin:users"], async (user) => {
-    const [users, roles] = await Promise.all([getUsers(), getRolesWithCounts()]);
-    return { users, roles, currentUserId: user.id };
+    const [users, roles, permissions] = await Promise.all([
+      getUsers(),
+      getRolesWithCounts(),
+      getPermissionsForRoleAsync(user.role),
+    ]);
+    return { users, roles, currentUser: { id: user.id, permissions } };
   });
 }
 
@@ -246,9 +253,9 @@ export async function updateRole(
       return { error: "Role not found" };
     }
 
-    await updateRoleInDb(roleId, parsed.data.label, parsed.data.permissions);
-    revalidatePath("/dashboard/admin", "layout");
-    return { success: true };
+    return applyAccessChange((tx) =>
+      updateRoleInDb(tx, roleId, parsed.data.label, parsed.data.permissions)
+    );
   });
 }
 

@@ -1,71 +1,50 @@
-import { describe, it, expect } from "vitest";
-import {
-  getPermissionsForRole,
-  roleHasAllPermissions,
-  roleHasAnyPermission,
-  roleHasPermission,
-  ROLE_PERMISSIONS,
-} from "@/lib/rbac";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { canManage, ROLE_PERMISSIONS } from "@/lib/rbac";
+import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
+import { prisma } from "@/lib/server/prisma";
 
-describe("rbac", () => {
-  it("admin has all catalog permissions", () => {
-    const perms = getPermissionsForRole("admin");
-    expect(perms).toContain("admin:users");
-    expect(perms).toContain("admin:site");
-    expect(perms).toContain("app:dashboard");
-    expect(perms).toContain("app:account");
+vi.mock("@/lib/server/prisma", () => ({ prisma: { role: { findUnique: vi.fn() } } }));
+
+const { admin, manager, standard, viewer } = ROLE_PERMISSIONS;
+
+describe("canManage", () => {
+  it("lets a manager handle people with the same access or less", () => {
+    expect(canManage(manager, viewer)).toBe(true);
+    expect(canManage(manager, standard)).toBe(true);
+    expect(canManage(manager, manager)).toBe(true);
   });
 
-  it("manager has user management but not site-wide settings", () => {
-    const perms = getPermissionsForRole("manager");
-    expect(perms).toContain("app:dashboard");
-    expect(perms).toContain("app:account");
-    expect(perms).toContain("admin:users");
-    expect(perms).not.toContain("admin:site");
+  it("keeps a manager away from admins and from permissions they lack", () => {
+    expect(canManage(manager, admin)).toBe(false);
+    expect(canManage(manager, ["invoice:read"])).toBe(false);
   });
 
-  it("standard has app permissions but not admin", () => {
-    const perms = getPermissionsForRole("standard");
-    expect(perms).toContain("app:dashboard");
-    expect(perms).toContain("app:account");
-    expect(perms).not.toContain("admin:users");
+  it("puts nothing above someone who decides what roles allow", () => {
+    expect(canManage(admin, [...admin, "invoice:read"])).toBe(true);
+  });
+});
+
+describe("getPermissionsForRoleAsync", () => {
+  beforeEach(() => {
+    vi.mocked(prisma.role.findUnique).mockReset();
   });
 
-  it("viewer has dashboard only", () => {
-    const perms = getPermissionsForRole("viewer");
-    expect(perms).toEqual(["app:dashboard"]);
+  it("reads the role from the database", async () => {
+    vi.mocked(prisma.role.findUnique).mockResolvedValue({
+      permissions: [{ permission: { key: "app:dashboard" } }],
+    } as never);
+    expect(await getPermissionsForRoleAsync("sales")).toEqual(["app:dashboard"]);
   });
 
-  it("roleHasPermission checks single permission", () => {
-    expect(roleHasPermission("admin", "admin:users")).toBe(true);
-    expect(roleHasPermission("standard", "admin:users")).toBe(false);
-    expect(roleHasPermission("manager", "admin:site")).toBe(false);
+  it("allows nothing for a built-in role that was emptied or is missing", async () => {
+    vi.mocked(prisma.role.findUnique).mockResolvedValueOnce({ permissions: [] } as never);
+    expect(await getPermissionsForRoleAsync("admin")).toEqual([]);
+    vi.mocked(prisma.role.findUnique).mockResolvedValueOnce(null);
+    expect(await getPermissionsForRoleAsync("manager")).toEqual([]);
   });
 
-  it("roleHasAnyPermission", () => {
-    expect(
-      roleHasAnyPermission("standard", ["admin:users", "app:dashboard"])
-    ).toBe(true);
-    expect(
-      roleHasAnyPermission("viewer", ["admin:users", "app:account"])
-    ).toBe(false);
-  });
-
-  it("roleHasAllPermissions", () => {
-    expect(
-      roleHasAllPermissions("admin", ["admin:users", "app:dashboard"])
-    ).toBe(true);
-    expect(
-      roleHasAllPermissions("standard", ["admin:users", "app:dashboard"])
-    ).toBe(false);
-  });
-
-  it("ROLE_PERMISSIONS lists every role", () => {
-    expect(Object.keys(ROLE_PERMISSIONS).sort()).toEqual([
-      "admin",
-      "manager",
-      "standard",
-      "viewer",
-    ]);
+  it("does not guess when the database fails", async () => {
+    vi.mocked(prisma.role.findUnique).mockRejectedValue(new Error("down"));
+    await expect(getPermissionsForRoleAsync("viewer")).rejects.toThrow("down");
   });
 });

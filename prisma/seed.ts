@@ -3,15 +3,15 @@ import { prisma } from "@/lib/server/prisma";
 import * as argon2 from "argon2";
 import { randomUUID } from "node:crypto";
 import { PERMISSIONS, PERMISSION_LABELS } from "@/lib/rbac/permissions";
+import { ROLES, ROLE_LABELS, ROLE_PERMISSIONS } from "@/lib/rbac/role-permissions";
 
 const SEED_PERMISSIONS = PERMISSIONS.map((key) => ({ key, label: PERMISSION_LABELS[key] }));
 
-const SEED_ROLES = [
-  { name: "admin", label: "Administrator", permissions: ["app:dashboard", "app:account", "admin:users", "admin:site"] },
-  { name: "manager", label: "Manager", permissions: ["app:dashboard", "app:account", "admin:users"] },
-  { name: "standard", label: "Standard User", permissions: ["app:dashboard", "app:account"] },
-  { name: "viewer", label: "Viewer (read-only)", permissions: ["app:dashboard"] },
-] as const;
+const SEED_ROLES = ROLES.map((name) => ({
+  name,
+  label: ROLE_LABELS[name],
+  permissions: ROLE_PERMISSIONS[name],
+}));
 
 async function seedRbac() {
   for (const perm of SEED_PERMISSIONS) {

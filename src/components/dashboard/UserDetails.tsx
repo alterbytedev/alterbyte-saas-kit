@@ -2,7 +2,7 @@
 
 import { Check, Minus } from "lucide-react";
 import { DescriptionList, DetailPanel, FormField, Status } from "@/components/ui";
-import { PERMISSIONS, PERMISSION_LABELS } from "@/lib/rbac";
+import { canManage, PERMISSIONS, PERMISSION_LABELS } from "@/lib/rbac";
 import type { RoleSummary, UserSummary } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 import {
@@ -21,19 +21,25 @@ export function UserStatus({ verified }: { verified: boolean }) {
 
 interface UserDetailsProps {
   user: UserSummary;
-  isCurrentUser: boolean;
+  currentUser: { id: string; permissions: readonly string[] };
   availableRoles: RoleSummary[];
   onClose: () => void;
 }
 
 export function UserDetails({
   user,
-  isCurrentUser,
+  currentUser,
   availableRoles,
   onClose,
 }: UserDetailsProps) {
   const granted =
     availableRoles.find((role) => role.name === user.role)?.permissions ?? [];
+  // The server checks the same rules. This only explains them.
+  const isCurrentUser = user.id === currentUser.id;
+  const locked = !canManage(currentUser.permissions, granted);
+  const roles = locked
+    ? availableRoles
+    : availableRoles.filter((role) => canManage(currentUser.permissions, role.permissions));
 
   return (
     <DetailPanel title={user.name} description={user.email} onClose={onClose}>
@@ -50,12 +56,18 @@ export function UserDetails({
       <FormField
         id="user-role"
         label="Role"
-        hint={isCurrentUser ? "You cannot change your own role." : undefined}
+        hint={
+          isCurrentUser
+            ? "You cannot change your own role."
+            : locked
+              ? "This person has more access than you, so you cannot change them."
+              : undefined
+        }
       >
         <UserRoleSelect
           user={user}
-          disabled={isCurrentUser}
-          availableRoles={availableRoles}
+          disabled={isCurrentUser || locked}
+          availableRoles={roles}
         />
       </FormField>
       <div>
@@ -84,8 +96,8 @@ export function UserDetails({
         </ul>
       </div>
       <div className="flex flex-wrap gap-2">
-        <ChangePasswordButton user={user} />
-        <DeleteUserButton user={user} disabled={isCurrentUser} />
+        <ChangePasswordButton user={user} disabled={locked} />
+        <DeleteUserButton user={user} disabled={isCurrentUser || locked} />
       </div>
     </DetailPanel>
   );

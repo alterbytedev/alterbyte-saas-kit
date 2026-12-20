@@ -61,8 +61,8 @@ export function withAuthAndRateLimit<Args extends unknown[], R extends Response>
 }
 
 /**
- * Like withAuth, but passes the authenticated user to the handler (no second getAuthUser call).
- * Returns 401 if the user is not authenticated.
+ * Like withAuth, but passes the user to the handler and needs a verified email.
+ * Returns 401 when signed out, 403 when the email is not verified.
  */
 export function withAuthUser<R extends Response>(
   handler: AuthedHandler<R>
@@ -71,6 +71,9 @@ export function withAuthUser<R extends Response>(
     const user = await getAuthUser();
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    if (!user.emailVerified) {
+      return NextResponse.json({ error: "Verify your email first" }, { status: 403 });
     }
     return handler(request, user);
   };
@@ -83,31 +86,6 @@ export function withAuthUserAndRateLimit<R extends Response>(
   handler: AuthedHandler<R>
 ): (request: NextRequest) => Promise<R | NextResponse> {
   return withRateLimit(withAuthUser(handler));
-}
-
-/**
- * Authenticated handler restricted to allowed roles. Returns 403 if the role does not match.
- */
-export function withRole<R extends Response>(
-  allowedRoles: readonly string[],
-  handler: AuthedHandler<R>
-): (request: NextRequest) => Promise<R | NextResponse> {
-  return withAuthUser(async (request, user) => {
-    if (!allowedRoles.includes(user.role)) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
-    return handler(request, user);
-  });
-}
-
-/**
- * Rate limit, then role-restricted authenticated handler.
- */
-export function withRoleAndRateLimit<R extends Response>(
-  allowedRoles: readonly string[],
-  handler: AuthedHandler<R>
-): (request: NextRequest) => Promise<R | NextResponse> {
-  return withRateLimit(withRole(allowedRoles, handler));
 }
 
 /**

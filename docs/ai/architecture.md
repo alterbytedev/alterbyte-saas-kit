@@ -48,7 +48,7 @@ page or server action or route handler   checks access, checks input
 
 - Client code gets data as props from a page, from a server action, or from an API route through the hooks.
 - Components and hooks may import server actions, nothing else from `@/lib/server`. ESLint blocks the modules listed in `eslint.config.mjs` (add a new service there) and `server-only` stops the build for the rest. Fetch in the page and pass props.
-- `@/lib/rbac` is safe in client code. `@/lib/rbac/role-cache` and `@/lib/rbac/ability` are server-only: import them directly, never add them to the barrel.
+- `@/lib/rbac` is safe in client code. `@/lib/rbac/role-cache` is server-only: import it directly, never add it to the barrel.
 
 ## Types and data
 

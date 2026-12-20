@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { Prisma } from "@/generated/prisma";
 import { prisma } from "@/lib/server/prisma";
 import type { RoleSummary } from "@/lib/types";
 
@@ -56,22 +57,19 @@ export async function createRoleInDb(data: {
   };
 }
 
+/** Three queries that belong together: call it inside `changeAccess`. */
 export async function updateRoleInDb(
+  db: Prisma.TransactionClient,
   roleId: string,
   label: string,
   permissionKeys: string[]
 ): Promise<void> {
-  const perms = await prisma.permission.findMany({
-    where: { key: { in: permissionKeys } },
+  const perms = await db.permission.findMany({ where: { key: { in: permissionKeys } } });
+  await db.role.update({ where: { id: roleId }, data: { label } });
+  await db.rolePermission.deleteMany({ where: { roleId } });
+  await db.rolePermission.createMany({
+    data: perms.map((p) => ({ roleId, permissionId: p.id })),
   });
-
-  await prisma.$transaction([
-    prisma.role.update({ where: { id: roleId }, data: { label } }),
-    prisma.rolePermission.deleteMany({ where: { roleId } }),
-    prisma.rolePermission.createMany({
-      data: perms.map((p) => ({ roleId, permissionId: p.id })),
-    }),
-  ]);
 }
 
 export async function deleteRoleInDb(id: string): Promise<void> {

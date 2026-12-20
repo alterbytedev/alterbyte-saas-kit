@@ -17,8 +17,8 @@ export const ROLE_LABELS: Record<Role, string> = {
 };
 
 /**
- * Permissions of the built-in roles, for types, tests and roles that are missing
- * in the database. The database wins, so change `SEED_ROLES` in `prisma/seed.ts` too.
+ * Permissions of the built-in roles. `prisma/seed.ts` writes them to the database
+ * on every deploy, and the app only reads the database.
  */
 export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   admin: ["app:dashboard", "app:account", "admin:users", "admin:site"],

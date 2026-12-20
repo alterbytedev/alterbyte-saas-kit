@@ -1,19 +1,6 @@
 /**
- * Application permission catalog — the API contract for access control.
- *
- * Permissions define *what actions are possible* in the system. They are code-reviewed,
- * version-controlled, and stable — treat them like any public API. Every new permission
- * requires a code change and deployment.
- *
- * **Workflow:**
- * 1. Add permission here with a clear description
- * 2. Update {@link ROLE_PERMISSIONS} to assign it to built-in roles
- * 3. Run migrations if needed (usually not)
- * 4. Deploy to production
- * 5. Admins can then assign it to custom roles via the admin UI
- *
- * **Naming:** Use `resource:action` format for grep-friendly, stable names.
- * Examples: `user:create`, `report:export`, `testing:edit`.
+ * Everything the app can allow, as `resource:action`. Saved roles point to these
+ * keys, so never rename one that is in use.
  */
 export const PERMISSIONS = [
   /** Access dashboard overview and main app shell */

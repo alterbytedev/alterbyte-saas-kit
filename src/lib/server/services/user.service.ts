@@ -15,6 +15,9 @@ const userSummarySelect = {
   updatedAt: true,
 } satisfies Prisma.UserSelect;
 
+/** The plain client, or the transaction the caller is in. */
+type Db = Prisma.TransactionClient;
+
 export async function getUsers(): Promise<UserSummary[]> {
   return prisma.user.findMany({
     orderBy: { email: "asc" },
@@ -44,10 +47,10 @@ export async function addUser(data: {
   email: string;
   role: string;
   passwordHash: string;
-}): Promise<UserSummary> {
+}, db: Db = prisma): Promise<UserSummary> {
   const id = randomUUID();
   const name = data.email.split("@")[0] || "User";
-  return prisma.user.create({
+  return db.user.create({
     data: {
       id,
       name,
@@ -69,9 +72,10 @@ export async function addUser(data: {
 
 export async function updateUserRole(
   userId: string,
-  role: string
+  role: string,
+  db: Db = prisma
 ): Promise<void> {
-  await prisma.user.update({
+  await db.user.update({
     where: { id: userId },
     data: { role },
   });
@@ -79,19 +83,20 @@ export async function updateUserRole(
 
 export async function updateUserPassword(
   userId: string,
-  passwordHash: string
+  passwordHash: string,
+  db: Db = prisma
 ): Promise<void> {
-  const existing = await prisma.account.findFirst({
+  const existing = await db.account.findFirst({
     where: { userId, providerId: "credential" },
   });
   if (existing) {
-    await prisma.account.update({
+    await db.account.update({
       where: { id: existing.id },
       data: { password: passwordHash },
     });
     return;
   }
-  await prisma.account.create({
+  await db.account.create({
     data: {
       id: randomUUID(),
       accountId: userId,
@@ -102,14 +107,13 @@ export async function updateUserPassword(
   });
 }
 
-export async function deleteUser(userId: string): Promise<void> {
-  await prisma.user.delete({
+export async function deleteUser(userId: string, db: Db = prisma): Promise<void> {
+  await db.user.delete({
     where: { id: userId },
   });
 }
 
-export async function getUserById(userId: string) {
-  return prisma.user.findUnique({
-    where: { id: userId },
-  });
+/** Signs the person out everywhere, except in the session given. */
+export async function endSessions(userId: string, exceptId: string, db: Db = prisma): Promise<void> {
+  await db.session.deleteMany({ where: { userId, id: { not: exceptId } } });
 }

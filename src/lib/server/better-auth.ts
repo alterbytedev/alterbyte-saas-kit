@@ -1,13 +1,14 @@
 import "server-only";
 
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import * as argon2 from "argon2";
 import { prisma } from "./prisma";
 import { env } from "@/config/env";
 import { sendPasswordResetEmail, sendVerificationEmailLink } from "./email";
-import { isForgotPasswordEnabled } from "./site-config";
+import { isForgotPasswordEnabled, isSignupEnabled } from "./site-config";
 
 /** When APP_URL uses `localhost` but the user opens `127.0.0.1` (or the reverse), POST /sign-out fails CSRF origin checks unless both are trusted. */
 function alternateLoopbackOrigin(url: string): string | null {
@@ -62,6 +63,14 @@ export const auth = betterAuth({
     provider: "postgresql",
   }),
   plugins: [nextCookies()],
+  hooks: {
+    // The sign-up page checks this too, but /api/auth can be called without it.
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === "/sign-up/email" && !(await isSignupEnabled())) {
+        throw new APIError("FORBIDDEN", { message: "Sign-up is turned off." });
+      }
+    }),
+  },
   user: {
     additionalFields: {
       role: {

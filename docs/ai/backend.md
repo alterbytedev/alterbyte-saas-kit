@@ -26,15 +26,26 @@ Permissions are written `resource:action` and listed in `src/lib/rbac/permission
 | Menu item | `requiredPermissions` in `src/config/nav.ts` (only hides the link) |
 
 - The permission argument of the `with...` helpers is an **array**.
-- Check permissions, not role names. Custom roles live in the database, so `roleHasPermission` (built-in roles only) is wrong for them. Use `getPermissionsForRoleAsync(user.role)` on the server and pass a boolean to the client.
+- Check permissions, never role names: admins add roles in the database. On the server use `getPermissionsForRoleAsync(user.role)` and pass a boolean to the client.
+- Every guard except `requireAuth` needs a verified email.
 - Failed page and action guards go to `/login`, `/verify-email` or `/forbidden`. Route handlers answer 401 or 403.
 
 ### Add a permission
 
 1. Add the key and label in `src/lib/rbac/permissions.ts`.
-2. Give it to built-in roles in `src/lib/rbac/role-permissions.ts` **and** in `SEED_ROLES` in `prisma/seed.ts`. The database wins over the static map, so doing only the first has no effect.
+2. Give it to built-in roles in `src/lib/rbac/role-permissions.ts`. The seed writes them to the database on deploy.
 3. Guard the page, action and route.
 4. Never rename a key in use: saved roles point to it.
+
+### Change users or roles
+
+Any code that changes a user, a role or what a role allows runs inside
+`changeAccess` from `src/lib/server/services/access.service.ts`, as
+`src/lib/server/admin-actions.ts` does. It undoes a change that leaves nobody in charge.
+
+- Before changing a person: `assertCanManageUser`. Before giving a role: `assertCanGive`. Nobody can give out or take over more access than they have; only `admin:site` stands above this.
+- After setting someone's password: `endSessions`.
+- In the interface use `canManage` from `@/lib/rbac` to disable what the server would refuse.
 
 ## Route handlers
 
@@ -69,6 +80,7 @@ Answer 404, not 403, when the row belongs to someone else.
 ## Sign-in and secrets
 
 - Better Auth with Argon2, set up in `src/lib/server/better-auth.ts`. Extend it there. Never compare passwords or create sessions yourself.
+- Anyone can call `/api/auth/*` directly, without our forms. A rule for sign-up or sign-in belongs in `hooks.before` in that file, not only in the server action.
 - Never log passwords, tokens, reset links or `env` values.
 - Auth actions use `checkAuthRateLimit`; the route helpers above include the API limit.
 

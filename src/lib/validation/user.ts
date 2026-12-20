@@ -1,9 +1,4 @@
 import { z } from "zod";
-import { ROLE_LABELS, ROLES, type Role } from "@/lib/rbac";
-
-export { ROLE_LABELS, ROLES, type Role };
-
-export const roleSchema = z.enum(ROLES);
 
 /** Validates any role name including custom DB-created roles. */
 export const dynamicRoleSchema = z
