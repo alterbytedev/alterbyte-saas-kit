@@ -111,7 +111,7 @@ Parts and finished screens to copy from, at `/dashboard/samples` in the running 
 | Every field type, save bar | `forms` |
 | Messages, notes, empty and loading states | `feedback` |
 | Page behind a permission | `protected` |
-| List with its own table, service and actions, per workspace | `projects` |
+| A whole feature: server paging and search through an API, add, edit, detail page, per workspace | `projects` |
 
 Copy a sample into your feature folder and change it there. Never import from
 `samples`.

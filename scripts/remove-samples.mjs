@@ -48,7 +48,9 @@ for (const { file, path, before, after } of cleaned) {
 
 for (const path of [
   "src/app/dashboard/samples",
+  "src/app/api/samples",
   "docs/guide/samples.md",
+  "docs/specs/projects-feature",
   "tests/unit/samples-projects.test.ts",
   ".next", // Build output still lists the old pages.
   "scripts/remove-samples.mjs",

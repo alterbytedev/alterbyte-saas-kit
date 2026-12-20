@@ -23,6 +23,9 @@ model User {
   sessions      Session[]
   accounts      Account[]
   workspaces    WorkspaceMember[]
+  // samples:start
+  ownedProjects Project[]         @relation("ProjectOwner")
+  // samples:end
 
   @@unique([email])
   @@map("User")
@@ -221,15 +224,22 @@ model WorkspaceInvite {
 // samples:start
 /// Example of data that belongs to a workspace.
 model Project {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   workspaceId String
   name        String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  /// "planned", "active" or "done"
+  status      String    @default("planned")
+  dueDate     DateTime? @db.Date
+  /// Should be a member of the workspace; the service checks it on every write
+  ownerId     String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  owner     User?     @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: SetNull)
 
-  @@index([workspaceId])
+  @@index([workspaceId, createdAt])
+  @@index([ownerId])
 }
 
 // samples:end

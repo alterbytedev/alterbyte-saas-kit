@@ -65,8 +65,10 @@ admins can open it until you tick it for other roles under **Roles**. See
 This example adds projects. Everyone sees the projects of the workspace they work in.
 
 <!-- samples:start -->
-A working version is in `src/app/dashboard/samples/projects`. Its table is also
-called `Project`, so use another name or remove the samples first.
+A complete version is in `src/app/dashboard/samples/projects`, with status, due
+date, owner, edit, a detail page, search and paging in the database, and an API
+at `src/app/api/samples/projects`. Its table is also called `Project`, so use
+another name or remove the samples first.
 <!-- samples:end -->
 
 ### 1. Table
