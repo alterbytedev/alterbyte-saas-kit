@@ -7,7 +7,7 @@ export const siteConfig = {
 } as const;
 
 export const marketingNavLinks = [
-  { href: "/home#categories", label: "Features" },
+  { href: "/home#features", label: "Features" },
   { href: "/home/userguide", label: "User Guide" },
   { href: "/dashboard", label: "Dashboard" },
 ] as const;

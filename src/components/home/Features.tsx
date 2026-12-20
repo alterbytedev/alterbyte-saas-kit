@@ -1,81 +1,71 @@
-import {
-  Lock,
-  Gauge,
-  Layers,
-  Users,
-  Database,
-  Wrench,
-} from "lucide-react";
 import { ButtonLink } from "@/components/ui/button-link";
-import { GithubIcon } from "@/components/ui/github-icon";
-import { siteConfig } from "@/config/site";
-import {
-  ActionRow,
-  IconCardGrid,
-  Section,
-  SectionHeading,
-  type IconCardItem,
-} from "./Section";
+import { Section, SectionHeading } from "./Section";
 
-const features: IconCardItem[] = [
+const features = [
   {
-    icon: Lock,
-    title: "Role-based auth",
+    title: "Authentication",
     description:
-      "Better Auth + Argon2. RBAC with a permission catalog and role-to-permission mapping (see src/lib/rbac/). Extend roles or permissions as your product grows. No plaintext passwords.",
+      "Email and password sign-in with verification and password reset. Passwords are hashed with Argon2.",
   },
   {
-    icon: Gauge,
-    title: "Server-first",
+    title: "Roles and permissions",
     description:
-      "Server Components, Server Actions, TanStack Query. Minimal client JS, fast load times, and great SEO.",
+      "Four built-in roles and as many custom ones as you need. Protected pages and API routes check permissions on the server.",
   },
   {
-    icon: Layers,
-    title: "CRUD patterns",
+    title: "Admin console",
     description:
-      "Prisma models, Zod validation, service layer, APIs, and dashboard pages—React Hook Form and TanStack Query included.",
+      "Add people, change their role, open or close public signup, and compare what each role can do.",
   },
   {
-    icon: Users,
-    title: "Admin panel",
+    title: "API layer",
     description:
-      "User management, site config (signup toggle), and role assignment. Control your app from the dashboard.",
+      "Route helpers for sign-in, permission checks and rate limits, with input validated by Zod.",
   },
   {
-    icon: Database,
-    title: "Service layer",
+    title: "Interface components",
     description:
-      "Thin route handlers call Prisma-backed services—easy to test, extend, and lock down with per-user ownership when you need it.",
+      "Tables with search, filters and paging, forms, side panels and dialogs that share one set of design rules.",
   },
   {
-    icon: Wrench,
-    title: "Testing & deploy",
+    title: "File storage",
     description:
-      "Vitest, Playwright, and deploy guides for Vercel, Render, NeonDB. Production-ready from day one.",
+      "Optional uploads to Cloudflare R2 or another S3-compatible store.",
+  },
+  {
+    title: "Testing and delivery",
+    description:
+      "Unit tests with Vitest, browser tests with Playwright, and deploy guides for Vercel and Render.",
   },
 ];
 
 export function Features() {
   return (
     <Section id="features">
-      <SectionHeading
-        title="Your product, delivered."
-        description="Security, speed, and scale included—so you focus on your users, not your infrastructure."
-      />
-      <IconCardGrid items={features} className="sm:grid-cols-2 lg:grid-cols-3" />
-      <ActionRow>
-        <ButtonLink
-          href={siteConfig.githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          size="lg"
-          variant="outline"
-        >
-          <GithubIcon className="size-5 text-primary" />
-          View on GitHub
-        </ButtonLink>
-      </ActionRow>
+      <div className="grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-14">
+        <div>
+          <SectionHeading
+            title="What is included"
+            description="The groundwork every business application needs, already connected and tested."
+          />
+          <ButtonLink href="/home/userguide" variant="outline" className="mt-6">
+            Read the user guide
+          </ButtonLink>
+        </div>
+        <dl className="border-t border-border">
+          {features.map(({ title, description }) => (
+            <div
+              key={title}
+              className="grid gap-1 border-b border-border py-4 sm:grid-cols-[12rem_1fr] sm:gap-6"
+            >
+              <dt className="text-base font-medium">{title}</dt>
+              <dd className="text-base text-pretty text-muted-foreground">
+                {description}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </Section>
   );
 }

@@ -1,7 +1,7 @@
+import { Brand } from "@/components/layout/Brand";
 import { MobileMenu } from "@/components/layout/MobileMenu";
 import { ButtonLink } from "@/components/ui/button-link";
 import { GithubIcon } from "@/components/ui/github-icon";
-import { Link } from "@/components/ui/link";
 import { marketingNavLinks, siteConfig } from "@/config/site";
 import { Container } from "./Section";
 
@@ -18,14 +18,9 @@ export function Header({ signupEnabled = true }: HeaderProps) {
   } as const;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
-      <Container className="flex h-16 items-center justify-between gap-4">
-        <Link
-          href="/home"
-          className="truncate text-base font-bold text-primary sm:text-lg"
-        >
-          {siteConfig.name}
-        </Link>
+    <header className="sticky top-0 z-40 border-b border-border bg-background">
+      <Container className="flex h-14 items-center justify-between gap-4">
+        <Brand href="/home" />
 
         <nav aria-label="Main" className="hidden items-center md:flex">
           {marketingNavLinks.map((link) => (
@@ -50,9 +45,7 @@ export function Header({ signupEnabled = true }: HeaderProps) {
             </ButtonLink>
           </div>
           {signupEnabled && (
-            <ButtonLink href="/signup">
-              Get started
-            </ButtonLink>
+            <ButtonLink href="/signup">Create account</ButtonLink>
           )}
           <MobileMenu title="Menu" side="right">
             <nav aria-label="Mobile" className="flex flex-1 flex-col gap-1 p-3">

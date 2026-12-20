@@ -12,8 +12,8 @@ import { DocContent } from "@/components/home/DocContent";
 import { isSignupEnabled } from "@/lib/server/site-config";
 
 export const metadata: Metadata = {
-  title: `Documentation — ${siteConfig.name}`,
-  description: "User guide for alterbyte-saas-kit",
+  title: "User guide",
+  description: `User guide for ${siteConfig.name}`,
 };
 
 export const dynamic = "force-dynamic";

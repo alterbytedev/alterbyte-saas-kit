@@ -28,9 +28,8 @@ export function CodeShowcase() {
       <div className="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-16">
         <div>
           <SectionHeading
-            align="left"
-            title="From schema to UI in minutes"
-            description="Define your model in Prisma, generate validation with Zod, and get full CRUD with React Hook Form. Type-safe end to end."
+            title="One definition, checked everywhere"
+            description="Describe your data once in Prisma, validate it with Zod, and TypeScript carries the types through to the form. Mistakes show up before release."
           />
           <div className="mt-6 flex flex-wrap gap-2">
             {tools.map((tool) => (
