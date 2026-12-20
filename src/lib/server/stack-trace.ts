@@ -13,7 +13,7 @@ let maps: Promise<PackedMaps> | undefined;
 
 /** Read once, at the first error. Empty while developing: stack traces name our files already. */
 function loadMaps(): Promise<PackedMaps> {
-  maps ??= readFile(join(process.cwd(), SOURCE_MAPS_FILE))
+  maps ??= readFile(join(/* turbopackIgnore: true */ process.cwd(), SOURCE_MAPS_FILE))
     .then((file) => JSON.parse(gunzipSync(file).toString()) as PackedMaps)
     .catch(() => ({ sources: {}, chunks: {} }));
   return maps;
