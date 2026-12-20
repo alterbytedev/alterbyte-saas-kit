@@ -155,7 +155,7 @@ export function parseBody<T>(
     return { success: true, data: parsed.data };
   }
 
-  const firstError = parsed.error.errors[0]?.message ?? "Validation failed";
+  const firstError = parsed.error.issues[0]?.message ?? "Validation failed";
   return { success: false, error: firstError };
 }
 

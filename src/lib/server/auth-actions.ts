@@ -48,7 +48,7 @@ export async function signup(_prev: unknown, formData: FormData): Promise<Action
   });
 
   if (!parsed.success) {
-    return { error: parsed.error.errors[0]?.message ?? "Invalid input" };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
   }
 
   const { email, password } = parsed.data;
@@ -113,7 +113,7 @@ export async function login(_prev: unknown, formData: FormData): Promise<ActionR
   });
 
   if (!parsed.success) {
-    return { error: parsed.error.errors[0]?.message ?? "Invalid input" };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
   }
 
   const { email, password } = parsed.data;
@@ -151,7 +151,7 @@ export async function changePassword(
   });
 
   if (!parsed.success) {
-    return { error: parsed.error.errors[0]?.message ?? "Invalid input" };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
   }
 
   try {
@@ -187,7 +187,7 @@ export async function requestPasswordReset(
   });
 
   if (!parsed.success) {
-    return { error: parsed.error.errors[0]?.message ?? "Invalid input" };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
   }
 
   const forgotAllowed = await isForgotPasswordEnabled();
@@ -223,7 +223,7 @@ export async function resetPasswordWithToken(
   });
 
   if (!parsed.success) {
-    return { error: parsed.error.errors[0]?.message ?? "Invalid input" };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
   }
 
   try {

@@ -40,7 +40,7 @@ export async function updateSiteConfig(
     });
 
     if (!parsed.success) {
-      return { error: parsed.error.errors[0]?.message ?? "Invalid input" };
+      return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
     }
 
     let config = await prisma.siteConfig.findFirst();
@@ -83,7 +83,7 @@ export async function addUser(
     });
 
     if (!parsed.success) {
-      return { error: parsed.error.errors[0]?.message ?? "Invalid input" };
+      return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
     }
 
     const { email, password, role } = parsed.data;
@@ -163,7 +163,7 @@ export async function updateUserPassword(
     });
 
     if (!parsed.success) {
-      return { error: parsed.error.errors[0]?.message ?? "Invalid input" };
+      return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
     }
 
     const user = await getUserById(userId);
@@ -226,7 +226,7 @@ export async function createRole(
     });
 
     if (!parsed.success) {
-      return { error: parsed.error.errors[0]?.message ?? "Invalid input" };
+      return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
     }
 
     const existing = await prisma.role.findUnique({ where: { name: parsed.data.name } });
@@ -256,7 +256,7 @@ export async function updateRole(
     });
 
     if (!parsed.success) {
-      return { error: parsed.error.errors[0]?.message ?? "Invalid input" };
+      return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
     }
 
     const role = await getRoleById(roleId);
