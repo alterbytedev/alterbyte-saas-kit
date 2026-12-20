@@ -16,13 +16,13 @@ const socialProof = [
 
 export function Hero({ signupEnabled = true }: HeroProps) {
   return (
-    <section className="border-b border-border bg-linear-to-b from-home-accent-muted to-transparent">
+    <section className="border-b border-border bg-linear-to-b from-primary-soft to-transparent">
       <Container className="py-16 sm:py-24 md:py-32">
         <div className="mx-auto max-w-3xl text-center">
           <h1 className="text-4xl font-bold tracking-tight md:text-5xl lg:text-6xl lg:leading-[1.1]">
             Build faster.
             <br />
-            <span className="text-home-accent">Ship smarter.</span>
+            <span className="text-primary">Ship smarter.</span>
           </h1>
           <p className="mt-6 text-pretty text-muted-foreground sm:text-lg md:text-xl">
             <InlineCode className="sm:text-sm">{siteConfig.name}</InlineCode> —
@@ -31,7 +31,7 @@ export function Hero({ signupEnabled = true }: HeroProps) {
           </p>
           <ActionRow>
             {signupEnabled && (
-              <ButtonLink href="/signup" size="lg" variant="brand">
+              <ButtonLink href="/signup" size="lg">
                 Start free trial
                 <ArrowRight />
               </ButtonLink>
@@ -48,7 +48,7 @@ export function Hero({ signupEnabled = true }: HeroProps) {
             {socialProof.map((item) => (
               <div key={item.label} className="flex flex-col-reverse">
                 <dt className="text-xs text-muted-foreground">{item.label}</dt>
-                <dd className="text-sm font-semibold text-home-accent">
+                <dd className="text-sm font-semibold text-primary">
                   {item.value}
                 </dd>
               </div>

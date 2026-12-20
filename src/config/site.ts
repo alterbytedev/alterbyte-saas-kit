@@ -1,6 +1,8 @@
 /** Names and links shared by the public header, footer and dashboard shell. */
 export const siteConfig = {
-  name: "alterbyte-saas-kit",
+  name: "Alterbyte",
+  description:
+    "Authentication, roles and an admin console, ready for your product on day one.",
   githubUrl: "https://github.com/ramadlana/nextjs-saas-boilerplate-ts",
 } as const;
 

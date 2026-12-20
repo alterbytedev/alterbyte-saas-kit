@@ -75,10 +75,10 @@ export function Modal({
         <div
           className={cn(
             isPanel &&
-              "flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border px-4"
+              "flex min-h-12 shrink-0 items-center justify-between gap-2 border-b border-border px-4"
           )}
         >
-          <h2 id={titleId} className="font-semibold">
+          <h2 id={titleId} className="text-[0.9375rem] font-semibold">
             {title}
           </h2>
           {description && (
@@ -106,4 +106,20 @@ export function Modal({
 /** Right-aligned row of dialog buttons. */
 export function ModalActions({ children }: { children: ReactNode }) {
   return <div className="flex justify-end gap-2 pt-2">{children}</div>;
+}
+
+interface SidePanelProps extends Omit<ModalProps, "side" | "className"> {
+  children: ReactNode;
+}
+
+/** Slide-in panel for create and edit forms. Full width on phones. */
+export function SidePanel({ children, description, ...props }: SidePanelProps) {
+  return (
+    <Modal {...props} side="right" className="w-full max-w-full sm:w-105">
+      <div className="flex flex-1 flex-col gap-4 p-4">
+        {description && <p className="text-muted-foreground">{description}</p>}
+        {children}
+      </div>
+    </Modal>
+  );
 }

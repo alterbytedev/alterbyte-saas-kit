@@ -18,7 +18,7 @@ export function Footer({ signupEnabled = true }: FooterProps) {
     <footer>
       <Container className="flex flex-col items-center justify-between gap-6 py-8 md:flex-row md:py-12">
         <p className="text-sm text-muted-foreground">
-          <span className="font-semibold text-home-accent">
+          <span className="font-semibold text-primary">
             {siteConfig.name}
           </span>{" "}
           © {new Date().getFullYear()}

@@ -17,3 +17,15 @@ export function formatRelativeTime(date: Date): string {
   if (days < 7) return `${days}d ago`;
   return date.toLocaleDateString();
 }
+
+const dateFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** "18 Dec 2026". Fixed locale and time zone, so server and browser agree. */
+export function formatDate(date: Date): string {
+  return dateFormat.format(date);
+}

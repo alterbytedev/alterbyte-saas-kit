@@ -64,9 +64,9 @@ export function IconCardGrid({
       {items.map(({ icon: Icon, title, description }) => (
         <div
           key={title}
-          className="rounded-xl border border-border bg-card p-5 transition-colors hover:border-home-accent/30 sm:p-6"
+          className="rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/30 sm:p-6"
         >
-          <div className="mb-4 flex size-10 items-center justify-center rounded-lg bg-home-accent-muted text-home-accent">
+          <div className="mb-4 flex size-10 items-center justify-center rounded-lg bg-primary-soft text-primary">
             <Icon className="size-5" aria-hidden="true" />
           </div>
           <h3 className="mb-2 font-semibold">{title}</h3>

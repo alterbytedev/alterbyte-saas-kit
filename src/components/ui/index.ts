@@ -45,9 +45,9 @@ export {
   SelectValue,
 } from "./select";
 export { DataTable } from "./data-table";
-export type { DataTableColumn, DataTableProps } from "./data-table";
+export type { DataTableColumn, DataTableFilter, DataTableProps } from "./data-table";
 export { ConfirmDialog } from "./confirm-dialog";
-export { Modal, ModalActions } from "./modal";
+export { Modal, ModalActions, SidePanel } from "./modal";
 export type { ModalProps } from "./modal";
 export { Link } from "./link";
 export { ButtonLink } from "./button-link";
@@ -55,6 +55,10 @@ export { SubmitButton } from "./submit-button";
 export { LoadingBar } from "./loading-bar";
 export { Badge, badgeVariants } from "./badge";
 export { NativeSelect, NativeSelectOption } from "./native-select";
+export { DetailPanel } from "./detail-panel";
+export { DescriptionList } from "./description-list";
+export { Status } from "./status";
+export { StatGroup } from "./stat-group";
 export { Callout } from "./callout";
 export { CodeBlock, InlineCode } from "./code";
 export { Tabs, TabsList, TabsTrigger, TabsContent } from "./tabs";

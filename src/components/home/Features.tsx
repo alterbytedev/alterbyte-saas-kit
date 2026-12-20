@@ -72,7 +72,7 @@ export function Features() {
           size="lg"
           variant="outline"
         >
-          <GithubIcon className="size-5 text-home-accent" />
+          <GithubIcon className="size-5 text-primary" />
           View on GitHub
         </ButtonLink>
       </ActionRow>

@@ -16,7 +16,7 @@ export function Benefits({ signupEnabled = true }: BenefitsProps) {
         />
         <ActionRow>
           {signupEnabled && (
-            <ButtonLink href="/signup" size="lg" variant="brand">
+            <ButtonLink href="/signup" size="lg">
               Get started free
               <ArrowRight />
             </ButtonLink>

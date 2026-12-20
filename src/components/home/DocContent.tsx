@@ -91,7 +91,7 @@ export function DocContent({ content }: DocContentProps) {
           a: ({ href, children }) => (
             <a
               href={href}
-              className="font-medium text-home-accent underline underline-offset-4 hover:opacity-80"
+              className="font-medium text-primary underline underline-offset-4 hover:opacity-80"
               target={href?.startsWith("http") ? "_blank" : undefined}
               rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
             >
@@ -99,7 +99,7 @@ export function DocContent({ content }: DocContentProps) {
             </a>
           ),
           blockquote: ({ children }) => (
-            <blockquote className="border-l-4 border-home-accent pl-4 italic text-muted-foreground">
+            <blockquote className="border-l-4 border-primary pl-4 italic text-muted-foreground">
               {children}
             </blockquote>
           ),

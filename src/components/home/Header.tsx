@@ -22,7 +22,7 @@ export function Header({ signupEnabled = true }: HeaderProps) {
       <Container className="flex h-16 items-center justify-between gap-4">
         <Link
           href="/home"
-          className="truncate text-base font-bold text-home-accent sm:text-lg"
+          className="truncate text-base font-bold text-primary sm:text-lg"
         >
           {siteConfig.name}
         </Link>
@@ -50,7 +50,7 @@ export function Header({ signupEnabled = true }: HeaderProps) {
             </ButtonLink>
           </div>
           {signupEnabled && (
-            <ButtonLink href="/signup" variant="brand">
+            <ButtonLink href="/signup">
               Get started
             </ButtonLink>
           )}

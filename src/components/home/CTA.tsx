@@ -14,7 +14,7 @@ export function CTA({ signupEnabled = true }: CTAProps) {
       />
       <ActionRow>
         {signupEnabled && (
-          <ButtonLink href="/signup" size="lg" variant="brand">
+          <ButtonLink href="/signup" size="lg">
             Create free account
           </ButtonLink>
         )}
