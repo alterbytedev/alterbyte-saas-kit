@@ -72,10 +72,6 @@ async function main() {
   const email = creds.email.toLowerCase().trim();
   const name = email.split("@")[0] || "Admin";
 
-  const passwordHash = await argon2.hash(creds.password, {
-    type: argon2.argon2id,
-  });
-
   const existing = await prisma.user.findFirst({
     where: { email: { equals: email, mode: "insensitive" } },
     include: {
@@ -83,7 +79,20 @@ async function main() {
     },
   });
 
+  // This runs on every deploy. An admin keeps the password they chose.
+  if (existing?.role === "admin" && existing.accounts.length > 0) {
+    console.log("Admin already exists, left as it is.");
+    return;
+  }
+
+  const passwordHash = await argon2.hash(creds.password, {
+    type: argon2.argon2id,
+  });
+
+  // Someone may have signed up with this email first. Before it becomes admin,
+  // replace their password and sign them out.
   if (existing) {
+    await prisma.session.deleteMany({ where: { userId: existing.id } });
     await prisma.user.update({
       where: { id: existing.id },
       data: {

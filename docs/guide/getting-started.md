@@ -36,7 +36,7 @@ The app checks them when it starts and names any that are missing.
 | `DATABASE_URL` | Yes | Address of the PostgreSQL database |
 | `BETTER_AUTH_SECRET` | Yes | Secret that signs sessions, at least 32 characters. Changing it signs everyone out |
 | `APP_URL` | When deployed | Public address, without a slash at the end. Used in email links |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | When deployed | First admin account. Created or reset on every build |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | When deployed | First admin account, created by the first build |
 | `BETTER_AUTH_URL` | No | Only if sign-in runs on another address than `APP_URL` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | For email | Without them, emails are printed in the terminal during development |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` | For files | Cloudflare R2 storage |
@@ -76,15 +76,9 @@ The app checks them when it starts and names any that are missing.
 The build updates the database, so the database must be reachable from Vercel.
 Give Preview its own database: otherwise a test branch changes the real one.
 
-Because the build resets the admin password to `ADMIN_PASSWORD`, change the
-password there, not only in the app.
-
-## Deploy elsewhere
-
-On Render or any Node host, use `npm run build` to build and `npm run start` to
-start, with the same variables. For Cloudflare there are `npm run preview` and
-`npm run deploy`. The `Dockerfile` does not build yet: it installs packages
-before it copies `prisma/`, uses Node 20, and the build needs a database.
+The build creates the admin once. After that the account is yours: change the
+password in the app, and later builds leave it alone. Changing `ADMIN_PASSWORD`
+does nothing once the account exists.
 
 ## Problems
 
@@ -93,6 +87,7 @@ before it copies `prisma/`, uses Node 20, and the build needs a database.
 | Cannot connect to the database | Is PostgreSQL running, and is `DATABASE_URL` right? Hosted databases often need `?sslmode=require` |
 | "Invalid environment variables" | Set the ones it lists in `.env` |
 | Sign-in fails on a deployed site | Are `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `BETTER_AUTH_SECRET` and `APP_URL` set there? Deploy again after changing them |
+| Admin password is lost | Use "Forgot password" (needs `SMTP_*`). Without email, delete that user in the database and deploy again |
 | "Too many attempts" | Wait 15 minutes, or restart the app on your computer |
 | Port 3000 is in use | `npm run dev -- -p 3001` |
 | `argon2` does not install | Install build tools: `build-essential` on Ubuntu, Xcode tools on macOS |
