@@ -1,8 +1,11 @@
 # Samples
 
-The menu section **Samples** (`/dashboard/samples`) shows finished screens with
-made-up data: tables, charts, steps and progress, a form in steps, tickets, a
-record page, forms, messages and a protected page.
+The menu has two groups with made-up data. `/dashboard/samples` lists them all.
+
+| Group | Pages |
+| --- | --- |
+| Sample components | Buttons, text, headers and navigation, cards and carousel, dialogs, inputs, messages, tables, charts, steps |
+| Sample pages | Form in steps, tickets, record page, forms, protected page |
 
 ## Use a sample
 
@@ -26,7 +29,7 @@ When your product is ready:
 npm run samples:remove
 ```
 
-This deletes the sample pages, their menu section, the `samples:protected`
+This deletes the sample pages, their menu entries, the `samples:protected`
 permission, this guide, the notes about samples in other documents and the
 command itself. The components in `src/components/ui` stay.
 

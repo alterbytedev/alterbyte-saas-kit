@@ -31,7 +31,7 @@ Read only the files that match the task.
 | A feature that has a spec | `docs/specs/<slug>/SPEC.md` |
 
 <!-- samples:start -->
-Working examples of tables, charts, steps, forms, tickets and more are in
+Working examples of every component and of whole screens are in
 `src/app/dashboard/samples`. Copy the closest one instead of starting from zero.
 App code must never import from that folder: it gets deleted.
 <!-- samples:end -->

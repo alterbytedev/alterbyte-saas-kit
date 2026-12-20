@@ -1,19 +1,74 @@
 import {
+  AppWindow,
   ChartColumn,
   FileText,
+  GalleryHorizontal,
   Layers,
   ListChecks,
   Lock,
   MessageSquareWarning,
+  MousePointerClick,
+  PanelTop,
   SquarePen,
   Table2,
+  TextCursorInput,
   Ticket,
+  Type,
   Waypoints,
 } from "lucide-react";
 import type { NavSection } from "@/config/nav";
 
-/** Menu of the sample pages. `about` is the text on the samples index. */
-export const samples = [
+/** Building blocks, one page per kind. `about` is the text on the samples index. */
+export const sampleComponents = [
+  {
+    href: "/dashboard/samples/buttons",
+    label: "Buttons",
+    icon: MousePointerClick,
+    about: "Variants, sizes, icons, loading, groups, menus, on and off",
+    uses: ["Button", "ButtonGroup", "SegmentedControl", "DropdownMenu", "Spinner"],
+  },
+  {
+    href: "/dashboard/samples/text",
+    label: "Text",
+    icon: Type,
+    about: "Headings, paragraphs, lists, quotes, pictures, code, text sizes, on-this-page links",
+    uses: ["Prose", "Lead", "CodeBlock", "Kbd", "SectionNav"],
+  },
+  {
+    href: "/dashboard/samples/headers",
+    label: "Headers and navigation",
+    icon: PanelTop,
+    about: "Page, section and website headers, footer, breadcrumb, page numbers, tabs",
+    uses: ["PageHeader", "ContentSection", "Breadcrumbs", "PageNumbers", "Tabs"],
+  },
+  {
+    href: "/dashboard/samples/cards",
+    label: "Cards, lists and carousel",
+    icon: GalleryHorizontal,
+    about: "Cards, lists of links or choices, carousel, people",
+    uses: ["Card", "ListGroup", "Carousel", "Avatar"],
+  },
+  {
+    href: "/dashboard/samples/dialogs",
+    label: "Dialogs and panels",
+    icon: AppWindow,
+    about: "Centred, full screen, from every edge, confirmation, popover, tooltip",
+    uses: ["Modal", "SidePanel", "ConfirmDialog", "Popover", "Tooltip"],
+  },
+  {
+    href: "/dashboard/samples/inputs",
+    label: "Inputs",
+    icon: TextCursorInput,
+    about: "Fields with icons and units, search in a list, numbers, slider, password, code",
+    uses: ["InputGroup", "Combobox", "MultiCombobox", "NumberInput", "Slider", "CodeInput", "PasswordInput", "Chip"],
+  },
+  {
+    href: "/dashboard/samples/feedback",
+    label: "Messages",
+    icon: MessageSquareWarning,
+    about: "Notes, short messages, status and tags, empty and loading states, questions and answers",
+    uses: ["Callout", "toast", "Status", "Badge", "EmptyState", "Skeleton", "Disclosure"],
+  },
   {
     href: "/dashboard/samples/tables",
     label: "Tables",
@@ -35,6 +90,10 @@ export const samples = [
     about: "Numbered steps with a moving line, failed steps, progress bars and rings",
     uses: ["Stepper", "Progress", "ProgressRing"],
   },
+] as const;
+
+/** Finished screens made from them. */
+export const samplePages = [
   {
     href: "/dashboard/samples/wizard",
     label: "Multi-step form",
@@ -64,13 +123,6 @@ export const samples = [
     uses: ["FormField", "Input", "Textarea", "NativeSelect", "Choice", "Switch", "FileDrop"],
   },
   {
-    href: "/dashboard/samples/feedback",
-    label: "Messages and dialogs",
-    icon: MessageSquareWarning,
-    about: "Notes, toasts, confirmation, side panel, empty and loading states, questions and answers",
-    uses: ["Callout", "ConfirmDialog", "Modal", "SidePanel", "Skeleton", "Disclosure", "Badge"],
-  },
-  {
     href: "/dashboard/samples/protected",
     label: "Protected page",
     icon: Lock,
@@ -79,10 +131,15 @@ export const samples = [
   },
 ] as const;
 
-export const samplesNav: NavSection = {
-  label: "Samples",
-  items: [
-    { href: "/dashboard/samples", label: "All samples", icon: Layers },
-    ...samples.map(({ href, label, icon }) => ({ href, label, icon })),
-  ],
-};
+const toItem = ({ href, label, icon }: NavSection["items"][number]) => ({ href, label, icon });
+
+export const samplesNav: NavSection[] = [
+  {
+    label: "Sample components",
+    items: [
+      { href: "/dashboard/samples", label: "All samples", icon: Layers },
+      ...sampleComponents.map(toItem),
+    ],
+  },
+  { label: "Sample pages", items: samplePages.map(toItem) },
+];

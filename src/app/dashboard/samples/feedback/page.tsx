@@ -8,22 +8,22 @@ import { Disclosure } from "@/components/ui/disclosure";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton, TableSkeleton } from "@/components/ui/skeleton";
 import { Status } from "@/components/ui/status";
-import { DialogSamples } from "./DialogSamples";
+import { DismissibleNote, ToastButtons } from "./MessageDemos";
 
-export const metadata: Metadata = { title: "Messages and dialogs" };
+export const metadata: Metadata = { title: "Messages" };
 
 export default function FeedbackPage() {
   return (
     <div className="max-w-5xl space-y-8">
       <PageHeader
-        title="Messages and dialogs"
+        title="Messages"
         description="Tell people what happened, what needs attention and what to do next."
       />
       <ContentSection
         title="After an action"
-        description="A short message for results. A dialog only when an answer is needed."
+        description="A short message that goes away by itself."
       >
-        <DialogSamples />
+        <ToastButtons />
       </ContentSection>
       <ContentSection title="Notes on the page" description="For things people must know before they continue.">
         <div className="grid gap-3 md:grid-cols-2">
@@ -32,6 +32,7 @@ export default function FeedbackPage() {
           <Callout variant="warning"><p>Your card expires this month. Update it to avoid an interruption.</p></Callout>
           <Callout variant="destructive"><p>The last sync failed. Records changed since 14:00 are missing.</p></Callout>
         </div>
+        <DismissibleNote />
       </ContentSection>
       <div className="grid gap-8 md:grid-cols-2">
         <ContentSection title="Status and tags" description="A status changes over time. A tag describes a kind.">

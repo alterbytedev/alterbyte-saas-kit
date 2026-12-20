@@ -67,7 +67,7 @@ export const dashboardNav: NavSection[] = [
     ],
   },
   // samples:start
-  samplesNav,
+  ...samplesNav,
   // samples:end
 ];
 

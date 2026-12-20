@@ -86,25 +86,45 @@ The dashboard layout sets the page padding. Pages do not add their own.
 | Charts | see [Charts](#charts) |
 | Label and value pairs | `DescriptionList` |
 | State of a record | `Status` |
-| Short category tag | `Badge` |
+| Short category tag | `Badge`; `Chip` when it can be removed |
+| A few things with a title and detail, links or one choice | `ListGroup` with `ListGroupItem` |
+| One thing that stands on its own | `Card`, never inside another card |
+| Pictures or optional reading to step through | `Carousel`. Never for something people must see |
 | Position in a process with named steps | `Stepper` |
 | How much is done, or used of a limit | `Progress`, `ProgressRing` in tight spaces |
 | What happened, newest first; comments | `Timeline` |
 | A place with no records yet | `EmptyState` |
-| Loading | `Skeleton` in the shape of the content |
+| Loading | `Skeleton` in the shape of the content; `Spinner` for a short wait in a small spot |
 | Questions and answers, optional detail | `Disclosure` |
 | Details of the selected row | `DetailPanel` |
 | Create or edit form | `SidePanel` |
-| One short question or field | `Modal` |
+| One short question or field | `Modal`, `size` from `sm` to `xl` |
+| Work that needs the whole screen | `Modal` with `side="full"` |
+| Quick choices on a phone | `Modal` with `side="bottom"` |
+| Buttons that stay in view under long content | `footer` of `Modal` |
+| Short explanation or a few options next to a button | `Popover` |
+| Name of an icon button | `Tooltip` plus `aria-label` |
 | Confirm something destructive | `ConfirmDialog` |
 | Field with label, hint and error | `FormField` around `Input`, `Textarea` or `NativeSelect` |
+| Field with an icon, unit or button at its end | `InputGroup` with `InputGroupText` |
 | One choice of a few, or several choices | `Choice` with `type="radio"` or `"checkbox"` |
+| One choice of many, with search | `Combobox`; `MultiCombobox` for several |
+| Choice that applies at once, two to five short options | `SegmentedControl` |
+| Small amount, rough amount | `NumberInput`, `Slider` with its value shown |
+| Password, one-time code | `PasswordInput`, `CodeInput` |
 | Setting that applies at once | `Switch` |
 | Pick files | `FileDrop` |
 | Submit button | `SubmitButton` |
+| Button that waits for something | `loading` on `Button` |
+| Buttons that belong together, or a button with a menu | `ButtonGroup`, with `DropdownMenu` |
+| Button that is on or off | `aria-pressed` on an `outline` button |
 | Note the reader must not miss | `Callout` |
 | Result of an action | `toast` from `sonner` |
 | Navigation | `Link` or `ButtonLink`, never `next/link` |
+| Path to a page below a menu entry | `Breadcrumbs` |
+| Jump to a page of results | `PageNumbers`; `DataTable` has its own pager |
+| Parts of one thing | `Tabs` |
+| Article, help page, terms | `Prose`, with `SectionNav` when long |
 
 ## Page patterns
 
@@ -213,10 +233,16 @@ arrow keys, and a button to see the same numbers as a table.
 <!-- samples:start -->
 ## Samples
 
-Finished screens to copy from, at `/dashboard/samples` in the running app:
+Parts and finished screens to copy from, at `/dashboard/samples` in the running app:
 
 | Need | Folder in `src/app/dashboard/samples` |
 | --- | --- |
+| Button variants, icons, loading, groups, menus | `buttons` |
+| Headings, paragraphs, lists, quotes, code | `text` |
+| Page, section and website headers, footer, breadcrumb, tabs | `headers` |
+| Cards, lists, carousel, people | `cards` |
+| Dialogs of every size, full screen, every edge, popover, tooltip | `dialogs` |
+| Search in a list, numbers, slider, password, code | `inputs` |
 | Bulk actions, export, subtotals, expandable rows, edit in place | `tables` |
 | Every chart and figure | `charts` |
 | Steps, live progress, bars | `progress` |
@@ -224,7 +250,7 @@ Finished screens to copy from, at `/dashboard/samples` in the running app:
 | List, board and details side by side | `tickets` |
 | Record page with approval | `record` |
 | Every field type, save bar | `forms` |
-| Messages, dialogs, empty and loading states | `feedback` |
+| Messages, notes, empty and loading states | `feedback` |
 | Page behind a permission | `protected` |
 
 Copy a sample into your feature folder and change it there. Never import from
@@ -247,6 +273,11 @@ Write a new one only when nothing above fits and it will be used at least twice.
 - Leave outer margin to the parent.
 - Stay a server component unless it needs state or events.
 - Add it to the table above in the same change.
+
+### Anything that pops up
+
+Draw it inside the open dialog, or it is hidden behind it: pass
+`container={usePopupContainer()}` to the Base UI `Portal`, as `tooltip.tsx` does.
 
 ## Words
 
