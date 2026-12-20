@@ -1,11 +1,4 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 
 interface ActivityItem {
   id: string;
@@ -18,32 +11,24 @@ interface ActivityTableProps {
   items: ActivityItem[];
 }
 
+const columns: DataTableColumn<ActivityItem>[] = [
+  {
+    key: "name",
+    header: "Name",
+    className: "font-medium",
+    cell: (item) => item.name,
+  },
+  { key: "action", header: "Action", cell: (item) => item.action },
+  {
+    key: "time",
+    header: "Time",
+    className: "text-right",
+    cell: (item) => item.time,
+  },
+];
+
 export function ActivityTable({ items }: ActivityTableProps) {
   return (
-    <div className="rounded-xl border border-border">
-      <Table>
-        <TableHeader>
-          <TableRow className="hover:bg-transparent">
-            <TableHead className="font-medium">Name</TableHead>
-            <TableHead className="font-medium">Action</TableHead>
-            <TableHead className="font-medium text-right">Time</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {items.map((item) => (
-            <TableRow
-              key={item.id}
-              className="transition-colors hover:bg-muted/50"
-            >
-              <TableCell className="font-medium">{item.name}</TableCell>
-              <TableCell className="text-muted-foreground">{item.action}</TableCell>
-              <TableCell className="text-right text-muted-foreground">
-                {item.time}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    <DataTable columns={columns} data={items} getRowId={(item) => item.id} />
   );
 }

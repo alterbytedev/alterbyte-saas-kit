@@ -19,9 +19,11 @@ export default async function DashboardLayout({
         <DashboardToasts />
       </Suspense>
       <Sidebar userPermissions={userPermissions} />
-      <div className="flex flex-1 flex-col">
-        <Navbar user={user} />
-        <main className="flex-1 p-6">{children}</main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Navbar user={user} userPermissions={userPermissions} />
+        <main className="mx-auto w-full max-w-6xl flex-1 p-4 md:p-6">
+          {children}
+        </main>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { AdminSiteConfig } from "./AdminSiteConfig";
 import { AdminUserTable } from "./AdminUserTable";
 import { AdminRolesPanel } from "./AdminRolesPanel";
@@ -16,37 +16,25 @@ interface AdminPageClientProps {
 }
 
 export function AdminPageClient({
-  users: initialUsers,
+  users,
   roles,
   siteConfig,
   currentUserId,
   canManageSite,
 }: AdminPageClientProps) {
-  const [users, setUsers] = useState(initialUsers);
-
-  function handleRoleChange(userId: string, newRole: string) {
-    setUsers((prev) =>
-      prev.map((u) => (u.id === userId ? { ...u, role: newRole } : u))
-    );
-  }
-
-  function handleUserAdded(user: UserSummary) {
-    setUsers((prev) => [...prev, user].sort((a, b) => a.email.localeCompare(b.email)));
-  }
-
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Dashboard admin</h1>
-        <p className="text-muted-foreground mt-1">
-          {canManageSite
+      <PageHeader
+        title="Dashboard admin"
+        description={
+          canManageSite
             ? "Manage users, roles, and site-wide configuration."
-            : "Manage users. Roles and site configuration are limited to administrators."}
-        </p>
-      </div>
+            : "Manage users. Roles and site configuration are limited to administrators."
+        }
+      />
 
       <Tabs defaultValue="users">
-        <TabsList>
+        <TabsList className="max-sm:w-full">
           <TabsTrigger value="users">Users</TabsTrigger>
           {canManageSite && <TabsTrigger value="roles">Roles</TabsTrigger>}
           {canManageSite && <TabsTrigger value="site">Site Config</TabsTrigger>}
@@ -57,8 +45,6 @@ export function AdminPageClient({
             users={users}
             currentUserId={currentUserId}
             availableRoles={roles}
-            onRoleChange={handleRoleChange}
-            onUserAdded={handleUserAdded}
           />
         </TabsContent>
 

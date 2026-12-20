@@ -1,77 +1,88 @@
-import Link from "next/link";
+import { MobileMenu } from "@/components/layout/MobileMenu";
+import { ButtonLink } from "@/components/ui/button-link";
 import { GithubIcon } from "@/components/ui/github-icon";
-import { buttonVariants } from "@/lib/button-variants";
-import { cn } from "@/lib/utils";
+import { Link } from "@/components/ui/link";
+import { marketingNavLinks, siteConfig } from "@/config/site";
+import { Container } from "./Section";
 
 interface HeaderProps {
   signupEnabled?: boolean;
 }
 
 export function Header({ signupEnabled = true }: HeaderProps) {
+  const githubLink = {
+    href: siteConfig.githubUrl,
+    target: "_blank",
+    rel: "noopener noreferrer",
+    variant: "ghost",
+  } as const;
+
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
+      <Container className="flex h-16 items-center justify-between gap-4">
         <Link
           href="/home"
-          className="flex items-center gap-2 text-lg font-semibold text-foreground"
+          className="truncate text-base font-bold text-home-accent sm:text-lg"
         >
-          <span
-            className="font-bold"
-            style={{ color: "var(--home-accent)" }}
-          >
-            alterbyte-saas-kit
-          </span>
+          {siteConfig.name}
         </Link>
-        <nav className="hidden items-center gap-8 md:flex">
-          <Link
-            href="/home#categories"
-            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Features
-          </Link>
-          <Link
-            href="/home/userguide"
-            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            User Guide
-          </Link>
-          <Link
-            href="/dashboard"
-            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Dashboard
-          </Link>
-        </nav>
-        <div className="flex items-center gap-3">
-          <Link
-            href="https://github.com/ramadlana/nextjs-saas-boilerplate-ts"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
-            aria-label="View on GitHub"
-          >
-            <GithubIcon className="size-5" />
-            <span className="text-sm font-medium">Github Repo</span>
-          </Link>
-          <Link
-            href="/login"
-            className={cn(buttonVariants({ variant: "ghost" }))}
-          >
-            Sign in
-          </Link>
-          {signupEnabled && (
-            <Link
-              href="/signup"
-              className={cn(
-                buttonVariants(),
-                "bg-[var(--home-accent)] hover:opacity-90 dark:bg-[var(--home-accent)]"
-              )}
+
+        <nav aria-label="Main" className="hidden items-center md:flex">
+          {marketingNavLinks.map((link) => (
+            <ButtonLink
+              key={link.href}
+              href={link.href}
+              variant="ghost"
+              className="text-muted-foreground"
             >
+              {link.label}
+            </ButtonLink>
+          ))}
+        </nav>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <div className="hidden items-center gap-2 md:flex">
+            <ButtonLink {...githubLink} size="icon" aria-label="View on GitHub">
+              <GithubIcon className="size-5" />
+            </ButtonLink>
+            <ButtonLink href="/login" variant="ghost">
+              Sign in
+            </ButtonLink>
+          </div>
+          {signupEnabled && (
+            <ButtonLink href="/signup" variant="brand">
               Get started
-            </Link>
+            </ButtonLink>
           )}
+          <MobileMenu title="Menu" side="right">
+            <nav aria-label="Mobile" className="flex flex-1 flex-col gap-1 p-3">
+              {marketingNavLinks.map((link) => (
+                <ButtonLink
+                  key={link.href}
+                  href={link.href}
+                  variant="ghost"
+                  size="lg"
+                  className="justify-start"
+                >
+                  {link.label}
+                </ButtonLink>
+              ))}
+              <ButtonLink {...githubLink} size="lg" className="justify-start">
+                <GithubIcon />
+                GitHub
+              </ButtonLink>
+              <ButtonLink
+                href="/login"
+                variant="outline"
+                size="lg"
+                className="mt-auto"
+              >
+                Sign in
+              </ButtonLink>
+            </nav>
+          </MobileMenu>
         </div>
-      </div>
+      </Container>
     </header>
   );
 }

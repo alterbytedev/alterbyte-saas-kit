@@ -3,6 +3,7 @@
 import React from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { InlineCode } from "@/components/ui/code";
 
 interface DocContentProps {
   content: string;
@@ -10,22 +11,22 @@ interface DocContentProps {
 
 export function DocContent({ content }: DocContentProps) {
   return (
-    <article className="prose prose-neutral dark:prose-invert max-w-none">
+    <article className="prose prose-neutral dark:prose-invert max-w-none min-w-0 wrap-anywhere">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
           h1: ({ children }) => (
-            <h1 className="mb-6 mt-12 border-b border-border pb-4 text-3xl font-bold text-foreground first:mt-0">
+            <h1 className="mb-6 mt-12 border-b border-border pb-4 text-2xl font-bold text-foreground sm:text-3xl first:mt-0">
               {children}
             </h1>
           ),
           h2: ({ children }) => (
-            <h2 className="mb-4 mt-10 text-2xl font-semibold text-foreground">
+            <h2 className="mb-4 mt-10 text-xl font-semibold text-foreground sm:text-2xl">
               {children}
             </h2>
           ),
           h3: ({ children }) => (
-            <h3 className="mb-3 mt-6 text-xl font-semibold text-foreground">
+            <h3 className="mb-3 mt-6 text-lg font-semibold text-foreground sm:text-xl">
               {children}
             </h3>
           ),
@@ -52,15 +53,13 @@ export function DocContent({ content }: DocContentProps) {
             const isBlock = className?.includes("language-");
             if (isBlock) {
               return (
-                <code className="font-mono text-sm text-foreground">
+                <code className="font-mono text-xs text-foreground sm:text-sm">
                   {children}
                 </code>
               );
             }
             return (
-              <code className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-sm">
-                {children}
-              </code>
+              <InlineCode className="sm:text-sm">{children}</InlineCode>
             );
           },
           pre: ({ children }) => (
@@ -70,7 +69,7 @@ export function DocContent({ content }: DocContentProps) {
           ),
           table: ({ children }) => (
             <div className="mb-4 overflow-x-auto">
-              <table className="w-full border-collapse border border-border text-sm">
+              <table className="w-full min-w-md border-collapse border border-border text-sm">
                 {children}
               </table>
             </div>
@@ -92,7 +91,7 @@ export function DocContent({ content }: DocContentProps) {
           a: ({ href, children }) => (
             <a
               href={href}
-              className="font-medium text-[var(--home-accent)] underline underline-offset-4 hover:opacity-80"
+              className="font-medium text-home-accent underline underline-offset-4 hover:opacity-80"
               target={href?.startsWith("http") ? "_blank" : undefined}
               rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
             >
@@ -100,7 +99,7 @@ export function DocContent({ content }: DocContentProps) {
             </a>
           ),
           blockquote: ({ children }) => (
-            <blockquote className="border-l-4 border-[var(--home-accent)] pl-4 italic text-muted-foreground">
+            <blockquote className="border-l-4 border-home-accent pl-4 italic text-muted-foreground">
               {children}
             </blockquote>
           ),

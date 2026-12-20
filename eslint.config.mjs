@@ -23,6 +23,20 @@ const forbiddenServerOnlyImports = [
   message: SERVER_ONLY_IMPORT_MESSAGE,
 }));
 
+/** The shared Link adds the top loading bar, so every page (new ones too) gets it. */
+const nextLinkImport = {
+  name: "next/link",
+  message: "Use Link or ButtonLink from @/components/ui so navigation shows the loading bar.",
+};
+
+const useSharedLink = {
+  name: "use-shared-link",
+  files: ["src/**/*.{ts,tsx}"],
+  rules: {
+    "no-restricted-imports": ["error", { paths: [nextLinkImport] }],
+  },
+};
+
 const noServerInClientBundles = {
   name: "no-server-in-client-bundles",
   files: [
@@ -31,13 +45,15 @@ const noServerInClientBundles = {
     "src/components/**/*.tsx",
   ],
   rules: {
-    "no-restricted-imports": ["error", { paths: forbiddenServerOnlyImports }],
+    "no-restricted-imports": ["error", { paths: [...forbiddenServerOnlyImports, nextLinkImport] }],
   },
 };
 
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  useSharedLink,
+  // After useSharedLink: the last matching block replaces the rule options.
   noServerInClientBundles,
   // Override default ignores of eslint-config-next.
   globalIgnores([

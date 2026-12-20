@@ -44,7 +44,7 @@ export function DataTable<T>({
 
   return (
     <div className={cn("rounded-xl border border-border", className)}>
-      <Table>
+      <Table stacked>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             {columns.map((col) => (
@@ -68,7 +68,7 @@ export function DataTable<T>({
               <TableRow key={i} className="hover:bg-transparent">
                 {Array.from({ length: colCount }).map((_, j) => (
                   <TableCell key={j}>
-                    <div className="h-4 w-full max-w-[120px] animate-pulse rounded bg-muted" />
+                    <div className="h-4 w-full max-w-30 animate-pulse rounded bg-muted" />
                   </TableCell>
                 ))}
               </TableRow>
@@ -77,7 +77,7 @@ export function DataTable<T>({
             <TableRow>
               <TableCell
                 colSpan={colCount}
-                className="text-center py-8 text-muted-foreground"
+                className="justify-center! py-8 text-center! text-muted-foreground"
               >
                 {emptyMessage}
               </TableCell>
@@ -89,12 +89,18 @@ export function DataTable<T>({
                 className="transition-colors hover:bg-muted/50"
               >
                 {columns.map((col) => (
-                  <TableCell key={col.key} className={col.className}>
+                  <TableCell
+                    key={col.key}
+                    label={col.header}
+                    className={col.className}
+                  >
                     {col.cell(item)}
                   </TableCell>
                 ))}
                 {hasActions && (
-                  <TableCell className="text-right">{actions(item)}</TableCell>
+                  <TableCell label={actionsHeader} className="text-right">
+                    {actions(item)}
+                  </TableCell>
                 )}
               </TableRow>
             ))

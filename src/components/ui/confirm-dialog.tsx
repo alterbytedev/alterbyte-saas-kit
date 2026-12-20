@@ -1,7 +1,9 @@
 "use client";
 
-import { useRef, useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { Loader2 } from "lucide-react";
 import { Button } from "./button";
+import { Modal, ModalActions } from "./modal";
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -29,64 +31,39 @@ export function ConfirmDialog({
   onConfirm,
   children,
 }: ConfirmDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    if (open) {
-      dialogRef.current?.showModal();
-    } else {
-      dialogRef.current?.close();
-    }
-  }, [open]);
-
-  const handleClose = () => {
-    onOpenChange(false);
-  };
 
   const handleConfirm = async () => {
     setIsLoading(true);
     try {
       await onConfirm();
-      handleClose();
+      onOpenChange(false);
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <dialog
-      ref={dialogRef}
-      onClose={handleClose}
-      className="fixed top-1/2 left-1/2 max-w-[90vw] w-full max-w-md rounded-lg border border-border bg-background p-6 shadow-lg backdrop:bg-black/50 -translate-x-1/2 -translate-y-1/2"
+    <Modal
+      open={open}
+      onOpenChange={onOpenChange}
+      title={title}
+      description={description}
     >
-      <div className="space-y-4">
-        <div>
-          <h3 className="font-semibold">{title}</h3>
-          {description && (
-            <p className="text-sm text-muted-foreground mt-1">{description}</p>
-          )}
-        </div>
-        {children}
-        <div className="flex justify-end gap-2 pt-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleClose}
-            disabled={isLoading}
-          >
-            {cancelLabel}
-          </Button>
-          <Button
-            type="button"
-            variant={variant === "destructive" ? "destructive" : "default"}
-            onClick={handleConfirm}
-            disabled={isLoading}
-          >
-            {isLoading ? "..." : confirmLabel}
-          </Button>
-        </div>
-      </div>
-    </dialog>
+      {children}
+      <ModalActions>
+        <Button
+          variant="outline"
+          onClick={() => onOpenChange(false)}
+          disabled={isLoading}
+        >
+          {cancelLabel}
+        </Button>
+        <Button variant={variant} onClick={handleConfirm} disabled={isLoading}>
+          {isLoading && <Loader2 className="animate-spin" aria-hidden="true" />}
+          {confirmLabel}
+        </Button>
+      </ModalActions>
+    </Modal>
   );
 }

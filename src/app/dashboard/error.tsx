@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
-import { Button, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
+import { Button, ButtonLink, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 
 interface DashboardErrorProps {
   error: Error & { digest?: string };
@@ -19,7 +18,7 @@ export default function DashboardError({ error, reset }: DashboardErrorProps) {
   }, [error]);
 
   return (
-    <div className="flex min-h-100 items-center justify-center p-6">
+    <div className="flex min-h-100 items-center justify-center">
       <Card className="max-w-md border-destructive/50">
         <CardHeader>
           <CardTitle className="text-destructive">Something went wrong</CardTitle>
@@ -33,9 +32,7 @@ export default function DashboardError({ error, reset }: DashboardErrorProps) {
             <Button onClick={reset} variant="outline">
               Try again
             </Button>
-            <Link href="/dashboard">
-              <Button variant="default">Back to dashboard</Button>
-            </Link>
+            <ButtonLink href="/dashboard">Back to dashboard</ButtonLink>
           </div>
         </CardContent>
       </Card>

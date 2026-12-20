@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { resetPasswordWithToken } from "@/lib/server/auth-actions";
-import { Button, Input, Label } from "@/components/ui";
+import { FormError, FormField, Input, SubmitButton } from "@/components/ui";
 
 interface ResetPasswordFormProps {
   token: string;
@@ -14,11 +14,8 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
   return (
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="token" value={token} />
-      {state?.error && (
-        <p className="text-sm text-destructive">{state.error}</p>
-      )}
-      <div className="space-y-2">
-        <Label htmlFor="newPassword">New password</Label>
+      <FormError message={state?.error} />
+      <FormField id="newPassword" label="New password">
         <Input
           id="newPassword"
           name="newPassword"
@@ -27,9 +24,8 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
           minLength={8}
           autoComplete="new-password"
         />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="confirmPassword">Confirm new password</Label>
+      </FormField>
+      <FormField id="confirmPassword" label="Confirm new password">
         <Input
           id="confirmPassword"
           name="confirmPassword"
@@ -38,10 +34,10 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
           minLength={8}
           autoComplete="new-password"
         />
-      </div>
-      <Button type="submit" className="w-full">
+      </FormField>
+      <SubmitButton className="w-full">
         Update password
-      </Button>
+      </SubmitButton>
     </form>
   );
 }

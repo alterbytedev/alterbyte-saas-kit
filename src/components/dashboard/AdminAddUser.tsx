@@ -1,37 +1,35 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState } from "react";
 import { toast } from "sonner";
-import { Button, Input, Label } from "@/components/ui";
+import { FormError, FormField, Input, SubmitButton } from "@/components/ui";
 import { Plus } from "lucide-react";
-import { addUser } from "@/lib/server/admin-actions";
-import type { RoleSummary, UserSummary } from "@/lib/types";
+import { addUser, type AdminActionResult } from "@/lib/server/admin-actions";
+import type { RoleSummary } from "@/lib/types";
+import { RoleSelect } from "./RoleSelect";
 
 export function AdminAddUser({
   availableRoles,
-  onUserAdded,
 }: {
   availableRoles: RoleSummary[];
-  onUserAdded: (user: UserSummary) => void;
 }) {
-  const [state, action] = useActionState(addUser, undefined);
-
-  useEffect(() => {
-    if (state && "success" in state && state.success && state.data) {
-      toast.success("User added");
-      onUserAdded(state.data as UserSummary);
-    }
-  }, [state, onUserAdded]);
+  const [state, action] = useActionState(
+    async (prev: AdminActionResult, formData: FormData) => {
+      const result = await addUser(prev, formData);
+      if (result?.success) toast.success("User added");
+      return result;
+    },
+    undefined
+  );
 
   return (
-    <>
-      <form
-        id="add-user-form"
-        action={action}
-        className="flex flex-wrap items-end gap-4 rounded-lg border border-border p-4"
-      >
-        <div className="space-y-2 min-w-50">
-          <Label htmlFor="add-email">Email</Label>
+    <form
+      id="add-user-form"
+      action={action}
+      className="space-y-4 rounded-lg border border-border p-4"
+    >
+      <div className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-[2fr_2fr_1fr_auto]">
+        <FormField id="add-email" label="Email">
           <Input
             id="add-email"
             name="email"
@@ -39,40 +37,27 @@ export function AdminAddUser({
             placeholder="user@example.com"
             required
           />
-        </div>
-        <div className="space-y-2 min-w-30">
-          <Label htmlFor="add-password">Password</Label>
+        </FormField>
+        <FormField id="add-password" label="Password">
           <Input
             id="add-password"
             name="password"
             type="password"
             placeholder="••••••••"
             minLength={8}
+            autoComplete="new-password"
             required
           />
-        </div>
-        <div className="space-y-2 min-w-35">
-          <Label htmlFor="add-role">Role</Label>
-          <select
-            id="add-role"
-            name="role"
-            className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm"
-          >
-            {availableRoles.map((role) => (
-              <option key={role.name} value={role.name}>
-                {role.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <Button type="submit">
-          <Plus className="mr-2 size-4" />
+        </FormField>
+        <FormField id="add-role" label="Role">
+          <RoleSelect id="add-role" roles={availableRoles} className="w-full" />
+        </FormField>
+        <SubmitButton>
+          <Plus />
           Add User
-        </Button>
-      </form>
-      {state?.error && (
-        <p className="text-sm text-destructive">{state.error}</p>
-      )}
-    </>
+        </SubmitButton>
+      </div>
+      <FormError message={state?.error} />
+    </form>
   );
 }

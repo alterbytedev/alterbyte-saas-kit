@@ -86,7 +86,7 @@ test.describe("Auth and Authorization flows", () => {
       waitUntil: "domcontentloaded",
     });
 
-    await expect(page).toHaveURL(/\/dashboard\?error=forbidden/);
+    await expect(page).toHaveURL(/\/forbidden$/);
   });
 
   test("authenticated user can access standard routes", async ({ page }) => {
