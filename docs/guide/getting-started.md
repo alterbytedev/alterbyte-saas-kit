@@ -85,6 +85,7 @@ does nothing once the account exists.
 | Problem | Try |
 | --- | --- |
 | Cannot connect to the database | Is PostgreSQL running, and is `DATABASE_URL` right? Hosted databases often need `?sslmode=require` |
+| Build stops with `P1002` and "advisory lock" | Another build is updating the same database, or a lock was left behind. Wait five minutes and deploy again |
 | "Invalid environment variables" | Set the ones it lists in `.env` |
 | Sign-in fails on a deployed site | Are `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `BETTER_AUTH_SECRET` and `APP_URL` set there? Deploy again after changing them |
 | Admin password is lost | Use "Forgot password" (needs `SMTP_*`). Without email, delete that user in the database and deploy again |
