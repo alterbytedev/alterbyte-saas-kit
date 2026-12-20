@@ -29,7 +29,7 @@ Read only the files that match the task.
 | Choosing, changing or adding a component or a chart | [docs/ai/components.md](./docs/ai/components.md) |
 | Any screen or text a user sees | [docs/ai/design-system.md](./docs/ai/design-system.md) |
 | Adding or changing a rule or a document | [docs/ai/documentation.md](./docs/ai/documentation.md) |
-| Catching or logging an error, reading the error log, a report from "Copy for AI" | [docs/ai/errors.md](./docs/ai/errors.md) |
+| Catching or logging an error, reading the error log, a report from "Copy Error Context" | [docs/ai/errors.md](./docs/ai/errors.md) |
 | A new feature, with or without its own table | [docs/ai/features.md](./docs/ai/features.md) |
 | Any form, field or input check | [docs/ai/forms.md](./docs/ai/forms.md) |
 | Building or rearranging a whole page, adding it to the menu | [docs/ai/page-patterns.md](./docs/ai/page-patterns.md) |

@@ -44,7 +44,7 @@ export default async function ErrorPage({
         actions={
           <>
             <ResolveErrorButton id={issue.id} resolved={issue.resolvedAt !== null} />
-            <CopyButton text={report}>Copy for AI</CopyButton>
+            <CopyButton text={report}>Copy Error Context</CopyButton>
           </>
         }
       />
@@ -66,7 +66,7 @@ export default async function ErrorPage({
               </ol>
             </ContentSection>
           )}
-          <Disclosure title="Text that Copy for AI copies">
+          <Disclosure title="Text that Copy Error Context copies">
             <CodeBlock>{report}</CodeBlock>
           </Disclosure>
         </div>

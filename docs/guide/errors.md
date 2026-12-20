@@ -7,7 +7,7 @@ of code. Admins see them under **Errors** in the dashboard.
 
 1. Ask for the error code on their screen. No code? Their email address is enough.
 2. Open **Errors** and search for the code or the address.
-3. Open the error and press **Copy for AI**.
+3. Open the error and press **Copy Error Context**.
 4. Paste it into Claude, Cursor or Codex with this project open.
 
 The copied text holds everything needed to find the cause: the message, the file
