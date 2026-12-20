@@ -27,7 +27,7 @@ Follow this order so types exist before they are used.
 | 4. Menu and permissions | `src/config/nav.ts` | Menu and Roles page follow. See [backend.md](./backend.md) |
 | 5. Action or route | `"use server"` file or `src/app/api/<resources>/` | Thin, guarded |
 | 6. Page | `src/app/dashboard/<feature>/page.tsx` | Guard, `metadata`, data, then components. See [page-patterns.md](./page-patterns.md) |
-| 7. Components | `src/components/dashboard/` | See [components.md](./components.md) |
+| 7. Components | `src/components/dashboard/` | See [components.md](./components.md) and [forms.md](./forms.md) |
 | 8. Tests | `tests/unit`, `tests/component` | See [quality.md](./quality.md) |
 
 Skip the steps a feature does not need.

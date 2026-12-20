@@ -3,6 +3,7 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { reportBrowserError } from "@/lib/browser-errors";
 
 const SIGN_OUT_ERROR = "Could not sign out. Please try again.";
 
@@ -24,7 +25,8 @@ export function useSignOut() {
           toast.error(SIGN_OUT_ERROR);
           return;
         }
-      } catch {
+      } catch (error) {
+        reportBrowserError(error);
         toast.error(SIGN_OUT_ERROR);
         return;
       }

@@ -29,3 +29,18 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 export function formatDate(date: Date): string {
   return dateFormat.format(date);
 }
+
+const dateTimeFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "UTC",
+  timeZoneName: "short",
+});
+
+/** "18 Dec 2026, 09:30 UTC". For moments that people compare with logs. */
+export function formatDateTime(date: Date): string {
+  return dateTimeFormat.format(date);
+}

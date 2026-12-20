@@ -9,6 +9,7 @@ import { prisma } from "./prisma";
 import { checkAuthRateLimit } from "./rate-limit";
 import { env } from "@/config/env";
 import { sendPasswordResetEmail, sendVerificationEmailLink } from "./email";
+import { recordError } from "./services/error.service";
 import { isForgotPasswordEnabled, isSignupEnabled } from "./site-config";
 
 /** When APP_URL uses `localhost` but the user opens `127.0.0.1` (or the reverse), POST /sign-out fails CSRF origin checks unless both are trusted. */
@@ -55,7 +56,12 @@ export const auth = betterAuth({
       }
       const ts = new Date().toISOString();
       const line = `${ts} ${level.toUpperCase()} [Better Auth]: ${String(message)}`;
-      if (level === "error") console.error(line, ...args);
+      if (level === "error") {
+        console.error(line, ...args);
+        // Better Auth answers with a vague message, so this is where the cause is known.
+        const cause = args.find((arg) => arg instanceof Error && !(arg instanceof APIError));
+        if (cause) void recordError(cause, { source: "server", kind: "auth" });
+      }
       else if (level === "warn") console.warn(line, ...args);
       else console.log(line, ...args);
     },

@@ -42,6 +42,9 @@ const envSchema = z.object({
   R2_SECRET_ACCESS_KEY: emptyToUndefined,
   R2_BUCKET_NAME: emptyToUndefined,
   R2_PUBLIC_URL: emptyToUndefined,
+  /** Set by Vercel. The error log keeps them, to know which version failed. */
+  VERCEL_GIT_COMMIT_SHA: emptyToUndefined,
+  VERCEL_ENV: emptyToUndefined,
 });
 
 function loadEnv() {
@@ -61,6 +64,8 @@ function loadEnv() {
     R2_SECRET_ACCESS_KEY: process.env.R2_SECRET_ACCESS_KEY,
     R2_BUCKET_NAME: process.env.R2_BUCKET_NAME,
     R2_PUBLIC_URL: process.env.R2_PUBLIC_URL,
+    VERCEL_GIT_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA,
+    VERCEL_ENV: process.env.VERCEL_ENV,
   });
 
   if (!result.success) {

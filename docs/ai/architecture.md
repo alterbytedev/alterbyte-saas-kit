@@ -16,7 +16,7 @@ permission, plus a `userId` on rows that belong to one person.
 | --- | --- |
 | `src/app/` | Pages, layouts, route handlers |
 | `src/app/dashboard/<feature>/` | One signed-in feature per folder |
-| `src/app/api/` | Route handlers: `health`, `auth/[...all]`, yours |
+| `src/app/api/` | Route handlers: `health`, `auth/[...all]`, `errors`, yours |
 | `src/components/ui/` | Generic parts, exported from `index.ts`; charts in `ui/charts` |
 | `src/components/layout/` | Page frame: `PageHeader`, `ContentSection`, sidebar, navbar |
 | `src/components/dashboard/` | Parts of one feature |
@@ -25,9 +25,12 @@ permission, plus a `userId` on rows that belong to one person.
 | `src/lib/server/` | Server-only code |
 | `src/lib/server/services/` | Business logic and database queries |
 | `src/lib/validation/` | Zod schemas and the types made from them |
+| `src/lib/forms.ts` | `parseForm` and `ActionResult`, for browser and server |
 | `src/lib/rbac/` | Permissions read from `nav.ts`, built-in roles |
 | `src/generated/prisma/` | Generated. Never edit |
 | `prisma/` | `schema.prisma`, migrations, seed |
+| `src/instrumentation.ts`, `src/instrumentation-client.ts` | Catch errors for the error log |
+| `scripts/build-app.ts` | Builds, and packs source maps for the error log |
 | `middleware.ts` | Sign-in redirect for `/dashboard`, CORS for `/api` |
 | `next.config.ts` | Security headers for every page |
 | `tests/unit`, `tests/component`, `tests/e2e` | Tests |

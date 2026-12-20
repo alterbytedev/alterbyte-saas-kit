@@ -6,6 +6,7 @@ import { dashboardNav, type DashboardPath } from "@/config/nav";
 import { type Permission } from "@/lib/rbac";
 import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
 import { auth } from "./better-auth";
+import { recordError } from "./services/error.service";
 
 /**
  * Stale session cookie + missing DB row, schema drift, or DB reset causes
@@ -16,7 +17,8 @@ async function getSessionOrSignOut() {
   const h = await headers();
   try {
     return await auth.api.getSession({ headers: h });
-  } catch {
+  } catch (error) {
+    await recordError(error, { source: "server", kind: "session" });
     try {
       await auth.api.signOut({ headers: h });
     } catch {

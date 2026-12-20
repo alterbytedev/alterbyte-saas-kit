@@ -41,6 +41,8 @@ not hide it.
 Reproduce it, read the real error, find the cause, make the smallest fix, add a
 test that failed before. Do not redesign while fixing.
 
+An error with a code or a report from the error log: see [errors.md](./errors.md).
+
 | Symptom | Look for |
 | --- | --- |
 | Hydration mismatch | `Date`, `Intl`, `Math.random` or `window` while rendering; a `div` inside a `p`. Use `formatDate` from `src/lib/utils.ts` |

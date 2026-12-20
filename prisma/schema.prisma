@@ -127,3 +127,46 @@ model RateLimit {
 
   @@index([resetAt])
 }
+
+/// One kind of error. The same error again adds an event, see error.service.ts
+model ErrorIssue {
+  id          String       @id @default(cuid())
+  fingerprint String       @unique
+  /// "server" or "browser"
+  source      String
+  name        String
+  message     String
+  /// Our own code where it started, as src/file.ts:12
+  location    String?
+  route       String?
+  count       Int          @default(1)
+  firstSeenAt DateTime     @default(now())
+  lastSeenAt  DateTime     @default(now())
+  resolvedAt  DateTime?
+  events      ErrorEvent[]
+
+  @@index([lastSeenAt])
+}
+
+/// One time that an error happened
+model ErrorEvent {
+  id          String     @id @default(cuid())
+  issueId     String
+  issue       ErrorIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  /// Code the user saw on the error page
+  code        String?
+  kind        String
+  path        String?
+  method      String?
+  stack       String
+  snippet     String?
+  userId      String?
+  userRole    String?
+  userAgent   String?
+  breadcrumbs Json?
+  release     String?
+  environment String?
+  createdAt   DateTime   @default(now())
+
+  @@index([issueId, createdAt])
+}

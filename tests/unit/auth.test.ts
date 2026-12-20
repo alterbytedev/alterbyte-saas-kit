@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { getAuthUser } from "@/lib/server/auth";
 import { auth } from "@/lib/server/better-auth";
 
+// Without this the test writes to the error log of the local database.
+vi.mock("@/lib/server/services/error.service", () => ({ recordError: vi.fn() }));
 vi.mock("@/lib/server/better-auth", () => ({
   auth: {
     api: {

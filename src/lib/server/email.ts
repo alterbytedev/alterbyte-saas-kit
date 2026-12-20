@@ -2,6 +2,7 @@ import "server-only";
 
 import nodemailer from "nodemailer";
 import { env } from "@/config/env";
+import { reportError } from "./report-error";
 
 const SMTP_HOST = env.SMTP_HOST;
 const SMTP_PORT = env.SMTP_PORT;
@@ -34,7 +35,7 @@ export async function sendEmail({
   }
 
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
-    console.error("Missing SMTP configuration. Email not sent.");
+    await reportError(new Error("Email not sent: SMTP_HOST, SMTP_USER or SMTP_PASS is missing"), "email");
     return;
   }
 
@@ -57,7 +58,8 @@ export async function sendEmail({
       html,
     });
   } catch (error) {
-    console.error("Failed to send email:", error);
+    // The person is not told, so this is the only sign that mail is broken.
+    await reportError(error, "email");
   }
 }
 

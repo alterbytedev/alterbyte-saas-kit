@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type RefObject } from "react";
+import { useRef, type ComponentProps, type RefObject } from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
 import { Check, ChevronDown, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -11,8 +11,15 @@ export interface ComboboxOption {
   label: string;
 }
 
-interface SharedProps {
-  id: string;
+/** What `FormField` hands to its control. */
+type FieldProps = Pick<
+  ComponentProps<"input">,
+  "id" | "aria-invalid" | "aria-describedby" | "aria-required"
+>;
+
+interface SharedProps extends FieldProps {
+  /** Sends the value with the form around it. */
+  name?: string;
   options: ComboboxOption[];
   placeholder?: string;
   emptyMessage?: string;
@@ -20,7 +27,7 @@ interface SharedProps {
 }
 
 const fieldClass =
-  "flex min-h-8 w-full min-w-0 items-center rounded-md border border-input focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30 has-disabled:opacity-50 pointer-coarse:min-h-10";
+  "flex min-h-8 w-full min-w-0 items-center rounded-md border border-input focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30 has-disabled:opacity-50 has-aria-invalid:border-destructive pointer-coarse:min-h-10";
 const inputClass =
   "h-7 min-w-20 flex-1 bg-transparent px-2.5 text-base outline-none placeholder:text-muted-foreground md:text-sm";
 
@@ -56,25 +63,27 @@ function Options({ emptyMessage, anchor }: { emptyMessage: string; anchor: RefOb
 
 /** Choice of one from a long list, with typing to search. Up to about ten options: `NativeSelect`. */
 export function Combobox({
-  id,
+  name,
   options,
   value,
   onValueChange,
   placeholder,
   emptyMessage = "Nothing found.",
   disabled,
+  ...field
 }: SharedProps & { value: string | null; onValueChange: (value: string | null) => void }) {
-  const field = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   return (
     <ComboboxPrimitive.Root
+      name={name}
       items={options}
       value={options.find((option) => option.value === value) ?? null}
       onValueChange={(option: ComboboxOption | null) => onValueChange(option?.value ?? null)}
       isItemEqualToValue={(a: ComboboxOption, b: ComboboxOption) => a.value === b.value}
       disabled={disabled}
     >
-      <div ref={field} className={fieldClass}>
-        <ComboboxPrimitive.Input id={id} placeholder={placeholder} className={inputClass} />
+      <div ref={box} className={fieldClass}>
+        <ComboboxPrimitive.Input {...field} placeholder={placeholder} className={inputClass} />
         <ComboboxPrimitive.Trigger
           aria-label="Show options"
           className="flex w-8 shrink-0 cursor-pointer items-center justify-center self-stretch text-muted-foreground"
@@ -82,25 +91,27 @@ export function Combobox({
           <ChevronDown className="size-4" aria-hidden="true" />
         </ComboboxPrimitive.Trigger>
       </div>
-      <Options emptyMessage={emptyMessage} anchor={field} />
+      <Options emptyMessage={emptyMessage} anchor={box} />
     </ComboboxPrimitive.Root>
   );
 }
 
 /** Choice of several from a list, shown as chips in the field. */
 export function MultiCombobox({
-  id,
+  name,
   options,
   value,
   onValueChange,
   placeholder,
   emptyMessage = "Nothing found.",
   disabled,
+  ...field
 }: SharedProps & { value: string[]; onValueChange: (value: string[]) => void }) {
-  const field = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const selected = options.filter((option) => value.includes(option.value));
   return (
     <ComboboxPrimitive.Root
+      name={name}
       multiple
       items={options}
       value={selected}
@@ -108,7 +119,7 @@ export function MultiCombobox({
       isItemEqualToValue={(a: ComboboxOption, b: ComboboxOption) => a.value === b.value}
       disabled={disabled}
     >
-      <ComboboxPrimitive.Chips ref={field} className={cn(fieldClass, "flex-wrap gap-1 p-0.5")}>
+      <ComboboxPrimitive.Chips ref={box} className={cn(fieldClass, "flex-wrap gap-1 p-0.5")}>
         {selected.map((option) => (
           <ComboboxPrimitive.Chip
             key={option.value}
@@ -125,12 +136,12 @@ export function MultiCombobox({
           </ComboboxPrimitive.Chip>
         ))}
         <ComboboxPrimitive.Input
-          id={id}
+          {...field}
           placeholder={selected.length ? undefined : placeholder}
           className={inputClass}
         />
       </ComboboxPrimitive.Chips>
-      <Options emptyMessage={emptyMessage} anchor={field} />
+      <Options emptyMessage={emptyMessage} anchor={box} />
     </ComboboxPrimitive.Root>
   );
 }

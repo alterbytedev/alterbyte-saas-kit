@@ -1,23 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-interface CodeInputProps {
-  id: string;
+interface CodeInputProps
+  extends Pick<ComponentProps<"input">, "aria-invalid" | "aria-describedby" | "aria-required"> {
+  id?: string;
   name?: string;
   length?: number;
   /** Called when the last digit is filled in. */
   onComplete?: (code: string) => void;
   disabled?: boolean;
-  invalid?: boolean;
 }
 
 /**
  * One-time code from an email, text message or app. It is one field drawn as
  * separate boxes, so pasting and filling in from a message keep working.
  */
-export function CodeInput({ id, name, length = 6, onComplete, disabled, invalid }: CodeInputProps) {
+export function CodeInput({ length = 6, onComplete, disabled, ...field }: CodeInputProps) {
   const [code, setCode] = useState("");
   const [focused, setFocused] = useState(false);
 
@@ -29,7 +29,7 @@ export function CodeInput({ id, name, length = 6, onComplete, disabled, invalid 
           aria-hidden="true"
           className={cn(
             "flex h-10 w-9 items-center justify-center rounded-md border border-input text-base font-medium tabular-nums",
-            invalid && "border-destructive",
+            field["aria-invalid"] && "border-destructive",
             focused && index === Math.min(code.length, length - 1) && "border-ring ring-2 ring-ring/30"
           )}
         >
@@ -37,13 +37,11 @@ export function CodeInput({ id, name, length = 6, onComplete, disabled, invalid 
         </span>
       ))}
       <input
-        id={id}
-        name={name}
+        {...field}
         value={code}
         inputMode="numeric"
         autoComplete="one-time-code"
         disabled={disabled}
-        aria-invalid={invalid}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         onSelect={(event) => {

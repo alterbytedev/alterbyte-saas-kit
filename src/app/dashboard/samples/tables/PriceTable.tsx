@@ -28,6 +28,7 @@ export function PriceTable() {
 
   return (
     <form
+      noValidate
       className="space-y-3"
       onSubmit={(event) => {
         event.preventDefault();

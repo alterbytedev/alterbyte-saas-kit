@@ -131,16 +131,15 @@ export async function deleteProject(userId: string, id: string): Promise<boolean
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { parseForm } from "@/lib/forms";
 import { withActionPermission, type ActionResult } from "@/lib/server/action-helpers";
 import * as projects from "@/lib/server/services/project.service";
 import { projectSchema } from "@/lib/validation/project";
 
 export async function addProject(formData: FormData): Promise<ActionResult> {
   return withActionPermission(["project:create"], async (user) => {
-    const parsed = projectSchema.safeParse({ name: formData.get("name") });
-    if (!parsed.success) {
-      return { error: parsed.error.issues[0]?.message ?? "Check the form." };
-    }
+    const parsed = parseForm(projectSchema, formData);
+    if (!parsed.success) return parsed;
     await projects.createProject(user.id, parsed.data);
     revalidatePath("/dashboard/projects");
     return { success: true };
@@ -177,6 +176,20 @@ export default async function ProjectsPage() {
   );
 }
 ```
+
+The form uses the same checks as the action, so people see what is wrong at the
+field before anything is sent:
+
+```tsx
+<Form schema={projectSchema} action={addProject} onSuccess={onClose} className="space-y-4">
+  <FormField name="name" label="Name">
+    <Input />
+  </FormField>
+  <SubmitButton>Add project</SubmitButton>
+</Form>
+```
+
+[Forms](../ai/forms.md) explains numbers, checkboxes and errors from the server.
 
 Two working components to copy from:
 
@@ -224,7 +237,8 @@ make 300 requests a minute.
 | 503 | A service, such as file storage, is not set up |
 
 The app ships with `GET /api/health`, which answers `{ "status": "ok" }`, and
-`/api/auth/*`, which belongs to Better Auth.
+`/api/auth/*`, which belongs to Better Auth. `POST /api/errors` receives errors
+from the browser for the [error log](./errors.md).
 
 ### Long lists
 
@@ -258,6 +272,8 @@ The route reads the range with `parsePagination`.
   onConfirm={() => removeProject(project.id)}
 />
 ```
+
+When the action answers with an `error`, the dialog shows it and stays open.
 
 ## Connect two tables
 

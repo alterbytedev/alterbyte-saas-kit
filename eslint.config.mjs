@@ -15,6 +15,9 @@ const forbiddenServerOnlyImports = [
   "@/lib/server/rate-limit",
   "@/lib/server/site-config",
   "@/lib/server/email",
+  "@/lib/server/redact",
+  "@/lib/server/report-error",
+  "@/lib/server/stack-trace",
   "@/lib/server/services/access.service",
   "@/lib/server/services/role.service",
   "@/lib/server/services/user.service",
@@ -39,6 +42,25 @@ const useSharedLink = {
   },
 };
 
+/** One way to make and read forms, so every form is checked in the browser and on the server. */
+const useSharedForm = {
+  name: "use-shared-form",
+  files: ["src/**/*.{ts,tsx}"],
+  rules: {
+    "no-restricted-syntax": [
+      "error",
+      {
+        selector: "JSXOpeningElement[name.name='form']:not(:has(JSXAttribute[name.name='noValidate']))",
+        message: "Use Form from @/components/ui with a Zod schema. With react-hook-form, add noValidate.",
+      },
+      {
+        selector: "CallExpression[callee.object.name='formData'][callee.property.name=/^get(All)?$/]",
+        message: "Read forms with parseForm from @/lib/forms.",
+      },
+    ],
+  },
+};
+
 const noServerInClientBundles = {
   name: "no-server-in-client-bundles",
   files: [
@@ -54,6 +76,7 @@ const noServerInClientBundles = {
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  useSharedForm,
   useSharedLink,
   // After useSharedLink: the last matching block replaces the rule options.
   noServerInClientBundles,

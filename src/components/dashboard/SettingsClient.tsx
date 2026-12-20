@@ -1,51 +1,34 @@
 "use client";
 
-import { useActionState } from "react";
+import { toast } from "sonner";
 import { ContentSection } from "@/components/layout/ContentSection";
-import { FormError, FormField, Input, SubmitButton } from "@/components/ui";
+import { Form, FormField, Input, SubmitButton } from "@/components/ui";
 import { changePassword } from "@/lib/server/auth-actions";
+import { changePasswordSchema } from "@/lib/validation/user";
 
 export function SettingsClient() {
-  const [state, action] = useActionState(changePassword, undefined);
-
   return (
     <ContentSection
       title="Change password"
       description="You need your current password to confirm."
     >
-      <form action={action} className="max-w-sm space-y-4">
-        <FormField id="current-password" label="Current password">
-          <Input
-            id="current-password"
-            name="currentPassword"
-            type="password"
-            required
-          />
+      <Form
+        schema={changePasswordSchema}
+        action={changePassword}
+        onSuccess={() => toast.success("Password updated")}
+        className="max-w-sm space-y-4"
+      >
+        <FormField name="currentPassword" label="Current password">
+          <Input type="password" autoComplete="current-password" />
         </FormField>
-        <FormField id="new-password" label="New password">
-          <Input
-            id="new-password"
-            name="newPassword"
-            type="password"
-            minLength={8}
-            required
-          />
+        <FormField name="newPassword" label="New password" hint="At least 8 characters">
+          <Input type="password" autoComplete="new-password" />
         </FormField>
-        <FormField id="confirm-password" label="Confirm new password">
-          <Input
-            id="confirm-password"
-            name="confirmPassword"
-            type="password"
-            minLength={8}
-            required
-          />
+        <FormField name="confirmPassword" label="Confirm new password">
+          <Input type="password" autoComplete="new-password" />
         </FormField>
-        <FormError message={state?.error} />
-        {state?.success && (
-          <p className="text-sm text-muted-foreground">Password updated successfully.</p>
-        )}
         <SubmitButton>Update password</SubmitButton>
-      </form>
+      </Form>
     </ContentSection>
   );
 }

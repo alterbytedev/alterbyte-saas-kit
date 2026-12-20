@@ -10,11 +10,12 @@ The starting point for every AI agent (Codex, Cursor, Claude and others) in
 2. **Reuse** what is here: services, Zod schemas, `api-helpers`, `src/components/ui`, hooks.
 3. **Server first.** `"use client"` only for state, events or browser APIs. Never import `@/lib/server/*` into client code.
 4. **Guard on the server.** Every page, API route and server action checks access itself. Hiding a link is not access control.
-5. **Validate** outside input with Zod. Query per-user rows with the owner in the `where`, never by `id` alone.
-6. **No `any`**, no disabled lint rules, no `@ts-ignore` to get past an error.
-7. Do **not** add dependencies, frameworks or root folders without asking.
-8. Never commit `.env` or print secrets.
-9. Run the checks in [quality.md](./docs/ai/quality.md) before you say a task is done.
+5. **Validate** outside input with Zod. Every form uses `Form` with a schema, and its action `parseForm`. Query per-user rows with the owner in the `where`, never by `id` alone.
+6. **Let unexpected errors throw**: they are logged by themselves. A `catch` that swallows one calls `reportError`.
+7. **No `any`**, no disabled lint rules, no `@ts-ignore` to get past an error.
+8. Do **not** add dependencies, frameworks or root folders without asking.
+9. Never commit `.env` or print secrets.
+10. Run the checks in [quality.md](./docs/ai/quality.md) before you say a task is done.
 
 ## Read before you work
 
@@ -28,7 +29,9 @@ Read only the files that match the task.
 | Choosing, changing or adding a component or a chart | [docs/ai/components.md](./docs/ai/components.md) |
 | Any screen or text a user sees | [docs/ai/design-system.md](./docs/ai/design-system.md) |
 | Adding or changing a rule or a document | [docs/ai/documentation.md](./docs/ai/documentation.md) |
+| Catching or logging an error, reading the error log, a report from "Copy for AI" | [docs/ai/errors.md](./docs/ai/errors.md) |
 | A new feature, with or without its own table | [docs/ai/features.md](./docs/ai/features.md) |
+| Any form, field or input check | [docs/ai/forms.md](./docs/ai/forms.md) |
 | Building or rearranging a whole page, adding it to the menu | [docs/ai/page-patterns.md](./docs/ai/page-patterns.md) |
 | Fixing a bug, testing, finishing a task | [docs/ai/quality.md](./docs/ai/quality.md) |
 <!-- rules:end -->

@@ -1,36 +1,32 @@
 "use client";
 
-import { useActionState } from "react";
+import { useState } from "react";
 import { requestPasswordReset } from "@/lib/server/auth-actions";
-import { FormError, FormField, Input, SubmitButton } from "@/components/ui";
+import { forgotPasswordRequestSchema } from "@/lib/validation/user";
+import { Form, FormField, Input, SubmitButton } from "@/components/ui";
 
 export function ForgotPasswordForm() {
-  const [state, formAction] = useActionState(requestPasswordReset, undefined);
+  const [sent, setSent] = useState(false);
 
-  if (state?.success) {
+  if (sent) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-muted-foreground" role="status">
         If this email exists in our system, check your email for the reset link.
       </p>
     );
   }
 
   return (
-    <form action={formAction} className="space-y-4">
-      <FormError message={state?.error} />
-      <FormField id="email" label="Email">
-        <Input
-          id="email"
-          name="email"
-          type="email"
-          placeholder="you@example.com"
-          required
-          autoComplete="email"
-        />
+    <Form
+      schema={forgotPasswordRequestSchema}
+      action={requestPasswordReset}
+      onSuccess={() => setSent(true)}
+      className="space-y-4"
+    >
+      <FormField name="email" label="Email">
+        <Input type="email" placeholder="you@example.com" autoComplete="email" />
       </FormField>
-      <SubmitButton className="w-full">
-        Send reset link
-      </SubmitButton>
-    </form>
+      <SubmitButton className="w-full">Send reset link</SubmitButton>
+    </Form>
   );
 }
