@@ -1,149 +1,93 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Badge,
-  Button,
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  ConfirmDialog,
-  InlineCode,
-} from "@/components/ui";
-import { Lock, Pencil, Plus, Trash2 } from "lucide-react";
-import { deleteRole } from "@/lib/server/admin-actions";
-import { toast } from "sonner";
+import { Plus } from "lucide-react";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { Button, DataTable, type DataTableColumn } from "@/components/ui";
 import type { RoleSummary } from "@/lib/types";
-import { RoleFormDialog } from "./RoleFormDialog";
+import { RoleFormPanel } from "./RoleFormPanel";
 
 interface AdminRolesPanelProps {
   roles: RoleSummary[];
 }
 
-function plural(count: number, noun: string) {
-  return `${count} ${noun}${count === 1 ? "" : "s"}`;
-}
+const columns: DataTableColumn<RoleSummary>[] = [
+  {
+    key: "label",
+    header: "Role",
+    mobile: "title",
+    sortValue: (role) => role.label,
+    cell: (role) => role.label,
+  },
+  {
+    key: "name",
+    header: "Key",
+    mobile: "subtitle",
+    cell: (role) => (
+      <span className="font-mono text-xs text-muted-foreground">{role.name}</span>
+    ),
+  },
+  {
+    key: "type",
+    header: "Type",
+    mobile: "end-subtitle",
+    cell: (role) => (role.isSystem ? "Built in" : "Custom"),
+  },
+  {
+    key: "permissions",
+    header: "Permissions",
+    className: "text-right tabular-nums",
+    mobile: "hidden",
+    sortValue: (role) => role.permissions.length,
+    cell: (role) => role.permissions.length,
+  },
+  {
+    key: "users",
+    header: "Users",
+    className: "text-right tabular-nums",
+    mobile: "end",
+    sortValue: (role) => role.userCount,
+    cell: (role) => (
+      <>
+        {role.userCount}
+        <span className="sm:hidden"> {role.userCount === 1 ? "user" : "users"}</span>
+      </>
+    ),
+  },
+];
 
 export function AdminRolesPanel({ roles }: AdminRolesPanelProps) {
-  /** "new" opens an empty form, a role opens it for editing. */
-  const [editing, setEditing] = useState<RoleSummary | "new" | null>(null);
+  /** "new" opens an empty form, an id opens that role for editing. */
+  const [editing, setEditing] = useState<string>();
+  const role = roles.find((r) => r.id === editing);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Roles</CardTitle>
-        <CardDescription>
-          Create and manage roles and their permissions.
-        </CardDescription>
-        <CardAction>
+    <div className="space-y-4">
+      <PageHeader
+        title="Roles"
+        description="Each user has one role. Select a role to edit what it allows."
+        actions={
           <Button onClick={() => setEditing("new")}>
             <Plus />
-            New Role
+            New role
           </Button>
-        </CardAction>
-      </CardHeader>
-      <CardContent>
-        <div className="divide-y divide-border rounded-xl border border-border">
-          {roles.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">
-              No roles yet.
-            </p>
-          ) : (
-            roles.map((role) => (
-              <RoleRow
-                key={role.id}
-                role={role}
-                onEdit={() => setEditing(role)}
-              />
-            ))
-          )}
-        </div>
-      </CardContent>
-      {editing && (
-        <RoleFormDialog
-          role={editing === "new" ? undefined : editing}
-          onClose={() => setEditing(null)}
+        }
+      />
+      <DataTable
+        columns={columns}
+        data={roles}
+        getRowId={(r) => r.id}
+        emptyMessage="No roles yet."
+        onRowSelect={(r) => setEditing(r.id)}
+        selectedId={editing}
+      />
+      {(role || editing === "new") && (
+        <RoleFormPanel
+          key={editing}
+          role={role}
+          onClose={() => setEditing(undefined)}
         />
       )}
-    </Card>
-  );
-}
-
-function RoleRow({
-  role,
-  onEdit,
-}: {
-  role: RoleSummary;
-  onEdit: () => void;
-}) {
-  const [confirmOpen, setConfirmOpen] = useState(false);
-
-  const deleteBlockedReason = role.isSystem
-    ? "System roles cannot be deleted"
-    : role.userCount > 0
-      ? `${plural(role.userCount, "user")} assigned`
-      : undefined;
-
-  const handleDelete = async () => {
-    const result = await deleteRole(role.id);
-    if (result?.error) {
-      toast.error(result.error);
-      throw new Error(result.error);
-    }
-    toast.success("Role deleted");
-  };
-
-  return (
-    <div className="flex items-center justify-between gap-2 px-4 py-3 transition-colors hover:bg-muted/40">
-      <div className="min-w-0 space-y-1">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-sm font-medium">{role.label}</span>
-          <InlineCode>{role.name}</InlineCode>
-          {role.isSystem && (
-            <Badge variant="secondary">
-              <Lock /> system
-            </Badge>
-          )}
-        </div>
-        <p className="text-xs text-muted-foreground">
-          {plural(role.permissions.length, "permission")} &middot;{" "}
-          {plural(role.userCount, "user")}
-        </p>
-      </div>
-      <div className="flex shrink-0 items-center gap-1">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onEdit}
-          aria-label={`Edit ${role.label}`}
-        >
-          <Pencil />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          disabled={!!deleteBlockedReason}
-          title={deleteBlockedReason}
-          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-          onClick={() => setConfirmOpen(true)}
-          aria-label={`Delete ${role.label}`}
-        >
-          <Trash2 />
-        </Button>
-      </div>
-
-      <ConfirmDialog
-        open={confirmOpen}
-        onOpenChange={setConfirmOpen}
-        title="Delete role"
-        description={`Delete role "${role.label}"? This cannot be undone.`}
-        confirmLabel="Delete"
-        variant="destructive"
-        onConfirm={handleDelete}
-      />
     </div>
   );
 }

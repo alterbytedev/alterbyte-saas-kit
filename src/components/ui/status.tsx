@@ -17,7 +17,7 @@ export function Status({
   children: ReactNode;
 }) {
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+    <span className="inline-flex items-center align-top gap-1.5 whitespace-nowrap">
       <span
         aria-hidden="true"
         className={cn("size-1.5 shrink-0 rounded-full", tones[tone])}

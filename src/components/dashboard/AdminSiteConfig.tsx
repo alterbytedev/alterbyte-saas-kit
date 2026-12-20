@@ -2,16 +2,7 @@
 
 import { useOptimistic, useTransition } from "react";
 import { toast } from "sonner";
-import {
-  Badge,
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Switch,
-} from "@/components/ui";
+import { Status, Switch } from "@/components/ui";
 import { updateSiteConfig } from "@/lib/server/admin-actions";
 import type { SiteConfig } from "@/lib/types";
 
@@ -23,17 +14,17 @@ interface AdminSiteConfigProps {
 const settings = [
   {
     field: "signupEnabled",
-    title: "User Signups",
-    description: "Allow new users to create accounts on the platform.",
-    on: "Signups are open",
-    off: "Signups are closed",
+    title: "User signups",
+    description: "Anyone can create an account from the sign-up page.",
+    on: "Open",
+    off: "Closed",
   },
   {
     field: "forgotPasswordEnabled",
-    title: "Forgot Password",
-    description: "Allow users to request a password reset email.",
-    on: "Password reset enabled",
-    off: "Password reset disabled",
+    title: "Password reset by email",
+    description: "Users can request a reset link from the sign-in page.",
+    on: "Enabled",
+    off: "Disabled",
   },
 ] as const;
 
@@ -65,27 +56,25 @@ export function AdminSiteConfig({ siteConfig }: AdminSiteConfigProps) {
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="divide-y divide-border rounded-lg border border-border">
       {settings.map(({ field, title, description, on, off }) => (
-        <Card key={field}>
-          <CardHeader>
-            <CardTitle>{title}</CardTitle>
-            <CardDescription>{description}</CardDescription>
-            <CardAction>
-              <Switch
-                aria-label={title}
-                checked={values[field]}
-                onCheckedChange={(checked) => toggle(field, checked)}
-                disabled={isPending}
-              />
-            </CardAction>
-          </CardHeader>
-          <CardContent>
-            <Badge variant={values[field] ? "success" : "secondary"}>
+        <div key={field} className="flex items-center gap-4 px-4 py-3">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-sm font-medium">{title}</h2>
+            <p className="text-muted-foreground">{description}</p>
+          </div>
+          <span className="max-sm:hidden">
+            <Status tone={values[field] ? "success" : "neutral"}>
               {values[field] ? on : off}
-            </Badge>
-          </CardContent>
-        </Card>
+            </Status>
+          </span>
+          <Switch
+            aria-label={title}
+            checked={values[field]}
+            onCheckedChange={(checked) => toggle(field, checked)}
+            disabled={isPending}
+          />
+        </div>
       ))}
     </div>
   );

@@ -1,21 +1,10 @@
 "use client";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  DataTable,
-  type DataTableColumn,
-} from "@/components/ui";
+import { useState } from "react";
+import { DataTable, type DataTableColumn } from "@/components/ui";
 import type { RoleSummary, UserSummary } from "@/lib/types";
-import { AdminAddUser } from "./AdminAddUser";
-import {
-  ChangePasswordButton,
-  DeleteUserButton,
-  UserRoleSelect,
-} from "./UserRowActions";
+import { formatDate } from "@/lib/utils";
+import { UserDetails, UserStatus } from "./UserDetails";
 
 interface AdminUserTableProps {
   users: UserSummary[];
@@ -28,50 +17,92 @@ export function AdminUserTable({
   currentUserId,
   availableRoles,
 }: AdminUserTableProps) {
+  const [selectedId, setSelectedId] = useState<string>();
+  const selected = users.find((user) => user.id === selectedId);
+  const roleLabel = (name: string) =>
+    availableRoles.find((role) => role.name === name)?.label ?? name;
+
   const columns: DataTableColumn<UserSummary>[] = [
+    {
+      key: "name",
+      header: "Name",
+      mobile: "title",
+      sortValue: (user) => user.name,
+      cell: (user) => user.name,
+    },
     {
       key: "email",
       header: "Email",
-      className: "font-medium",
+      className: "text-muted-foreground",
+      mobile: "subtitle",
+      sortValue: (user) => user.email,
       cell: (user) => user.email,
     },
     {
       key: "role",
       header: "Role",
-      cell: (user) => (
-        <UserRoleSelect
-          user={user}
-          disabled={user.id === currentUserId}
-          availableRoles={availableRoles}
-        />
-      ),
+      mobile: "end",
+      sortValue: (user) => roleLabel(user.role),
+      cell: (user) => roleLabel(user.role),
+    },
+    {
+      key: "status",
+      header: "Email status",
+      mobile: "end-subtitle",
+      cell: (user) => <UserStatus verified={user.emailVerified} />,
+    },
+    {
+      key: "created",
+      header: "Created",
+      mobile: "hidden",
+      sortValue: (user) => user.createdAt.getTime(),
+      cell: (user) => formatDate(user.createdAt),
     },
   ];
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Users</CardTitle>
-        <CardDescription>Add, remove, and manage user roles.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        <AdminAddUser availableRoles={availableRoles} />
-        <DataTable
-          columns={columns}
-          data={users}
-          getRowId={(user) => user.id}
-          emptyMessage="No users yet."
-          actions={(user) => (
-            <div className="flex items-center justify-end gap-1">
-              <ChangePasswordButton user={user} />
-              <DeleteUserButton
-                user={user}
-                disabled={user.id === currentUserId}
-              />
-            </div>
-          )}
+    <div className="flex items-start gap-5">
+      <DataTable
+        className="flex-1"
+        columns={columns}
+        data={users}
+        getRowId={(user) => user.id}
+        emptyMessage="No users yet."
+        searchText={(user) => `${user.name} ${user.email}`}
+        searchPlaceholder="Search name or email"
+        filters={[
+          {
+            key: "role",
+            label: "Role",
+            value: (user) => user.role,
+            options: availableRoles.map((role) => ({
+              value: role.name,
+              label: role.label,
+            })),
+          },
+          {
+            key: "status",
+            label: "Status",
+            value: (user) => (user.emailVerified ? "verified" : "pending"),
+            options: [
+              { value: "verified", label: "Verified" },
+              { value: "pending", label: "Pending" },
+            ],
+          },
+        ]}
+        pageSize={20}
+        onRowSelect={(user) => setSelectedId(user.id)}
+        selectedId={selected?.id}
+      />
+      {selected && (
+        <UserDetails
+          key={selected.id}
+          user={selected}
+          isCurrentUser={selected.id === currentUserId}
+          availableRoles={availableRoles}
+          onClose={() => setSelectedId(undefined)}
         />
-      </CardContent>
-    </Card>
+      )}
+    </div>
   );
 }

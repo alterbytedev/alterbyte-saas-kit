@@ -21,7 +21,7 @@ export default async function DashboardLayout({
       <Sidebar userPermissions={userPermissions} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Navbar user={user} userPermissions={userPermissions} />
-        <main className="mx-auto w-full max-w-6xl flex-1 p-4 md:p-6">
+        <main className="w-full max-w-400 flex-1 p-4 md:px-5">
           {children}
         </main>
       </div>

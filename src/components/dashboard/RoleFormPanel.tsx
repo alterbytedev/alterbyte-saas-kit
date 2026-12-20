@@ -4,26 +4,27 @@ import { useState } from "react";
 import { toast } from "sonner";
 import {
   Button,
+  ConfirmDialog,
   FormError,
   FormField,
   InlineCode,
   Input,
-  Modal,
   ModalActions,
+  SidePanel,
   SubmitButton,
 } from "@/components/ui";
 import { PERMISSIONS, PERMISSION_LABELS } from "@/lib/rbac";
-import { createRole, updateRole } from "@/lib/server/admin-actions";
+import { createRole, deleteRole, updateRole } from "@/lib/server/admin-actions";
 import type { RoleSummary } from "@/lib/types";
 
-interface RoleFormDialogProps {
+interface RoleFormPanelProps {
   /** The role to edit. Leave it out to create a new one. */
   role?: RoleSummary;
   onClose: () => void;
 }
 
 /** One form for both creating and editing a role. Mount it to open it. */
-export function RoleFormDialog({ role, onClose }: RoleFormDialogProps) {
+export function RoleFormPanel({ role, onClose }: RoleFormPanelProps) {
   const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(formData: FormData) {
@@ -40,22 +41,22 @@ export function RoleFormDialog({ role, onClose }: RoleFormDialogProps) {
   }
 
   return (
-    <Modal
+    <SidePanel
       open
       onOpenChange={(open) => !open && onClose()}
-      title={role ? "Edit Role" : "New Role"}
+      title={role ? "Edit role" : "New role"}
       description={
         role && (
           <>
             <InlineCode>{role.name}</InlineCode>
-            {role.isSystem && " (system role — name is fixed)"}
+            {role.isSystem && " Built-in role. Its key cannot change."}
           </>
         )
       }
     >
       <form action={handleSubmit} className="space-y-4">
         {!role && (
-          <FormField id="role-name" label="Name (slug)">
+          <FormField id="role-name" label="Key" hint="Lowercase letters, numbers, hyphens and underscores">
             <Input
               id="role-name"
               name="name"
@@ -103,9 +104,60 @@ export function RoleFormDialog({ role, onClose }: RoleFormDialogProps) {
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <SubmitButton>{role ? "Save" : "Create"}</SubmitButton>
+          <SubmitButton>{role ? "Save changes" : "Create role"}</SubmitButton>
         </ModalActions>
       </form>
-    </Modal>
+      {role && <DeleteRole role={role} onDeleted={onClose} />}
+    </SidePanel>
+  );
+}
+
+function DeleteRole({
+  role,
+  onDeleted,
+}: {
+  role: RoleSummary;
+  onDeleted: () => void;
+}) {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const blockedReason = role.isSystem
+    ? "Built-in roles cannot be deleted."
+    : role.userCount > 0
+      ? `Assigned to ${role.userCount} ${role.userCount === 1 ? "user" : "users"}. Give them another role first.`
+      : undefined;
+
+  async function handleDelete() {
+    const result = await deleteRole(role.id);
+    if (result?.error) {
+      toast.error(result.error);
+      throw new Error(result.error);
+    }
+    toast.success("Role deleted");
+    onDeleted();
+  }
+
+  return (
+    <div className="mt-auto flex items-center justify-between gap-4 border-t border-border pt-4">
+      <p className="text-muted-foreground">
+        {blockedReason ?? "Deleting a role cannot be undone."}
+      </p>
+      <Button
+        variant="destructive"
+        disabled={!!blockedReason}
+        onClick={() => setConfirmOpen(true)}
+      >
+        Delete role
+      </Button>
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Delete role"
+        description={`Delete role "${role.label}"? This cannot be undone.`}
+        confirmLabel="Delete"
+        variant="destructive"
+        onConfirm={handleDelete}
+      />
+    </div>
   );
 }

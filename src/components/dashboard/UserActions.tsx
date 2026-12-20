@@ -2,7 +2,6 @@
 
 import { useOptimistic, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { KeyRound, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   Button,
@@ -45,13 +44,8 @@ export function ChangePasswordButton({ user }: { user: UserSummary }) {
 
   return (
     <>
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={() => setOpen(true)}
-        aria-label={`Change password for ${user.email}`}
-      >
-        <KeyRound />
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        Change password
       </Button>
       <Modal
         open={open}
@@ -65,7 +59,6 @@ export function ChangePasswordButton({ user }: { user: UserSummary }) {
               id={inputId}
               name="newPassword"
               type="password"
-              placeholder="••••••••"
               minLength={8}
               autoComplete="new-password"
               required
@@ -109,7 +102,8 @@ export function UserRoleSelect({
   return (
     <RoleSelect
       roles={availableRoles}
-      aria-label={`Role for ${user.email}`}
+      id="user-role"
+      className="w-full"
       disabled={disabled || isPending}
       value={optimisticRole}
       onChange={(event) => handleChange(event.target.value)}
@@ -140,14 +134,11 @@ export function DeleteUserButton({
   return (
     <>
       <Button
-        variant="ghost"
-        size="icon"
+        variant="destructive"
         disabled={disabled}
-        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
         onClick={() => setOpen(true)}
-        aria-label={`Remove ${user.email}`}
       >
-        <Trash2 />
+        Remove user
       </Button>
       <ConfirmDialog
         open={open}

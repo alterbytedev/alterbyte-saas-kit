@@ -1,41 +1,75 @@
 import type { LucideIcon } from "lucide-react";
-import { LayoutDashboard, Shield, Settings, SendToBack, Lock } from "lucide-react";
+import {
+  Globe,
+  KeyRound,
+  LayoutDashboard,
+  Lock,
+  SlidersHorizontal,
+  UserRound,
+  Users,
+} from "lucide-react";
 import type { Permission } from "@/lib/rbac";
 
 export interface NavItem {
-  href?: string;
+  href: string;
   label: string;
   icon: LucideIcon;
-  resource?: string;
   /** If set, the user must have every listed permission to see the item. */
   requiredPermissions?: Permission[];
-  children?: NavItem[];
 }
 
-export const dashboardNavItems: NavItem[] = [
-  { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+export interface NavSection {
+  /** Heading above the items; also the first step of the breadcrumb. */
+  label?: string;
+  items: NavItem[];
+}
+
+/** The dashboard menu. Add a page here and the sidebar, mobile menu and breadcrumb follow. */
+export const dashboardNav: NavSection[] = [
   {
-    href: "/dashboard/admin",
-    label: "Dashboard Admin",
-    icon: Shield,
-    requiredPermissions: ["admin:users"],
+    items: [{ href: "/dashboard", label: "Overview", icon: LayoutDashboard }],
   },
   {
-    href: "/dashboard/settings",
-    label: "Account Settings",
-    icon: Settings,
-    requiredPermissions: ["app:account"],
+    label: "Administration",
+    items: [
+      {
+        href: "/dashboard/admin",
+        label: "Users",
+        icon: Users,
+        requiredPermissions: ["admin:users"],
+      },
+      {
+        href: "/dashboard/admin/roles",
+        label: "Roles",
+        icon: KeyRound,
+        requiredPermissions: ["admin:site"],
+      },
+      {
+        href: "/dashboard/admin/site",
+        label: "Site settings",
+        icon: SlidersHorizontal,
+        requiredPermissions: ["admin:site"],
+      },
+    ],
   },
-  { href: "/home", label: "Home Page", icon: SendToBack },
   {
-    label: "Example Submenu",
-    icon: Shield,
-    requiredPermissions: ["admin:users"],
-    children: [
-      { href: "/dashboard/settings", label: "Dashboard Settings", icon: Shield },
+    label: "Account",
+    items: [
+      {
+        href: "/dashboard/settings",
+        label: "Account settings",
+        icon: UserRound,
+        requiredPermissions: ["app:account"],
+      },
+      { href: "/home", label: "Public site", icon: Globe },
+    ],
+  },
+  {
+    label: "Examples",
+    items: [
       {
         href: "/dashboard/protected-example",
-        label: "Example Protected (free to delete)",
+        label: "Protected page",
         icon: Lock,
         requiredPermissions: ["protectedpageexample:view"],
       },
@@ -43,33 +77,33 @@ export const dashboardNavItems: NavItem[] = [
   },
 ];
 
-/** Keeps the items the user may open. A group left without children is dropped. */
-export function getVisibleNavItems(
-  items: NavItem[],
+/** Keeps the items the user may open. A section left without items is dropped. */
+export function getVisibleNav(
+  sections: NavSection[],
   permissions: readonly Permission[]
-): NavItem[] {
-  return items.flatMap((item) => {
-    const allowed = (item.requiredPermissions ?? []).every((p) =>
-      permissions.includes(p)
-    );
-    if (!allowed) return [];
-    if (!item.children) return [item];
-    const children = getVisibleNavItems(item.children, permissions);
-    return children.length > 0 ? [{ ...item, children }] : [];
-  });
+): NavSection[] {
+  return sections
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) =>
+        (item.requiredPermissions ?? []).every((p) => permissions.includes(p))
+      ),
+    }))
+    .filter((section) => section.items.length > 0);
 }
 
 /**
- * The href to highlight: the longest one that matches the path, so
- * "/dashboard" is not highlighted on "/dashboard/admin".
+ * The current page: the item with the longest matching href, so "Overview"
+ * is not the current page on "/dashboard/admin".
  */
-export function getActiveHref(
-  items: NavItem[],
+export function getCurrentNav(
+  sections: NavSection[],
   pathname: string
-): string | undefined {
-  return items
-    .flatMap((item) => [item.href, ...(item.children ?? []).map((c) => c.href)])
-    .filter((href) => href !== undefined)
-    .filter((href) => pathname === href || pathname.startsWith(`${href}/`))
-    .sort((a, b) => b.length - a.length)[0];
+): { section?: string; item: NavItem } | undefined {
+  return sections
+    .flatMap(({ label, items }) => items.map((item) => ({ section: label, item })))
+    .filter(
+      ({ item }) => pathname === item.href || pathname.startsWith(`${item.href}/`)
+    )
+    .sort((a, b) => b.item.href.length - a.item.href.length)[0];
 }

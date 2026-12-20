@@ -3,20 +3,41 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "@/generated/prisma";
 import { prisma } from "@/lib/server/prisma";
+import type { UserOverview, UserSummary } from "@/lib/types";
 
-export type UserSummary = Prisma.UserGetPayload<{
-  select: { id: true; email: true; role: true };
-}>;
+const userSummarySelect = {
+  id: true,
+  name: true,
+  email: true,
+  role: true,
+  emailVerified: true,
+  createdAt: true,
+  updatedAt: true,
+} satisfies Prisma.UserSelect;
 
 export async function getUsers(): Promise<UserSummary[]> {
   return prisma.user.findMany({
     orderBy: { email: "asc" },
-    select: {
-      id: true,
-      email: true,
-      role: true,
-    },
+    select: userSummarySelect,
   });
+}
+
+const NEW_USER_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+
+/** Figures and newest accounts for the dashboard overview. */
+export async function getUserOverview(newestCount = 8): Promise<UserOverview> {
+  const since = new Date(Date.now() - NEW_USER_WINDOW_MS);
+  const [total, pending, recent, newest] = await Promise.all([
+    prisma.user.count(),
+    prisma.user.count({ where: { emailVerified: false } }),
+    prisma.user.count({ where: { createdAt: { gte: since } } }),
+    prisma.user.findMany({
+      orderBy: { createdAt: "desc" },
+      take: newestCount,
+      select: userSummarySelect,
+    }),
+  ]);
+  return { total, pending, recent, newest };
 }
 
 export async function addUser(data: {
@@ -42,7 +63,7 @@ export async function addUser(data: {
         },
       },
     },
-    select: { id: true, email: true, role: true },
+    select: userSummarySelect,
   });
 }
 

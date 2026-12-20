@@ -1,84 +1,75 @@
 import type { Metadata } from "next";
-import { Home, Settings, Shield } from "lucide-react";
+import { AdminOverview } from "@/components/dashboard/AdminOverview";
+import { ContentSection } from "@/components/layout/ContentSection";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ButtonLink } from "@/components/ui/button-link";
-import {
-  Card,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { requireVerifiedAllPermissions } from "@/lib/server/auth";
+import { DescriptionList } from "@/components/ui/description-list";
+import { PERMISSION_LABELS, PERMISSIONS } from "@/lib/rbac";
 import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
+import { requireVerifiedAllPermissions } from "@/lib/server/auth";
+import { getRolesWithCounts } from "@/lib/server/services/role.service";
+import { getUserOverview } from "@/lib/server/services/user.service";
+import { getSiteConfig } from "@/lib/server/site-config";
 
-export const metadata: Metadata = {
-  title: "Overview",
-  description: "Dashboard",
-};
-
-const shortcuts = [
-  {
-    href: "/dashboard/admin",
-    icon: Shield,
-    title: "Dashboard admin",
-    description: "Manage users, roles and site configuration.",
-    permission: "admin:users",
-  },
-  {
-    href: "/dashboard/settings",
-    icon: Settings,
-    title: "Account settings",
-    description: "Change your password and security preferences.",
-    permission: "app:account",
-  },
-  {
-    href: "/home",
-    icon: Home,
-    title: "Home page",
-    description: "Open the public site your visitors see.",
-    permission: null,
-  },
-] as const;
+export const metadata: Metadata = { title: "Overview" };
 
 export default async function DashboardPage() {
   const user = await requireVerifiedAllPermissions("app:dashboard");
   const permissions = await getPermissionsForRoleAsync(user.role);
-  const visible = shortcuts.filter(
-    ({ permission }) => !permission || permissions.includes(permission)
-  );
+
+  if (permissions.includes("admin:users")) {
+    const [users, roles, site] = await Promise.all([
+      getUserOverview(),
+      getRolesWithCounts(),
+      getSiteConfig(),
+    ]);
+
+    return (
+      <div className="space-y-4">
+        <PageHeader
+          title="Overview"
+          description="Who has access and how the site is set up."
+        />
+        <AdminOverview
+          users={users}
+          roles={roles}
+          site={site}
+          canManageSite={permissions.includes("admin:site")}
+        />
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-3xl space-y-4">
       <PageHeader
-        title="Welcome to your Dashboard"
-        description="The central hub for your SaaS operations."
+        title="Overview"
+        description="Your account and what you can do here."
+        actions={
+          permissions.includes("app:account") && (
+            <ButtonLink href="/dashboard/settings" variant="outline">
+              Account settings
+            </ButtonLink>
+          )
+        }
       />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {visible.map(({ href, icon: Icon, title, description }) => (
-          <Card key={href}>
-            <CardHeader className="flex-1">
-              <CardTitle className="flex items-center gap-2">
-                <Icon
-                  className="size-4 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                {title}
-              </CardTitle>
-              <CardDescription>{description}</CardDescription>
-            </CardHeader>
-            <CardFooter>
-              <ButtonLink
-                href={href}
-                variant="outline"
-                aria-label={`Open ${title}`}
-              >
-                Open
-              </ButtonLink>
-            </CardFooter>
-          </Card>
-        ))}
-      </div>
+      <ContentSection title="Your access">
+        <DescriptionList
+          items={[
+            { label: "Email", value: user.email },
+            {
+              label: "Role",
+              value: <span className="capitalize">{user.role}</span>,
+            },
+            {
+              label: "You can",
+              value: PERMISSIONS.filter((p) => permissions.includes(p))
+                .map((p) => PERMISSION_LABELS[p])
+                .join(", "),
+            },
+          ]}
+        />
+      </ContentSection>
     </div>
   );
 }

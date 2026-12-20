@@ -4,11 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MobileMenu } from "@/components/layout/MobileMenu";
 import { SidebarNav } from "@/components/layout/SidebarNav";
 import { Link } from "@/components/ui/link";
-import {
-  dashboardNavItems,
-  getActiveHref,
-  getVisibleNavItems,
-} from "@/config/nav";
+import { dashboardNav, getCurrentNav, getVisibleNav } from "@/config/nav";
 import { PERMISSIONS } from "@/lib/rbac";
 
 const state = vi.hoisted(() => ({ pathname: "/dashboard", pending: false }));
@@ -58,52 +54,37 @@ afterEach(() => {
 });
 
 describe("nav helpers", () => {
-  it("highlights only the most specific link", () => {
-    expect(getActiveHref(dashboardNavItems, "/dashboard")).toBe("/dashboard");
-    expect(getActiveHref(dashboardNavItems, "/dashboard/admin")).toBe(
-      "/dashboard/admin"
-    );
-    expect(getActiveHref(dashboardNavItems, "/dashboard/admin/x")).toBe(
-      "/dashboard/admin"
-    );
+  it("finds the most specific current page", () => {
+    const current = (path: string) => getCurrentNav(dashboardNav, path);
+    expect(current("/dashboard")?.item.label).toBe("Overview");
+    expect(current("/dashboard/admin")?.item.label).toBe("Users");
+    expect(current("/dashboard/admin/roles/x")).toMatchObject({
+      section: "Administration",
+      item: { label: "Roles" },
+    });
   });
 
-  it("hides links and children the user may not open", () => {
-    const labels = (permissions: Parameters<typeof getVisibleNavItems>[1]) =>
-      getVisibleNavItems(dashboardNavItems, permissions).flatMap((item) => [
-        item.label,
-        ...(item.children ?? []).map((child) => child.label),
+  it("hides links and whole sections the user may not open", () => {
+    const labels = (permissions: Parameters<typeof getVisibleNav>[1]) =>
+      getVisibleNav(dashboardNav, permissions).flatMap((section) => [
+        section.label,
+        ...section.items.map((item) => item.label),
       ]);
 
-    expect(labels([])).toEqual(["Overview", "Home Page"]);
-    expect(labels(["admin:users"])).not.toContain(
-      "Example Protected (free to delete)"
-    );
-    expect(labels(PERMISSIONS)).toContain("Example Protected (free to delete)");
+    expect(labels([])).toEqual([undefined, "Overview", "Account", "Public site"]);
+    expect(labels(["admin:users"])).toContain("Users");
+    expect(labels(["admin:users"])).not.toContain("Roles");
+    expect(labels(PERMISSIONS)).toContain("Protected page");
   });
 });
 
 describe("SidebarNav", () => {
-  it("marks one page as current and toggles a group with one click", () => {
-    state.pathname = "/dashboard/protected-example";
-    render(<SidebarNav userPermissions={PERMISSIONS} />);
-
-    expect(container.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
-
-    const group = container.querySelector("button");
-    expect(group?.getAttribute("aria-expanded")).toBe("true");
-    click(group);
-    expect(group?.getAttribute("aria-expanded")).toBe("false");
-  });
-
-  it("keeps labels for screen readers and expands from a group when collapsed", () => {
-    const onExpand = vi.fn();
-    render(
-      <SidebarNav userPermissions={PERMISSIONS} collapsed onExpand={onExpand} />
-    );
-    expect(container.querySelector("a")?.textContent).toBe("Overview");
-    click(container.querySelector("button"));
-    expect(onExpand).toHaveBeenCalledOnce();
+  it("marks one page as current and keeps labels when collapsed", () => {
+    state.pathname = "/dashboard/admin";
+    render(<SidebarNav userPermissions={PERMISSIONS} collapsed />);
+    const current = container.querySelectorAll('[aria-current="page"]');
+    expect(current).toHaveLength(1);
+    expect(current[0].textContent).toBe("Users");
   });
 });
 

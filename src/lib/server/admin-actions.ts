@@ -1,10 +1,8 @@
 "use server";
 
-import type { Prisma } from "@/generated/prisma";
-import type { RoleSummary, SiteConfig } from "@/lib/types";
+import type { RoleSummary, UserSummary } from "@/lib/types";
 import { prisma } from "./prisma";
 import { withActionPermission } from "./action-helpers";
-import { getSiteConfig } from "./site-config";
 import {
   getUsers,
   addUser as addUserService,
@@ -20,7 +18,6 @@ import {
   updateRoleInDb,
   deleteRoleInDb,
 } from "./services/role.service";
-import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
 import { updateSiteConfigSchema } from "@/lib/validation/site-config";
 import { adminUpdatePasswordSchema, dynamicRoleSchema, signupSchema } from "@/lib/validation/user";
 import * as argon2 from "argon2";
@@ -61,7 +58,7 @@ export async function updateSiteConfig(
       });
     }
 
-    revalidatePath("/dashboard/admin");
+    revalidatePath("/dashboard/admin", "layout");
     revalidatePath("/login");
     revalidatePath("/signup");
     revalidatePath("/forgot-password");
@@ -107,7 +104,7 @@ export async function addUser(
       passwordHash,
     });
 
-    revalidatePath("/dashboard/admin");
+    revalidatePath("/dashboard/admin", "layout");
     return { success: true, data: newUser };
   });
 }
@@ -135,7 +132,7 @@ export async function updateUserRole(
 
     await updateUserRoleService(userId, parsed.data);
 
-    revalidatePath("/dashboard/admin");
+    revalidatePath("/dashboard/admin", "layout");
     return { success: true };
   });
 }
@@ -149,7 +146,7 @@ export async function deleteUser(userId: string): Promise<AdminActionResult> {
 
     await deleteUserService(userId);
 
-    revalidatePath("/dashboard/admin");
+    revalidatePath("/dashboard/admin", "layout");
   });
 }
 
@@ -177,34 +174,19 @@ export async function updateUserPassword(
 
     await updateUserPasswordService(userId, passwordHash);
 
-    revalidatePath("/dashboard/admin");
+    revalidatePath("/dashboard/admin", "layout");
     return { success: true };
   });
 }
 
 export async function getAdminData(): Promise<{
-  users: Prisma.UserGetPayload<{ select: { id: true; email: true; role: true } }>[];
+  users: UserSummary[];
   roles: RoleSummary[];
-  siteConfig: SiteConfig;
   currentUserId: string;
-  canManageSite: boolean;
 }> {
   return withActionPermission(["admin:users"], async (user) => {
-    const userPerms = await getPermissionsForRoleAsync(user.role);
-    const canManageSite = userPerms.includes("admin:site");
-    const [users, roles, siteConfig] = await Promise.all([
-      getUsers(),
-      getRolesWithCounts(),
-      getSiteConfig(),
-    ]);
-
-    return {
-      users,
-      roles,
-      siteConfig,
-      currentUserId: user.id,
-      canManageSite,
-    };
+    const [users, roles] = await Promise.all([getUsers(), getRolesWithCounts()]);
+    return { users, roles, currentUserId: user.id };
   });
 }
 
@@ -235,7 +217,7 @@ export async function createRole(
     }
 
     const newRole = await createRoleInDb({ name: parsed.data.name, label: parsed.data.label, permissionKeys: parsed.data.permissions });
-    revalidatePath("/dashboard/admin");
+    revalidatePath("/dashboard/admin", "layout");
     return { success: true, data: newRole };
   });
 }
@@ -265,7 +247,7 @@ export async function updateRole(
     }
 
     await updateRoleInDb(roleId, parsed.data.label, parsed.data.permissions);
-    revalidatePath("/dashboard/admin");
+    revalidatePath("/dashboard/admin", "layout");
     return { success: true };
   });
 }
@@ -287,7 +269,7 @@ export async function deleteRole(roleId: string): Promise<AdminActionResult> {
     }
 
     await deleteRoleInDb(roleId);
-    revalidatePath("/dashboard/admin");
+    revalidatePath("/dashboard/admin", "layout");
     return { success: true };
   });
 }

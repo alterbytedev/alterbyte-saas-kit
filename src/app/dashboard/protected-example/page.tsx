@@ -68,10 +68,10 @@ export default async function ProtectedExample() {
 
   // Return content
   return (
-    <div className="space-y-6">
+    <div className="max-w-4xl space-y-4">
       <PageHeader
-        title="Creating Protected Pages with Permissions"
-        description="A complete guide to adding new pages, permissions, and role-based access control."
+        title="Protected page"
+        description="How to add a page that only some roles can open."
       />
 
       {/* Quick Overview */}
@@ -156,7 +156,7 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
         </CardHeader>
         <CardContent className="space-y-4">
           <Callout variant="success">
-            <p>This step is <strong>optional</strong>. You can skip it and let admins assign permissions to roles via the admin UI at <InlineCode>/dashboard/admin → Roles</InlineCode></p>
+            <p>This step is <strong>optional</strong>. You can skip it and let admins assign permissions to roles via the admin UI at <InlineCode>/dashboard/admin/roles</InlineCode></p>
           </Callout>
 
           <CodeBlock>

@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { Button, Link } from "@/components/ui";
-import { siteConfig } from "@/config/site";
+import { Button } from "@/components/ui";
 import type { Permission } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
+import { Brand } from "./Brand";
 import { SidebarNav } from "./SidebarNav";
 
 interface SidebarProps {
@@ -19,35 +19,29 @@ export function Sidebar({ userPermissions }: SidebarProps) {
   return (
     <aside
       className={cn(
-        "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-card transition-[width] duration-200 md:flex",
-        collapsed ? "w-16" : "w-60"
+        "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-sidebar transition-[width] duration-200 md:flex",
+        collapsed ? "w-13" : "w-58"
       )}
     >
       <div
         className={cn(
-          "flex h-14 shrink-0 items-center border-b border-border px-4",
-          collapsed ? "justify-center" : "justify-between"
+          "flex h-12 shrink-0 items-center border-b border-border px-2.5 pl-5",
+          collapsed ? "justify-center px-0 pl-0" : "justify-between"
         )}
       >
         {!collapsed && (
-          <Link href="/dashboard" className="truncate font-semibold">
-            {siteConfig.name}
-          </Link>
+          <Brand href="/dashboard" />
         )}
         <Button
           variant="ghost"
-          size="icon"
+          size="icon-sm"
           onClick={() => setCollapsed(!collapsed)}
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
         </Button>
       </div>
-      <SidebarNav
-        userPermissions={userPermissions}
-        collapsed={collapsed}
-        onExpand={() => setCollapsed(false)}
-      />
+      <SidebarNav userPermissions={userPermissions} collapsed={collapsed} />
     </aside>
   );
 }

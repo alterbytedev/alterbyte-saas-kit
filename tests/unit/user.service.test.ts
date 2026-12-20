@@ -45,8 +45,12 @@ describe("user.service", () => {
         orderBy: { email: "asc" },
         select: {
           id: true,
+          name: true,
           email: true,
           role: true,
+          emailVerified: true,
+          createdAt: true,
+          updatedAt: true,
         },
       });
       expect(result).toEqual(rows);
