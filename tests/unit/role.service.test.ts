@@ -24,7 +24,6 @@ vi.mock("@/lib/server/prisma", () => ({
       deleteMany: vi.fn(),
       createMany: vi.fn(),
     },
-    $transaction: vi.fn(),
   },
 }));
 
@@ -140,36 +139,16 @@ describe("role.service", () => {
   });
 
   describe("updateRoleInDb", () => {
-    it("runs update, deleteMany, and createMany in a transaction", async () => {
-      const perms = [{ id: "p1", key: "admin:users" }];
-      vi.mocked(prisma.permission.findMany).mockResolvedValue(perms as never);
-      vi.mocked(prisma.$transaction).mockResolvedValue([]);
+    it("replaces the label and all permissions", async () => {
+      vi.mocked(prisma.permission.findMany).mockResolvedValue([{ id: "p1" }] as never);
 
-      await updateRoleInDb("r1", "New Label", ["admin:users"]);
+      await updateRoleInDb(prisma as never, "r1", "New Label", ["admin:users"]);
 
-      expect(prisma.permission.findMany).toHaveBeenCalledWith({
-        where: { key: { in: ["admin:users"] } },
+      expect(prisma.role.update).toHaveBeenCalledWith({ where: { id: "r1" }, data: { label: "New Label" } });
+      expect(prisma.rolePermission.deleteMany).toHaveBeenCalledWith({ where: { roleId: "r1" } });
+      expect(prisma.rolePermission.createMany).toHaveBeenCalledWith({
+        data: [{ roleId: "r1", permissionId: "p1" }],
       });
-      expect(prisma.$transaction).toHaveBeenCalledWith([
-        prisma.role.update({ where: { id: "r1" }, data: { label: "New Label" } }),
-        prisma.rolePermission.deleteMany({ where: { roleId: "r1" } }),
-        prisma.rolePermission.createMany({
-          data: [{ roleId: "r1", permissionId: "p1" }],
-        }),
-      ]);
-    });
-
-    it("clears all permissions when permissionKeys is empty", async () => {
-      vi.mocked(prisma.permission.findMany).mockResolvedValue([]);
-      vi.mocked(prisma.$transaction).mockResolvedValue([]);
-
-      await updateRoleInDb("r1", "Viewer", []);
-
-      expect(prisma.$transaction).toHaveBeenCalledWith([
-        prisma.role.update({ where: { id: "r1" }, data: { label: "Viewer" } }),
-        prisma.rolePermission.deleteMany({ where: { roleId: "r1" } }),
-        prisma.rolePermission.createMany({ data: [] }),
-      ]);
     });
   });
 

@@ -8,13 +8,13 @@ import { UserDetails, UserStatus } from "./UserDetails";
 
 interface AdminUserTableProps {
   users: UserSummary[];
-  currentUserId: string;
+  currentUser: { id: string; permissions: readonly string[] };
   availableRoles: RoleSummary[];
 }
 
 export function AdminUserTable({
   users,
-  currentUserId,
+  currentUser,
   availableRoles,
 }: AdminUserTableProps) {
   const [selectedId, setSelectedId] = useState<string>();
@@ -98,7 +98,7 @@ export function AdminUserTable({
         <UserDetails
           key={selected.id}
           user={selected}
-          isCurrentUser={selected.id === currentUserId}
+          currentUser={currentUser}
           availableRoles={availableRoles}
           onClose={() => setSelectedId(undefined)}
         />

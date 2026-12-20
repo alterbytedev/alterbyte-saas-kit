@@ -21,7 +21,13 @@ import {
 import type { RoleSummary, UserSummary } from "@/lib/types";
 import { RoleSelect } from "./RoleSelect";
 
-export function ChangePasswordButton({ user }: { user: UserSummary }) {
+export function ChangePasswordButton({
+  user,
+  disabled,
+}: {
+  user: UserSummary;
+  disabled: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputId = `new-password-${user.id}`;
@@ -44,7 +50,7 @@ export function ChangePasswordButton({ user }: { user: UserSummary }) {
 
   return (
     <>
-      <Button variant="outline" onClick={() => setOpen(true)}>
+      <Button variant="outline" disabled={disabled} onClick={() => setOpen(true)}>
         Change password
       </Button>
       <Modal

@@ -1,6 +1,5 @@
 import "server-only";
 
-import { cache } from "react";
 import { headers } from "next/headers";
 import { VERIFY_EMAIL_PATH } from "@/config/auth-paths";
 import { type Permission } from "@/lib/rbac";
@@ -35,6 +34,8 @@ export type AuthUser = {
   email: string;
   role: string;
   emailVerified: boolean;
+  /** The session this request came with. */
+  sessionId: string;
 };
 
 export async function getAuthUser(): Promise<AuthUser | null> {
@@ -51,35 +52,9 @@ export async function getAuthUser(): Promise<AuthUser | null> {
     email: u.email,
     role: normalizeRole(u.role),
     emailVerified: u.emailVerified,
+    sessionId: session.session.id,
   };
 }
-
-export const validateRequest = cache(
-  async (): Promise<
-    | { user: AuthUser; session: { id: string } }
-    | { user: null; session: null }
-  > => {
-    const session = await getSessionOrSignOut();
-    if (!session?.user || !session.session) {
-      return { user: null, session: null };
-    }
-    const u = session.user as {
-      id: string;
-      email: string;
-      emailVerified: boolean;
-      role?: string;
-    };
-    return {
-      user: {
-        id: u.id,
-        email: u.email,
-        role: normalizeRole(u.role),
-        emailVerified: u.emailVerified,
-      },
-      session: { id: session.session.id },
-    };
-  }
-);
 
 export async function requireAuth(): Promise<AuthUser> {
   const user = await getAuthUser();
@@ -102,53 +77,30 @@ export async function requireVerifiedAuth(): Promise<AuthUser> {
   return user;
 }
 
-/** User must hold every listed permission. */
-export async function requireAllPermissions(
-  ...permissions: Permission[]
-): Promise<AuthUser> {
-  const user = await requireAuth();
-  const userPerms = await getPermissionsForRoleAsync(user.role);
-  if (!permissions.every((p) => userPerms.includes(p))) {
-    const { redirect } = await import("next/navigation");
-    redirect("/forbidden");
-    throw new Error("Unreachable");
-  }
-  return user;
-}
-
-/** User must hold at least one of the listed permissions. */
-export async function requireAnyPermission(
-  ...permissions: Permission[]
-): Promise<AuthUser> {
-  const user = await requireAuth();
-  const userPerms = await getPermissionsForRoleAsync(user.role);
-  if (!permissions.some((p) => userPerms.includes(p))) {
-    const { redirect } = await import("next/navigation");
-    redirect("/forbidden");
-    throw new Error("Unreachable");
-  }
-  return user;
-}
-
-export async function requireRole(allowedRoles: readonly string[]) {
-  const user = await requireAuth();
-  if (!allowedRoles.includes(user.role)) {
-    const { redirect } = await import("next/navigation");
-    redirect("/forbidden");
-  }
-  return user;
-}
-
-/** Verified email plus all listed permissions (common for dashboard sub-routes). */
-export async function requireVerifiedAllPermissions(
-  ...permissions: Permission[]
+async function requirePermissions(
+  permissions: Permission[],
+  mode: "all" | "any"
 ): Promise<AuthUser> {
   const user = await requireVerifiedAuth();
-  const userPerms = await getPermissionsForRoleAsync(user.role);
-  if (!permissions.every((p) => userPerms.includes(p))) {
+  const own = await getPermissionsForRoleAsync(user.role);
+  const allowed =
+    mode === "all"
+      ? permissions.every((permission) => own.includes(permission))
+      : permissions.some((permission) => own.includes(permission));
+  if (!allowed) {
     const { redirect } = await import("next/navigation");
     redirect("/forbidden");
     throw new Error("Unreachable");
   }
   return user;
+}
+
+/** Verified email and every listed permission. */
+export function requireVerifiedAllPermissions(...permissions: Permission[]): Promise<AuthUser> {
+  return requirePermissions(permissions, "all");
+}
+
+/** Verified email and at least one of the listed permissions. */
+export function requireAnyPermission(...permissions: Permission[]): Promise<AuthUser> {
+  return requirePermissions(permissions, "any");
 }

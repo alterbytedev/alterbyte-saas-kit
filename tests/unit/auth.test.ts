@@ -59,6 +59,7 @@ describe("Auth (Better Auth)", () => {
       email: "a@b.com",
       emailVerified: true,
       role: "admin",
+      sessionId: "sess-1",
     });
   });
 

@@ -2,7 +2,7 @@
 
 ## Run it on your computer
 
-You need [Node.js](https://nodejs.org) 22 or later and PostgreSQL. With Docker,
+You need [Node.js](https://nodejs.org) 22 and PostgreSQL. With Docker,
 `docker compose up -d db` starts PostgreSQL for you.
 
 1. Install the packages and make your settings file:

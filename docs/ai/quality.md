@@ -46,7 +46,7 @@ test that failed before. Do not redesign while fixing.
 | Hydration mismatch | `Date`, `Intl`, `Math.random` or `window` while rendering; a `div` inside a `p`. Use `formatDate` from `src/lib/utils.ts` |
 | Field is empty, then fills in | Form values only set in the browser: also pass `defaultValue` |
 | Route answers 500 | Missing `await`, `params` not awaited, Zod `parse` instead of `parseBody` |
-| Custom role is refused | Permission missing in the database, or checked with `roleHasPermission` |
+| Custom role is refused | Permission missing on the role, or code that checks the role name |
 | "server-only" build error | Server code reached a client component. Pass props instead |
 | Page scrolls sideways | A child wider than the screen. Add `min-w-0` to the flex or grid child |
 | Type errors in `.next/types` after deleting a page | Delete `.next` and build again |

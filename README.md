@@ -8,7 +8,7 @@ Tailwind CSS and shadcn/ui.
 
 ## Start
 
-You need Node.js 22 or later and PostgreSQL (or Docker: `docker compose up -d db`).
+You need Node.js 22 and PostgreSQL (or Docker: `docker compose up -d db`).
 
 ```bash
 npm install
