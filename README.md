@@ -78,8 +78,8 @@ Open [http://localhost:3000](http://localhost:3000).
 | `BETTER_AUTH_SECRET` | Yes | Signing secret for Better Auth (min 32 chars; use `npx @better-auth/cli secret`) |
 | `APP_URL` | No | Public app URL for links and Better Auth base URL; defaults to `http://localhost:3000` |
 | `BETTER_AUTH_URL` | No | Override Better Auth base URL; defaults to `APP_URL` |
-| `ADMIN_EMAIL` | Prod | Initial admin email (production deploy / seed) |
-| `ADMIN_PASSWORD` | Prod | Initial admin password (production deploy / seed) |
+| `ADMIN_EMAIL` | Deploy | Admin account email. Created or updated by `prisma db seed`, which runs on every build. Required in production |
+| `ADMIN_PASSWORD` | Deploy | Admin account password. Required in production. Use a strong value |
 | `SMTP_*` | No | Outbound email; in dev without SMTP, mail is logged to the console |
 | `R2_*` | No | Cloudflare R2 for file uploads |
 
@@ -180,10 +180,20 @@ For a full production-style build in Docker, see the `Dockerfile`. Build with `d
 
 1. Push repo to GitHub
 2. [Import project](https://vercel.com/new) → connect repo
-3. **Environment variables**: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `APP_URL` (your production URL), `ADMIN_EMAIL`, `ADMIN_PASSWORD`
-   - To use the same admin account as dev, set `ADMIN_EMAIL=admin@admin.com` and `ADMIN_PASSWORD` to a secure password. The seed runs during build and provisions this account with admin role.
-4. **Build command**: `npm run build` (runs migrations, seed, then Next.js build)
-5. Deploy
+3. **Environment variables** (Project → Settings → Environment Variables). Set them for Production (and Preview if you test branches):
+
+   | Name | Example | Notes |
+   |------|---------|-------|
+   | `DATABASE_URL` | `postgresql://user:pass@host:5432/db?sslmode=require` | Must be reachable from Vercel's build machines, because migrations and seed run during the build |
+   | `BETTER_AUTH_SECRET` | output of `npx @better-auth/cli secret` | At least 32 characters. Keep it secret and stable between deploys |
+   | `APP_URL` | `https://your-project.vercel.app` | Your public URL, no trailing slash |
+   | `ADMIN_EMAIL` | `admin@admin.com` | Admin account created on each build |
+   | `ADMIN_PASSWORD` | a strong password | Admin account password. Do not use `admin123` on a public deploy |
+
+   Optional: `BETTER_AUTH_URL` (defaults to `APP_URL`), `SMTP_*` (outbound email), `R2_*` (file uploads), `GOOGLE_*` (Google sign-in).
+
+4. **Build command**: `npm run build`. It runs `prisma migrate deploy`, then `prisma db seed`, then `next build`.
+5. Deploy. After it finishes, sign in at `/login` with `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
 
 ---
 
@@ -194,12 +204,12 @@ For a full production-style build in Docker, see the `Dockerfile`. Build with `d
 3. **Runtime**: Node
 4. **Build command**: `npm run build`
 5. **Start command**: `npm run start`
-6. **Environment**: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `APP_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`
+6. **Environment**: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `APP_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` (see the Vercel table above for what each one holds)
 7. Deploy
 
 ---
 
-**First admin**: Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in your deploy env vars. The build runs `prisma db seed`, so the admin is created or updated to admin role on each deploy when those vars are set. Use `ADMIN_EMAIL=admin@admin.com` (and a secure `ADMIN_PASSWORD`) to match the dev account. Remove or rotate credentials after first login if desired.
+**First admin**: Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in your deploy env vars. The build runs `prisma db seed`, so the admin is created or updated to admin role on each deploy when those vars are set. The dev account `admin@admin.com` / `admin123` is only created when `NODE_ENV=development`; it is **not** created on a deploy. Use a strong `ADMIN_PASSWORD` in production, and rotate it after first login if desired.
 
 ## Project Structure
 
