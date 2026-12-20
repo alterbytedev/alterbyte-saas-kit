@@ -17,7 +17,6 @@ import {
   signupSchema,
 } from "@/lib/validation/user";
 import { isForgotPasswordEnabled, isSignupEnabled } from "./site-config";
-import { checkAuthRateLimit } from "./rate-limit";
 import { env } from "@/config/env";
 import { APIError } from "better-auth";
 
@@ -34,9 +33,6 @@ function actionErrorFromUnknown(e: unknown, fallback: string): string {
 }
 
 export async function signup(_prev: unknown, formData: FormData): Promise<ActionResult> {
-  const rateLimitResult = await checkAuthRateLimit("signup");
-  if (rateLimitResult.error) return { error: rateLimitResult.error };
-
   const signupAllowed = await isSignupEnabled();
   if (!signupAllowed) {
     return { error: "Signup is currently disabled" };
@@ -85,9 +81,6 @@ export async function resendVerificationEmail(): Promise<ActionResult> {
     return { error: "Email already verified" };
   }
 
-  const rateLimitResult = await checkAuthRateLimit("resend-email");
-  if (rateLimitResult.error) return { error: rateLimitResult.error };
-
   try {
     await auth.api.sendVerificationEmail({
       body: {
@@ -104,9 +97,6 @@ export async function resendVerificationEmail(): Promise<ActionResult> {
 }
 
 export async function login(_prev: unknown, formData: FormData): Promise<ActionResult> {
-  const rateLimitResult = await checkAuthRateLimit("login");
-  if (rateLimitResult.error) return { error: rateLimitResult.error };
-
   const parsed = loginSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
@@ -127,7 +117,10 @@ export async function login(_prev: unknown, formData: FormData): Promise<ActionR
       },
       headers: await headers(),
     });
-  } catch {
+  } catch (e) {
+    if (e instanceof APIError && e.status === "TOO_MANY_REQUESTS") {
+      return { error: e.message };
+    }
     return { error: "Invalid email or password" };
   }
 
@@ -179,9 +172,6 @@ export async function requestPasswordReset(
   _prev: unknown,
   formData: FormData
 ): Promise<ActionResult> {
-  const rateLimitResult = await checkAuthRateLimit("forgot-password");
-  if (rateLimitResult.error) return { error: rateLimitResult.error };
-
   const parsed = forgotPasswordRequestSchema.safeParse({
     email: formData.get("email"),
   });

@@ -1,69 +1,86 @@
-import { describe, it, expect, vi } from "vitest";
-import { randomUUID } from "node:crypto";
-import { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+/** Stands in for the table: the key is the first value in the query. */
+const { counts, prisma } = vi.hoisted(() => {
+  const counts = new Map<string, number>();
+  return {
+    counts,
+    prisma: {
+      $queryRaw: async (_sql: unknown, key: string) => {
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+        return [{ count: counts.get(key) }];
+      },
+      $executeRaw: async () => 0,
+    },
+  };
+});
+
+vi.mock("@/lib/server/prisma", () => ({ prisma }));
+
 import {
-  getClientIdentifierFromRequest,
-  checkRateLimit,
   RATE_LIMITS,
+  checkApiRateLimit,
+  checkAuthRateLimit,
+  getClientIdentifier,
 } from "@/lib/server/rate-limit";
 
-function uniqueId(prefix: string): string {
-  return `${prefix}-${randomUUID()}`;
+const from = (address: string) => new Headers({ "x-forwarded-for": address });
+
+async function signIn(address: string, email: string, times: number) {
+  let last: { error?: string } = {};
+  for (let i = 0; i < times; i += 1) {
+    last = await checkAuthRateLimit("/sign-in/email", from(address), email);
+  }
+  return last;
 }
 
-describe("getClientIdentifierFromRequest", () => {
-  it("uses first IP from x-forwarded-for", () => {
-    const req = new NextRequest("http://localhost/api", {
-      headers: { "x-forwarded-for": "203.0.113.1, 10.0.0.1" },
-    });
-    expect(getClientIdentifierFromRequest(req)).toBe("203.0.113.1");
-  });
+beforeEach(() => {
+  counts.clear();
+});
 
-  it("falls back to x-real-ip when forwarded-for missing", () => {
-    const req = new NextRequest("http://localhost/api", {
-      headers: { "x-real-ip": "198.51.100.2" },
-    });
-    expect(getClientIdentifierFromRequest(req)).toBe("198.51.100.2");
-  });
-
-  it("returns unknown when no IP headers", () => {
-    const req = new NextRequest("http://localhost/api");
-    expect(getClientIdentifierFromRequest(req)).toBe("unknown");
+describe("getClientIdentifier", () => {
+  it("takes the first forwarded address, then x-real-ip, then unknown", () => {
+    expect(getClientIdentifier(from("203.0.113.1, 10.0.0.1"))).toBe("203.0.113.1");
+    expect(getClientIdentifier(new Headers({ "x-real-ip": "198.51.100.2" }))).toBe("198.51.100.2");
+    expect(getClientIdentifier(undefined)).toBe("unknown");
   });
 });
 
-describe("checkRateLimit", () => {
-  it("allows requests up to maxAttempts for a fresh key", () => {
-    const id = uniqueId("rl-ok");
-    const { maxAttempts } = RATE_LIMITS.login;
-    for (let i = 0; i < maxAttempts; i += 1) {
-      expect(checkRateLimit("login", id).allowed).toBe(true);
-    }
+describe("checkAuthRateLimit", () => {
+  const { max } = RATE_LIMITS.login;
+
+  it("stops guessing one account, however the email is written", async () => {
+    expect((await signIn("1.1.1.1", "a@example.com", max)).error).toBeUndefined();
+    expect((await signIn("1.1.1.1", " A@Example.com", 1)).error).toContain("Too many attempts");
   });
 
-  it("blocks after exceeding maxAttempts", () => {
-    const id = uniqueId("rl-block");
-    const { maxAttempts } = RATE_LIMITS.login;
-    for (let i = 0; i < maxAttempts; i += 1) {
-      checkRateLimit("login", id);
-    }
-    expect(checkRateLimit("login", id).allowed).toBe(false);
+  it("does not stop a colleague or another address", async () => {
+    await signIn("1.1.1.1", "a@example.com", max + 1);
+    expect((await signIn("1.1.1.1", "b@example.com", 1)).error).toBeUndefined();
+    expect((await signIn("2.2.2.2", "a@example.com", 1)).error).toBeUndefined();
   });
 
-  it("resets window after windowMs (mocked time)", () => {
-    const id = uniqueId("rl-reset");
-    const { maxAttempts, windowMs } = RATE_LIMITS.signup;
-    let now = 1_000_000;
-    const spy = vi.spyOn(Date, "now").mockImplementation(() => now);
-
-    for (let i = 0; i < maxAttempts; i += 1) {
-      expect(checkRateLimit("signup", id).allowed).toBe(true);
+  it("stops one address that tries many accounts", async () => {
+    for (let i = 0; i < RATE_LIMITS["login-address"].max; i += 1) {
+      await signIn("1.1.1.1", `user${i}@example.com`, 1);
     }
-    expect(checkRateLimit("signup", id).allowed).toBe(false);
+    expect((await signIn("1.1.1.1", "new@example.com", 1)).error).toBeDefined();
+  });
 
-    now += windowMs + 1;
-    expect(checkRateLimit("signup", id).allowed).toBe(true);
+  it("leaves other paths alone and stores no address or email", async () => {
+    await checkAuthRateLimit("/get-session", from("1.1.1.1"), undefined);
+    expect(counts.size).toBe(0);
+    await signIn("1.1.1.1", "a@example.com", 1);
+    expect([...counts.keys()].join()).not.toMatch(/1\.1\.1\.1|example/);
+  });
+});
 
-    spy.mockRestore();
+describe("checkApiRateLimit", () => {
+  it("stops after the maximum", async () => {
+    const request = new Request("http://localhost/api", { headers: from("1.1.1.1") });
+    for (let i = 0; i < RATE_LIMITS.api.max; i += 1) {
+      expect((await checkApiRateLimit(request)).error).toBeUndefined();
+    }
+    expect((await checkApiRateLimit(request)).error).toContain("Too many requests");
   });
 });

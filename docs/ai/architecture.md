@@ -28,7 +28,8 @@ permission, plus a `userId` on rows that belong to one person.
 | `src/lib/rbac/` | Permission list and role map |
 | `src/generated/prisma/` | Generated. Never edit |
 | `prisma/` | `schema.prisma`, migrations, seed |
-| `middleware.ts` | Sign-in redirect for `/dashboard`, security headers for `/dashboard` and `/api` |
+| `middleware.ts` | Sign-in redirect for `/dashboard`, CORS for `/api` |
+| `next.config.ts` | Security headers for every page |
 | `tests/unit`, `tests/component`, `tests/e2e` | Tests |
 
 ## Flow

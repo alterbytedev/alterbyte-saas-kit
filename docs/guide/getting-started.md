@@ -90,7 +90,7 @@ does nothing once the account exists.
 | "Invalid environment variables" | Set the ones it lists in `.env` |
 | Sign-in fails on a deployed site | Are `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `BETTER_AUTH_SECRET` and `APP_URL` set there? Deploy again after changing them |
 | Admin password is lost | Use "Forgot password" (needs `SMTP_*`). Without email, delete that user in the database and deploy again |
-| "Too many attempts" | Wait 15 minutes, or restart the app on your computer |
+| "Too many attempts" | Wait 15 minutes, or empty the `RateLimit` table in your local database |
 | Port 3000 is in use | `npm run dev -- -p 3001` |
 | `argon2` does not install | Install build tools: `build-essential` on Ubuntu, Xcode tools on macOS |
 | No email arrives | Without `SMTP_*`, look in the terminal |

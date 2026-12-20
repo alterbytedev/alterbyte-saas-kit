@@ -39,7 +39,7 @@ export function withRateLimit<Args extends unknown[], R extends Response>(
 ): (...args: Args) => Promise<R | NextResponse> {
   return async (...args: Args) => {
     const request = args[0] as NextRequest;
-    const rateLimitResult = checkApiRateLimit(request);
+    const rateLimitResult = await checkApiRateLimit(request);
     if (rateLimitResult.error) {
       return NextResponse.json(
         { error: rateLimitResult.error },

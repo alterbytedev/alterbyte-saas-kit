@@ -118,3 +118,12 @@ model SiteConfig {
   forgotPasswordEnabled Boolean  @default(true) @map("forgot_password_enabled")
   updatedAt             DateTime @updatedAt
 }
+
+/// Attempts per visitor, see src/lib/server/rate-limit.ts
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime @db.Timestamptz(3)
+
+  @@index([resetAt])
+}

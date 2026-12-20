@@ -82,7 +82,8 @@ Answer 404, not 403, when the row belongs to someone else.
 - Better Auth with Argon2, set up in `src/lib/server/better-auth.ts`. Extend it there. Never compare passwords or create sessions yourself.
 - Anyone can call `/api/auth/*` directly, without our forms. A rule for sign-up or sign-in belongs in `hooks.before` in that file, not only in the server action.
 - Never log passwords, tokens, reset links or `env` values.
-- Auth actions use `checkAuthRateLimit`; the route helpers above include the API limit.
+- Limits on attempts are in `RATE_LIMITS` in `src/lib/server/rate-limit.ts` and counted in the database. `checkAuthRateLimit` covers the `/api/auth` paths, for forms and direct calls; the route helpers above include the API limit. Another action that can be abused: `checkRateLimit`.
+- A page that loads something from an outside address (script, font, frame, request) needs that address in the Content-Security-Policy in `next.config.ts`. Add only the one address, never `*`.
 
 ## Files
 

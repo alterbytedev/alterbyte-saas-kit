@@ -204,7 +204,7 @@ export const POST = withAuthUserAndRateLimit(async (request, user) => {
 ```
 
 Answers are always `{ data }`, `{ data, total }` or `{ error }`. Each address may
-make 100 requests in 15 minutes.
+make 300 requests a minute.
 
 | Code | Meaning |
 | --- | --- |
