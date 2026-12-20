@@ -23,3 +23,12 @@ export function normalizePgConnectionStringForPool(urlString: string): string {
   }
   return urlString;
 }
+
+/**
+ * Neon's pooled address ("-pooler" in the host) shares connections between
+ * clients, so the lock that migrations take can stay behind and block the next
+ * deploy. Migrations use the direct address of the same database instead.
+ */
+export function toDirectConnection(urlString: string): string {
+  return urlString.replace(/-pooler(\.[^@/?]*\.neon\.tech)(?=[:/?]|$)/, "$1");
+}

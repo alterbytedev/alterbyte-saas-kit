@@ -12,7 +12,7 @@ export function CTA({ signupEnabled = true }: CTAProps) {
           Run it where you already run your software
         </h2>
         <p className="mt-3 max-w-xl text-base text-pretty text-primary-foreground/85">
-          Deploy to Vercel, Render or any Node.js host with a PostgreSQL
+          Deploy to Vercel or any other Node.js host with a PostgreSQL
           database. Your data stays in your own infrastructure.
         </p>
         <BandActions signupEnabled={signupEnabled} />

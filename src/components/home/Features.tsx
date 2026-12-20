@@ -35,7 +35,7 @@ const features = [
   {
     title: "Testing and delivery",
     description:
-      "Unit tests with Vitest, browser tests with Playwright, and deploy guides for Vercel and Render.",
+      "Unit tests with Vitest, browser tests with Playwright, and a deploy guide for Vercel.",
   },
 ];
 
