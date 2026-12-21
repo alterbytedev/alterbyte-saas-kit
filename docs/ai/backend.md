@@ -85,6 +85,7 @@ await prisma.project.updateMany({ where: { id, workspaceId: workspace.id }, data
 - Use the same code for personal and company data: a personal workspace has one member.
 - Only some members may do it: also check `hasWorkspaceRole(workspace.role, "admin")` (`owner`, `admin`, `member`). Company settings use `requireCompany(user, role)`.
 - A setting of the person, the same in every workspace: use `userId` instead.
+- Log every change of data of a company workspace with `logActivity` from `src/lib/server/services/activity.service.ts`, after it worked: `logActivity({ workspace, user }, "invoice.deleted", `deleted invoice ${number}`)`. Put it in the service that writes, so the form and the API are both covered, and let that service take `{ workspace, user }`. Never put passwords, tokens or whole records in the sentence. It does nothing for a personal workspace and never throws.
 - Being an app-wide admin gives no access to workspace data. Do not add a way around it.
 - Change members and invitations only through `workspace.service.ts`: it keeps an owner and one company per person.
 - Answer 404, not 403, when the row belongs to someone else. Test that a foreign id finds nothing.

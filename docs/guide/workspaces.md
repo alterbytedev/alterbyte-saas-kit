@@ -46,6 +46,18 @@ They can remove accounts. An account that is the only owner of a company with
 other members cannot be removed until someone else is owner. When the last
 member's account is removed, the company and its data go with it.
 
+## Activity
+
+Owners and admins of a company see **Activity** on the Workspace page: who
+changed what and when, newest first (times are UTC). It covers members and
+invitations, the name of the workspace, and, in the sample, projects. Entries
+are kept for 90 days and removed when the workspace writes a new one. A personal
+workspace has no log, and deleting a workspace deletes its log. The entry keeps
+the email of the person, also after their account is gone.
+
+It is a record for people to read, not a tamper-proof audit trail: a failed
+write is reported on the Errors page and does not stop the change.
+
 ## Use it in your feature
 
 Give the table a `workspaceId`, and name the active workspace in every query:
@@ -53,6 +65,13 @@ Give the table a `workspaceId`, and name the active workspace in every query:
 ```ts
 const workspace = await getActiveWorkspace(user);
 const projects = await listProjects(workspace.id);
+```
+
+Write what changed to the activity log in the same service function, after the
+change worked:
+
+```ts
+await logActivity({ workspace, user }, "project.deleted", `deleted the project “${name}”`);
 ```
 
 The [developer guide](./developer-guide.md#add-a-list-people-can-edit) has the
