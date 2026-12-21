@@ -49,7 +49,7 @@ member's account is removed, the company and its data go with it.
 ## Activity
 
 Owners and admins of a company see **Activity** on the Workspace page: who
-changed what and when, newest first (times are UTC). It covers members and
+changed what and when, newest first (times are UTC), with **Newer** and **Older** to move through it. It stays fast with hundreds of thousands of entries. It covers members and
 invitations, the name of the workspace, and, in the sample, projects. Entries
 are kept for 90 days and removed when the workspace writes a new one. A personal
 workspace has no log, and deleting a workspace deletes its log. The entry keeps

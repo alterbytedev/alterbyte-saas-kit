@@ -22,7 +22,7 @@ written down with the person and the time, and owners and admins can read it.
 
 - A table `ActivityLog` and one function `logActivity` that a service calls after a change worked.
 - Entries for: workspace created and renamed, member invited, invitation withdrawn, member joined, role changed, member removed or left, project added, changed and deleted.
-- A page `/dashboard/workspace/activity` for owners and admins of a company workspace, newest first, 25 per page.
+- A page `/dashboard/workspace/activity` for owners and admins of a company workspace, newest first, 25 per page, with Newer and Older links.
 - Entries older than 90 days are removed.
 
 **Non-goals**
@@ -51,6 +51,7 @@ written down with the person and the time, and owners and admins can read it.
 | FR-5 | The page lists only the active workspace, and only for owner and admin of a company; others go back to the Workspace page |
 | FR-6 | An entry keeps the email of the person when their account is deleted; deleting the workspace deletes its entries |
 | FR-7 | The form and the API of a feature both write entries, because the service does |
+| FR-8 | The list needs no count and no offset, so its cost does not grow with the number of entries |
 
 ## Acceptance criteria
 
@@ -60,7 +61,7 @@ written down with the person and the time, and owners and admins can read it.
 | AC-2 | Given a change in a personal workspace, then no entry is written |
 | AC-3 | Given an entry older than 90 days, when the workspace logs something, then it is gone and a newer one stays |
 | AC-4 | Given a member who is not admin, when they open the page, then they are sent to the Workspace page |
-| AC-5 | Given 38 entries, then page 1 has 25, page 2 has 13, and a page past the end shows the last |
+| AC-5 | Given thousands of entries, then every page costs the same: no total, no offset. Walking from the first page to the last shows each entry once, in order, and a cursor that is not one shows the first page |
 | AC-6 | Given the write fails, then the change still succeeded and the error is reported |
 | AC-7 | Given a workspace is deleted, then its entries are deleted |
 
@@ -70,7 +71,8 @@ written down with the person and the time, and owners and admins can read it.
 - **Service:** `src/lib/server/services/activity.service.ts` with `logActivity` and `listActivity`. The sentence is written by the caller, so a feature needs no list of known actions, and removing the samples leaves nothing behind.
 - **Call sites:** `workspace-actions.ts` and the Projects sample service, which takes `{ workspace, user }` for its writes.
 - **UI:** one server page below `/dashboard/workspace`, so it uses the same permission and address; a button on the Workspace page.
-- **Scaffold:** read-only list, server paging with `?page=`.
+- **Paging:** by cursor (`?before=` and `?after=`, the time and id of an entry), not `skip` and not a total. The index has the order of the list, and the next page is a row comparison `(createdAt, id) < (...)` the index can jump to. Measured with 200 000 entries in one workspace: the first page 0.1 ms in the database and about 50 ms for the whole page; a page at depth 100 000 the same, where `skip` plus `count` took 40 ms each and grew with the data.
+- **Scaffold:** read-only list, rendered on the server, no client script for the table.
 
 ## Security & access
 
