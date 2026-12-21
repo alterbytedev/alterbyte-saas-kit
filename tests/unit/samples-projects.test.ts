@@ -1,7 +1,8 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { db, user, permissions, declared } = vi.hoisted(() => ({
+const { db, user, permissions, declared, logActivity } = vi.hoisted(() => ({
+  logActivity: vi.fn(),
   db: {
     project: { findMany: vi.fn(), findFirst: vi.fn(), count: vi.fn(), create: vi.fn(), updateMany: vi.fn(), deleteMany: vi.fn() },
     workspaceMember: { findUnique: vi.fn() },
@@ -16,6 +17,7 @@ const CUID = "cabcdefghijklmnopqrstuvwx";
 
 vi.mock("@/lib/server/prisma", () => ({ prisma: db }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/lib/server/services/activity.service", () => ({ logActivity }));
 vi.mock("@/lib/server/workspace", () => ({ getActiveWorkspace: async () => ({ id: WORKSPACE }) }));
 // The guards have their own tests; here they only say who is calling and which permission is asked.
 vi.mock("@/lib/server/action-helpers", () => ({
@@ -35,6 +37,7 @@ import { projectSchema } from "@/app/dashboard/samples/projects/schema";
 import { GET, POST } from "@/app/api/samples/projects/route";
 import { DELETE, PUT } from "@/app/api/samples/projects/[id]/route";
 
+const ctx = { workspace: { id: WORKSPACE, kind: "company" as const }, user: { id: "me", email: "me@example.com" } };
 const input = { name: "Launch", status: "active" as const };
 const form = (values: Record<string, string>) => {
   const data = new FormData();
@@ -69,31 +72,53 @@ describe("service: every query names the workspace", () => {
     expect(await service.getProject(WORKSPACE, "other")).toBeNull();
     expect(db.project.findFirst.mock.calls[0][0].where).toEqual({ id: "other", workspaceId: WORKSPACE });
 
-    expect(await service.updateProject(WORKSPACE, "other", input)).toBe("not-found");
+    expect(await service.updateProject(ctx, "other", input)).toBe("not-found");
     expect(db.project.updateMany).not.toHaveBeenCalled();
 
-    expect(await service.deleteProject(WORKSPACE, "other")).toBe(false);
+    expect(await service.deleteProject(ctx, "other")).toBe(false);
     expect(db.project.deleteMany).toHaveBeenCalledWith({ where: { id: "other", workspaceId: WORKSPACE } });
   });
 
   it("writes the workspace itself and clears what is left out", async () => {
-    await service.createProject(WORKSPACE, input);
+    await service.createProject(ctx, input);
     expect(db.project.create).toHaveBeenCalledWith({
       data: { name: "Launch", status: "active", dueDate: null, ownerId: null, workspaceId: WORKSPACE },
     });
   });
 
+  it("writes what happened in the activity log, only when it worked", async () => {
+    await service.createProject(ctx, input);
+    expect(logActivity).toHaveBeenLastCalledWith(ctx, "project.created", "added the project “Launch”");
+
+    db.project.findFirst.mockResolvedValue({ name: "Old", ownerId: null });
+    await service.updateProject(ctx, "p", input);
+    expect(logActivity).toHaveBeenLastCalledWith(ctx, "project.updated", "changed the project “Launch”");
+
+    db.project.deleteMany.mockResolvedValue({ count: 1 });
+    await service.deleteProject(ctx, "p");
+    expect(logActivity).toHaveBeenLastCalledWith(ctx, "project.deleted", "deleted the project “Old”");
+
+    logActivity.mockClear();
+    db.project.deleteMany.mockResolvedValue({ count: 0 });
+    await service.deleteProject(ctx, "other");
+    db.project.findFirst.mockResolvedValue(null);
+    await service.updateProject(ctx, "other", input);
+    db.workspaceMember.findUnique.mockResolvedValue(null);
+    await service.createProject(ctx, { ...input, ownerId: "stranger" });
+    expect(logActivity).not.toHaveBeenCalled();
+  });
+
   it("only members can own a project, except the one who already does", async () => {
     db.workspaceMember.findUnique.mockResolvedValue(null);
-    expect(await service.createProject(WORKSPACE, { ...input, ownerId: "stranger" })).toBe("bad-owner");
+    expect(await service.createProject(ctx, { ...input, ownerId: "stranger" })).toBe("bad-owner");
     expect(db.workspaceMember.findUnique.mock.calls[0][0].where).toEqual({
       workspaceId_userId: { workspaceId: WORKSPACE, userId: "stranger" },
     });
     expect(db.project.create).not.toHaveBeenCalled();
 
     db.project.findFirst.mockResolvedValue({ ownerId: "left" });
-    expect(await service.updateProject(WORKSPACE, "p", { ...input, ownerId: "left" })).toBe("ok");
-    expect(await service.updateProject(WORKSPACE, "p", { ...input, ownerId: "stranger" })).toBe("bad-owner");
+    expect(await service.updateProject(ctx, "p", { ...input, ownerId: "left" })).toBe("ok");
+    expect(await service.updateProject(ctx, "p", { ...input, ownerId: "stranger" })).toBe("bad-owner");
   });
 });
 

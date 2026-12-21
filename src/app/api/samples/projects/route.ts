@@ -30,7 +30,7 @@ export const POST = withPermissionAndRateLimit(["samples:projects-edit"], async 
   const parsed = parseBody(projectSchema, await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error }, { status: 400 });
   const workspace = await getActiveWorkspace(user);
-  if ((await createProject(workspace.id, parsed.data)) === "bad-owner") {
+  if ((await createProject({ workspace, user }, parsed.data)) === "bad-owner") {
     return NextResponse.json({ error: "The owner is not in the workspace" }, { status: 400 });
   }
   return NextResponse.json({ data: { ok: true } }, { status: 201 });
