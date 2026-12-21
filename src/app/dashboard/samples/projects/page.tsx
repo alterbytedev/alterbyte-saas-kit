@@ -2,30 +2,33 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
 import { requirePageAccess } from "@/lib/server/auth";
+import { listMembers } from "@/lib/server/services/workspace.service";
 import { getActiveWorkspace } from "@/lib/server/workspace";
-import { AddProject, ProjectTable } from "./ProjectTable";
-import { listProjects } from "./project.service";
+import { AddProject } from "./ProjectActions";
+import { ProjectTable } from "./ProjectTable";
 
 export const metadata: Metadata = { title: "Projects" };
 
-/** Real rows from the database that belong to the active workspace. */
+/** A complete feature: the list comes from the API, the changes from server actions. */
 export default async function ProjectsPage() {
   const user = await requirePageAccess("/dashboard/samples/projects");
   const [workspace, permissions] = await Promise.all([
     getActiveWorkspace(user),
     getPermissionsForRoleAsync(user.role),
   ]);
-  const projects = await listProjects(workspace.id);
   const canEdit = permissions.includes("samples:projects-edit");
+  const owners = canEdit
+    ? (await listMembers(workspace.id)).map(({ id, name }) => ({ id, name }))
+    : [];
 
   return (
     <div className="space-y-4">
       <PageHeader
         title="Projects"
         description={`Projects of ${workspace.name}. Switch the workspace in the top bar to see others.`}
-        actions={canEdit && <AddProject />}
+        actions={canEdit && <AddProject owners={owners} />}
       />
-      <ProjectTable projects={projects} canEdit={canEdit} />
+      <ProjectTable canEdit={canEdit} owners={owners} />
     </div>
   );
 }

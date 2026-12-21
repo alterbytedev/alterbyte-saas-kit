@@ -61,8 +61,9 @@ export const POST = withPermissionAndRateLimit(["project:create"], async (reques
 
 - Success: `{ data }` or `{ data, total }`. Failure: `{ error: string }`. The client helpers `apiFetch` and `apiFetchList` depend on it.
 - Status codes: 400 bad input, 401 signed out, 403 not allowed, 404 not found, 429 too many requests, 503 service not set up.
+- A route with `[id]` takes the second argument of Next.js as the third of the handler: `async (request, user, { params }: { params: Promise<{ id: string }> }) => { const { id } = await params; ... }`.
 - `params` is a promise: `const { id } = await params;`. Check ids of your own models with `validateCuid(id)`. User ids are not cuids.
-- Lists get `_start`, `_end`, `_sort`, `_order` and `_search` from `useCrudList`. `parsePagination` reads the first two safely. Sort only by allowed fields.
+- Lists get `_start`, `_end`, `_sort`, `_order` and `_search` from `useCrudList`, and any extra `filters` you pass. `parsePagination` reads the first two safely. Sort and filter only by allowed values: Fall back to the default for anything else, never pass the value on to Prisma.
 
 ## Server actions
 

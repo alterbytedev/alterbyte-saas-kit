@@ -39,6 +39,15 @@ describe("api-helpers auth wrappers", () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
+  it("withAuthUser also passes the route context, such as { params }", async () => {
+    vi.mocked(getAuthUser).mockResolvedValue({ ...baseUser, role: "standard" as const });
+    const handler = vi.fn(async () => new Response("ok"));
+    const context = { params: Promise.resolve({ id: "x" }) };
+    const req = new NextRequest("http://localhost/api/x/x");
+    await withAuthUser<Response, typeof context>(handler)(req, context);
+    expect(handler).toHaveBeenCalledWith(req, expect.anything(), context);
+  });
+
   it("withAuthUser passes user to handler", async () => {
     const user = { ...baseUser, role: "standard" as const };
     vi.mocked(getAuthUser).mockResolvedValue(user);
@@ -46,7 +55,7 @@ describe("api-helpers auth wrappers", () => {
     const wrapped = withAuthUser(handler);
     const req = new NextRequest("http://localhost/api/x");
     await wrapped(req);
-    expect(handler).toHaveBeenCalledWith(req, user);
+    expect(handler).toHaveBeenCalledWith(req, user, undefined);
   });
 
   it("refuses a user who has not verified their email", async () => {
@@ -74,7 +83,7 @@ describe("api-helpers auth wrappers", () => {
     const wrapped = withPermission(["admin:users"], handler);
     const req = new NextRequest("http://localhost/api/x");
     await wrapped(req);
-    expect(handler).toHaveBeenCalledWith(req, user);
+    expect(handler).toHaveBeenCalledWith(req, user, undefined);
   });
 
   it("withPermission mode any allows one of several permissions", async () => {
@@ -86,6 +95,6 @@ describe("api-helpers auth wrappers", () => {
     });
     const req = new NextRequest("http://localhost/api/x");
     await wrapped(req);
-    expect(handler).toHaveBeenCalledWith(req, user);
+    expect(handler).toHaveBeenCalledWith(req, user, undefined);
   });
 });

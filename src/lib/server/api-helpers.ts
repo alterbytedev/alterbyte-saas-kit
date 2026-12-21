@@ -9,9 +9,17 @@ import { getAuthUser } from "./auth";
 import { checkApiRateLimit } from "./rate-limit";
 import type { z } from "zod";
 
-type AuthedHandler<R extends Response> = (
+/** The route function: a second argument only when the route has one. */
+type Wrapped<R extends Response, Context> = (
   request: NextRequest,
-  user: AuthUser
+  ...context: [Context] extends [void] ? [] : [context: Context]
+) => Promise<R | NextResponse>;
+
+/** `Context` is the second argument Next.js gives a route: `{ params }` for `[id]` routes. */
+type AuthedHandler<R extends Response, Context = void> = (
+  request: NextRequest,
+  user: AuthUser,
+  context: Context
 ) => Promise<R>;
 
 /**
@@ -64,10 +72,10 @@ export function withAuthAndRateLimit<Args extends unknown[], R extends Response>
  * Like withAuth, but passes the user to the handler and needs a verified email.
  * Returns 401 when signed out, 403 when the email is not verified.
  */
-export function withAuthUser<R extends Response>(
-  handler: AuthedHandler<R>
-): (request: NextRequest) => Promise<R | NextResponse> {
-  return async (request: NextRequest) => {
+export function withAuthUser<R extends Response, Context = void>(
+  handler: AuthedHandler<R, Context>
+): Wrapped<R, Context> {
+  return (async (request: NextRequest, context: Context) => {
     const user = await getAuthUser();
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -75,29 +83,29 @@ export function withAuthUser<R extends Response>(
     if (!user.emailVerified) {
       return NextResponse.json({ error: "Verify your email first" }, { status: 403 });
     }
-    return handler(request, user);
-  };
+    return handler(request, user, context);
+  }) as Wrapped<R, Context>;
 }
 
 /**
  * Rate limit first, then withAuthUser. Use when the handler needs session user (e.g. userId for ownership).
  */
-export function withAuthUserAndRateLimit<R extends Response>(
-  handler: AuthedHandler<R>
-): (request: NextRequest) => Promise<R | NextResponse> {
-  return withRateLimit(withAuthUser(handler));
+export function withAuthUserAndRateLimit<R extends Response, Context = void>(
+  handler: AuthedHandler<R, Context>
+): Wrapped<R, Context> {
+  return withRateLimit(withAuthUser(handler)) as Wrapped<R, Context>;
 }
 
 /**
  * Authenticated handler restricted by permissions.
  * Use `mode: "all"` (default) when the user must have every permission, or `"any"` for alternates.
  */
-export function withPermission<R extends Response>(
+export function withPermission<R extends Response, Context = void>(
   permissions: readonly Permission[],
-  handler: AuthedHandler<R>,
+  handler: AuthedHandler<R, Context>,
   options: { mode: "any" | "all" } = { mode: "all" }
-): (request: NextRequest) => Promise<R | NextResponse> {
-  return withAuthUser(async (request, user) => {
+): Wrapped<R, Context> {
+  return withAuthUser<Response, Context>(async (request: NextRequest, user: AuthUser, context: Context) => {
     const userPerms = await getPermissionsForRoleAsync(user.role);
     const ok =
       options.mode === "any"
@@ -106,16 +114,16 @@ export function withPermission<R extends Response>(
     if (!ok) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
-    return handler(request, user);
-  });
+    return handler(request, user, context);
+  }) as Wrapped<R, Context>;
 }
 
-export function withPermissionAndRateLimit<R extends Response>(
+export function withPermissionAndRateLimit<R extends Response, Context = void>(
   permissions: readonly Permission[],
-  handler: AuthedHandler<R>,
+  handler: AuthedHandler<R, Context>,
   options: { mode: "any" | "all" } = { mode: "all" }
-): (request: NextRequest) => Promise<R | NextResponse> {
-  return withRateLimit(withPermission(permissions, handler, options));
+): Wrapped<R, Context> {
+  return withRateLimit(withPermission(permissions, handler, options)) as Wrapped<R, Context>;
 }
 
 /**

@@ -131,7 +131,7 @@ export const projectsSample = {
   label: "Projects",
   icon: FolderKanban,
   permission: "samples:projects",
-  actions: { "samples:projects-edit": "Add and delete projects" },
+  actions: { "samples:projects-edit": "Add, change and delete projects" },
 } as const;
 
 /** Has its own permissions, so it is easy to see what a role changes. */
