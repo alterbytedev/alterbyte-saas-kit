@@ -223,7 +223,8 @@ model ActivityLog {
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
-  @@index([workspaceId, createdAt])
+  /// The order of the list, so a page is read straight from the index
+  @@index([workspaceId, createdAt(sort: Desc), id(sort: Desc)])
 }
 
 model WorkspaceInvite {

@@ -5,11 +5,7 @@ import { ButtonLink, EmptyState } from "@/components/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { History } from "lucide-react";
 import { requirePageAccess } from "@/lib/server/auth";
-import {
-  ACTIVITY_PAGE_SIZE,
-  ACTIVITY_RETENTION_DAYS,
-  listActivity,
-} from "@/lib/server/services/activity.service";
+import { ACTIVITY_RETENTION_DAYS, listActivity } from "@/lib/server/services/activity.service";
 import { getActiveWorkspace } from "@/lib/server/workspace";
 import { formatDateTime } from "@/lib/utils";
 import { hasWorkspaceRole } from "@/lib/workspace-roles";
@@ -20,7 +16,7 @@ export const metadata: Metadata = { title: "Activity" };
 export default async function ActivityPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ before?: string; after?: string }>;
 }) {
   const user = await requirePageAccess("/dashboard/workspace");
   const workspace = await getActiveWorkspace(user);
@@ -28,8 +24,8 @@ export default async function ActivityPage({
     redirect("/dashboard/workspace");
   }
 
-  const requested = Number.parseInt((await searchParams).page ?? "1", 10);
-  const { items, total, page, pageCount } = await listActivity(workspace.id, Number.isNaN(requested) ? 1 : requested);
+  const { before, after } = await searchParams;
+  const { items, olderCursor, newerCursor } = await listActivity(workspace.id, { before, after });
 
   return (
     <div className="max-w-4xl space-y-4">
@@ -66,23 +62,18 @@ export default async function ActivityPage({
           </TableBody>
         </Table>
       )}
-      {pageCount > 1 && (
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-muted-foreground">
-            {(page - 1) * ACTIVITY_PAGE_SIZE + 1}–{Math.min(page * ACTIVITY_PAGE_SIZE, total)} of {total}
-          </p>
-          <div className="flex gap-2">
-            {page > 1 && (
-              <ButtonLink variant="outline" size="sm" href={`?page=${page - 1}`}>
-                Previous
-              </ButtonLink>
-            )}
-            {page < pageCount && (
-              <ButtonLink variant="outline" size="sm" href={`?page=${page + 1}`}>
-                Next
-              </ButtonLink>
-            )}
-          </div>
+      {(olderCursor || newerCursor) && (
+        <div className="flex justify-end gap-2">
+          {newerCursor && (
+            <ButtonLink variant="outline" size="sm" href={`?after=${encodeURIComponent(newerCursor)}`}>
+              Newer
+            </ButtonLink>
+          )}
+          {olderCursor && (
+            <ButtonLink variant="outline" size="sm" href={`?before=${encodeURIComponent(olderCursor)}`}>
+              Older
+            </ButtonLink>
+          )}
         </div>
       )}
     </div>
