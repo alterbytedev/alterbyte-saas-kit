@@ -10,12 +10,13 @@ The starting point for every AI agent (Codex, Cursor, Claude and others) in
 2. **Reuse** what is here: services, Zod schemas, `api-helpers`, `src/components/ui`, hooks.
 3. **Server first.** `"use client"` only for state, events or browser APIs. Never import `@/lib/server/*` into client code.
 4. **Guard on the server.** Every page, API route and server action checks access itself. Hiding a link is not access control.
-5. **Validate** outside input with Zod. Every form uses `Form` with a schema, and its action `parseForm`. Query per-user rows with the owner in the `where`, never by `id` alone.
+5. **Validate** outside input with Zod. Every form uses `Form` with a schema, and its action `parseForm`. Query rows with the workspace in the `where` (`getActiveWorkspace`), never by `id` alone.
 6. **Let unexpected errors throw**: they are logged by themselves. A `catch` that swallows one calls `reportError`.
 7. **No `any`**, no disabled lint rules, no `@ts-ignore` to get past an error.
 8. Do **not** add dependencies, frameworks or root folders without asking.
 9. Never commit `.env` or print secrets.
-10. Run the checks in [quality.md](./docs/ai/quality.md) before you say a task is done.
+10. **Docs follow code.** In the same change, update every document the change makes untrue, and add the rule a future agent needs. Use the list in [documentation.md](./docs/ai/documentation.md#after-every-change).
+11. Run the checks in [quality.md](./docs/ai/quality.md) before you say a task is done.
 
 ## Read before you work
 
@@ -25,7 +26,7 @@ Read only the files that match the task.
 | Task | Read first |
 | --- | --- |
 | Finding where something lives, adding files, types or data access | [docs/ai/architecture.md](./docs/ai/architecture.md) |
-| API route, server action, sign-in, permissions, uploads | [docs/ai/backend.md](./docs/ai/backend.md) |
+| API route, server action, sign-in, permissions, uploads, rows of a workspace, the activity log | [docs/ai/backend.md](./docs/ai/backend.md) |
 | Choosing, changing or adding a component or a chart | [docs/ai/components.md](./docs/ai/components.md) |
 | Any screen or text a user sees | [docs/ai/design-system.md](./docs/ai/design-system.md) |
 | Adding or changing a rule or a document | [docs/ai/documentation.md](./docs/ai/documentation.md) |
