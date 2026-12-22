@@ -6,6 +6,7 @@ import {
   RenameCompany,
 } from "@/components/dashboard/workspace/CompanyForms";
 import { InviteList, MemberTable } from "@/components/dashboard/workspace/MemberTable";
+import { ButtonLink } from "@/components/ui";
 import { ContentSection } from "@/components/layout/ContentSection";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
@@ -52,7 +53,16 @@ export default async function WorkspacePage() {
       <PageHeader
         title={workspace.name}
         description={`Your role here: ${WORKSPACE_ROLE_LABELS[workspace.role]}`}
-        actions={isAdmin && <InviteMember />}
+        actions={
+          isAdmin && (
+            <>
+              <ButtonLink variant="outline" href="/dashboard/workspace/activity">
+                Activity
+              </ButtonLink>
+              <InviteMember />
+            </>
+          )
+        }
       />
       <ContentSection title="Members">
         <MemberTable

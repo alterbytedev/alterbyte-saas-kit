@@ -14,7 +14,7 @@ export async function addProject(formData: FormData): Promise<ActionResult> {
     const parsed = parseForm(projectSchema, formData);
     if (!parsed.success) return parsed;
     const workspace = await getActiveWorkspace(user);
-    if ((await projects.createProject(workspace.id, parsed.data)) === "bad-owner") {
+    if ((await projects.createProject({ workspace, user }, parsed.data)) === "bad-owner") {
       return fieldError("ownerId", NOT_IN_WORKSPACE);
     }
     revalidatePath("/dashboard/samples/projects");
@@ -28,7 +28,7 @@ export async function updateProject(id: string, formData: FormData): Promise<Act
     const parsed = parseForm(projectSchema, formData);
     if (!parsed.success) return parsed;
     const workspace = await getActiveWorkspace(user);
-    const result = await projects.updateProject(workspace.id, id, parsed.data);
+    const result = await projects.updateProject({ workspace, user }, id, parsed.data);
     if (result === "not-found") return { error: "Project not found." };
     if (result === "bad-owner") return fieldError("ownerId", NOT_IN_WORKSPACE);
     revalidatePath("/dashboard/samples/projects", "layout");
@@ -39,7 +39,7 @@ export async function updateProject(id: string, formData: FormData): Promise<Act
 export async function removeProject(id: string): Promise<ActionResult> {
   return withActionPermission(["samples:projects-edit"], async (user) => {
     const workspace = await getActiveWorkspace(user);
-    if (!(await projects.deleteProject(workspace.id, id))) return { error: "Project not found." };
+    if (!(await projects.deleteProject({ workspace, user }, id))) return { error: "Project not found." };
     revalidatePath("/dashboard/samples/projects");
     return { success: true };
   });

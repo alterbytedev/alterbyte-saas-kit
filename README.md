@@ -26,7 +26,7 @@ Open http://localhost:3000 and sign in with `admin@admin.com` and `admin123`
 - Sign-up, sign-in, email check and password reset
 - Roles and permissions that admins can change in the app
 - User management and site settings
-- A personal workspace for everyone, and company workspaces with invitations
+- A personal workspace for everyone, company workspaces with invitations, and an activity log for each company
 - Forms with checks in the browser and on the server, from one set of rules
 - An error log with the line of code, and a report to paste into an AI
 - Components for tables, charts, steps, forms, dialogs and more, on phone and desktop

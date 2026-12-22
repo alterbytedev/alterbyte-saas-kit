@@ -185,6 +185,7 @@ model Workspace {
 
   members  WorkspaceMember[]
   invites  WorkspaceInvite[]
+  activity ActivityLog[]
   // samples:start
   projects Project[]
   // samples:end
@@ -205,6 +206,25 @@ model WorkspaceMember {
 
   @@unique([workspaceId, userId])
   @@index([userId])
+}
+
+/// What happened in a company workspace. Entries older than 90 days go, see activity.service.ts
+model ActivityLog {
+  id          String   @id @default(cuid())
+  workspaceId String
+  /// Email at the time. No relation, so the entry stays when the account is deleted
+  actor       String
+  actorId     String?
+  /// "member.removed", "invoice.deleted": area and verb, for filtering later
+  action      String
+  /// The sentence after the actor: "removed ana@example.com"
+  summary     String
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  /// The order of the list, so a page is read straight from the index
+  @@index([workspaceId, createdAt(sort: Desc), id(sort: Desc)])
 }
 
 model WorkspaceInvite {

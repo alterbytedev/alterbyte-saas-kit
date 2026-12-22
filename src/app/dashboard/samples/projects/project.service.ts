@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Prisma } from "@/generated/prisma";
 import { prisma } from "@/lib/server/prisma";
+import { logActivity, type ActivityContext } from "@/lib/server/services/activity.service";
 import type { ProjectInput, ProjectStatus } from "./schema";
 
 /** Every query names the workspace, so a guessed id never reaches someone else's row. */
@@ -69,28 +70,37 @@ function toData({ ownerId, dueDate, ...rest }: ProjectInput) {
 
 export type WriteResult = "ok" | "bad-owner" | "not-found";
 
-export async function createProject(workspaceId: string, input: ProjectInput): Promise<WriteResult> {
+/** The writes take who does it, so the form and the API are both written in the activity log. */
+export async function createProject(ctx: ActivityContext, input: ProjectInput): Promise<WriteResult> {
+  const workspaceId = ctx.workspace.id;
   if (input.ownerId && !(await isMember(workspaceId, input.ownerId))) return "bad-owner";
   await prisma.project.create({ data: { ...toData(input), workspaceId } });
+  await logActivity(ctx, "project.created", `added the project “${input.name}”`);
   return "ok";
 }
 
 export async function updateProject(
-  workspaceId: string,
+  ctx: ActivityContext,
   id: string,
   input: ProjectInput
 ): Promise<WriteResult> {
+  const workspaceId = ctx.workspace.id;
   const current = await prisma.project.findFirst({ where: { id, workspaceId }, select: { ownerId: true } });
   if (!current) return "not-found";
   // Someone who left stays owner until the project is given to another person.
   const unchanged = input.ownerId === current.ownerId;
   if (input.ownerId && !unchanged && !(await isMember(workspaceId, input.ownerId))) return "bad-owner";
   const { count } = await prisma.project.updateMany({ where: { id, workspaceId }, data: toData(input) });
-  return count > 0 ? "ok" : "not-found";
+  if (count === 0) return "not-found";
+  await logActivity(ctx, "project.updated", `changed the project “${input.name}”`);
+  return "ok";
 }
 
 /** False when it does not exist or belongs to another workspace. */
-export async function deleteProject(workspaceId: string, id: string): Promise<boolean> {
+export async function deleteProject(ctx: ActivityContext, id: string): Promise<boolean> {
+  const workspaceId = ctx.workspace.id;
+  const project = await prisma.project.findFirst({ where: { id, workspaceId }, select: { name: true } });
   const { count } = await prisma.project.deleteMany({ where: { id, workspaceId } });
+  if (count > 0) await logActivity(ctx, "project.deleted", `deleted the project “${project?.name ?? "unknown"}”`);
   return count > 0;
 }

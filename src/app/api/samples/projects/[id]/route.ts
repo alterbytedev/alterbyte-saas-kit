@@ -19,7 +19,7 @@ export const PUT = withPermissionAndRateLimit(
     if (!parsed.success) return NextResponse.json({ error: parsed.error }, { status: 400 });
 
     const workspace = await getActiveWorkspace(user);
-    const result = await updateProject(workspace.id, id, parsed.data);
+    const result = await updateProject({ workspace, user }, id, parsed.data);
     if (result === "not-found") return notFound();
     if (result === "bad-owner") {
       return NextResponse.json({ error: "The owner is not in the workspace" }, { status: 400 });
@@ -36,6 +36,6 @@ export const DELETE = withPermissionAndRateLimit(
     if (!checked.valid) return NextResponse.json({ error: checked.error }, { status: 400 });
 
     const workspace = await getActiveWorkspace(user);
-    return (await deleteProject(workspace.id, id)) ? NextResponse.json({ data: { id } }) : notFound();
+    return (await deleteProject({ workspace, user }, id)) ? NextResponse.json({ data: { id } }) : notFound();
   }
 );

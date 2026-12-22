@@ -27,7 +27,8 @@ vi.mock("@/lib/server/action-helpers", () => ({
     return run(me);
   },
 }));
-const sendWorkspaceInviteEmail = vi.hoisted(() => vi.fn());
+const { sendWorkspaceInviteEmail, logActivity } = vi.hoisted(() => ({ sendWorkspaceInviteEmail: vi.fn(), logActivity: vi.fn() }));
+vi.mock("@/lib/server/services/activity.service", () => ({ logActivity }));
 vi.mock("@/lib/server/email", () => ({ sendWorkspaceInviteEmail }));
 vi.mock("@/lib/server/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
 
@@ -149,6 +150,17 @@ describe("invitations", () => {
     expect(await actions.acceptInvite("i")).toEqual({ error: expect.stringContaining("Leave it first") });
     db.workspace.create.mockRejectedValue(duplicate());
     expect(await actions.createCompany(form({ name: "Second" }))).toEqual({ error: expect.stringContaining("Leave it first") });
+  });
+
+  it("are written in the activity log by the person who did it", async () => {
+    cookie.value = "c";
+    db.workspaceMember.findMany.mockResolvedValue([personal, company("admin")]);
+    await actions.inviteMember(form({ email: "A@b.co", role: "member" }));
+    expect(logActivity).toHaveBeenCalledWith(
+      { workspace: expect.objectContaining({ id: "c", kind: "company" }), user: me },
+      "member.invited",
+      "invited a@b.co as Member"
+    );
   });
 
   it("cannot make someone owner, and send one email", async () => {

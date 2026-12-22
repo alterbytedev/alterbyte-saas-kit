@@ -93,6 +93,19 @@ export async function deleteCompany(workspaceId: string): Promise<void> {
   await prisma.workspace.deleteMany({ where: { id: workspaceId, kind: "company" } });
 }
 
+/** For the activity log: said before a change that makes the person or invitation vanish. */
+export async function getMemberEmail(workspaceId: string, userId: string): Promise<string | undefined> {
+  const member = await prisma.workspaceMember.findUnique({
+    where: { workspaceId_userId: { workspaceId, userId } },
+    select: { user: { select: { email: true } } },
+  });
+  return member?.user.email;
+}
+
+export async function getInviteEmail(workspaceId: string, id: string): Promise<string | undefined> {
+  return (await prisma.workspaceInvite.findFirst({ where: { id, workspaceId }, select: { email: true } }))?.email;
+}
+
 export async function listMembers(workspaceId: string): Promise<WorkspaceMemberRow[]> {
   const members = await prisma.workspaceMember.findMany({
     where: { workspaceId },
