@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { requireVerifiedAuth } from "@/lib/server/auth";
 import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
 import { Sidebar, Navbar } from "@/components/layout";
+import { QueryProvider } from "@/components/providers/query-provider";
 import { InvitesForMe } from "@/components/dashboard/workspace/InvitesForMe";
 import { listInvitesFor } from "@/lib/server/services/workspace.service";
 import { getActiveWorkspace, getMyWorkspaces } from "@/lib/server/workspace";
@@ -36,7 +37,8 @@ export default async function DashboardLayout({
         />
         <main className="w-full max-w-400 flex-1 p-4 md:px-5">
           <InvitesForMe invites={invites} />
-          {children}
+          {/* A new workspace starts the page again: nothing fetched or typed for the old one stays. */}
+          <QueryProvider key={activeWorkspace.id}>{children}</QueryProvider>
         </main>
       </div>
     </div>
