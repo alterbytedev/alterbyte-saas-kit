@@ -49,10 +49,11 @@ The app checks them when it starts and names any that are missing.
 | `npm run dev` | Starts the app for development |
 | `npm run build` | Updates the database, creates the admin, builds for production |
 | `npm run start` | Starts the built app |
-| `npm run check` | Full check before a push or deploy |
+| `npm run check` | Full check before a push or deploy (`npm run ci:check` is the same) |
 | `npm run lint`, `npm run typecheck` | Code style, types |
 | `npm test`, `npm run test:e2e` | Tests, see [Testing](./testing.md) |
 | `npm run db:setup` | Creates tables and the local admin |
+| `npm run db:generate`, `npm run db:push`, `npm run db:seed` | The parts of `db:setup` and the Prisma client, when you need only one |
 | `npm run db:deploy` | Applies new migrations, part of `npm run build` |
 | `npm run db:migrate` | Makes a migration after you change `prisma/schema.prisma` |
 | `npm run docs:sync` | Updates the list of AI rule files in `AGENTS.md` |
