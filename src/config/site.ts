@@ -3,7 +3,7 @@ export const siteConfig = {
   name: "Alterbyte",
   description:
     "Authentication, roles and an admin console, ready for your product on day one.",
-  githubUrl: "https://github.com/ramadlana/nextjs-saas-boilerplate-ts",
+  githubUrl: "https://github.com/alterbytedev/alterbyte-saas-kit",
 } as const;
 
 export const marketingNavLinks = [
