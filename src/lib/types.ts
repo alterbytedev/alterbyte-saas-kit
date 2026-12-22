@@ -30,3 +30,18 @@ export interface UserOverview {
   recent: number;
   newest: UserSummary[];
 }
+
+/** One line of the error list. Built by `listErrorIssues`, shown by `ErrorTable`. */
+export interface ErrorIssueRow {
+  id: string;
+  source: string;
+  name: string;
+  message: string;
+  location: string | null;
+  route: string | null;
+  count: number;
+  lastSeenAt: Date;
+  resolved: boolean;
+  /** What the search box also looks in: codes, addresses and people. */
+  keywords: string;
+}

@@ -32,6 +32,30 @@ Rules that are only true for the product built on this template go in their own
 file, `product.md` in `docs/ai`, so the other files can be updated from the
 template or copied to another project.
 
+## After every change
+
+Before you say a task is done, go through this. Change the text that the change
+made untrue, and add what is new. One fact in one place.
+
+| You changed | Update |
+| --- | --- |
+| What a screen or feature does, a setting, a command | The guide in `docs/guide`; the feature list in `README.md` when people can see it |
+| A rule, a helper, a component, a pattern | The matching file in `docs/ai`. Replace the old rule, do not add a second one. Code examples there too |
+| A feature with a spec | `status`, the criteria and the technical approach of its `SPEC.md` |
+| A permission, a setting, a script, a table | `src/config/nav.ts` (permission); `env.ts`, `.env.example` and Getting started (setting); `package.json` and Getting started (script); the guide that names the table |
+| Something removed or renamed | Search for its name in `docs`, `README.md` and `AGENTS.md` and fix every hit |
+
+Then ask: **would an agent know how to do this next time from AGENTS.md and the
+files it links?** If not, write the rule in the `docs/ai` file for the topic
+(a new file when none fits, then `npm run docs:sync` lists it). `AGENTS.md`
+itself only gets the table row and a line in "Always" for a rule that applies to
+every task.
+
+`tests/unit/docs.test.ts` catches the mechanical part: broken links, files and
+commands that do not exist, names in the text that are not in the code, scripts
+and settings nobody documents, services missing from the lint list. It cannot
+tell whether a sentence is still true. Read what you changed.
+
 ## Never
 
 - Create `.cursorrules`, `.cursor/rules`, `.windsurfrules`, `.github/copilot-instructions.md`, `GEMINI.md` or a second `AGENTS.md`. Cursor, Codex and others read `AGENTS.md`; Claude reads it through the import in `CLAUDE.md`.

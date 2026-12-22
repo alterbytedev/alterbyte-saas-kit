@@ -10,7 +10,7 @@ read_when: Fixing a bug, testing, finishing a task
 - [ ] `npm run check` passes. For documents only, run `npx vitest run tests/unit/docs.test.ts`.
 - [ ] Changed logic has a test.
 - [ ] Changed screens pass the list at the end of [design-system.md](./design-system.md).
-- [ ] Documents that describe the change are updated.
+- [ ] Documents and rules that describe the change are updated: [After every change](./documentation.md#after-every-change).
 - [ ] You report honestly: what you ran, what failed, what you skipped.
 
 `npm run check` runs a dependency check, Prisma generate and validate, ESLint,

@@ -105,4 +105,46 @@ describe("documentation", () => {
     });
     expect(wrong).toEqual([]);
   });
+
+  it("documents every npm script", () => {
+    const scripts = Object.keys(JSON.parse(read("package.json")).scripts);
+    const text = documents
+      .filter((path) => /^(AGENTS|README|CONTRIBUTING)|^docs\/(ai|guide|README)/.test(path))
+      .map(read)
+      .join("\n");
+    // Run by npm itself, nobody types it.
+    const silent = ["postinstall"];
+    const missing = scripts.filter((name) => !silent.includes(name) && !text.includes(`npm run ${name}`));
+    expect(missing, "Add the script to the table in docs/guide/getting-started.md").toEqual([]);
+  });
+
+  it("lists every setting from env.ts in .env.example and in a guide", () => {
+    const names = [...read("src/config/env.ts").matchAll(/^ {2}([A-Z][A-Z0-9_]+):/gm)].map((match) => match[1]);
+    const example = read(".env.example");
+    const guides = ["README.md", ...documents.filter((path) => path.startsWith("docs/guide/"))].map(read).join("\n");
+    // Set by Node and by Vercel, not by us.
+    const set = names.filter((name) => name !== "NODE_ENV" && !name.startsWith("VERCEL_"));
+    const unset = set.filter((name) => !example.includes(name));
+    const unexplained = set.filter((name) => !guides.includes(name));
+    expect({ unset, unexplained }, "Add the setting to .env.example and docs/guide/getting-started.md").toEqual({
+      unset: [],
+      unexplained: [],
+    });
+  });
+
+  it("keeps every service in the lint list that blocks client imports", () => {
+    const lint = read("eslint.config.mjs");
+    const missing = readdirSync(join(root, "src/lib/server/services"))
+      .filter((name) => /\.tsx?$/.test(name) && !name.endsWith(".test.ts"))
+      .map((name) => `@/lib/server/services/${name.replace(/\.tsx?$/, "")}`)
+      .filter((path) => !lint.includes(`"${path}"`));
+    expect(missing, "Add it to forbiddenServerOnlyImports in eslint.config.mjs").toEqual([]);
+  });
+
+  it("gives every spec a known status", () => {
+    const bad = documents
+      .filter((path) => /^docs\/specs\/[^/]+\/SPEC\.md$/.test(path))
+      .filter((path) => !/^status: (draft|ready|implementing|done)$/m.test(read(path)));
+    expect(bad, "Set status to draft, ready, implementing or done").toEqual([]);
+  });
 });

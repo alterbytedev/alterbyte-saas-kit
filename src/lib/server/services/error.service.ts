@@ -6,6 +6,7 @@ import type { Breadcrumb } from "@/lib/error-report";
 import { redact } from "@/lib/server/redact";
 import { prisma } from "@/lib/server/prisma";
 import { readStack } from "@/lib/server/stack-trace";
+import type { ErrorIssueRow } from "@/lib/types";
 
 /** Enough to see a pattern, without one error filling the database. */
 const EVENTS_PER_ISSUE = 20;
@@ -133,7 +134,7 @@ export async function recordError(error: unknown, context: ErrorContext): Promis
   }
 }
 
-export async function listErrorIssues() {
+export async function listErrorIssues(): Promise<ErrorIssueRow[]> {
   const issues = await prisma.errorIssue.findMany({
     orderBy: { lastSeenAt: "desc" },
     take: MAX_ISSUES,
@@ -197,5 +198,4 @@ export async function setErrorResolved(id: string, resolved: boolean): Promise<b
   return count > 0;
 }
 
-export type ErrorIssueRow = Awaited<ReturnType<typeof listErrorIssues>>[number];
 export type ErrorIssueDetails = NonNullable<Awaited<ReturnType<typeof getErrorIssue>>>;

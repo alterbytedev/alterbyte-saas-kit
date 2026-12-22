@@ -15,6 +15,7 @@ from `@/components/layout`. How it should look is in
 | Title and main action of a page | `PageHeader` |
 | Titled block inside a page | `ContentSection` |
 | Any list of records | `DataTable` |
+| A list that grows to thousands of rows, searched and paged by the server | `Table` with `stacked`, `Pagination`, `TableSkeleton` and `useCrudList`. Backend: [backend.md](./backend.md#route-handlers) |
 | Fixed comparison or matrix | `Table` inside a `rounded-lg border` box |
 | Act on several rows at once | `DataTable` with `bulkActions` |
 | Export rows on screen | `downloadCsv` from `src/lib/csv.ts` |
