@@ -1,7 +1,7 @@
 "use client";
 
 import { DataTable, Link, Status, type DataTableColumn } from "@/components/ui";
-import type { ErrorIssueRow } from "@/lib/server/services/error.service";
+import type { ErrorIssueRow } from "@/lib/types";
 import { formatDateTime } from "@/lib/utils";
 
 const columns: DataTableColumn<ErrorIssueRow>[] = [
