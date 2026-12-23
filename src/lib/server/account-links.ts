@@ -1,38 +1,40 @@
 import "server-only";
 
 import { randomBytes } from "node:crypto";
-import { createEmailVerificationToken } from "better-auth/api";
 import { RESET_PASSWORD_PATH } from "@/config/auth-paths";
 import { env } from "@/config/env";
 import { auth } from "./better-auth";
-import { sendPasswordResetEmail, sendVerificationEmailLink } from "./email";
+import { sendPasswordResetEmail, sendWelcomeEmail } from "./email";
 
 /** Where a verification link ends. `DashboardToasts` thanks the person there. */
 export const AFTER_VERIFY_URL = `${env.APP_URL}/dashboard?verified=true`;
 
-const RESET_HOURS = 1;
+const HOUR = 60 * 60 * 1000;
+export const WELCOME_DAYS = 7;
 
 /**
- * Emails that an admin sends for someone else. The endpoints of Better Auth are
- * for the person: they count attempts per visitor and compare the session. The
- * links are the same ones, so `/api/auth` handles them as usual.
+ * The link of an email that an admin sends for someone else. The endpoint of
+ * Better Auth is for the person: it counts attempts per visitor, and stops when
+ * "Forgot password" is turned off. The link is the same, so `/api/auth` handles it.
  */
-export async function sendVerificationLink(user: { id: string; email: string }): Promise<boolean> {
-  const { secret, baseURL } = await auth.$context;
-  const token = await createEmailVerificationToken(secret, user.email, undefined, undefined, { userId: user.id });
-  const callback = encodeURIComponent(AFTER_VERIFY_URL);
-  return sendVerificationEmailLink(user.email, `${baseURL}/verify-email?token=${token}&callbackURL=${callback}`);
-}
-
-/** Also works when "Forgot password" is turned off for the public. False when the email did not go out. */
-export async function sendResetLink(user: { id: string; email: string }): Promise<boolean> {
+async function createPasswordLink(userId: string, validFor: number): Promise<string> {
   const { internalAdapter, baseURL } = await auth.$context;
   const token = randomBytes(24).toString("base64url");
   await internalAdapter.createVerificationValue({
-    value: user.id,
+    value: userId,
     identifier: `reset-password:${token}`,
-    expiresAt: new Date(Date.now() + RESET_HOURS * 60 * 60 * 1000),
+    expiresAt: new Date(Date.now() + validFor),
   });
   const callback = encodeURIComponent(`${env.APP_URL}${RESET_PASSWORD_PATH}`);
-  return sendPasswordResetEmail(user.email, `${baseURL}/reset-password/${token}?callbackURL=${callback}`);
+  return `${baseURL}/reset-password/${token}?callbackURL=${callback}`;
+}
+
+/** False when the email did not go out. */
+export async function sendResetLink(user: { id: string; email: string }): Promise<boolean> {
+  return sendPasswordResetEmail(user.email, await createPasswordLink(user.id, HOUR));
+}
+
+/** For an account that an admin made: the person chooses the password. False when the email did not go out. */
+export async function sendWelcomeLink(user: { id: string; email: string }): Promise<boolean> {
+  return sendWelcomeEmail(user.email, await createPasswordLink(user.id, WELCOME_DAYS * 24 * HOUR));
 }

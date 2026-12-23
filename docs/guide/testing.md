@@ -30,7 +30,7 @@ makes the tests fail.
 
 | Area | Where |
 | --- | --- |
-| Verification email, reset link from an admin, the example secret | `tests/unit/account-emails.test.ts` |
+| Verification email, accounts and reset links from an admin, the example secret | `tests/unit/account-emails.test.ts` |
 | Sign-up, sign-in, email check, forbidden pages, sign-out | `tests/e2e/auth.spec.ts` |
 | Access checks on pages and API routes | `tests/unit/auth.test.ts`, `api-helpers-*.test.ts`, `rbac.test.ts` |
 | Who can change whom, the last admin, sign-up turned off | `tests/unit/access.service.test.ts`, `auth-hooks.test.ts` |

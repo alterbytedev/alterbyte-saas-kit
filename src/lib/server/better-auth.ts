@@ -106,6 +106,10 @@ export const auth = betterAuth({
       }
       await sendPasswordResetEmail(user.email, url);
     },
+    // The link only goes to the address of the account, so using it proves the address.
+    onPasswordReset: async ({ user }) => {
+      if (!user.emailVerified) await (await auth.$context).internalAdapter.updateUser(user.id, { emailVerified: true });
+    },
     password: {
       hash: async (password: string) => {
         return argon2.hash(password, { type: argon2.argon2id });

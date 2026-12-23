@@ -17,7 +17,7 @@ Manager, is a choice from that list, and admins make it in the app. A user has o
 - `admin:site` stands above this rule, because it decides what every role allows. Treat it as full control and give it to as few people as possible.
 - Nobody can change their own role or remove themselves.
 - At least one person always keeps `admin:users` and `admin:site`. The app refuses the change that would take it from the last one.
-- Nobody can set or see someone else's password. **Send reset link** emails the person a link to choose a new one, which also signs them out everywhere. It needs `SMTP_*`.
+- Nobody can set or see someone else's password. **Add user** emails the person a link to choose one, valid for 7 days. **Send reset link** emails the person a link to choose a new one, which also signs them out everywhere. Both need `SMTP_*`.
 - A new role applies at once.
 - A role without permissions allows nothing. Someone who has not verified their email cannot use the dashboard or its actions.
 

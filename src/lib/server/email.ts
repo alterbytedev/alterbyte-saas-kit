@@ -108,6 +108,25 @@ export async function sendWorkspaceInviteEmail(email: string, workspace: string,
   });
 }
 
+/** For someone whose account was made by an admin. */
+export async function sendWelcomeEmail(email: string, passwordLink: string): Promise<boolean> {
+  return sendEmail({
+    to: email,
+    subject: `Your account at ${siteConfig.name}`,
+    text: `An account was made for you at ${siteConfig.name}. Choose your password within 7 days: ${passwordLink}`,
+    html: `
+      <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;">
+        <h2 style="color: #111827; margin-top: 0;">Your account at ${escapeHtml(siteConfig.name)}</h2>
+        <p style="color: #4b5563; line-height: 1.5;">An account was made for you with this email address. Choose a password to start.</p>
+        <div style="margin: 32px 0;">
+          <a href="${passwordLink}" style="background-color: #111827; color: #ffffff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 500; display: inline-block;">Choose password</a>
+        </div>
+        <p style="color: #9ca3af; font-size: 12px;">This link works for 7 days. After that, ask for a new one on the sign-in page. If you did not expect this, you can ignore this email.</p>
+      </div>
+    `,
+  });
+}
+
 /** Password reset link as sent by Better Auth (`sendResetPassword` callback). */
 export async function sendPasswordResetEmail(email: string, resetLink: string): Promise<boolean> {
   return sendEmail({

@@ -24,7 +24,7 @@ export const loginSchema = z.object({
 
 export const signupSchema = z.object({ email: emailSchema, password: newPasswordSchema });
 
-export const addUserSchema = signupSchema.extend({ role: dynamicRoleSchema });
+export const addUserSchema = z.object({ email: emailSchema, role: dynamicRoleSchema });
 
 export const updateUserRoleSchema = z.object({ role: dynamicRoleSchema });
 

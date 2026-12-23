@@ -5,11 +5,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 type Row = Record<string, unknown>;
 const { db, email, actor, canManage, prisma, allowed } = vi.hoisted(() => ({
   db: { user: [], session: [], account: [], verification: [] } as Record<string, Row[]>,
-  email: { isEmailReady: true, verify: vi.fn(), reset: vi.fn() },
+  email: { isEmailReady: true, verify: vi.fn(), reset: vi.fn(), welcome: vi.fn() },
   actor: { id: "manager", role: "manager", email: "m@example.com" },
   canManage: vi.fn(),
   allowed: { reset: true, rate: true },
-  prisma: { user: { findUnique: vi.fn() }, verification: { deleteMany: vi.fn() } },
+  prisma: { user: { findUnique: vi.fn(), create: vi.fn() }, verification: { deleteMany: vi.fn() } },
 }));
 
 // The real settings of src/lib/server/better-auth.ts, on a database in memory.
@@ -27,6 +27,7 @@ vi.mock("@/lib/server/email", () => ({
   sendInBackground: (sending: Promise<unknown>) => void sending,
   sendVerificationEmailLink: email.verify,
   sendPasswordResetEmail: email.reset,
+  sendWelcomeEmail: email.welcome,
 }));
 vi.mock("@/lib/server/rate-limit", () => ({
   checkAuthRateLimit: async () => ({}),
@@ -42,10 +43,12 @@ vi.mock("@/lib/server/action-helpers", () => ({
 vi.mock("@/lib/server/services/access.service", async (original) => ({
   ...(await original<object>()),
   assertCanManageUser: canManage,
+  assertCanGive: async () => {},
+  changeAccess: (change: (tx: unknown) => unknown) => change(prisma),
 }));
 
 import { AccessError } from "@/lib/server/services/access.service";
-import { sendPasswordReset } from "@/lib/server/admin-actions";
+import { addUser, sendPasswordReset } from "@/lib/server/admin-actions";
 import { auth } from "@/lib/server/better-auth";
 
 const person = { id: "", email: "ana@example.com" };
@@ -61,6 +64,7 @@ beforeEach(async () => {
   email.isEmailReady = allowed.reset = allowed.rate = true;
   email.verify.mockResolvedValue(true);
   email.reset.mockResolvedValue(true);
+  email.welcome.mockResolvedValue(true);
   canManage.mockResolvedValue(undefined);
   await auth.api.signUpEmail({ body: { name: "Ana", email: person.email, password: "first-password" } });
   person.id = String(db.user[0].id);
@@ -115,6 +119,43 @@ describe("reset link from an admin", () => {
     expect(await sendPasswordReset(person.id)).toEqual({ error: expect.stringContaining("Too many") });
     email.isEmailReady = false;
     expect(await sendPasswordReset(person.id)).toEqual({ error: expect.stringContaining("cannot send email") });
+  });
+});
+
+describe("account made by an admin", () => {
+  const form = () => {
+    const data = new FormData();
+    data.set("email", "new@example.com");
+    data.set("role", "standard");
+    return data;
+  };
+
+  beforeEach(() => {
+    prisma.user.findUnique.mockResolvedValue(null);
+    prisma.user.create.mockImplementation(async ({ data }: { data: Row }) => {
+      db.user.push({ ...data, createdAt: new Date(), updatedAt: new Date() });
+      return data;
+    });
+  });
+
+  it("has no password until the person chooses one, which also verifies the address", async () => {
+    expect(await addUser(form())).toMatchObject({ success: true });
+    const user = db.user.find((row) => row.email === "new@example.com")!;
+    expect(db.account.filter((row) => row.userId === user.id)).toHaveLength(0);
+
+    const [to, link] = email.welcome.mock.calls[0];
+    expect(to).toBe("new@example.com");
+    const page = new URL((await auth.handler(new Request(link))).headers.get("location")!);
+    await auth.api.resetPassword({ body: { token: page.searchParams.get("token")!, newPassword: "my-own-password" } });
+    expect(db.user.find((row) => row.id === user.id)!.emailVerified).toBe(true);
+    const signedIn = await auth.api.signInEmail({ body: { email: "new@example.com", password: "my-own-password" } });
+    expect(signedIn.user.id).toBe(user.id);
+  });
+
+  it("is not made when the site cannot send email", async () => {
+    email.isEmailReady = false;
+    expect(await addUser(form())).toEqual({ error: expect.stringContaining("cannot send email") });
+    expect(prisma.user.create).not.toHaveBeenCalled();
   });
 });
 

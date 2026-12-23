@@ -57,13 +57,12 @@ describe("user.service", () => {
   });
 
   describe("addUser", () => {
-    it("creates a user with credential account password", async () => {
+    it("creates a user without a password", async () => {
       vi.mocked(prisma.user.create).mockResolvedValue({} as never);
 
       await addUser({
         email: "new@example.com",
         role: "standard",
-        passwordHash: "argon2hash",
       });
 
       expect(prisma.user.create).toHaveBeenCalledWith(
@@ -72,17 +71,12 @@ describe("user.service", () => {
             email: "new@example.com",
             role: "standard",
             name: "new",
-            accounts: {
-              create: expect.objectContaining({
-                providerId: "credential",
-                password: "argon2hash",
-              }),
-            },
           }),
         }),
       );
       const call = vi.mocked(prisma.user.create).mock.calls[0]?.[0];
       expect(call?.data.id).toBeDefined();
+      expect(call?.data).not.toHaveProperty("accounts");
     });
   });
 

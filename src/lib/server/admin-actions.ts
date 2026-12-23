@@ -1,8 +1,8 @@
 "use server";
 
 import type { RoleSummary, UserSummary } from "@/lib/types";
-import { sendResetLink, sendVerificationLink } from "./account-links";
-import { isEmailReady, sendInBackground } from "./email";
+import { sendResetLink, sendWelcomeLink } from "./account-links";
+import { isEmailReady } from "./email";
 import { prisma } from "./prisma";
 import { checkRateLimit } from "./rate-limit";
 import { withActionPermission, type ActionResult } from "./action-helpers";
@@ -27,8 +27,9 @@ import { fieldError, parseForm } from "@/lib/forms";
 import { updateSiteConfigSchema } from "@/lib/validation/site-config";
 import { createRoleSchema, updateRoleSchema } from "@/lib/validation/role";
 import { addUserSchema, updateUserRoleSchema } from "@/lib/validation/user";
-import * as argon2 from "argon2";
 import { revalidatePath } from "next/cache";
+
+const NO_EMAIL = "This site cannot send email yet. Set SMTP_* first.";
 
 /** Runs a change to users or roles. A rule that forbids it becomes the message to show. */
 async function applyAccessChange(
@@ -77,12 +78,14 @@ export async function updateSiteConfig(formData: FormData): Promise<ActionResult
   });
 }
 
+/** The person gets a link to choose a password: an admin never knows one. */
 export async function addUser(formData: FormData): Promise<ActionResult> {
   return withActionPermission(["admin:users"], async (actor) => {
     const parsed = parseForm(addUserSchema, formData);
     if (!parsed.success) return parsed;
 
-    const { email, password, role } = parsed.data;
+    if (!isEmailReady) return { error: NO_EMAIL };
+    const { email, role } = parsed.data;
 
     const existing = await prisma.user.findUnique({
       where: { email },
@@ -92,15 +95,13 @@ export async function addUser(formData: FormData): Promise<ActionResult> {
       return fieldError("email", "This email already has an account");
     }
 
-    const passwordHash = await argon2.hash(password, {
-      type: argon2.argon2id,
-    });
-
     const result = await applyAccessChange(async (tx) => {
       await assertCanGive(tx, actor, role);
-      return addUserService({ email, role, passwordHash }, tx);
+      return addUserService({ email, role }, tx);
     });
-    if ("success" in result) sendInBackground(sendVerificationLink(result.data as UserSummary));
+    if ("success" in result && !(await sendWelcomeLink(result.data as UserSummary))) {
+      return { error: "The user was added, but the email could not be sent. Look under Errors, then send a reset link." };
+    }
     return result;
   });
 }
@@ -151,7 +152,7 @@ export async function sendPasswordReset(userId: string): Promise<ActionResult> {
       if (error instanceof AccessError) return { error: error.message };
       throw error;
     }
-    if (!isEmailReady) return { error: "This site cannot send email yet. Set SMTP_* first." };
+    if (!isEmailReady) return { error: NO_EMAIL };
     if (!(await checkRateLimit("admin-reset", actor.id)).allowed) {
       return { error: "Too many reset links. Try again in an hour." };
     }
