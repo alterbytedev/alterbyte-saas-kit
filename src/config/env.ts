@@ -37,10 +37,8 @@ const envSchema = z.object({
   ),
   SMTP_USER: emptyToUndefined,
   SMTP_PASS: emptyToUndefined,
-  SMTP_FROM: z.preprocess(
-    (v) => (v === "" || v === undefined ? "noreply@example.com" : v),
-    z.string()
-  ),
+  /** No default: mail services refuse a sender from a domain that is not yours. */
+  SMTP_FROM: emptyToUndefined,
   R2_ACCOUNT_ID: emptyToUndefined,
   R2_ACCESS_KEY_ID: emptyToUndefined,
   R2_SECRET_ACCESS_KEY: emptyToUndefined,
@@ -51,13 +49,29 @@ const envSchema = z.object({
   VERCEL_ENV: emptyToUndefined,
 });
 
+/**
+ * On Vercel a missing address, or the localhost one of .env.example, becomes the
+ * address Vercel gives the site. Links in emails would lead nowhere otherwise.
+ */
+function deployedUrl(url: string | undefined): string | undefined {
+  if (url && !/^https?:\/\/(localhost|127\.0\.0\.1)(?=[:/]|$)/.test(url)) return url;
+  const { VERCEL_ENV } = process.env;
+  const host =
+    VERCEL_ENV === "production"
+      ? process.env.VERCEL_PROJECT_PRODUCTION_URL
+      : VERCEL_ENV === "preview"
+        ? process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL
+        : undefined;
+  return host ? `https://${host}` : url;
+}
+
 function loadEnv() {
   const result = envSchema.safeParse({
     NODE_ENV: process.env.NODE_ENV,
     DATABASE_URL: process.env.DATABASE_URL,
-    APP_URL: process.env.APP_URL,
+    APP_URL: deployedUrl(process.env.APP_URL),
     BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
-    BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
+    BETTER_AUTH_URL: process.env.BETTER_AUTH_URL && deployedUrl(process.env.BETTER_AUTH_URL),
     SMTP_HOST: process.env.SMTP_HOST,
     SMTP_PORT: process.env.SMTP_PORT,
     SMTP_USER: process.env.SMTP_USER,
