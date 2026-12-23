@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { apiFetchList } from "@/lib/api";
 
 export interface UseCrudListOptions {
@@ -52,6 +52,8 @@ export function useCrudList<T>(
       }
       return apiFetchList<T>(`/api/${resource}?${params}`);
     },
+    // The page of before stays until the next one is there, instead of a flash of nothing.
+    placeholderData: keepPreviousData,
   });
 
   const data = query.data?.data ?? [];

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Link } from "@/components/ui/link";
 import { LoginForm } from "@/components/auth/login-form";
+import { AuthLink } from "@/components/auth/auth-link";
 import { AuthPageLayout } from "@/components/auth/auth-page-layout";
 import { isForgotPasswordEnabled, isSignupEnabled } from "@/lib/server/site-config";
 
@@ -29,9 +29,7 @@ export default async function LoginPage({
           {signupEnabled ? (
             <>
               Don&apos;t have an account?{" "}
-              <Link href="/signup" className="text-primary underline-offset-4 hover:underline">
-                Sign up
-              </Link>
+              <AuthLink href="/signup">Sign up</AuthLink>
             </>
           ) : (
             "Contact an administrator to create an account."

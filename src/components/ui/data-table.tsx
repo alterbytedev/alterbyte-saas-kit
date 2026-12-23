@@ -27,6 +27,8 @@ export interface DataTableColumn<T> {
   className?: string;
   /** Makes the header sort by this value. */
   sortValue?: (item: T) => string | number;
+  /** In a `ServerTable`: makes the header sort by `key`. The API must allow it. */
+  sortable?: boolean;
   /**
    * Place in the two-line phone row. Without it on any column, phones show
    * every column as a label and value.
@@ -74,13 +76,40 @@ function ariaSort(sort: TableSort | null, key: string) {
 }
 
 /** Table for every list in the product: search, filters, sorting and paging by props. */
-export function DataTable<T>({
+export function DataTable<T>(props: DataTableProps<T>) {
+  const { columns, data, searchText, filters, pageSize } = props;
+  const view = useTableView({
+    rows: data,
+    searchText,
+    filters,
+    pageSize,
+    sortValues: Object.fromEntries(columns.map((c) => [c.key, c.sortValue])),
+  });
+  return <TableFrame {...props} view={view} hasSearch={searchText !== undefined} isNarrowed={data.length > 0} />;
+}
+
+type View<T> = Omit<ReturnType<typeof useTableView<T>>, "setPage"> & { setPage: (page: number) => void };
+
+export interface TableFrameProps<T> extends Omit<DataTableProps<T>, "searchText" | "filters"> {
+  view: View<T>;
+  filters?: Omit<DataTableFilter<T>, "value">[];
+  hasSearch?: boolean;
+  /** A search or filter is on, so an empty table does not mean that there is nothing. */
+  isNarrowed?: boolean;
+  isUpdating?: boolean;
+}
+
+/** What `DataTable` and `ServerTable` look like. They only differ in who searches, sorts and pages. */
+export function TableFrame<T>({
+  view,
+  hasSearch = false,
+  isNarrowed = false,
+  isUpdating = false,
   columns,
   data,
   getRowId,
   isLoading = false,
   emptyMessage = "No data yet.",
-  searchText,
   searchPlaceholder = "Search",
   filters,
   pageSize,
@@ -90,14 +119,7 @@ export function DataTable<T>({
   actions,
   actionsHeader = "Actions",
   className,
-}: DataTableProps<T>) {
-  const view = useTableView({
-    rows: data,
-    searchText,
-    filters,
-    pageSize,
-    sortValues: Object.fromEntries(columns.map((c) => [c.key, c.sortValue])),
-  });
+}: TableFrameProps<T>) {
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
   // Rows that left the data (deleted, refreshed) stop counting as ticked.
   const checkedIds = data.map(getRowId).filter((id) => ticked.has(id));
@@ -138,14 +160,17 @@ export function DataTable<T>({
           </Button>
         </div>
       )}
-      {(searchText || filters) && checkedIds.length === 0 && (
+      {(hasSearch || filters) && checkedIds.length === 0 && (
         <DataTableToolbar
           view={view}
           filters={filters}
-          searchPlaceholder={searchText && searchPlaceholder}
+          searchPlaceholder={hasSearch ? searchPlaceholder : undefined}
         />
       )}
-      <div className="overflow-hidden rounded-lg border border-border">
+      <div
+        aria-busy={isUpdating || undefined}
+        className={cn("overflow-hidden rounded-lg border border-border transition-opacity", isUpdating && "opacity-60")}
+      >
         <Table stacked={!listOnPhone} className={cn(listOnPhone && "max-sm:block")}>
           <TableHeader className={cn(listOnPhone && "max-sm:sr-only")}>
             <TableRow>
@@ -165,10 +190,10 @@ export function DataTable<T>({
                   key={column.key}
                   className={column.className}
                   aria-sort={
-                    column.sortValue && ariaSort(view.sort, column.key)
+                    column.sortValue || column.sortable ? ariaSort(view.sort, column.key) : undefined
                   }
                 >
-                  {column.sortValue ? (
+                  {column.sortValue || column.sortable ? (
                     <SortButton
                       label={column.header}
                       direction={ariaSort(view.sort, column.key)}
@@ -201,7 +226,7 @@ export function DataTable<T>({
                   colSpan={colCount}
                   className="justify-center! py-8 text-center! text-muted-foreground"
                 >
-                  {data.length === 0 ? emptyMessage : "Nothing matches your search."}
+                  {isNarrowed ? "Nothing matches your search." : emptyMessage}
                 </TableCell>
               </TableRow>
             )}
@@ -256,7 +281,7 @@ export function DataTable<T>({
                     ))}
                     {actions && (
                       <TableCell label={actionsHeader} className="text-right">
-                        {actions(item)}
+                        <div className="inline-flex gap-1">{actions(item)}</div>
                       </TableCell>
                     )}
                   </TableRow>

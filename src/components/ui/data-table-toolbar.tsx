@@ -13,8 +13,8 @@ export interface DataTableFilter<T> {
 }
 
 interface DataTableToolbarProps<T> {
-  view: ReturnType<typeof useTableView<T>>;
-  filters?: DataTableFilter<T>[];
+  view: Pick<ReturnType<typeof useTableView<T>>, "query" | "filterValues" | "total" | "search" | "filter">;
+  filters?: Omit<DataTableFilter<T>, "value">[];
   /** Leave out to hide the search box. */
   searchPlaceholder?: string;
 }

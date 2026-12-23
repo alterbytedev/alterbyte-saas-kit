@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { useOptimistic, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button, ConfirmDialog } from "@/components/ui";
@@ -9,6 +9,7 @@ import {
   sendPasswordReset,
   updateUserRole,
 } from "@/lib/server/admin-actions";
+import { useServerAction } from "@/hooks";
 import type { RoleSummary, UserSummary } from "@/lib/types";
 import { RoleSelect } from "./RoleSelect";
 
@@ -52,15 +53,14 @@ export function UserRoleSelect({
   availableRoles: RoleSummary[];
 }) {
   const [optimisticRole, setOptimisticRole] = useOptimistic(user.role);
-  const [isPending, startTransition] = useTransition();
+  const { run, pending } = useServerAction();
 
   function handleChange(newRole: string) {
-    startTransition(async () => {
+    run(() => {
       setOptimisticRole(newRole);
       const formData = new FormData();
       formData.set("role", newRole);
-      const result = await updateUserRole(user.id, formData);
-      if (result?.error) toast.error(result.error);
+      return updateUserRole(user.id, formData);
     });
   }
 
@@ -69,7 +69,7 @@ export function UserRoleSelect({
       roles={availableRoles}
       id="user-role"
       className="w-full"
-      disabled={disabled || isPending}
+      disabled={disabled || pending}
       value={optimisticRole}
       onChange={(event) => handleChange(event.target.value)}
     />

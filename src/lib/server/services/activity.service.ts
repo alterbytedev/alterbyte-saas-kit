@@ -3,6 +3,7 @@ import "server-only";
 import { Prisma } from "@/generated/prisma";
 import { prisma } from "@/lib/server/prisma";
 import { reportError } from "@/lib/server/report-error";
+import { daysFromNow } from "@/lib/utils";
 import type { ActiveWorkspace } from "@/lib/workspace-roles";
 
 /** Entries older than this are deleted when the workspace logs something new. */
@@ -40,7 +41,7 @@ export async function logActivity(
         summary: summary.slice(0, MAX_SUMMARY),
       },
     });
-    const cutoff = new Date(Date.now() - ACTIVITY_RETENTION_DAYS * 24 * 60 * 60 * 1000);
+    const cutoff = daysFromNow(-ACTIVITY_RETENTION_DAYS);
     await prisma.activityLog.deleteMany({ where: { workspaceId: workspace.id, createdAt: { lt: cutoff } } });
   } catch (error) {
     await reportError(error, "activity-log");

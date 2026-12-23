@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { Link } from "@/components/ui/link";
 import { redirect } from "next/navigation";
 import { SignupForm } from "@/components/auth/signup-form";
+import { AuthLink } from "@/components/auth/auth-link";
 import { AuthPageLayout } from "@/components/auth/auth-page-layout";
 import { isSignupEnabled } from "@/lib/server/site-config";
 
@@ -24,9 +24,7 @@ export default async function SignupPage() {
       footer={
         <p className="w-full text-center text-sm text-muted-foreground">
           Already have an account?{" "}
-          <Link href="/login" className="text-primary underline-offset-4 hover:underline">
-            Sign in
-          </Link>
+          <AuthLink href="/login">Sign in</AuthLink>
         </p>
       }
     >

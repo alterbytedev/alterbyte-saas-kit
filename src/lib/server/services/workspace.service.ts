@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Prisma } from "@/generated/prisma";
 import { prisma } from "@/lib/server/prisma";
+import { daysFromNow } from "@/lib/utils";
 import { isDuplicate } from "@/lib/server/prisma-errors";
 import { isWriteConflict } from "@/lib/server/services/access.service";
 import {
@@ -213,7 +214,7 @@ export async function createInvite(
   // Expired addresses are personal data without a purpose.
   await prisma.workspaceInvite.deleteMany({ where: { expiresAt: { lt: new Date() } } });
 
-  const expiresAt = new Date(Date.now() + INVITE_DAYS * 24 * 60 * 60 * 1000);
+  const expiresAt = daysFromNow(INVITE_DAYS);
   await prisma.workspaceInvite.upsert({
     where: { workspaceId_email: { workspaceId, email } },
     create: { workspaceId, email, role, expiresAt },

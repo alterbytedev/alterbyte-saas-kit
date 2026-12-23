@@ -46,6 +46,7 @@ export {
 } from "./select";
 export { DataTable } from "./data-table";
 export type { DataTableColumn, DataTableFilter, DataTableProps } from "./data-table";
+export { ServerTable } from "./server-table";
 export { ConfirmDialog } from "./confirm-dialog";
 export { Modal, ModalActions, SidePanel } from "./modal";
 export type { ModalProps } from "./modal";

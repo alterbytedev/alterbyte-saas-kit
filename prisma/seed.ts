@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { prisma } from "@/lib/server/prisma";
-import * as argon2 from "argon2";
 import { randomUUID } from "node:crypto";
+import { hashPassword } from "@/lib/server/password";
 import { syncAccess } from "@/lib/server/sync-access";
 
 const DEV_ADMIN_EMAIL = "admin@admin.com";
@@ -48,9 +48,7 @@ async function main() {
     return;
   }
 
-  const passwordHash = await argon2.hash(creds.password, {
-    type: argon2.argon2id,
-  });
+  const passwordHash = await hashPassword(creds.password);
 
   // Someone may have signed up with this email first. Before it becomes admin,
   // replace their password and sign them out.

@@ -15,7 +15,7 @@ from `@/components/layout`. How it should look is in
 | Title and main action of a page | `PageHeader` |
 | Titled block inside a page | `ContentSection` |
 | Any list of records | `DataTable` |
-| A list that grows to thousands of rows, searched and paged by the server | `Table` with `stacked`, `Pagination`, `TableSkeleton` and `useCrudList`. Backend: [backend.md](./backend.md#route-handlers) |
+| A list that grows to thousands of rows, searched and paged by the server | `ServerTable` with `useServerTable`: same columns as `DataTable`, with `sortable` instead of `sortValue`. Backend: [backend.md](./backend.md#route-handlers) |
 | Fixed comparison or matrix | `Table` inside a `rounded-lg border` box |
 | Act on several rows at once | `DataTable` with `bulkActions` |
 | Export rows on screen | `downloadCsv` from `src/lib/csv.ts` |
@@ -56,6 +56,7 @@ from `@/components/layout`. How it should look is in
 | Pick files | `FileDrop` |
 | Submit button | `SubmitButton` |
 | Button that waits for something | `loading` on `Button` |
+| Button, switch or menu that runs a server action | `useServerAction` from `@/hooks`: shows the error, success or lost connection. Never your own `useTransition` with a toast |
 | Buttons that belong together, or a button with a menu | `ButtonGroup`, with `DropdownMenu` |
 | Button that is on or off | `aria-pressed` on an `outline` button |
 | Person or account | `Avatar`, `AvatarGroup` for several |

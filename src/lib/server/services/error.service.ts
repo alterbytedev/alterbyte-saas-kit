@@ -8,6 +8,7 @@ import { redact } from "@/lib/server/redact";
 import { prisma } from "@/lib/server/prisma";
 import { readStack } from "@/lib/server/stack-trace";
 import type { ErrorIssueRow } from "@/lib/types";
+import { daysFromNow } from "@/lib/utils";
 
 /** Enough to see a pattern, without one error filling the database. */
 const EVENTS_PER_ISSUE = 20;
@@ -109,7 +110,7 @@ async function save(error: unknown, context: ErrorContext): Promise<void> {
 }
 
 async function removeOldIssues(): Promise<void> {
-  const limit = new Date(Date.now() - KEEP_DAYS * 24 * 60 * 60 * 1000);
+  const limit = daysFromNow(-KEEP_DAYS);
   const anonymous = { source: "browser", events: { none: { userId: { not: null } } } };
   const beyond = (where: Prisma.ErrorIssueWhereInput, skip: number) =>
     prisma.errorIssue.findMany({ where, orderBy: { lastSeenAt: "desc" }, skip, select: { id: true } });

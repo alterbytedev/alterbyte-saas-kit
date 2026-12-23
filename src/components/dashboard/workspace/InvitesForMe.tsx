@@ -1,21 +1,17 @@
 "use client";
 
-import { useTransition } from "react";
-import { toast } from "sonner";
 import { Button, Callout } from "@/components/ui";
+import { useServerAction } from "@/hooks";
 import { acceptInvite, declineInvite } from "@/lib/server/workspace-actions";
 import type { InviteForMe } from "@/lib/workspace-roles";
 
 /** On every dashboard page until the person answers. */
 export function InvitesForMe({ invites }: { invites: InviteForMe[] }) {
-  const [pending, startTransition] = useTransition();
+  const { run, pending } = useServerAction();
 
   function answer(invite: InviteForMe, accept: boolean) {
-    startTransition(async () => {
-      const result = await (accept ? acceptInvite(invite.id) : declineInvite(invite.id));
-      if (result?.error) toast.error(result.error);
-      else if (accept) toast.success(`You are now in ${invite.workspaceName}`);
-    });
+    if (accept) run(() => acceptInvite(invite.id), `You are now in ${invite.workspaceName}`);
+    else run(() => declineInvite(invite.id));
   }
 
   return invites.map((invite) => (

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { Link } from "@/components/ui/link";
 import { redirect } from "next/navigation";
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
+import { AuthLink } from "@/components/auth/auth-link";
 import { AuthPageLayout } from "@/components/auth/auth-page-layout";
 import { isForgotPasswordEnabled } from "@/lib/server/site-config";
 
@@ -24,12 +24,7 @@ export default async function ForgotPasswordPage() {
       description="Enter your email and we will send you a reset link if an account exists."
       footer={
         <p className="w-full text-center text-sm text-muted-foreground">
-          <Link
-            href="/login"
-            className="text-primary underline-offset-4 hover:underline"
-          >
-            Back to sign in
-          </Link>
+          <AuthLink href="/login">Back to sign in</AuthLink>
         </p>
       }
     >

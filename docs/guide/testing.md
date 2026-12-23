@@ -41,7 +41,7 @@ makes the tests fail.
 | Where people go after signing in, two admins at once, links to files | `tests/unit/path-after-login.test.ts`, `admin-races.test.ts`, `r2.test.ts` |
 | Reading and checking forms, the error log | `tests/unit/forms.test.ts`, `error-log.test.ts`, `errors-route.test.ts`, `browser-errors.test.ts` |
 | Users, roles, shared list logic | other files in `tests/unit` |
-| Form, table, steps, menu, buttons, choosing permissions | `tests/component` |
+| Form, tables in the browser and from the server, a lost connection, homepage, steps, menu, buttons, choosing permissions | `tests/component` |
 | Documents: links, rule files, components that have no description | `tests/unit/docs.test.ts` |
 
 Not covered yet: uploading and deleting files (`src/lib/server/r2.ts`) and some admin

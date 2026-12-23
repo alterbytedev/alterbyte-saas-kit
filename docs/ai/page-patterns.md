@@ -56,7 +56,7 @@ const columns: DataTableColumn<Project>[] = [
 ```
 
 - `mobile` places a column in the two-line phone row. Give one column `title`; columns you leave out are hidden on phones.
-- `searchText`, `filters`, `sortValue` and `pageSize` work on rows already in the browser. That suits lists up to a few thousand rows. For longer lists, page in the API and pass one page.
+- `searchText`, `filters`, `sortValue` and `pageSize` work on rows already in the browser. That suits lists up to a few thousand rows. For longer lists use `ServerTable`.
 - Selecting a row opens a `DetailPanel` to read and act, or a `SidePanel` to edit. Put row actions there, not in a column of icons.
 - Keep the selected **id** in state and find the record in the props, so the panel shows fresh data after a save.
 
