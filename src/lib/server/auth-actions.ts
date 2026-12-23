@@ -1,6 +1,7 @@
 "use server";
 
 import {
+  getPathAfterLogin,
   RESET_PASSWORD_PATH,
   VERIFY_EMAIL_PATH,
 } from "@/config/auth-paths";
@@ -21,6 +22,7 @@ import {
 import { isForgotPasswordEnabled, isSignupEnabled } from "./site-config";
 import { env } from "@/config/env";
 import { SIGNED_IN_COOKIE } from "@/lib/workspace-roles";
+import { MAX_NAME } from "@/lib/validation/user";
 import { fieldError, parseForm, type ActionResult } from "@/lib/forms";
 import { reportError } from "./report-error";
 import { APIError } from "better-auth";
@@ -45,7 +47,7 @@ export async function signup(formData: FormData): Promise<ActionResult> {
   if (!parsed.success) return parsed;
 
   const { email, password } = parsed.data;
-  const name = email.split("@")[0] || "User";
+  const name = email.split("@")[0].slice(0, MAX_NAME) || "User";
 
   try {
     await auth.api.signUpEmail({
@@ -97,7 +99,7 @@ export async function login(formData: FormData): Promise<ActionResult> {
   const parsed = parseForm(loginSchema, formData);
   if (!parsed.success) return parsed;
 
-  const { email, password } = parsed.data;
+  const { email, password, callbackUrl } = parsed.data;
 
   try {
     await auth.api.signInEmail({
@@ -121,7 +123,13 @@ export async function login(formData: FormData): Promise<ActionResult> {
   if (user && !user.emailVerified) {
     redirect(VERIFY_EMAIL_PATH);
   }
-  redirect("/dashboard");
+  redirect(getPathAfterLogin(callbackUrl));
+}
+
+/** An action and not a call to /api/auth, which only accepts the one address in APP_URL. */
+export async function signOut(): Promise<void> {
+  await auth.api.signOut({ headers: await headers() });
+  redirect("/login");
 }
 
 export async function changePassword(formData: FormData): Promise<ActionResult> {

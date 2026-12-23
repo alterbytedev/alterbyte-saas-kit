@@ -6,11 +6,14 @@ import { Form, FormField, Input, Link, SubmitButton } from "@/components/ui";
 
 interface LoginFormProps {
   showForgotPassword?: boolean;
+  /** The page that asked to sign in. */
+  callbackUrl?: string;
 }
 
-export function LoginForm({ showForgotPassword }: LoginFormProps) {
+export function LoginForm({ showForgotPassword, callbackUrl }: LoginFormProps) {
   return (
     <Form schema={loginSchema} action={login} className="space-y-4">
+      {callbackUrl && <input type="hidden" name="callbackUrl" value={callbackUrl} />}
       <FormField name="email" label="Email">
         <Input type="email" placeholder="you@example.com" autoComplete="email" />
       </FormField>

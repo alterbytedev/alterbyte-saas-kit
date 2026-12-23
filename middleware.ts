@@ -2,17 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
 import { env } from "@/config/env";
 
-function getApiCorsHeaders(request: NextRequest): Record<string, string> {
-  const origin = request.headers.get("origin");
-  const allowedOrigins = [env.APP_URL];
-  const allowOrigin = origin && allowedOrigins.includes(origin) ? origin : "null";
-
-  return {
-    "Access-Control-Allow-Origin": allowOrigin,
-    "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization",
-    "Access-Control-Allow-Credentials": "true",
-  };
+/** Only our own address may read answers from another tab or site. Others get no header, so the browser refuses. */
+function addCors(request: NextRequest, response: NextResponse): NextResponse {
+  response.headers.append("Vary", "Origin");
+  if (request.headers.get("origin") === env.APP_URL) {
+    response.headers.set("Access-Control-Allow-Origin", env.APP_URL);
+    response.headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+    response.headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    response.headers.set("Access-Control-Allow-Credentials", "true");
+  }
+  return response;
 }
 
 /**
@@ -34,21 +33,11 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  if (request.method === "OPTIONS" && isApiRoute) {
-    const response = new NextResponse(null, { status: 204 });
-    for (const [key, value] of Object.entries(getApiCorsHeaders(request))) {
-      response.headers.set(key, value);
-    }
-    return response;
-  }
-
-  const response = NextResponse.next();
-  if (isApiRoute) {
-    for (const [key, value] of Object.entries(getApiCorsHeaders(request))) {
-      response.headers.set(key, value);
-    }
-  }
-  return response;
+  if (!isApiRoute) return NextResponse.next();
+  return addCors(
+    request,
+    request.method === "OPTIONS" ? new NextResponse(null, { status: 204 }) : NextResponse.next()
+  );
 }
 
 export const config = {

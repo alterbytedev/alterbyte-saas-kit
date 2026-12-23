@@ -313,7 +313,8 @@ Files go to Cloudflare R2. Set the `R2_*` variables from
 | Function | Does |
 | --- | --- |
 | `putObject(key, body, contentType)` | Saves a file |
-| `getSignedUrlForKey(key, expiresIn)` | Makes a link that expires |
+| `getSignedUrlForKey(key, expiresIn)` | Makes a link that expires, for private files |
+| `getPublicUrl(key)` | Address that always works, for files everyone may see. Needs `R2_PUBLIC_URL` |
 | `deleteObject(key)` | Deletes a file |
 
 Check type and size on the server, and save only the key in the database.

@@ -4,6 +4,10 @@ import { useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+const EXPIRED = "This link has expired or was used before. Ask for a new one.";
+/** Codes that Better Auth adds to the address after a link from an email. */
+const MESSAGES: Record<string, string> = { TOKEN_EXPIRED: EXPIRED, INVALID_TOKEN: EXPIRED };
+
 export function DashboardToasts() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -22,7 +26,8 @@ export function DashboardToasts() {
     }
 
     if (error) {
-      toast.error(error);
+      // The text comes from the address, so it is never shown as it is.
+      toast.error(MESSAGES[error] ?? "Something went wrong with that link. Try again.");
       const newParams = new URLSearchParams(searchParams.toString());
       newParams.delete("error");
       router.replace(`/dashboard${newParams.toString() ? `?${newParams.toString()}` : ""}`);

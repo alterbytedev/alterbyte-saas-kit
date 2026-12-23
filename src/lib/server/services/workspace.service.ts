@@ -1,7 +1,8 @@
 import "server-only";
 
-import { Prisma } from "@/generated/prisma";
+import type { Prisma } from "@/generated/prisma";
 import { prisma } from "@/lib/server/prisma";
+import { isDuplicate } from "@/lib/server/prisma-errors";
 import { isWriteConflict } from "@/lib/server/services/access.service";
 import {
   canRemoveMember,
@@ -23,9 +24,6 @@ const IN_COMPANY = "You are in a company workspace already. Leave it first.";
 
 /** Unique in the database, so nobody gets two workspaces of one kind, also not with two clicks. */
 const slot = (userId: string, kind: Kind) => `${userId}:${kind}`;
-
-const isDuplicate = (error: unknown) =>
-  error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
 
 /** Serializable, so two owners cannot leave at the same moment. */
 async function change<T>(run: (tx: Tx) => Promise<T>): Promise<T> {

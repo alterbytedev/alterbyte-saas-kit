@@ -3,6 +3,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "@/generated/prisma";
 import { prisma } from "@/lib/server/prisma";
+import { MAX_NAME } from "@/lib/validation/user";
 import type { UserOverview, UserSummary } from "@/lib/types";
 
 const userSummarySelect = {
@@ -49,7 +50,7 @@ export async function addUser(data: {
   role: string;
 }, db: Db = prisma): Promise<UserSummary> {
   const id = randomUUID();
-  const name = data.email.split("@")[0] || "User";
+  const name = data.email.split("@")[0].slice(0, MAX_NAME) || "User";
   return db.user.create({
     data: {
       id,
