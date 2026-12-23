@@ -53,7 +53,10 @@ from `@/components/layout`. How it should look is in
 | Small amount, rough amount | `NumberInput`, `Slider` with its value shown |
 | Password, one-time code | `PasswordInput`, `CodeInput` |
 | Setting that applies at once | `Switch` |
-| Pick files | `FileDrop` |
+| Pick files that go with a form | `FileDrop` |
+| Send files at once, with progress, cancel and retry | `FileUpload` with `uploadFile` from `@/lib/upload`. The route reads them with `readUpload` |
+| Show a PDF, picture, CSV or text file | `FileViewer`, with a height. `FileIcon` next to a file name |
+| Several pictures that open large | `ImageGallery` |
 | Submit button | `SubmitButton` |
 | Button that waits for something | `loading` on `Button` |
 | Button, switch or menu that runs a server action | `useServerAction` from `@/hooks`: shows the error, success or lost connection. Never your own `useTransition` with a toast |
@@ -112,6 +115,8 @@ Parts and finished screens to copy from, at `/dashboard/samples` in the running 
 | Record page with approval | `record` |
 | Every field type, save bar | `forms` |
 | Messages, notes, empty and loading states | `feedback` |
+| Upload, file viewer, pictures | `files` |
+| Folders with preview, move and delete | `documents` |
 | Page behind a permission | `protected` |
 | A whole feature: server paging and search through an API, add, edit, detail page, per workspace | `projects` |
 

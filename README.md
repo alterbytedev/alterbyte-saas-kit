@@ -104,7 +104,7 @@ More about each setting is in
 | **Activity log** | Who did what in each company, kept for 90 days |
 | **Administration** | User management, site settings, error log |
 | **Error tracking** | An error ID for users, the failing line of code for administrators, and a report to paste into an AI |
-| **Interface** | Tables, charts, forms, dialogs, step flows and more, for desktop and phone |
+| **Interface** | Tables, charts, forms, dialogs, step flows, file upload with a PDF viewer and more, for desktop and phone |
 | **Integrations** | Optional email (SMTP) and file storage (Cloudflare R2) |
 
 Not included: billing and single sign-on.

@@ -320,7 +320,21 @@ Files go to Cloudflare R2. Set the `R2_*` variables from
 | `getPublicUrl(key)` | Address that always works, for files everyone may see. Needs `R2_PUBLIC_URL` |
 | `deleteObject(key)` | Deletes a file |
 
-Check type and size on the server, and save only the key in the database.
+In the page, `FileUpload` sends each file with progress. The route checks what
+is really in it, and you save only the key in the database:
+
+```ts
+export const POST = withPermissionAndRateLimit(["documents:edit"], async (request, user) => {
+  const file = await readUpload(request, { maxSize: 4_000_000, types: ["application/pdf"] });
+  if (!file.ok) return NextResponse.json({ error: file.error }, { status: file.status });
+  const key = await putObject(`documents/${randomUUID()}`, file.bytes, file.type);
+  // Save key, file.name and the workspace in the database.
+  return NextResponse.json({ data: { key } }, { status: 201 });
+});
+```
+
+`FileViewer` shows a PDF, picture, CSV or text file. Give it the address of a
+route that checks access and answers with the file.
 
 ## Add Google sign-in
 

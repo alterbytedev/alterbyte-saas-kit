@@ -108,4 +108,5 @@ await prisma.project.updateMany({ where: { id, workspaceId: workspace.id }, data
 ## Files
 
 - Upload through `putObject`, `getSignedUrlForKey` (private files), `getPublicUrl` (files everyone may see) and `deleteObject` in `src/lib/server/r2.ts`. Store the key in PostgreSQL, never the file.
-- Check type and size on the server. Build the key yourself; never use the file name as the path.
+- Read an upload with `readUpload` from `src/lib/server/file-check.ts`: it checks the size and the real type from the first bytes. Save it with the type it returns, never the one the browser sent. Build the key yourself; never use the file name as the path.
+- Vercel refuses a body above 4.5 MB. Larger files need a signed address, so the browser sends them to the bucket directly.

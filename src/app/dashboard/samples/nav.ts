@@ -1,8 +1,10 @@
 import {
   AppWindow,
   ChartColumn,
+  FileStack,
   FileText,
   FolderKanban,
+  FolderOpen,
   GalleryHorizontal,
   Layers,
   ListChecks,
@@ -64,6 +66,13 @@ export const sampleComponents = [
     uses: ["InputGroup", "Combobox", "MultiCombobox", "NumberInput", "Slider", "CodeInput", "PasswordInput", "Chip"],
   },
   {
+    href: "/dashboard/samples/files",
+    label: "Files",
+    icon: FileStack,
+    about: "Upload with progress, show a PDF, picture, CSV or text, pictures that open large",
+    uses: ["FileUpload", "FileViewer", "ImageGallery", "uploadFile", "readUpload"],
+  },
+  {
     href: "/dashboard/samples/feedback",
     label: "Messages",
     icon: MessageSquareWarning,
@@ -108,6 +117,13 @@ export const samplePages = [
     icon: Ticket,
     about: "A support queue as a list or a board, with conversation, owner, priority and due time",
     uses: ["DataTable", "DetailPanel", "Timeline", "Tabs"],
+  },
+  {
+    href: "/dashboard/samples/documents",
+    label: "File manager",
+    icon: FolderOpen,
+    about: "Folders as a list or a grid, search, preview, upload, move and delete",
+    uses: ["DataTable", "FileViewer", "FileUpload", "SegmentedControl", "Modal"],
   },
   {
     href: "/dashboard/samples/record",

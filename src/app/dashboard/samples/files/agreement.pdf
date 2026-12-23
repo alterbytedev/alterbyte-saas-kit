@@ -1,0 +1,77 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /Lang (en) >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 3 /Kids [5 0 R 7 0 R 9 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 654 >>
+stream
+BT /F2 22 Tf 64 735 Td (Service agreement) Tj ET
+BT /F1 11 Tf 64 717 Td (Northwind Logistics and Acme Ltd, sample document) Tj ET
+BT /F2 14 Tf 64 677 Td (1. What this covers) Tj ET
+BT /F1 11 Tf 64 660 Td (Northwind stores and ships goods for Acme from its warehouse in Rotterdam.) Tj ET
+BT /F1 11 Tf 64 642 Td (Acme tells Northwind two working days ahead how much will arrive.) Tj ET
+BT /F2 14 Tf 64 602 Td (2. Term) Tj ET
+BT /F1 11 Tf 64 584 Td (The agreement starts on 1 February 2027 and runs for twelve months.) Tj ET
+BT /F1 11 Tf 64 567 Td (It then continues until one side ends it, with sixty days of notice.) Tj ET
+0 0.33 0.59 rg 64 800 467 4 re f
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 430 >>
+stream
+BT /F2 14 Tf 64 748 Td (3. Prices) Tj ET
+BT /F1 11 Tf 64 730 Td (Storage: 4.20 euro per pallet each week.) Tj ET
+BT /F1 11 Tf 64 712 Td (Handling in and out: 6.50 euro per pallet.) Tj ET
+BT /F1 11 Tf 64 695 Td (Prices are checked once a year, in January.) Tj ET
+BT /F2 14 Tf 64 655 Td (4. Payment) Tj ET
+BT /F1 11 Tf 64 637 Td (Northwind sends one invoice a month. It is due in thirty days.) Tj ET
+0 0.33 0.59 rg 64 800 467 4 re f
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 400 >>
+stream
+BT /F2 14 Tf 64 748 Td (5. Damage and loss) Tj ET
+BT /F1 11 Tf 64 730 Td (Northwind is liable for goods from arrival until they leave the gate.) Tj ET
+BT /F2 14 Tf 64 690 Td (6. Signatures) Tj ET
+BT /F1 11 Tf 64 637 Td (________________________          ________________________) Tj ET
+BT /F1 11 Tf 64 620 Td (Northwind Logistics                       Acme Ltd) Tj ET
+0 0.33 0.59 rg 64 800 467 4 re f
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000069 00000 n 
+0000000138 00000 n 
+0000000235 00000 n 
+0000000337 00000 n 
+0000000473 00000 n 
+0000001178 00000 n 
+0000001314 00000 n 
+0000001795 00000 n 
+0000001932 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+2384
+%%EOF
