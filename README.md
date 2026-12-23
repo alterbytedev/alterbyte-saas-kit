@@ -1,45 +1,137 @@
 # alterbyte-saas-kit
 
-A starting point for business web apps: sign-in, roles and permissions, user
-management, and a dashboard with ready-made tables, charts and forms.
+A starting point for business web apps: sign-in, roles and permissions, company
+workspaces with an activity log, and a dashboard with ready-made tables, charts
+and forms.
 
-Built with Next.js 16, React 19, TypeScript, PostgreSQL with Prisma, Better Auth,
-Tailwind CSS and shadcn/ui.
+**[Set up locally](#set-up-locally)** ·
+**[Deploy to Vercel](#deploy-to-vercel)** ·
+**[Features](#features)** ·
+**[Security](#security)** ·
+**[Documentation](#documentation)** ·
+**[Troubleshooting](./docs/guide/getting-started.md#problems)**
 
-## Start
+## Set up locally
 
-You need Node.js 22 and PostgreSQL (or Docker: `docker compose up -d db`).
+**You need** [Node.js](https://nodejs.org) 22, Git, and PostgreSQL (or Docker).
 
 ```bash
+git clone https://github.com/alterbytedev/alterbyte-saas-kit.git
+cd alterbyte-saas-kit
+docker compose up -d db        # skip if you already have PostgreSQL
 npm install
-cp .env.example .env    # set DATABASE_URL and BETTER_AUTH_SECRET
+cp .env.example .env
+```
+
+In `.env`, set two values:
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | With the Docker database, keep the value from `.env.example` |
+| `BETTER_AUTH_SECRET` | The output of `openssl rand -base64 32` (at least 32 characters) |
+
+Then create the tables and start the app:
+
+```bash
 npm run db:setup
 npm run dev
 ```
 
-Open http://localhost:3000 and sign in with `admin@admin.com` and `admin123`
-(local only). Details, settings and deployment are in
-[Getting started](./docs/guide/getting-started.md).
+Open http://localhost:3000 and sign in with `admin@admin.com` / `admin123`.
+This account is for your computer only.
 
-## What you get
+## Deploy to Vercel
 
-- Sign-up, sign-in, email check and password reset
-- Roles and permissions that admins can change in the app
-- User management and site settings
-- A personal workspace for everyone, company workspaces with invitations, and an activity log for each company
-- Forms with checks in the browser and on the server, from one set of rules
-- An error log with the line of code, and a report to paste into an AI
-- Components for tables, charts, steps, forms, dialogs and more, on phone and desktop
-- Optional email (SMTP) and file storage (Cloudflare R2)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Falterbytedev%2Falterbyte-saas-kit&env=DATABASE_URL,BETTER_AUTH_SECRET,APP_URL,ADMIN_EMAIL,ADMIN_PASSWORD)
 
-Not included: billing.
+1. **Create a PostgreSQL database**, for example at [Neon](https://neon.tech), and copy its connection string.
+2. **Import the repository** with the button above (it makes your own copy), or at [vercel.com/new](https://vercel.com/new).
+3. **Add the environment variables:**
+
+   | Variable | Value |
+   | --- | --- |
+   | `DATABASE_URL` | `postgresql://user:pass@host/db?sslmode=require` |
+   | `BETTER_AUTH_SECRET` | A new secret, not the one from your computer |
+   | `APP_URL` | `https://your-project.vercel.app`, without a slash at the end |
+   | `ADMIN_EMAIL` | The email of the first administrator |
+   | `ADMIN_PASSWORD` | A strong, unique password, not `admin123` |
+
+4. **Deploy.** The build applies database migrations and creates the administrator.
+5. **Sign in** at `/login` with that email and password.
+
+Before you invite real users:
+
+- [ ] **Email:** set `SMTP_HOST`, `SMTP_USER` and `SMTP_PASS` (also `SMTP_PORT` and `SMTP_FROM`). Without them, people who sign up cannot verify their email.
+- [ ] **Preview database:** give Preview deployments their own `DATABASE_URL`, so a test branch never changes production data.
+- [ ] **Region:** run the Vercel functions close to the database.
+- [ ] **Domain:** after you add your own domain, update `APP_URL` and redeploy.
+
+All settings, including file storage, are listed in
+[Getting started](./docs/guide/getting-started.md#settings).
+
+## Features
+
+| Area | Included |
+| --- | --- |
+| **Accounts** | Sign-up, sign-in, email verification, password reset, account settings |
+| **Access control** | Roles and permissions that administrators change in the app |
+| **Workspaces** | A personal workspace for everyone, and company workspaces with email invitations and owner, admin and member roles |
+| **Activity log** | Who did what in each company, kept for 90 days |
+| **Administration** | User management, site settings, error log |
+| **Error tracking** | An error ID for users, the failing line of code for administrators, and a report to paste into an AI |
+| **Interface** | Tables, charts, forms, dialogs, step flows and more, for desktop and phone |
+| **Integrations** | Optional email (SMTP) and file storage (Cloudflare R2) |
+
+Not included: billing and single sign-on.
+
+## Security
+
+- Passwords are hashed with Argon2id.
+- Every page, API route and server action checks access on the server.
+- Sign-in, sign-up, password reset and the API are rate limited, with counts shared by all servers.
+- Pages are sent with security headers, including a Content Security Policy.
+- Input is validated with Zod on the server, and forms use the same rules in the browser.
+- The error log removes passwords, tokens and email addresses written in common forms.
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| Data | PostgreSQL, Prisma |
+| Authentication | Better Auth |
+| Interface | Tailwind CSS, shadcn/ui |
+| Testing | Vitest, Playwright |
+
+## Project structure
+
+```text
+src/app          Pages and API routes
+src/components   Shared UI and layout
+src/lib/server   Server-only code: auth, services, actions
+src/config       Settings, navigation and site details
+prisma           Database schema, migrations and seed
+tests            Unit and end-to-end tests
+docs             Guides, AI rules and feature specs
+```
+
+## Everyday commands
+
+| Command | Does |
+| --- | --- |
+| `npm run dev` | Starts the app for development |
+| `npm run check` | Lint, types, tests and production build. Run it before you push |
+| `npm run test:e2e` | End-to-end tests in a browser |
+| `npm run db:migrate` | Makes a migration after you change the database schema |
+
+See [all commands](./docs/guide/getting-started.md#commands).
 
 <!-- samples:start -->
 ## Samples
 
-After signing in, open **All samples** in the menu for every component and finished example pages. When
-your product is ready, remove them all with `npm run samples:remove`.
-[More about samples](./docs/guide/samples.md)
+After signing in, open **All samples** in the menu for every component and
+finished example pages. When your product is ready, remove them all with
+`npm run samples:remove`. [More about samples](./docs/guide/samples.md)
 <!-- samples:end -->
 
 ## Documentation
