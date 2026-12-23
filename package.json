@@ -20,7 +20,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "tsx scripts/migrate.ts",
     "db:seed": "prisma db seed",
-    "db:setup": "prisma db push && NODE_ENV=development prisma db seed",
+    "db:setup": "npm run db:deploy && NODE_ENV=development prisma db seed",
     "test": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
