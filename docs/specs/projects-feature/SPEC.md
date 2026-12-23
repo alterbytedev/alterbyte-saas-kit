@@ -74,7 +74,7 @@ workspace, guarded and checked in the right places.
 - **Validation:** `schema.ts` holds the one schema used by forms and API (`z.coerce.date()` so JSON strings work too).
 - **Actions:** `actions.ts` with add, update (bound id) and remove.
 - **API:** `src/app/api/samples/projects`, removed by `samples:remove` together with the samples.
-- **UI:** `ProjectTable` reads the list through `useCrudList`; add, edit and delete use the actions and then refresh the list.
+- **UI:** `ProjectTable` is a `ServerTable` that reads the list through `useServerTable`; add, edit and delete use the actions and then refresh the list.
 - **Scaffold:** CRUD by hand with the service; not `createCrudService`, which does not scope.
 
 ## Security & access

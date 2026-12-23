@@ -1,8 +1,8 @@
 "use client";
 
-import { useOptimistic, useTransition } from "react";
-import { toast } from "sonner";
+import { useOptimistic } from "react";
 import { Status, Switch } from "@/components/ui";
+import { useServerAction } from "@/hooks";
 import { updateSiteConfig } from "@/lib/server/admin-actions";
 import type { SiteConfig } from "@/lib/types";
 
@@ -35,10 +35,10 @@ export function AdminSiteConfig({ siteConfig }: AdminSiteConfigProps) {
     signupEnabled: siteConfig.signupEnabled ?? false,
     forgotPasswordEnabled: siteConfig.forgotPasswordEnabled ?? false,
   });
-  const [isPending, startTransition] = useTransition();
+  const { run, pending } = useServerAction();
 
   function toggle(field: SettingField, checked: boolean) {
-    startTransition(async () => {
+    run(() => {
       const next = { ...values, [field]: checked };
       setValues(next);
 
@@ -46,13 +46,8 @@ export function AdminSiteConfig({ siteConfig }: AdminSiteConfigProps) {
       for (const setting of settings) {
         formData.set(setting.field, String(next[setting.field]));
       }
-      const result = await updateSiteConfig(formData);
-      if (result?.error) {
-        toast.error(result.error);
-        return;
-      }
-      toast.success("Configuration updated");
-    });
+      return updateSiteConfig(formData);
+    }, "Configuration updated");
   }
 
   return (
@@ -72,7 +67,7 @@ export function AdminSiteConfig({ siteConfig }: AdminSiteConfigProps) {
             aria-label={title}
             checked={values[field]}
             onCheckedChange={(checked) => toggle(field, checked)}
-            disabled={isPending}
+            disabled={pending}
           />
         </div>
       ))}

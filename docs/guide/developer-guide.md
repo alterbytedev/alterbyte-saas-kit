@@ -257,20 +257,22 @@ from the browser for the [error log](./errors.md).
 ### Long lists
 
 `DataTable` searches and sorts rows already in the browser, which is fine for a
-few thousand. For more, load one page at a time with `useCrudList` from
-`@/hooks`:
+few thousand. For more, use `ServerTable`. It looks the same, and the database
+does the work:
 
 ```tsx
-const { data, total, isLoading } = useCrudList<Project>("projects", {
-  page,
-  pageSize: 20,
-  sort: "createdAt",
-  order: "desc",
-  search,
-});
+const list = useServerTable<Project>("projects", { pageSize: 20 });
+
+<ServerTable
+  list={list}
+  columns={[{ key: "name", header: "Name", sortable: true, cell: (p) => p.name }]}
+  getRowId={(p) => p.id}
+  hasSearch
+/>
 ```
 
 It sends `_start`, `_end`, `_sort`, `_order` and `_search` to `/api/projects`.
+A `sortable` column sends its `key`, so the route must allow that field.
 The route reads the range with `parsePagination`.
 
 ## Ask before deleting

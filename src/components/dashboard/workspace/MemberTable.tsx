@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { toast } from "sonner";
+import { useState } from "react";
 import {
   Button,
   ConfirmDialog,
@@ -10,6 +9,7 @@ import {
   NativeSelectOption,
   type DataTableColumn,
 } from "@/components/ui";
+import { useServerAction } from "@/hooks";
 import { changeMemberRole, removeMember, withdrawInvite } from "@/lib/server/workspace-actions";
 import {
   canRemoveMember,
@@ -29,17 +29,13 @@ interface MemberTableProps {
 
 /** The server checks the same rules; this only hides what it would refuse. */
 export function MemberTable({ members, currentUserId, actor }: MemberTableProps) {
-  const [pending, startTransition] = useTransition();
+  const { run, pending } = useServerAction();
   const [removing, setRemoving] = useState<WorkspaceMemberRow>();
 
   function changeRole(userId: string, role: string) {
     const formData = new FormData();
     formData.set("role", role);
-    startTransition(async () => {
-      const result = await changeMemberRole(userId, formData);
-      if (result?.error) toast.error(result.error);
-      else toast.success("Role changed");
-    });
+    run(() => changeMemberRole(userId, formData), "Role changed");
   }
 
   const columns: DataTableColumn<WorkspaceMemberRow>[] = [
@@ -123,7 +119,7 @@ interface InviteListProps {
 }
 
 export function InviteList({ invites }: InviteListProps) {
-  const [pending, startTransition] = useTransition();
+  const { run, pending } = useServerAction();
 
   return (
     <ul className="divide-y divide-border rounded-lg border border-border">
@@ -140,12 +136,7 @@ export function InviteList({ invites }: InviteListProps) {
             size="sm"
             disabled={pending}
             aria-label={`Withdraw the invitation of ${invite.email}`}
-            onClick={() =>
-              startTransition(async () => {
-                const result = await withdrawInvite(invite.id);
-                if (result?.error) toast.error(result.error);
-              })
-            }
+            onClick={() => run(() => withdrawInvite(invite.id))}
           >
             Withdraw
           </Button>

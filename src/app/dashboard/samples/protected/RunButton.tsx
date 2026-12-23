@@ -1,24 +1,17 @@
 "use client";
 
-import { useTransition } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui";
+import { useServerAction } from "@/hooks";
 import { runSample } from "./actions";
 
 export function RunButton({ allowed }: { allowed: boolean }) {
-  const [pending, startTransition] = useTransition();
+  const { run, pending } = useServerAction();
 
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Button
         disabled={!allowed || pending}
-        onClick={() =>
-          startTransition(async () => {
-            const result = await runSample();
-            if (result?.error) toast.error(result.error);
-            else toast.success("The server allowed it");
-          })
-        }
+        onClick={() => run(runSample, "The server allowed it")}
       >
         Run action
       </Button>

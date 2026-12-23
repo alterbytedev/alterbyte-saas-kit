@@ -1,8 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
 import { Building2, Check, ChevronsUpDown, Settings, UserRound } from "lucide-react";
-import { toast } from "sonner";
 import {
   Button,
   DropdownMenu,
@@ -12,6 +10,7 @@ import {
   DropdownMenuTrigger,
   Link,
 } from "@/components/ui";
+import { useServerAction } from "@/hooks";
 import { switchWorkspace } from "@/lib/server/workspace-actions";
 import type { ActiveWorkspace } from "@/lib/workspace-roles";
 import { cn } from "@/lib/utils";
@@ -28,15 +27,11 @@ export interface WorkspaceSwitcherProps {
 
 /** Shows which workspace the page is about, and changes it. */
 export function WorkspaceSwitcher({ workspaces, active, canOpenSettings, highlighted, onSeen }: WorkspaceSwitcherProps) {
-  const [pending, startTransition] = useTransition();
+  const { run, pending } = useServerAction();
   const ActiveIcon = active.kind === "company" ? Building2 : UserRound;
 
   function choose(id: string) {
-    if (id === active.id) return;
-    startTransition(async () => {
-      const result = await switchWorkspace(id);
-      if (result?.error) toast.error(result.error);
-    });
+    if (id !== active.id) run(() => switchWorkspace(id));
   }
 
   return (
