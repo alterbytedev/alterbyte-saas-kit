@@ -16,7 +16,11 @@ const envSchema = z.object({
     z.string().url()
   ),
   /** Better Auth signing secret (generate with `npx @better-auth/cli secret`) */
-  BETTER_AUTH_SECRET: z.string().min(32, "BETTER_AUTH_SECRET is required (min 32 chars)"),
+  BETTER_AUTH_SECRET: z
+    .string()
+    .min(32, "BETTER_AUTH_SECRET is required (min 32 chars)")
+    // Everyone can read .env.example. With its text as secret, anyone can make links that change accounts.
+    .refine((value) => !value.startsWith("replace-with"), "BETTER_AUTH_SECRET is still the example. Make one with `openssl rand -base64 32`"),
   /** Base URL for Better Auth (defaults to APP_URL) */
   BETTER_AUTH_URL: z.preprocess(
     (v) => (v === "" || v === undefined ? undefined : v),
