@@ -85,15 +85,17 @@ export function Calendar({ from, to, onSelect, min, max, isDisabled, autoFocus =
                     <button
                       type="button"
                       tabIndex={day === focused ? 0 : -1}
-                      disabled={blocked(day)}
+                      // Not `disabled`: the arrow keys have to be able to pass over it.
+                      aria-disabled={blocked(day) || undefined}
                       aria-label={formatLongDay(day)}
                       aria-current={day === today ? "date" : undefined}
                       onClick={() => {
+                        if (blocked(day)) return;
                         setMoved(day);
                         onSelect(day);
                       }}
                       className={cn(
-                        "flex h-9 w-full cursor-pointer items-center justify-center rounded-md tabular-nums outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:text-muted-foreground/50 disabled:line-through pointer-coarse:h-10",
+                        "flex h-9 w-full cursor-pointer items-center justify-center rounded-md tabular-nums outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/50 aria-disabled:line-through aria-disabled:hover:bg-transparent pointer-coarse:h-10",
                         !isSameMonth(day, month) && "text-muted-foreground",
                         day === today && "font-semibold text-primary",
                         isEnd && "bg-primary font-medium text-primary-foreground hover:bg-primary/90"
