@@ -28,7 +28,7 @@ export function Header({ signupEnabled = true }: HeaderProps) {
               key={link.href}
               href={link.href}
               variant="ghost"
-              className="text-muted-foreground"
+              className="px-2 text-muted-foreground lg:px-3"
             >
               {link.label}
             </ButtonLink>
@@ -37,7 +37,7 @@ export function Header({ signupEnabled = true }: HeaderProps) {
 
         <div className="flex shrink-0 items-center gap-2">
           <div className="hidden items-center gap-2 md:flex">
-            <ButtonLink {...githubLink} size="icon" aria-label="View on GitHub">
+            <ButtonLink {...githubLink} size="icon" className="max-lg:hidden" aria-label="View on GitHub">
               <GithubIcon className="size-5" />
             </ButtonLink>
             <ButtonLink href="/login" variant="ghost">

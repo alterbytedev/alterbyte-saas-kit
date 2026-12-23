@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import { ButtonLink } from "@/components/ui/button-link";
+import type { HomeLink } from "@/config/home";
 import { cn } from "@/lib/utils";
 
 /** Page width and side padding shared by the header, footer and every section. */
@@ -26,7 +27,7 @@ export function Section({ className, children, ...props }: ComponentProps<"secti
 
 interface SectionHeadingProps {
   title: string;
-  description: string;
+  description?: string;
 }
 
 export function SectionHeading({ title, description }: SectionHeadingProps) {
@@ -35,35 +36,34 @@ export function SectionHeading({ title, description }: SectionHeadingProps) {
       <h2 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
         {title}
       </h2>
-      <p className="mt-3 text-base text-pretty text-muted-foreground">
-        {description}
-      </p>
+      {description && (
+        <p className="mt-3 text-base text-pretty text-muted-foreground">{description}</p>
+      )}
     </div>
   );
 }
 
-/** The two main links of the homepage, coloured for a solid `bg-primary` band. */
-export function BandActions({ signupEnabled }: { signupEnabled: boolean }) {
-  const solid = "bg-background text-primary hover:bg-background/90";
+/** Main links on a solid `bg-primary` band. The first is filled. */
+export function BandActions({ actions, signupEnabled }: { actions: HomeLink[]; signupEnabled: boolean }) {
+  const shown = actions.filter(({ href }) => signupEnabled || href !== "/signup");
   return (
-    <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-      {signupEnabled && (
-        <ButtonLink href="/signup" size="lg" className={solid}>
-          Create account
+    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+      {shown.map(({ label, href }, index) => (
+        <ButtonLink
+          key={href}
+          href={href}
+          size="lg"
+          variant="outline"
+          {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
+          className={
+            index === 0
+              ? "border-transparent bg-background text-primary hover:bg-background/90 hover:text-primary"
+              : "border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+          }
+        >
+          {label}
         </ButtonLink>
-      )}
-      <ButtonLink
-        href="/dashboard"
-        size="lg"
-        variant="outline"
-        className={
-          signupEnabled
-            ? "border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
-            : solid
-        }
-      >
-        Open dashboard
-      </ButtonLink>
+      ))}
     </div>
   );
 }

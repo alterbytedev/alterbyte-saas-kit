@@ -327,6 +327,21 @@ It is not switched on. To add it:
 3. Add the provider in `src/lib/server/better-auth.ts`, as in the [Better Auth guide](https://www.better-auth.com/docs/authentication/google).
 4. Add a button to the sign-in form that calls `authClient.signIn.social({ provider: "google" })`.
 
+## Change the homepage
+
+All text of `/home` is in `src/config/home.ts`: titles, features, steps, questions
+and buttons. Edit it there and the page follows.
+
+| To | Do |
+| --- | --- |
+| Add, remove or reorder a feature, step or question | Change its list. A row is one block with a title and a text |
+| Hide a whole part | Empty its list: `items: []`, or `steps: []` for the setup part |
+| Change a button | Edit `actions`. The first one is filled. Links to `/signup` hide while sign-up is closed |
+| Change the name, menu or GitHub link | `src/config/site.ts` |
+| Change a picture of a screen | `src/components/home/ProductPreview.tsx` and `FeaturePreviews.tsx`, in the same folder |
+
+Only promise what the app does. Someone who signs up will look for it.
+
 ## Change the look
 
 Colours, text sizes and corners are in `src/app/globals.css`, the product name in

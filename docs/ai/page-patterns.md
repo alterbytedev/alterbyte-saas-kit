@@ -83,6 +83,15 @@ Used by the dashboard home. One `StatGroup`, then a wide table beside narrower
 summaries (`lg:grid-cols-[3fr_2fr]`). Show only figures someone acts on, and
 link each block to the page where they do it.
 
+## Homepage
+
+Text lives in `src/config/home.ts` only, never in the components of
+`src/components/home`. A new kind of block gets a field in `HomeContent` and a
+component that takes it as `content` and shows nothing when its list is empty.
+Pictures of the product are built from the real components with sample data, as
+one `role="img"` with a label. When a feature is added or removed, check whether
+this text is still true.
+
 ## Sign-in and message page
 
 `AuthPageLayout` with a title, one sentence and one form or button.
