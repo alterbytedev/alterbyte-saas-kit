@@ -1,5 +1,11 @@
 # alterbyte-saas-kit
 
+[![Vercel](https://img.shields.io/github/deployments/alterbytedev/alterbyte-saas-kit/Production?label=vercel)](https://github.com/alterbytedev/alterbyte-saas-kit/deployments)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
+![Node 22](https://img.shields.io/badge/node-22-339933?logo=nodedotjs&logoColor=white)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+
 A starting point for business web apps: sign-in, roles and permissions, company
 workspaces with an activity log, and a dashboard with ready-made tables, charts
 and forms.
