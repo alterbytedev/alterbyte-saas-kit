@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Link } from "@/components/ui/link";
 import { ResetPasswordForm } from "@/components/auth/reset-password-form";
+import { AuthLink } from "@/components/auth/auth-link";
 import { AuthPageLayout } from "@/components/auth/auth-page-layout";
 
 export const metadata: Metadata = {
@@ -22,19 +22,9 @@ export default async function ResetPasswordPage({
         description="This password reset link is invalid or has expired."
         footer={
           <p className="w-full text-center text-sm text-muted-foreground">
-            <Link
-              href="/forgot-password"
-              className="text-primary underline-offset-4 hover:underline"
-            >
-              Request a new link
-            </Link>
+            <AuthLink href="/forgot-password">Request a new link</AuthLink>
             {" · "}
-            <Link
-              href="/login"
-              className="text-primary underline-offset-4 hover:underline"
-            >
-              Sign in
-            </Link>
+            <AuthLink href="/login">Sign in</AuthLink>
           </p>
         }
       >
@@ -53,19 +43,9 @@ export default async function ResetPasswordPage({
         description="Use the link from your email to set a new password."
         footer={
           <p className="w-full text-center text-sm text-muted-foreground">
-            <Link
-              href="/forgot-password"
-              className="text-primary underline-offset-4 hover:underline"
-            >
-              Request a reset link
-            </Link>
+            <AuthLink href="/forgot-password">Request a reset link</AuthLink>
             {" · "}
-            <Link
-              href="/login"
-              className="text-primary underline-offset-4 hover:underline"
-            >
-              Sign in
-            </Link>
+            <AuthLink href="/login">Sign in</AuthLink>
           </p>
         }
       >
@@ -83,12 +63,7 @@ export default async function ResetPasswordPage({
       description="Choose a strong password you have not used elsewhere."
       footer={
         <p className="w-full text-center text-sm text-muted-foreground">
-          <Link
-            href="/login"
-            className="text-primary underline-offset-4 hover:underline"
-          >
-            Back to sign in
-          </Link>
+          <AuthLink href="/login">Back to sign in</AuthLink>
         </p>
       }
     >

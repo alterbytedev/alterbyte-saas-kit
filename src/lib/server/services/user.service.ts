@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import type { Prisma } from "@/generated/prisma";
 import { prisma } from "@/lib/server/prisma";
 import { MAX_NAME } from "@/lib/validation/user";
+import { daysFromNow } from "@/lib/utils";
 import type { UserOverview, UserSummary } from "@/lib/types";
 
 const userSummarySelect = {
@@ -26,11 +27,9 @@ export async function getUsers(): Promise<UserSummary[]> {
   });
 }
 
-const NEW_USER_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
-
 /** Figures and newest accounts for the dashboard overview. */
 export async function getUserOverview(newestCount = 8): Promise<UserOverview> {
-  const since = new Date(Date.now() - NEW_USER_WINDOW_MS);
+  const since = daysFromNow(-30);
   const [total, pending, recent, newest] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { emailVerified: false } }),

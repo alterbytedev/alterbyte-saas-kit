@@ -4,7 +4,7 @@ import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
-import * as argon2 from "argon2";
+import { hashPassword, verifyPassword } from "./password";
 import { prisma } from "./prisma";
 import { checkAuthRateLimit } from "./rate-limit";
 import { env } from "@/config/env";
@@ -116,14 +116,7 @@ export const auth = betterAuth({
     onPasswordReset: async ({ user }) => {
       if (!user.emailVerified) await (await auth.$context).internalAdapter.updateUser(user.id, { emailVerified: true });
     },
-    password: {
-      hash: async (password: string) => {
-        return argon2.hash(password, { type: argon2.argon2id });
-      },
-      verify: async (data: { password: string; hash: string }) => {
-        return argon2.verify(data.hash, data.password);
-      },
-    },
+    password: { hash: hashPassword, verify: verifyPassword },
   },
   emailVerification: {
     sendOnSignUp: true,
