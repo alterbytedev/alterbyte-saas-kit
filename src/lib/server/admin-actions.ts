@@ -4,7 +4,9 @@ import type { RoleSummary, UserSummary } from "@/lib/types";
 import { sendResetLink, sendWelcomeLink } from "./account-links";
 import { isEmailReady } from "./email";
 import { prisma } from "./prisma";
+import { isDuplicate, isStillUsed } from "./prisma-errors";
 import { checkRateLimit } from "./rate-limit";
+import { saveSiteConfig } from "./site-config";
 import { withActionPermission, type ActionResult } from "./action-helpers";
 import {
   getUsers,
@@ -50,23 +52,7 @@ export async function updateSiteConfig(formData: FormData): Promise<ActionResult
     const parsed = parseForm(updateSiteConfigSchema, formData);
     if (!parsed.success) return parsed;
 
-    let config = await prisma.siteConfig.findFirst();
-    if (!config) {
-      config = await prisma.siteConfig.create({
-        data: {
-          signupEnabled: parsed.data.signupEnabled,
-          forgotPasswordEnabled: parsed.data.forgotPasswordEnabled,
-        },
-      });
-    } else {
-      await prisma.siteConfig.update({
-        where: { id: config.id },
-        data: {
-          signupEnabled: parsed.data.signupEnabled,
-          forgotPasswordEnabled: parsed.data.forgotPasswordEnabled,
-        },
-      });
-    }
+    await saveSiteConfig(parsed.data);
 
     revalidatePath("/dashboard/admin", "layout");
     revalidatePath("/login");
@@ -87,17 +73,12 @@ export async function addUser(formData: FormData): Promise<ActionResult> {
     if (!isEmailReady) return { error: NO_EMAIL };
     const { email, role } = parsed.data;
 
-    const existing = await prisma.user.findUnique({
-      where: { email },
-    });
-
-    if (existing) {
-      return fieldError("email", "This email already has an account");
-    }
-
     const result = await applyAccessChange(async (tx) => {
       await assertCanGive(tx, actor, role);
       return addUserService({ email, role }, tx);
+    }).catch((error: unknown) => {
+      if (isDuplicate(error)) return fieldError("email", "This email already has an account");
+      throw error;
     });
     if ("success" in result && !(await sendWelcomeLink(result.data as UserSummary))) {
       return { error: "The user was added, but the email could not be sent. Look under Errors, then send a reset link." };
@@ -183,14 +164,15 @@ export async function createRole(formData: FormData): Promise<ActionResult> {
     const parsed = parseForm(createRoleSchema, formData);
     if (!parsed.success) return parsed;
 
-    const existing = await prisma.role.findUnique({ where: { name: parsed.data.name } });
-    if (existing) {
-      return fieldError("name", "A role with this key already exists");
+    const { name, label, permissions } = parsed.data;
+    try {
+      const role = await createRoleInDb({ name, label, permissionKeys: permissions });
+      revalidatePath("/dashboard/admin", "layout");
+      return { success: true, data: role };
+    } catch (error) {
+      if (isDuplicate(error)) return fieldError("name", "A role with this key already exists");
+      throw error;
     }
-
-    const newRole = await createRoleInDb({ name: parsed.data.name, label: parsed.data.label, permissionKeys: parsed.data.permissions });
-    revalidatePath("/dashboard/admin", "layout");
-    return { success: true, data: newRole };
   });
 }
 
@@ -226,12 +208,13 @@ export async function deleteRole(roleId: string): Promise<ActionResult> {
       return { error: "System roles cannot be deleted" };
     }
 
-    const userCount = await prisma.user.count({ where: { role: role.name } });
-    if (userCount > 0) {
-      return { error: `Cannot delete role with ${userCount} assigned user(s)` };
+    try {
+      await deleteRoleInDb(roleId);
+    } catch (error) {
+      // The database refuses it, also for someone who got the role a moment ago.
+      if (isStillUsed(error)) return { error: "People have this role. Give them another role first." };
+      throw error;
     }
-
-    await deleteRoleInDb(roleId);
     revalidatePath("/dashboard/admin", "layout");
     return { success: true };
   });

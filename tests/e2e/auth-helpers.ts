@@ -89,24 +89,11 @@ export async function expectLoggedInVerifyEmail(page: Page): Promise<void> {
   await expect(page).toHaveURL(/\/verify-email/, { timeout: 20_000 });
 }
 
-/**
- * Opens the user menu, signs out, and waits until Better Auth returns 200 for POST /api/auth/sign-out.
- */
+/** Opens the user menu, signs out and waits for the sign-in page. */
 export async function signOutViaNavbar(page: Page): Promise<void> {
-  const signOutResponse = page.waitForResponse(
-    (res) =>
-      res.url().includes("/api/auth/sign-out") &&
-      res.request().method() === "POST" &&
-      res.status() === 200,
-    { timeout: 25_000 }
-  );
-
   await page.getByTestId("user-menu-trigger").click();
-  await expect(page.getByRole("menuitem", { name: /sign out/i })).toBeVisible({
-    timeout: 10_000,
-  });
-  await page.getByRole("menuitem", { name: /sign out/i }).click();
-  await signOutResponse;
+  await page.getByRole("menuitem", { name: /sign out/i }).click({ timeout: 10_000 });
+  await expect(page).toHaveURL(/\/login$/, { timeout: 25_000 });
 }
 
 /**

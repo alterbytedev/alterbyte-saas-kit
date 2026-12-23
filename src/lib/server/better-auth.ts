@@ -8,6 +8,7 @@ import * as argon2 from "argon2";
 import { prisma } from "./prisma";
 import { checkAuthRateLimit } from "./rate-limit";
 import { env } from "@/config/env";
+import { MAX_NAME } from "@/lib/validation/user";
 import { sendInBackground, sendPasswordResetEmail, sendVerificationEmailLink } from "./email";
 import { recordError } from "./services/error.service";
 import { isForgotPasswordEnabled, isSignupEnabled } from "./site-config";
@@ -77,6 +78,11 @@ export const auth = betterAuth({
       const limit = await checkAuthRateLimit(ctx.path, ctx.headers, ctx.body?.email);
       if (limit.error) {
         throw new APIError("TOO_MANY_REQUESTS", { message: limit.error });
+      }
+      // Better Auth has no limits of its own, and others see these in lists.
+      const { name, image } = (ctx.body ?? {}) as { name?: unknown; image?: unknown };
+      if (String(name ?? "").length > MAX_NAME || String(image ?? "").length > 2000) {
+        throw new APIError("BAD_REQUEST", { message: `Use at most ${MAX_NAME} characters for the name.` });
       }
       if (ctx.path === "/sign-up/email" && !(await isSignupEnabled())) {
         throw new APIError("FORBIDDEN", { message: "Sign-up is turned off." });

@@ -12,8 +12,8 @@ const envSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
   APP_URL: z.preprocess(
-    (v) => (v === "" || v === undefined ? "http://localhost:3000" : v),
-    z.string().url()
+    (v) => (v === "" || v === undefined ? (process.env.NODE_ENV === "production" ? undefined : "http://localhost:3000") : v),
+    z.string("APP_URL is required on a deployed site, such as https://app.example.com").url()
   ),
   /** Better Auth signing secret (generate with `npx @better-auth/cli secret`) */
   BETTER_AUTH_SECRET: z

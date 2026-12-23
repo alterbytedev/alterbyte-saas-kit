@@ -15,13 +15,13 @@ vi.mock("@/lib/server/site-config", async (original) => ({
 
 import { auth } from "@/lib/server/better-auth";
 
-function call(path: string) {
+function call(path: string, extra: object = {}) {
   return auth.handler(
     new Request(`http://localhost:3000/api/auth${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Origin: "http://localhost:3000" },
       // Too short on purpose: an allowed sign-up stops before the database.
-      body: JSON.stringify({ name: "A", email: "a@example.com", password: "x" }),
+      body: JSON.stringify({ name: "A", email: "a@example.com", password: "x", ...extra }),
     })
   );
 }
@@ -39,6 +39,15 @@ describe("direct calls to /api/auth", () => {
 
   it("checks sign-up as usual when it is on", async () => {
     expect((await call("/sign-up/email")).status).toBe(400);
+  });
+
+  it("refuses a name that is too long, at sign-up and later", async () => {
+    const name = "n".repeat(101);
+    for (const path of ["/sign-up/email", "/update-user"]) {
+      const response = await call(path, { name });
+      expect(response.status).toBe(400);
+      expect(await response.text()).toContain("100 characters");
+    }
   });
 
   it.each(["/sign-in/email", "/sign-up/email", "/request-password-reset", "/send-verification-email"])(

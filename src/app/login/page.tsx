@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; reset?: string }>;
+  searchParams: Promise<{ error?: string; reset?: string; callbackUrl?: string }>;
 }) {
   const signupEnabled = await isSignupEnabled();
   const forgotPasswordEnabled = await isForgotPasswordEnabled();
@@ -49,7 +49,7 @@ export default async function LoginPage({
           Your password was updated. You can sign in below.
         </p>
       )}
-      <LoginForm showForgotPassword={forgotPasswordEnabled} />
+      <LoginForm showForgotPassword={forgotPasswordEnabled} callbackUrl={params.callbackUrl} />
     </AuthPageLayout>
   );
 }

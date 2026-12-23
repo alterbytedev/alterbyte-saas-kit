@@ -3,6 +3,9 @@ import { dynamicRoleSchema } from "./role";
 
 export const emailSchema = z.string().trim().toLowerCase().email("Enter a valid email address");
 
+/** Longest name of a person. Also checked in better-auth.ts, for calls without a form. */
+export const MAX_NAME = 100;
+
 /** For a password that is being chosen. The upper limit is the one of Better Auth. */
 const newPasswordSchema = z
   .string()
@@ -20,6 +23,7 @@ const notTheSame = { message: "The passwords are not the same", path: ["confirmP
 export const loginSchema = z.object({
   email: emailSchema,
   password: z.string().min(1, "Enter your password"),
+  callbackUrl: z.string().optional(),
 });
 
 export const signupSchema = z.object({ email: emailSchema, password: newPasswordSchema });

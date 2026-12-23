@@ -9,7 +9,17 @@ const open = (cookie?: string) =>
     })
   );
 
+const askApi = (origin: string) =>
+  middleware(new NextRequest(`${process.env.APP_URL ?? "http://localhost:3000"}/api/x`, { headers: { origin } }));
+
 describe("middleware", () => {
+  it.each(["null", "https://evil.example"])("does not let %s read the API", (origin) => {
+    const { headers } = askApi(origin);
+    expect(headers.get("access-control-allow-origin")).toBeNull();
+    expect(headers.get("access-control-allow-credentials")).toBeNull();
+    expect(headers.get("vary")).toContain("Origin");
+  });
+
   it("sends signed-out visitors to the sign-in page and remembers where they were", () => {
     const location = new URL(open().headers.get("location")!);
     expect(location.pathname).toBe("/login");
