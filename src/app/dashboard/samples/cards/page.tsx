@@ -25,7 +25,7 @@ import {
 } from "@/components/ui";
 import { requirePageAccess } from "@/lib/server/auth";
 import { Example } from "../Example";
-import { ArticleCarousel, PhotoCarousel, PlanList } from "./CardDemos";
+import { ArticleCarousel, PhotoCarousel, PlanList, StepOrder } from "./CardDemos";
 import office from "./office.svg";
 
 export const metadata: Metadata = { title: "Cards, lists and carousel" };
@@ -94,6 +94,9 @@ export default async function CardsPage() {
             <ListGroupItem icon={FileText} title="contract-2027.pdf" description="1.2 MB, added today" end={<Status tone="warning">To sign</Status>} />
             <ListGroupItem icon={FileText} title="quote-4471.pdf" description="340 KB, added 15 Dec" end={<Status tone="success">Signed</Status>} />
           </ListGroup>
+        </Example>
+        <Example title="List to put in order" uses="SortableList" description="Drag by the dots, or select them and use the arrow keys." className="">
+          <StepOrder />
         </Example>
         <Example title="People" uses="Avatar, AvatarGroup" className="flex flex-wrap items-center gap-4">
           <Avatar size="sm"><AvatarFallback>HV</AvatarFallback></Avatar>

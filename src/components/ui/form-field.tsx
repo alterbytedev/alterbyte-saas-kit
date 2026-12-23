@@ -7,7 +7,12 @@ import { cn } from "@/lib/utils";
 import { Label } from "./label";
 
 /** Lets a field find its rule and its error in the `Form` around it. */
-export const FormContext = createContext<{ schema: z.ZodObject; fieldErrors: FieldErrors } | null>(null);
+export const FormContext = createContext<{
+  schema: z.ZodObject;
+  fieldErrors: FieldErrors;
+  /** For a control whose value changes without an event of the browser, such as `DatePicker`. */
+  recheck?: () => void;
+} | null>(null);
 
 interface BaseProps {
   label: string;

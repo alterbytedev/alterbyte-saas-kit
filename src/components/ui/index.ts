@@ -118,3 +118,8 @@ export { ListGroup, ListGroupItem } from "./list-group";
 export { Carousel } from "./carousel";
 export { Prose, Lead } from "./prose";
 export { SectionNav } from "./section-nav";
+export { Calendar } from "./calendar";
+export { DatePicker, DateRangePicker, type DayRange } from "./date-picker";
+export { MonthCalendar, type CalendarEvent } from "./month-calendar";
+export { Board, type BoardColumn } from "./board";
+export { SortableList } from "./sortable-list";

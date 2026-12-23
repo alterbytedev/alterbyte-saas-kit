@@ -38,7 +38,7 @@ describe("documentation", () => {
   it("says when to use every shared component", () => {
     const guide = read("docs/ai/components.md");
     // Parts that other components use; nobody picks them for a screen.
-    const internal = ["data-table-toolbar", "github-icon", "loading-bar", "pagination", "pdf-viewer", "popup-container", "viewer-bar"];
+    const internal = ["calendar", "data-table-toolbar", "drag-handle", "github-icon", "loading-bar", "pagination", "pdf-viewer", "popup-container", "viewer-bar"];
     const missing = readdirSync(join(root, "src/components/ui"))
       .filter((name) => /\.tsx?$/.test(name) && name !== "index.ts")
       .filter((name) => !internal.includes(name.replace(/\.tsx?$/, "")))

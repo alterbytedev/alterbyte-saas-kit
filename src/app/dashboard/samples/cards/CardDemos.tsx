@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Check } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, Carousel, ListGroup, ListGroupItem } from "@/components/ui";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, Carousel, ListGroup, ListGroupItem, SortableList } from "@/components/ui";
 import office from "./office.svg";
 import port from "./port.svg";
 import warehouse from "./warehouse.svg";
@@ -72,5 +72,14 @@ export function PlanList() {
         />
       ))}
     </ListGroup>
+  );
+}
+
+export function StepOrder() {
+  const [steps, setSteps] = useState(["Unload", "Count", "Check for damage", "Put on the shelf", "Update the stock"]);
+  return (
+    <SortableList label="Steps when goods arrive" items={steps} getId={(step) => step} getName={(step) => step} onReorder={setSteps}>
+      {(step) => step}
+    </SortableList>
   );
 }

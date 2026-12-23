@@ -4,8 +4,8 @@ The menu has two groups with sample data. `/dashboard/samples` lists them all.
 
 | Group | Pages |
 | --- | --- |
-| Sample components | Buttons, text, headers and navigation, cards and carousel, dialogs, inputs, files, messages, tables, charts, steps |
-| Sample pages | Projects (a complete feature with real rows, per workspace), form in steps, tickets, file manager, record page, forms, protected page |
+| Sample components | Buttons, text, headers and navigation, cards and carousel, dialogs, inputs, dates, files, messages, tables, charts, steps |
+| Sample pages | Projects (a complete feature with real rows, per workspace), form in steps, tickets, calendar, board, file manager, record page, forms, protected page |
 
 ## Use a sample
 
