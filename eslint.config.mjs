@@ -23,6 +23,7 @@ const forbiddenServerOnlyImports = [
   "@/lib/server/services/user.service",
   "@/lib/server/services/activity.service",
   "@/lib/server/services/error.service",
+  "@/lib/server/services/notification.service",
   "@/lib/server/services/workspace.service",
   "@/lib/server/workspace",
   "@/lib/server/better-auth",

@@ -25,6 +25,7 @@ import { SIGNED_IN_COOKIE } from "@/lib/workspace-roles";
 import { MAX_NAME } from "@/lib/validation/user";
 import { fieldError, parseForm, type ActionResult } from "@/lib/forms";
 import { reportError } from "./report-error";
+import { notify, PASSWORD_CHANGED } from "./services/notification.service";
 import { APIError } from "better-auth";
 
 /**
@@ -133,7 +134,7 @@ export async function signOut(): Promise<void> {
 }
 
 export async function changePassword(formData: FormData): Promise<ActionResult> {
-  await requireAuth();
+  const user = await requireAuth();
 
   const parsed = parseForm(changePasswordSchema, formData);
   if (!parsed.success) return parsed;
@@ -154,6 +155,7 @@ export async function changePassword(formData: FormData): Promise<ActionResult> 
       : { error: message };
   }
 
+  await notify([user.id], PASSWORD_CHANGED);
   revalidatePath("/dashboard/settings");
   return { success: true };
 }

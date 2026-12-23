@@ -43,5 +43,15 @@ export interface ErrorIssueRow {
   resolved: boolean;
 }
 
+/** One line under the bell. */
+export interface NotificationRow {
+  id: string;
+  title: string;
+  text: string | null;
+  href: string | null;
+  isRead: boolean;
+  createdAt: Date;
+}
+
 /** The same record as the browser gets it from an API route: JSON has no dates. */
 export type FromApi<T> = { [Key in keyof T]: T[Key] extends Date ? string : T[Key] };

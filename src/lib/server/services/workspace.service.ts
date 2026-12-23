@@ -200,12 +200,12 @@ export async function listInvitesFor(email: string): Promise<InviteForMe[]> {
   }));
 }
 
-/** Inviting the same address again renews the invitation. */
+/** Inviting the same address again renews the invitation. Returns its id. */
 export async function createInvite(
   workspaceId: string,
   email: string,
   role: "admin" | "member"
-): Promise<void> {
+): Promise<string> {
   const member = await prisma.workspaceMember.findFirst({
     where: { workspaceId, user: { email } },
     select: { id: true },
@@ -215,11 +215,13 @@ export async function createInvite(
   await prisma.workspaceInvite.deleteMany({ where: { expiresAt: { lt: new Date() } } });
 
   const expiresAt = daysFromNow(INVITE_DAYS);
-  await prisma.workspaceInvite.upsert({
+  const { id } = await prisma.workspaceInvite.upsert({
     where: { workspaceId_email: { workspaceId, email } },
     create: { workspaceId, email, role, expiresAt },
     update: { role, expiresAt },
+    select: { id: true },
   });
+  return id;
 }
 
 export async function deleteInvite(workspaceId: string, id: string): Promise<void> {
@@ -252,6 +254,8 @@ export async function acceptInvite(id: string, user: { id: string; email: string
   }
 }
 
-export async function declineInvite(id: string, email: string): Promise<void> {
-  await prisma.workspaceInvite.deleteMany({ where: { id, email: email.toLowerCase() } });
+/** False when it was not theirs. */
+export async function declineInvite(id: string, email: string): Promise<boolean> {
+  const { count } = await prisma.workspaceInvite.deleteMany({ where: { id, email: email.toLowerCase() } });
+  return count > 0;
 }

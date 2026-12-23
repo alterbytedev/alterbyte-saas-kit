@@ -38,6 +38,8 @@ vi.mock("next/navigation", () => ({
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/server/prisma", () => ({ prisma: { verification: { deleteMany: vi.fn() } } }));
+const { notify } = vi.hoisted(() => ({ notify: vi.fn() }));
+vi.mock("@/lib/server/services/notification.service", () => ({ notify, PASSWORD_CHANGED: "changed" }));
 vi.mock("@/lib/server/services/error.service", () => ({ recordError: vi.fn() }));
 vi.mock("@/lib/server/rate-limit", () => ({ checkAuthRateLimit: async () => ({}) }));
 vi.mock("@/lib/server/site-config", () => ({
@@ -66,6 +68,7 @@ beforeEach(async () => {
   for (const table of Object.values(db)) table.length = 0;
   jar.clear();
   reset.mockClear();
+  notify.mockClear();
   setting.signup = setting.forgot = true;
   expect(await run(signup(form(ana)))).toBe("REDIRECT /verify-email");
   db.user[0].emailVerified = true;
@@ -118,7 +121,9 @@ describe("passwords", () => {
     expect(await run(changePassword(form({ currentPassword: "wrong", ...next })))).toMatchObject({
       fieldErrors: { currentPassword: expect.any(String) },
     });
+    expect(notify).not.toHaveBeenCalled();
     expect(await run(changePassword(form({ currentPassword: ana.password, ...next })))).toEqual({ success: true });
+    expect(notify).toHaveBeenCalledWith([db.user[0].id], "changed");
     expect(db.session).toHaveLength(1);
     jar.clear();
     expect(await run(login(form(ana)))).toEqual({ error: "Invalid email or password" });

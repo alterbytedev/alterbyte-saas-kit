@@ -1,5 +1,5 @@
 ---
-read_when: API route, server action, sign-in, permissions, uploads, rows of a workspace, the activity log
+read_when: API route, server action, sign-in, permissions, uploads, rows of a workspace, the activity log, notifications
 ---
 
 # Backend and security
@@ -93,6 +93,8 @@ await prisma.project.updateMany({ where: { id, workspaceId: workspace.id }, data
 - Log every change of data of a company workspace with `logActivity` from `src/lib/server/services/activity.service.ts`, after it worked: `logActivity({ workspace, user }, "invoice.deleted", `deleted invoice ${number}`)`. Put it in the service that writes, so the form and the API are both covered, and let that service take `{ workspace, user }`. Never put passwords, tokens or whole records in the sentence. It does nothing for a personal workspace and never throws.
 - Being an app-wide admin gives no access to workspace data. Do not add a way around it.
 - Change members and invitations only through `workspace.service.ts`: it keeps an owner and one company per person.
+- Tell people what others changed for them with `notify` from `src/lib/server/services/notification.service.ts`, after it worked: `notify([ownerId], { title: "You are now owner of Hull", href: "/dashboard/projects", workspaceId: workspace.id })`. Leave out the person who did it. `workspaceId` hides it from someone who left the workspace; leave it away only for the news that they left. `notifyManagers` tells the owners and admins, `notifyAddress` someone by email without saying whether they have an account. A question that can be answered elsewhere gets an `href` of its own, and `removeNotifications(href)` takes it back. Never put a link that signs in, or a secret, in it. The bell reads them through `/api/notifications` and `markNotificationsRead`.
+- Only for things a person has to know or do. What everyone may look up later belongs in the activity log.
 - Do not check first whether a value is taken or a row is in use: two requests at once both pass. Let the database refuse it and catch `isDuplicate` or `isStillUsed` from `src/lib/server/prisma-errors.ts`.
 - Answer 404, not 403, when the row belongs to someone else. Test that a foreign id finds nothing.
 

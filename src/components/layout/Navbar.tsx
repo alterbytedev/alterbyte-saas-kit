@@ -19,19 +19,21 @@ import { useSignOut } from "@/hooks/use-sign-out";
 import type { Permission } from "@/lib/rbac";
 import { Breadcrumb } from "./Breadcrumb";
 import { MobileMenu } from "./MobileMenu";
+import { Notifications, type NotificationsProps } from "./Notifications";
 import { QuickSearch } from "./QuickSearch";
 import { SidebarNav } from "./SidebarNav";
 import { WorkspaceSwitcher, type WorkspaceSwitcherProps } from "./WorkspaceSwitcher";
 
 interface NavbarProps {
-  user: { email: string; role: string };
+  user: { id: string; email: string; role: string };
   userPermissions: readonly Permission[];
   workspaces: WorkspaceSwitcherProps["workspaces"];
   activeWorkspace: WorkspaceSwitcherProps["active"];
   justSignedIn: boolean;
+  notifications: NotificationsProps["initial"];
 }
 
-export function Navbar({ user, userPermissions, workspaces, activeWorkspace, justSignedIn }: NavbarProps) {
+export function Navbar({ user, userPermissions, workspaces, activeWorkspace, justSignedIn, notifications }: NavbarProps) {
   const { signOut, isPending } = useSignOut();
   // Once after each sign-in: say which workspace this is.
   const [notice, setNotice] = useState(justSignedIn);
@@ -65,6 +67,7 @@ export function Navbar({ user, userPermissions, workspaces, activeWorkspace, jus
             onSeen={dismiss}
             canOpenSettings={userPermissions.includes("workspace:read")}
           />
+          <Notifications userId={user.id} initial={notifications} />
           <DropdownMenu>
             <DropdownMenuTrigger
               id="user-menu-trigger"
