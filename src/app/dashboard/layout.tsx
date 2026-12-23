@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { cookies } from "next/headers";
+import { SIGNED_IN_COOKIE } from "@/lib/workspace-roles";
 import { requireVerifiedAuth } from "@/lib/server/auth";
 import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
 import { Sidebar, Navbar } from "@/components/layout";
@@ -22,6 +24,8 @@ export default async function DashboardLayout({
     listInvitesFor(user.email),
   ]);
 
+  const justSignedIn = (await cookies()).has(SIGNED_IN_COOKIE);
+
   return (
     <div className="flex min-h-screen">
       <Suspense>
@@ -34,6 +38,7 @@ export default async function DashboardLayout({
           userPermissions={userPermissions}
           workspaces={workspaces}
           activeWorkspace={activeWorkspace}
+          justSignedIn={justSignedIn}
         />
         <main className="w-full max-w-400 flex-1 p-4 md:px-5">
           <InvitesForMe invites={invites} />

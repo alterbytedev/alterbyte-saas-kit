@@ -8,7 +8,7 @@ import { auth } from "./better-auth";
 import { getAuthUser, requireAuth } from "./auth";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import {
   changePasswordSchema,
   forgotPasswordRequestSchema,
@@ -18,6 +18,7 @@ import {
 } from "@/lib/validation/user";
 import { isForgotPasswordEnabled, isSignupEnabled } from "./site-config";
 import { env } from "@/config/env";
+import { SIGNED_IN_COOKIE } from "@/lib/workspace-roles";
 import { fieldError, parseForm, type ActionResult } from "@/lib/forms";
 import { reportError } from "./report-error";
 import { APIError } from "better-auth";
@@ -108,6 +109,9 @@ export async function login(formData: FormData): Promise<ActionResult> {
     }
     return { error: await explain(e, "Could not sign you in.") };
   }
+
+  // Read by the dashboard, to point at the workspace switcher once.
+  (await cookies()).set(SIGNED_IN_COOKIE, "1", { sameSite: "lax", path: "/", maxAge: 10 * 60 });
 
   const user = await getAuthUser();
   if (user && !user.emailVerified) {

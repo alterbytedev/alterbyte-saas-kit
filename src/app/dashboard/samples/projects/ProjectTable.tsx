@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FolderKanban } from "lucide-react";
+import { SwitchWorkspaceButton } from "@/components/dashboard/workspace/SwitchWorkspaceButton";
 import {
   Button,
   Callout,
@@ -47,7 +48,16 @@ export function ProjectStatusLabel({ status }: { status: ProjectStatus }) {
 }
 
 /** Search, filter, sort and paging are done by the API, so it stays fast with thousands of rows. */
-export function ProjectTable({ canEdit, owners }: { canEdit: boolean; owners: ProjectOwner[] }) {
+export function ProjectTable({
+  canEdit,
+  owners,
+  elsewhere,
+}: {
+  canEdit: boolean;
+  owners: ProjectOwner[];
+  /** The other workspace, offered when this one has nothing. */
+  elsewhere?: { id: string; name: string };
+}) {
   const [page, setPage] = useState(1);
   const [typed, setTyped] = useState("");
   const [search, setSearch] = useState("");
@@ -124,7 +134,14 @@ export function ProjectTable({ canEdit, owners }: { canEdit: boolean; owners: Pr
         <EmptyState
           icon={FolderKanban}
           title={search || status ? "No project matches" : "No projects in this workspace yet"}
-          description={search || status ? "Try another search or status." : "Add the first one to see it here."}
+          description={
+            search || status
+              ? "Try another search or status."
+              : elsewhere
+                ? `You are in your personal workspace. Your projects may be in ${elsewhere.name}.`
+                : "Add the first one to see it here."
+          }
+          action={!search && !status && elsewhere && <SwitchWorkspaceButton {...elsewhere} />}
         />
       ) : (
         <Table stacked>

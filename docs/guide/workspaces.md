@@ -2,7 +2,12 @@
 
 A workspace holds data. Everyone has a **personal** workspace that only they
 can see, and can be in **one company** workspace that is shared with colleagues.
-The name in the top bar shows where you are; select it to switch.
+The name in the top bar shows where you are; select it to switch. Its icon tells
+a company (building, filled) from your personal one (person).
+
+- Your choice is remembered in this browser. Without one, for example on a new device, you start in your company.
+- After you sign in, the switcher is highlighted and a line under the top bar names the workspace, until you close it or open the menu.
+- In your personal workspace, an empty list offers to switch to the company.
 
 ## Who can do what in a company
 
