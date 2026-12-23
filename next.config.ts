@@ -9,7 +9,8 @@ const contentSecurityPolicy = [
   // React needs eval for its error screens while developing.
   `script-src 'self' 'unsafe-inline'${isProduction ? "" : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https:",
+  // blob: is a picture that someone just chose and that is not uploaded yet.
+  "img-src 'self' data: blob: https:",
   "font-src 'self'",
   "connect-src 'self'",
   "object-src 'none'",

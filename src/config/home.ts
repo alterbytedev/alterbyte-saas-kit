@@ -74,7 +74,7 @@ export const homeContent: HomeContent = {
     items: [
       { title: "Accounts", text: "Sign-up, sign-in, email verification and password reset, with limits on repeated attempts." },
       { title: "Admin console", text: "Add people, change roles, and open or close public sign-up." },
-      { title: "Components", text: "Tables with search and paging, forms, charts, dialogs and side panels, on phone and desktop." },
+      { title: "Components", text: "Tables, forms, charts, calendars, boards, a PDF viewer and CSV import, on phone and desktop." },
       { title: "Forms", text: "One set of rules checks each field in the browser and again on the server." },
       { title: "File storage", text: "Optional uploads to Cloudflare R2." },
       { title: "Ready for AI agents", text: "Short rule files teach Codex, Cursor and Claude how this project works." },

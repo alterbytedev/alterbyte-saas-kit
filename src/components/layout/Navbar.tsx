@@ -19,6 +19,7 @@ import { useSignOut } from "@/hooks/use-sign-out";
 import type { Permission } from "@/lib/rbac";
 import { Breadcrumb } from "./Breadcrumb";
 import { MobileMenu } from "./MobileMenu";
+import { QuickSearch } from "./QuickSearch";
 import { SidebarNav } from "./SidebarNav";
 import { WorkspaceSwitcher, type WorkspaceSwitcherProps } from "./WorkspaceSwitcher";
 
@@ -47,7 +48,7 @@ export function Navbar({ user, userPermissions, workspaces, activeWorkspace, jus
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-12 shrink-0 items-center justify-between border-b border-border bg-background px-2 md:px-5">
+      <header className="sticky top-0 z-30 flex h-12 shrink-0 items-center justify-between border-b border-border bg-background px-2 md:px-5 print:hidden">
         {isPending && <LoadingBar />}
         <div className="flex min-w-0 items-center gap-1">
           <MobileMenu title={siteConfig.name}>
@@ -56,6 +57,7 @@ export function Navbar({ user, userPermissions, workspaces, activeWorkspace, jus
           <Breadcrumb />
         </div>
         <div className="flex shrink-0 items-center gap-1">
+          <QuickSearch userPermissions={userPermissions} />
           <WorkspaceSwitcher
             workspaces={workspaces}
             active={activeWorkspace}
@@ -101,7 +103,7 @@ export function Navbar({ user, userPermissions, workspaces, activeWorkspace, jus
         </div>
       </header>
       {notice && (
-        <div role="status" className="flex items-center justify-end gap-2 border-b border-border bg-accent px-3 py-1.5 text-sm md:px-5">
+        <div role="status" className="flex items-center justify-end gap-2 border-b border-border bg-accent px-3 py-1.5 text-sm md:px-5 print:hidden">
           <p className="min-w-0 wrap-anywhere">
             You are in the <strong>{activeWorkspace.name}</strong> workspace.
             {workspaces.length > 1 && " Switch it at the top right."}

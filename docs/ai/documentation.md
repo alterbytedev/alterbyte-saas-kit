@@ -53,8 +53,10 @@ every task.
 
 `tests/unit/docs.test.ts` catches the mechanical part: broken links, files and
 commands that do not exist, names in the text that are not in the code, scripts
-and settings nobody documents, services missing from the lint list. It cannot
-tell whether a sentence is still true. Read what you changed.
+and settings nobody documents, services missing from the lint list, and
+components, helpers and hooks that `docs/ai` never names. It cannot tell whether
+a sentence is still true, or whether a guide is missing. So answer the table row
+by row in your report, before you offer to push.
 
 ## Never
 

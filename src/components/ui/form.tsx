@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
 import { explainError } from "@/lib/browser-errors";
@@ -77,9 +77,9 @@ export function Form<S extends z.ZodObject>({ schema, action, onSuccess, childre
   }
 
   /** Takes an error away as soon as the field is right. */
-  function recheck(event: ChangeEvent<HTMLFormElement>) {
-    if (Object.keys(fieldErrors).length === 0) return;
-    const parsed = parseForm(schema, new FormData(event.currentTarget));
+  function recheck() {
+    if (!ref.current || Object.keys(fieldErrors).length === 0) return;
+    const parsed = parseForm(schema, new FormData(ref.current));
     const wrong = parsed.success ? {} : parsed.fieldErrors;
     setFieldErrors(
       Object.fromEntries(
@@ -89,7 +89,7 @@ export function Form<S extends z.ZodObject>({ schema, action, onSuccess, childre
   }
 
   return (
-    <FormContext value={{ schema, fieldErrors }}>
+    <FormContext value={{ schema, fieldErrors, recheck }}>
       <form
         {...props}
         ref={ref}

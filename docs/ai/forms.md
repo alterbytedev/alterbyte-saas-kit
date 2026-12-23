@@ -62,6 +62,14 @@ the server action checks them again with the same one.
 | `SubmitButton` | Shows that the form is sending |
 | `parseForm` | Turns text into what the schema asks: `z.number()`, `z.date()`, `z.boolean()` for a checkbox, `z.array()` for several values with one name. An empty optional field is `undefined` |
 
+## Dates, signatures and other controls
+
+- A day is text, such as `2027-01-31`: `z.iso.date("Choose a day")` with `DatePicker` or `Input type="date"`. Use `z.date()` only when the column is a moment.
+- A period: `DateRangePicker` with `names={{ from: "from", to: "to" }}` sends two fields. Check the order with `.refine`.
+- `SignaturePad` sends a picture as text: `z.string().startsWith("data:image/png", "Put your signature in the box")`. On the server also limit its length. Save who signed, when, and which version of the document.
+- Files that belong to the form: `FileDrop`. Files that are sent at once: `FileUpload`, and the form only sends the keys.
+- Your own control: pass on the props of `FormField`, put the value in `<input type="hidden" name={name}>`, and call `recheck` from `FormContext` when it changes. A hidden field tells the browser nothing, so the error would stay. `date-picker.tsx` is the example.
+
 ## Rules
 
 - Never write a raw `<form>`, call `formData.get` or keep field errors in state. ESLint stops the first two.

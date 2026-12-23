@@ -38,7 +38,7 @@ describe("documentation", () => {
   it("says when to use every shared component", () => {
     const guide = read("docs/ai/components.md");
     // Parts that other components use; nobody picks them for a screen.
-    const internal = ["data-table-toolbar", "github-icon", "loading-bar", "pagination", "popup-container"];
+    const internal = ["calendar", "data-table-toolbar", "drag-handle", "github-icon", "loading-bar", "pagination", "pdf-viewer", "popup-container", "viewer-bar"];
     const missing = readdirSync(join(root, "src/components/ui"))
       .filter((name) => /\.tsx?$/.test(name) && name !== "index.ts")
       .filter((name) => !internal.includes(name.replace(/\.tsx?$/, "")))
@@ -51,6 +51,32 @@ describe("documentation", () => {
         return !names.some((component) => new RegExp(`\\b${component}\\b`).test(guide));
       });
     expect(missing, "Add a row to the first table in docs/ai/components.md").toEqual([]);
+  });
+
+  it("tells agents about every shared helper and hook", () => {
+    // Nobody picks these for new code. The reason stands behind each group.
+    const internal = [
+      // Inside one component, which is in components.md.
+      "button-variants", "qr", "use-drag-sort", "use-file", "use-table-view",
+      // Only for the error log, the build or the database connection.
+      "capture-request-error", "database-url", "error-report", "source-map-pack", "stack-trace", "sync-access",
+      // Actions and hooks of one screen that is there already.
+      "error-actions", "use-sign-out", "workspace-actions",
+      // Not used yet, see "Add Google sign-in" in the developer guide.
+      "auth-client",
+    ];
+    const guides = ["AGENTS.md", ...inFolder("docs/ai").map((name) => `docs/ai/${name}`)].map(read).join("\n");
+    const known = (word: string) => new RegExp(`(?<![\\w-])${word}(?![\\w-])`).test(guides);
+    const missing = ["src/lib", "src/lib/server", "src/hooks"]
+      .flatMap((folder) => readdirSync(join(root, folder)).map((name) => `${folder}/${name}`))
+      .filter((path) => /\.ts$/.test(path) && !path.endsWith("/index.ts"))
+      .filter((path) => {
+        const name = path.split("/").pop()!;
+        if (internal.includes(name.replace(".ts", ""))) return false;
+        const exported = [...read(path).matchAll(/^export (?:async )?(?:function|const|class) (\w+)/gm)].map((match) => match[1]);
+        return ![name.replace(".", "\\."), ...exported].some(known);
+      });
+    expect(missing, "Say in the matching file of docs/ai when to use it, or add it to `internal` with a reason").toEqual([]);
   });
 
   it("lists every guide and report in docs/README.md", () => {

@@ -4,8 +4,8 @@ The menu has two groups with sample data. `/dashboard/samples` lists them all.
 
 | Group | Pages |
 | --- | --- |
-| Sample components | Buttons, text, headers and navigation, cards and carousel, dialogs, inputs, messages, tables, charts, steps |
-| Sample pages | Projects (a complete feature with real rows, per workspace), form in steps, tickets, record page, forms, protected page |
+| Sample components | **Buttons**, **Text**, **Headers and navigation**, **Cards, lists and carousel**, **Dialogs and panels**, **Inputs**, **Dates**, **Files**, **Messages**, **Tables**, **Charts**, **Steps and progress** |
+| Sample pages | **Projects** (a complete feature with real rows, per workspace), **Multi-step form**, **Tickets**, **Calendar**, **Board**, **Import**, **File manager**, **Invoice**, **Signing**, **Inbox**, **Pricing**, **Record page**, **Forms**, **Protected page** |
 
 ## Use a sample
 
@@ -53,7 +53,8 @@ DELETE FROM "Permission" WHERE key LIKE 'samples:%';
 ## Remove one sample
 
 Delete its folder in `src/app/dashboard/samples/` and its entry in
-`src/app/dashboard/samples/nav.ts`. For Projects also delete the `Project` model
+`src/app/dashboard/samples/nav.ts`, and its name in the table above and in
+`docs/ai/components.md`. For Projects also delete the `Project` model
 and the `ownedProjects` line of `User` in `prisma/schema.prisma`, the `samples:projects` lines in
 `src/lib/rbac/role-permissions.ts`, `src/app/api/samples` and `tests/unit/samples-projects.test.ts`,
 then run `npm run db:migrate`.

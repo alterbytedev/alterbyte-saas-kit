@@ -53,7 +53,23 @@ from `@/components/layout`. How it should look is in
 | Small amount, rough amount | `NumberInput`, `Slider` with its value shown |
 | Password, one-time code | `PasswordInput`, `CodeInput` |
 | Setting that applies at once | `Switch` |
-| Pick files | `FileDrop` |
+| One day, or a period | `DatePicker`, `DateRangePicker`; `Input type="date"` for a date far away. Days are text, `Day` in `@/lib/dates`, never a `Date` |
+| Appointments and deadlines by month | `MonthCalendar` |
+| Work that moves through states | `Board`, with `moveItem` from `@/lib/reorder` |
+| List that people put in order | `SortableList` |
+| Folders, departments, categories inside each other | `Tree` |
+| Many records from a file | `CsvImport`, with the schema that the server action checks again |
+| Go to a page or do something by typing | `CommandPalette`. The dashboard has one for every page of the menu (Ctrl+K) |
+| Paper: invoice, delivery note, report | `PrintButton`. The menu and top bar are not printed; give other parts `print:hidden`, rows `break-inside-avoid` |
+| Address for a phone camera | `QrCode` |
+| Signature | `SignaturePad` in a `FormField`. Save who signed, when and which version too |
+| Messages back and forth | `Chat` |
+| Remarks on a record | `Comments` |
+| What happened while someone was away | `NotificationMenu` next to the user menu |
+| Pick files that go with a form | `FileDrop` |
+| Send files at once, with progress, cancel and retry | `FileUpload` with `uploadFile` from `@/lib/upload`. The route reads them with `readUpload` |
+| Show a PDF, picture, CSV or text file | `FileViewer`, with a height. `FileIcon` next to a file name |
+| Several pictures that open large | `ImageGallery` |
 | Submit button | `SubmitButton` |
 | Button that waits for something | `loading` on `Button` |
 | Button, switch or menu that runs a server action | `useServerAction` from `@/hooks`: shows the error, success or lost connection. Never your own `useTransition` with a toast |
@@ -100,8 +116,8 @@ Parts and finished screens to copy from, at `/dashboard/samples` in the running 
 | --- | --- |
 | Button variants, icons, loading, groups, menus | `buttons` |
 | Headings, paragraphs, lists, quotes, code | `text` |
-| Page, section and website headers, footer, breadcrumb, tabs | `headers` |
-| Cards, lists, carousel, people | `cards` |
+| Page, section and website headers, footer, breadcrumb, tabs, notifications | `headers` |
+| Cards, lists, a list to put in order, a tree, carousel, people | `cards` |
 | Dialogs of every size, full screen, every edge, popover, tooltip | `dialogs` |
 | Search in a list, numbers, slider, password, code | `inputs` |
 | Bulk actions, export, subtotals, expandable rows, edit in place | `tables` |
@@ -111,13 +127,30 @@ Parts and finished screens to copy from, at `/dashboard/samples` in the running 
 | List, board and details side by side | `tickets` |
 | Record page with approval | `record` |
 | Every field type, save bar | `forms` |
-| Messages, notes, empty and loading states | `feedback` |
+| Messages, notes, comments, empty and loading states | `feedback` |
+| Pick a day or a period | `dates` |
+| Month with appointments | `calendar` |
+| Cards to drag between columns | `board` |
+| Rows from a CSV file | `import` |
+| Page to print, code to pay | `invoice` |
+| Read and sign a document | `signing` |
+| Conversations | `inbox` |
+| Plans and prices | `pricing` |
+| Upload, file viewer, pictures | `files` |
+| Folders with preview, move and delete | `documents` |
 | Page behind a permission | `protected` |
 | A whole feature: server paging and search through an API, add, edit, detail page, per workspace | `projects` |
 
 Copy a sample into your feature folder and change it there. Never import from
 `samples`.
 <!-- samples:end -->
+
+## Good to know
+
+- `FileViewer` draws a PDF as a picture: people cannot select its text yet, and a PDF without its own Chinese, Japanese or Korean letters shows gaps. Offer the download next to it.
+- `QrCode` holds about 200 letters. Give it a short address, not the data.
+- `Board` and `SortableList` only say what moved. Save the new place in a server action, and put it back when that fails.
+- `NotificationMenu` only shows a list. Where it is saved, and who has read it, is up to the feature.
 
 ## Adding a component
 
@@ -128,6 +161,7 @@ Write a new one only when nothing above fits and it will be used at least twice.
 - Leave outer margin to the parent.
 - Stay a server component unless it needs state or events.
 - Add it to the first table in the same change. A test checks this.
+- Do nothing while the file loads: no listeners, no global state. `sideEffects` in `package.json` promises that, so a page only downloads the components it uses. A file that has to do something on loading is listed there.
 
 ## Anything that pops up
 

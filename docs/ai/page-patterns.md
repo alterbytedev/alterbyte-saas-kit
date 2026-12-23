@@ -99,6 +99,6 @@ this text is still true.
 ## Adding a page to the menu
 
 Add it to a section in `src/config/nav.ts` with its `permission` and `actions`.
-The sidebar, phone menu, breadcrumb and Roles page read from there.
+The sidebar, phone menu, breadcrumb, Ctrl+K search and Roles page read from there.
 Hiding a link is not access control: the page must also call a guard from
 `src/lib/server/auth.ts`.

@@ -9,7 +9,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton, TableSkeleton } from "@/components/ui/skeleton";
 import { Status } from "@/components/ui/status";
 import { requirePageAccess } from "@/lib/server/auth";
-import { DismissibleNote, ToastButtons } from "./MessageDemos";
+import { DismissibleNote, RecordComments, ToastButtons } from "./MessageDemos";
 
 export const metadata: Metadata = { title: "Messages" };
 
@@ -36,6 +36,9 @@ export default async function FeedbackPage() {
           <Callout variant="destructive"><p>The last sync failed. Records changed since 14:00 are missing.</p></Callout>
         </div>
         <DismissibleNote />
+      </ContentSection>
+      <ContentSection title="Comments" description="Remarks on one record, with answers. You can change and delete your own.">
+        <div className="max-w-2xl"><RecordComments /></div>
       </ContentSection>
       <div className="grid gap-8 md:grid-cols-2">
         <ContentSection title="Status and tags" description="A status changes over time. A tag describes a kind.">

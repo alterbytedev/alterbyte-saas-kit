@@ -98,7 +98,8 @@ await prisma.project.updateMany({ where: { id, workspaceId: workspace.id }, data
 
 ## Sign-in and secrets
 
-- Better Auth with Argon2, set up in `src/lib/server/better-auth.ts`. Extend it there. Never compare passwords or create sessions yourself.
+- Better Auth with Argon2, set up in `src/lib/server/better-auth.ts`. Extend it there. Never compare passwords or create sessions yourself. A password is only ever hashed by `hashPassword` in `src/lib/server/password.ts`.
+- Site settings that an admin switches, such as public sign-up: read them with `getSiteConfig` from `src/lib/server/site-config.ts`, save with `saveSiteConfig`.
 - Anyone can call `/api/auth/*` directly, without our forms. A rule for sign-up or sign-in belongs in `hooks.before` in that file, not only in the server action.
 - Never send someone to an address from a link or form. After sign-in: `getPathAfterLogin`. Never show text from the address either.
 - Never log passwords, tokens, reset links or `env` values.
@@ -108,4 +109,5 @@ await prisma.project.updateMany({ where: { id, workspaceId: workspace.id }, data
 ## Files
 
 - Upload through `putObject`, `getSignedUrlForKey` (private files), `getPublicUrl` (files everyone may see) and `deleteObject` in `src/lib/server/r2.ts`. Store the key in PostgreSQL, never the file.
-- Check type and size on the server. Build the key yourself; never use the file name as the path.
+- Read an upload with `readUpload` from `src/lib/server/file-check.ts`: it checks the size and the real type from the first bytes. Save it with the type it returns, never the one the browser sent. Build the key yourself; never use the file name as the path.
+- Vercel refuses a body above 4.5 MB. Larger files need a signed address, so the browser sends them to the bucket directly.

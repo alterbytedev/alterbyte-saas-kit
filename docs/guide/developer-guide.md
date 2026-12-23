@@ -276,6 +276,58 @@ A `sortable` column sends its `key`, so the route must allow that field.
 The route reads them with `parseListQuery`, as `src/app/api/admin/users/route.ts` does.
 An action that changes the rows calls `useRefreshList("projects")` when it is done.
 
+## Import a CSV file
+
+`CsvImport` lets people match the columns of their file, shows what is wrong and
+in which line, and gives you the good rows:
+
+```tsx
+<CsvImport
+  id="customers"
+  schema={customerSchema}
+  fields={[{ key: "email", label: "Email", example: "ana@example.com", aliases: ["E-mail"] }]}
+  exampleName="customers-example.csv"
+  onImport={importCustomers}
+/>
+```
+
+Cells are text, so use `z.coerce.number()` for numbers. The action checks the
+rows again, because anyone can call it:
+
+```ts
+export async function importCustomers(rows: unknown): Promise<ActionResult> {
+  return withActionPermission(["customers:edit"], async (user) => {
+    const parsed = z.array(customerSchema).min(1).max(1000).safeParse(rows);
+    if (!parsed.success) return { error: "These rows cannot be imported." };
+    const workspace = await getActiveWorkspace(user);
+    await prisma.customer.createMany({
+      data: parsed.data.map((row) => ({ ...row, workspaceId: workspace.id })),
+    });
+    return { success: true };
+  });
+}
+```
+
+## Dates
+
+Keep a day as text, such as `2027-01-31`. A `Date` is a moment, and becomes the
+day before for someone in another time zone. `src/lib/dates.ts` counts with days,
+`DatePicker` and `DateRangePicker` pick them, and `MonthCalendar` shows what is
+planned. For the database, make the column `DateTime @db.Date` and save
+`new Date(day)`.
+
+## Print a page
+
+Add `PrintButton`. The menu and the top bar are not printed. Give other parts
+that do not belong on paper the class `print:hidden`, and rows that must stay
+together `break-inside-avoid`. People save a PDF in the same dialog.
+
+## Search with Ctrl+K
+
+Every page in `src/config/nav.ts` is in it by itself, if the person may open it.
+To add something that is not a page, such as "New invoice", add an item in
+`src/components/layout/QuickSearch.tsx`.
+
 ## Ask before deleting
 
 ```tsx
@@ -320,7 +372,22 @@ Files go to Cloudflare R2. Set the `R2_*` variables from
 | `getPublicUrl(key)` | Address that always works, for files everyone may see. Needs `R2_PUBLIC_URL` |
 | `deleteObject(key)` | Deletes a file |
 
-Check type and size on the server, and save only the key in the database.
+In the page, `FileUpload` sends each file with progress. The route checks what
+is really in it, and you save only the key in the database:
+
+```ts
+export const POST = withPermissionAndRateLimit(["documents:edit"], async (request, user) => {
+  const file = await readUpload(request, { maxSize: 4_000_000, types: ["application/pdf"] });
+  if (!file.ok) return NextResponse.json({ error: file.error }, { status: file.status });
+  const key = await putObject(`documents/${randomUUID()}`, file.bytes, file.type);
+  // Save key, file.name and the workspace in the database.
+  return NextResponse.json({ data: { key } }, { status: 201 });
+});
+```
+
+`FileViewer` shows a PDF, picture, CSV or text file. Give it the address of a
+route that checks access and answers with the file. Vercel refuses uploads above
+4.5 MB; larger files have to go to the bucket directly.
 
 ## Add Google sign-in
 

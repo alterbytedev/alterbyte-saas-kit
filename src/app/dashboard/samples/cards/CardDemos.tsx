@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Check } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, Carousel, ListGroup, ListGroupItem } from "@/components/ui";
+import { Building2, Check, Users } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, Carousel, ListGroup, ListGroupItem, SortableList, Tree, type TreeNode } from "@/components/ui";
 import office from "./office.svg";
 import port from "./port.svg";
 import warehouse from "./warehouse.svg";
@@ -73,4 +73,33 @@ export function PlanList() {
       ))}
     </ListGroup>
   );
+}
+
+export function StepOrder() {
+  const [steps, setSteps] = useState(["Unload", "Count", "Check for damage", "Put on the shelf", "Update the stock"]);
+  return (
+    <SortableList label="Steps when goods arrive" items={steps} getId={(step) => step} getName={(step) => step} onReorder={setSteps}>
+      {(step) => step}
+    </SortableList>
+  );
+}
+
+const departments: TreeNode[] = [
+  {
+    id: "operations", label: "Operations", icon: Building2, end: 31,
+    children: [
+      { id: "warehouse", label: "Warehouse", icon: Building2, end: 22, children: [
+        { id: "early", label: "Early shift", icon: Users, end: 12 },
+        { id: "late", label: "Late shift", icon: Users, end: 10 },
+      ] },
+      { id: "transport", label: "Transport", icon: Users, end: 9 },
+    ],
+  },
+  { id: "finance", label: "Finance", icon: Building2, end: 6, children: [{ id: "invoices", label: "Invoices", icon: Users, end: 4 }] },
+  { id: "it", label: "IT", icon: Users, end: 3 },
+];
+
+export function DepartmentTree() {
+  const [selected, setSelected] = useState("early");
+  return <Tree label="Departments" nodes={departments} selectedId={selected} onSelect={setSelected} defaultOpen={["operations", "warehouse"]} />;
 }
