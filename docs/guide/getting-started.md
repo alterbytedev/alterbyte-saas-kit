@@ -35,10 +35,10 @@ The app checks them when it starts and names any that are missing.
 | --- | --- | --- |
 | `DATABASE_URL` | Yes | Address of the PostgreSQL database |
 | `BETTER_AUTH_SECRET` | Yes | Secret that signs sessions and email links, at least 32 characters. The example text is refused. Changing it signs everyone out |
-| `APP_URL` | When deployed | Public address, without a slash at the end. Used in email links |
+| `APP_URL` | When deployed | Public address, without a slash at the end. Used in email links. On Vercel, a missing or `localhost` address becomes the production domain (on Preview, the address of the branch). Set it when the site has several domains |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | When deployed | First admin account, created by the first build |
 | `BETTER_AUTH_URL` | No | Only if sign-in runs on another address than `APP_URL` |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | For email | While developing without them, emails are printed in the terminal. A deployed site needs them: people cannot verify their email or get a reset link otherwise |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | For email | While developing without them, emails are printed in the terminal. A deployed site needs them: people cannot verify their email or get a reset link otherwise. `SMTP_FROM` is the sender, on a domain that your mail service has verified |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` | For files | Cloudflare R2 storage |
 | `R2_PUBLIC_URL` | No | Public address of the bucket |
 
@@ -63,16 +63,7 @@ The app checks them when it starts and names any that are missing.
 
 1. Create a PostgreSQL database, for example at [Neon](https://neon.tech), and copy its address.
 2. [Import the repository](https://vercel.com/new) in Vercel.
-3. Under **Settings > Environment Variables**, add these for Production, and for Preview if you test branches:
-
-   | Name | Example |
-   | --- | --- |
-   | `DATABASE_URL` | `postgresql://user:pass@host/db?sslmode=require` |
-   | `BETTER_AUTH_SECRET` | output of `npx @better-auth/cli secret` |
-   | `APP_URL` | `https://your-project.vercel.app` |
-   | `ADMIN_EMAIL` | `you@company.com` |
-   | `ADMIN_PASSWORD` | a strong password, not `admin123` |
-
+3. Add the settings from [Environment variables](../../README.md#environment-variables) in the README. It says which are required, and which belong to Production or Preview.
 4. Deploy, then sign in at `/login` with the admin email and password.
 
 The build updates the database, so the database must be reachable from Vercel.
@@ -94,5 +85,6 @@ does nothing once the account exists.
 | "Too many attempts" | Wait 15 minutes, or empty the `RateLimit` table in your local database |
 | Port 3000 is in use | `npm run dev -- -p 3001` |
 | `argon2` does not install | Install build tools: `build-essential` on Ubuntu, Xcode tools on macOS |
-| No email arrives | Without `SMTP_*`, look in the terminal. Deployed: look under **Errors** in the dashboard |
+| No email arrives | Without `SMTP_*`, look in the terminal. Deployed: look under **Errors** in the dashboard. "Domain is not verified" is about the domain in `SMTP_FROM`. Deploy again after changing a setting |
+| Links in emails lead to `localhost` | Set `APP_URL` to the public address and deploy again |
 | "Something went wrong" in the app | Search the error ID under **Errors**, see [Errors](./errors.md) |

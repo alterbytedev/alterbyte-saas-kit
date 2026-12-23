@@ -1,27 +1,21 @@
-import { siteConfig } from "@/config/site";
+import type { HomeContent } from "@/config/home";
 import { ProductPreview } from "./ProductPreview";
 import { BandActions, Container } from "./Section";
 
-interface HeroProps {
-  signupEnabled?: boolean;
-}
-
-export function Hero({ signupEnabled = true }: HeroProps) {
+export function Hero({ content, signupEnabled }: { content: HomeContent["hero"]; signupEnabled: boolean }) {
   return (
     <section className="overflow-hidden bg-primary text-primary-foreground">
-      <Container className="grid gap-10 pt-14 sm:pt-20 lg:grid-cols-[5fr_6fr] lg:items-center lg:gap-14">
-        <div className="lg:pb-20">
-          <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
-            Build faster.
-            <br />
-            Ship smarter.
+      <Container className="pt-12 sm:pt-16 lg:pt-20">
+        <div className="grid gap-x-16 gap-y-6 lg:grid-cols-[7fr_5fr] lg:items-end">
+          <h1 className="max-w-2xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
+            {content.title}
           </h1>
-          <p className="mt-5 max-w-md text-base text-pretty text-primary-foreground/85 sm:text-lg">
-            {siteConfig.name} gives your product accounts, roles and an admin
-            console from the first commit, so your team starts with the part
-            only you can build.
-          </p>
-          <BandActions signupEnabled={signupEnabled} />
+          <div>
+            <p className="mb-6 max-w-md text-base text-pretty text-primary-foreground/85 sm:text-lg">
+              {content.text}
+            </p>
+            <BandActions actions={content.actions} signupEnabled={signupEnabled} />
+          </div>
         </div>
         <ProductPreview />
       </Container>
