@@ -145,6 +145,13 @@ Copy a sample into your feature folder and change it there. Never import from
 `samples`.
 <!-- samples:end -->
 
+## Good to know
+
+- `FileViewer` draws a PDF as a picture: people cannot select its text yet, and a PDF without its own Chinese, Japanese or Korean letters shows gaps. Offer the download next to it.
+- `QrCode` holds about 200 letters. Give it a short address, not the data.
+- `Board` and `SortableList` only say what moved. Save the new place in a server action, and put it back when that fails.
+- `NotificationMenu` only shows a list. Where it is saved, and who has read it, is up to the feature.
+
 ## Adding a component
 
 Write a new one only when nothing above fits and it will be used at least twice.

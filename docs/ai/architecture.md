@@ -19,14 +19,17 @@ decides whose rows they show. See [backend.md](./backend.md).
 | `src/app/dashboard/<feature>/` | One signed-in feature per folder |
 | `src/app/api/` | Route handlers: `health`, `auth/[...all]`, `errors`, yours |
 | `src/components/ui/` | Generic parts, exported from `index.ts`; charts in `ui/charts` |
-| `src/components/layout/` | Page frame: `PageHeader`, `ContentSection`, sidebar, navbar |
+| `src/components/layout/` | Page frame: `PageHeader`, `ContentSection`, sidebar, navbar, `QuickSearch` (Ctrl+K) |
 | `src/components/dashboard/` | Parts of one feature |
 | `src/config/` | `env.ts` (checked settings), `nav.ts` (every dashboard page with its permissions), `site.ts`, `auth-paths.ts` |
-| `src/hooks/` | `useServerAction`, `useServerTable`, `useRefreshList`, `useCrudList` and UI hooks |
+| `src/hooks/` | `useServerAction`, `useServerTable`, `useRefreshList`, `useCrudList`, `useToday` and UI hooks |
 | `src/lib/server/` | Server-only code |
 | `src/lib/server/services/` | Business logic and database queries |
 | `src/lib/validation/` | Zod schemas and the types made from them |
 | `src/lib/forms.ts` | `parseForm` and `ActionResult`, for browser and server |
+| `src/lib/dates.ts` | Days as text (`Day`): `addDays`, `addMonths`, `toDay`, names of days and months |
+| `src/lib/files.ts`, `csv.ts`, `upload.ts` | Size and kind of a file, `parseCsv` and `downloadCsv`, `uploadFile` with progress |
+| `src/lib/reorder.ts` | `moveItem`, for a list or board after a card moved |
 | `src/lib/rbac/` | Permissions read from `nav.ts`, built-in roles |
 | `src/generated/prisma/` | Generated. Never edit |
 | `prisma/` | `schema.prisma`, migrations, seed |
