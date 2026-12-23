@@ -13,7 +13,7 @@ owner: ""
 
 Today every signed-in user shares one app. A business app needs data that
 belongs to one person (personal) or to a company or team (shared). Success: a
-user works in a personal workspace by default, can create or join a company
+user without a company works in a personal workspace, can create or join a company
 workspace, and never sees data of a workspace they are not in.
 
 ## Scope & non-goals
@@ -59,6 +59,7 @@ workspace, and never sees data of a workspace they are not in.
 | FR-7 | Rows that belong to a workspace carry `workspaceId` and every read, update and delete names it |
 | FR-8 | App-wide permissions (Roles) still decide which pages a user can open; the workspace role decides what they may do with that workspace's data |
 | FR-9 | Deleting a workspace deletes its data after a confirmation; only the owner can do it |
+| FR-10 | Without a choice the company workspace is active. After sign-in the switcher is highlighted with a line naming the workspace, and an empty list in the personal workspace offers the company |
 
 ## Acceptance criteria
 
@@ -77,7 +78,7 @@ workspace, and never sees data of a workspace they are not in.
 ## Technical approach (this repo)
 
 - **Data:** `Workspace`, `WorkspaceMember` (unique `slot` per user and kind, so the database itself allows one personal and one company workspace), `WorkspaceInvite` (one per workspace and email). Rows of features get `workspaceId`.
-- **Active workspace:** a cookie holds only the id; `getActiveWorkspace()` in `src/lib/server/workspace.ts` checks membership on every request and falls back to the personal one. `requireCompany(user, role)` guards the company actions.
+- **Active workspace:** a cookie holds only the id; `getActiveWorkspace()` in `src/lib/server/workspace.ts` checks membership on every request and falls back to the company, else the personal one. `requireCompany(user, role)` guards the company actions.
 - **Roles:** `src/lib/workspace-roles.ts`, for browser and server.
 - **Validation:** `src/lib/validation/workspace.ts`, used with `Form` and `parseForm`.
 - **Service:** `workspace.service.ts`; changes to members run in a transaction that keeps an owner.

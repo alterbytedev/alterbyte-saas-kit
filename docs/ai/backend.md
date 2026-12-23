@@ -84,6 +84,8 @@ await prisma.project.updateMany({ where: { id, workspaceId: workspace.id }, data
 
 - Take the workspace from `getActiveWorkspace`, never from the form, the address or the request body. It checks membership on every request.
 - Use the same code for personal and company data: a personal workspace has one member.
+- An empty list of workspace rows offers the company when the person is in their personal workspace: `SwitchWorkspaceButton` in `src/components/dashboard/workspace` as the `action` of `EmptyState`.
+- Switching the workspace needs no code in a page: the dashboard layout starts the page again with an empty `useCrudList` cache. Do not keep rows of a workspace outside it (a global store, `localStorage`).
 - Only some members may do it: also check `hasWorkspaceRole(workspace.role, "admin")` (`owner`, `admin`, `member`). Company settings use `requireCompany(user, role)`.
 - A setting of the person, the same in every workspace: use `userId` instead.
 - A list that only grows (a log, history, events): page with a cursor, not `skip` and `count`. `listActivity` in `src/lib/server/services/activity.service.ts` is the example: an index with the order of the list, one row more than a page to know if there is a next one, and a row comparison for the cursor.

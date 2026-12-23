@@ -12,13 +12,18 @@ const COOKIE = "workspace";
 export const getMyWorkspaces = cache(listWorkspaces);
 
 /**
- * The workspace this request works in. The cookie only holds a wish: a
- * workspace the person is not in, or no longer, becomes their personal one.
+ * The workspace this request works in. The cookie only holds a wish. Without
+ * one, or for a workspace the person is not in (any more), it is their company,
+ * where the shared data is, and else their personal one.
  */
 export async function getActiveWorkspace(user: { id: string }): Promise<ActiveWorkspace> {
   const [workspaces, store] = await Promise.all([getMyWorkspaces(user.id), cookies()]);
   const wanted = store.get(COOKIE)?.value;
-  return workspaces.find(({ id }) => id === wanted) ?? workspaces[0];
+  return (
+    workspaces.find(({ id }) => id === wanted) ??
+    workspaces.find(({ kind }) => kind === "company") ??
+    workspaces[0]
+  );
 }
 
 /** For server actions: the active company workspace, if the person has at least this role in it. */

@@ -56,15 +56,20 @@ beforeEach(() => {
 });
 
 describe("active workspace", () => {
-  it("is the chosen one, and the personal one without a choice", async () => {
-    expect((await getActiveWorkspace(me)).id).toBe("p");
-    cookie.value = "c";
+  it("is the chosen one, and the company without a choice", async () => {
     expect((await getActiveWorkspace(me)).id).toBe("c");
+    cookie.value = "p";
+    expect((await getActiveWorkspace(me)).id).toBe("p");
+  });
+
+  it("is the personal one without a company", async () => {
+    db.workspaceMember.findMany.mockResolvedValue([personal]);
+    expect((await getActiveWorkspace(me)).id).toBe("p");
   });
 
   it("is never a workspace the person is not in", async () => {
     cookie.value = "someone-elses";
-    expect((await getActiveWorkspace(me)).id).toBe("p");
+    expect((await getActiveWorkspace(me)).id).toBe("c");
     expect(await actions.switchWorkspace("someone-elses")).toEqual({ error: "You are not in this workspace." });
     expect(cookie.set).not.toHaveBeenCalled();
   });
@@ -97,6 +102,7 @@ describe("what a role in the workspace allows", () => {
   });
 
   it("nobody manages a personal workspace", async () => {
+    cookie.value = "p";
     expect(await actions.deleteCompany()).toEqual({ error: "Switch to the company workspace first." });
   });
 

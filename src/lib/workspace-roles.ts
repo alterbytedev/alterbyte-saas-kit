@@ -39,3 +39,6 @@ export function hasWorkspaceRole(role: WorkspaceRole, needed: WorkspaceRole): bo
 export function canRemoveMember(actor: WorkspaceRole, target: WorkspaceRole): boolean {
   return actor === "owner" || (actor === "admin" && target === "member");
 }
+
+/** Set at sign-in and removed by the browser once the person has seen which workspace they are in. */
+export const SIGNED_IN_COOKIE = "signed-in";
