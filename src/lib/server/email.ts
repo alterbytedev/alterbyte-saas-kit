@@ -47,11 +47,9 @@ export async function sendEmail({
   html?: string;
 }): Promise<boolean> {
   if (printsEmail) {
-    console.log("-----------------------------------------");
-    console.log(`EMULATION: Sending email to ${to}`);
-    console.log(`Subject: ${subject}`);
-    console.log(`Body: ${text}`);
-    console.log("-----------------------------------------");
+    // The link on a line of its own, so that a terminal lets you click it.
+    const body = text.replace(/\s*(https?:\/\/\S+)/g, "\n\n  $1\n");
+    console.log(`\n--- Email, not sent: SMTP is not set up ---\nTo: ${to}\nSubject: ${subject}\n\n${body}\n---\n`);
     return true;
   }
 

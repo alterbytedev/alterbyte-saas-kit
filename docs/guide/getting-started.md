@@ -63,16 +63,7 @@ The app checks them when it starts and names any that are missing.
 
 1. Create a PostgreSQL database, for example at [Neon](https://neon.tech), and copy its address.
 2. [Import the repository](https://vercel.com/new) in Vercel.
-3. Under **Settings > Environment Variables**, add these for Production, and for Preview if you test branches:
-
-   | Name | Example |
-   | --- | --- |
-   | `DATABASE_URL` | `postgresql://user:pass@host/db?sslmode=require` |
-   | `BETTER_AUTH_SECRET` | output of `npx @better-auth/cli secret` |
-   | `APP_URL` | `https://your-project.vercel.app` |
-   | `ADMIN_EMAIL` | `you@company.com` |
-   | `ADMIN_PASSWORD` | a strong password, not `admin123` |
-
+3. Add the settings from [Environment variables](../../README.md#environment-variables) in the README. It says which are required, and which belong to Production or Preview.
 4. Deploy, then sign in at `/login` with the admin email and password.
 
 The build updates the database, so the database must be reachable from Vercel.

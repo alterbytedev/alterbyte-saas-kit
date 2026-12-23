@@ -46,33 +46,52 @@ npm run dev
 Open http://localhost:3000 and sign in with `admin@admin.com` / `admin123`.
 This account is for your computer only.
 
+**Emails while developing:** leave `SMTP_*` empty and every email, such as a
+verification or password reset link, is printed in the terminal that runs
+`npm run dev`. Open the link from there.
+
 ## Deploy to Vercel
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Falterbytedev%2Falterbyte-saas-kit&env=DATABASE_URL,BETTER_AUTH_SECRET,APP_URL,ADMIN_EMAIL,ADMIN_PASSWORD)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Falterbytedev%2Falterbyte-saas-kit&env=DATABASE_URL,BETTER_AUTH_SECRET,APP_URL,ADMIN_EMAIL,ADMIN_PASSWORD,SMTP_HOST,SMTP_PORT,SMTP_USER,SMTP_PASS,SMTP_FROM)
 
 1. **Create a PostgreSQL database**, for example at [Neon](https://neon.tech), and copy its connection string.
 2. **Import the repository** with the button above (it makes your own copy), or at [vercel.com/new](https://vercel.com/new).
-3. **Add the environment variables:**
-
-   | Variable | Value |
-   | --- | --- |
-   | `DATABASE_URL` | `postgresql://user:pass@host/db?sslmode=require` |
-   | `BETTER_AUTH_SECRET` | A new secret, not the one from your computer |
-   | `APP_URL` | `https://your-project.vercel.app`, without a slash at the end |
-   | `ADMIN_EMAIL` | The email of the first administrator |
-   | `ADMIN_PASSWORD` | A strong, unique password, not `admin123` |
-
+3. **Add the [environment variables](#environment-variables)** below.
 4. **Deploy.** The build applies database migrations and creates the administrator.
 5. **Sign in** at `/login` with that email and password.
 
+### Environment variables
+
+In Vercel: **Settings > Environment Variables**. Redeploy after every change,
+because a running site keeps the old values.
+
+| Name | | Vercel environment | Value |
+| --- | --- | --- | --- |
+| `DATABASE_URL` | **Required** | Production, and another database for Preview | `postgresql://user:pass@host/db?sslmode=require` |
+| `BETTER_AUTH_SECRET` | **Required** | Production, and another one for Preview | Output of `openssl rand -base64 32` |
+| `APP_URL` | **Required** | Production only | `https://app.yourdomain.com`, without a slash at the end. Links in emails start with it |
+| `ADMIN_EMAIL` | **Required** | Production and Preview | Email of the first administrator |
+| `ADMIN_PASSWORD` | **Required** | Production and Preview | Strong and unique. Only used to create the account |
+| `SMTP_HOST` | **Required** | Production and Preview | `smtp.resend.com` |
+| `SMTP_USER` | **Required** | Production and Preview | `resend` |
+| `SMTP_PASS` | **Required** | Production and Preview | Your Resend API key |
+| `SMTP_FROM` | **Required** | Production and Preview | `noreply@yourdomain.com`, on a domain that is verified at Resend |
+| `SMTP_PORT` | Optional | Production and Preview | `587` when left out. `465` also works |
+| `BETTER_AUTH_URL` | Optional | Leave it out | Only if sign-in runs on another address than `APP_URL` |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL` | Optional | Production and Preview | File storage with Cloudflare R2 |
+
+The SMTP values are for [Resend](https://resend.com); any SMTP service works.
+Without email the site runs, but new users cannot verify their address and
+nobody can get a password reset link.
+
 Before you invite real users:
 
-- [ ] **Email:** set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `SMTP_FROM`, an address on a domain that your mail service has verified. Without them, new users cannot verify their email, and nobody can get a password reset link.
-- [ ] **Preview database:** give Preview deployments their own `DATABASE_URL`, so a test branch never changes production data.
-- [ ] **Region:** run the Vercel functions close to the database.
-- [ ] **Domain:** after you add your own domain, update `APP_URL` and redeploy.
+- [ ] Sign up with another address and open the link in the email. If nothing arrives, the reason is under **Errors** in the dashboard.
+- [ ] Check that Preview has its own `DATABASE_URL`. With a shared one, every test branch changes production data.
+- [ ] Run the Vercel functions close to the database (**Settings > Functions**).
+- [ ] After you add your own domain, update `APP_URL` and redeploy.
 
-All settings, including file storage, are listed in
+More about each setting is in
 [Getting started](./docs/guide/getting-started.md#settings).
 
 ## Features
