@@ -28,6 +28,7 @@
     "docs:sync": "node scripts/sync-docs.mjs",
     "samples:remove": "node scripts/remove-samples.mjs",
     "ci:check": "npm run check",
+    "audit:check": "node scripts/audit.mjs",
     "check": "./scripts/test-deploy-clean.sh"
   },
   "dependencies": {
