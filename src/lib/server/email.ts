@@ -1,6 +1,8 @@
 import "server-only";
 
+import { after } from "next/server";
 import nodemailer from "nodemailer";
+import { siteConfig } from "@/config/site";
 import { env } from "@/config/env";
 import { reportError } from "./report-error";
 
@@ -11,8 +13,27 @@ const SMTP_PASS = env.SMTP_PASS;
 const SMTP_FROM = env.SMTP_FROM;
 const isProd = env.isProduction;
 
+/** While developing without SMTP, emails are printed in the terminal instead. */
+const printsEmail = !isProd && !SMTP_HOST;
+
+/** False on a deployed site without `SMTP_*`: do not tell people that an email is on its way. */
+export const isEmailReady = printsEmail || Boolean(SMTP_HOST && SMTP_USER && SMTP_PASS);
+
 /**
- * Send an email using Nodemailer (Prod) or log to terminal (Dev).
+ * Keeps the server awake until an email is sent, without making the visitor
+ * wait. How long an answer takes must not tell whether an account exists.
+ */
+export function sendInBackground(sending: Promise<unknown>): void {
+  try {
+    after(() => sending);
+  } catch {
+    // Outside a request nothing is about to stop, so there is nothing to keep awake.
+  }
+}
+
+/**
+ * Sends with Nodemailer, or prints to the terminal while developing. Returns
+ * whether it was sent. A failure is in the error log and is never thrown.
  */
 export async function sendEmail({
   to,
@@ -24,19 +45,19 @@ export async function sendEmail({
   subject: string;
   text: string;
   html?: string;
-}) {
-  if (!isProd && !SMTP_HOST) {
+}): Promise<boolean> {
+  if (printsEmail) {
     console.log("-----------------------------------------");
     console.log(`EMULATION: Sending email to ${to}`);
     console.log(`Subject: ${subject}`);
     console.log(`Body: ${text}`);
     console.log("-----------------------------------------");
-    return;
+    return true;
   }
 
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
     await reportError(new Error("Email not sent: SMTP_HOST, SMTP_USER or SMTP_PASS is missing"), "email");
-    return;
+    return false;
   }
 
   const transporter = nodemailer.createTransport({
@@ -57,9 +78,10 @@ export async function sendEmail({
       text,
       html,
     });
+    return true;
   } catch (error) {
-    // The person is not told, so this is the only sign that mail is broken.
     await reportError(error, "email");
+    return false;
   }
 }
 
@@ -87,44 +109,44 @@ export async function sendWorkspaceInviteEmail(email: string, workspace: string,
 }
 
 /** Password reset link as sent by Better Auth (`sendResetPassword` callback). */
-export async function sendPasswordResetEmail(email: string, resetLink: string) {
-  await sendEmail({
+export async function sendPasswordResetEmail(email: string, resetLink: string): Promise<boolean> {
+  return sendEmail({
     to: email,
     subject: "Reset your password",
     text: `Reset your password by clicking this link: ${resetLink}`,
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;">
         <h2 style="color: #111827; margin-top: 0;">Reset your password</h2>
-        <p style="color: #4b5563; line-height: 1.5;">We received a request to reset your password. Click the button below to choose a new password.</p>
+        <p style="color: #4b5563; line-height: 1.5;">Someone asked to reset your password. Click the button below to choose a new password.</p>
         <div style="margin: 32px 0;">
           <a href="${resetLink}" style="background-color: #111827; color: #ffffff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 500; display: inline-block;">Reset password</a>
         </div>
         <p style="color: #6b7280; font-size: 14px;">If the button doesn't work, copy and paste this link into your browser:</p>
         <p style="color: #6b7280; font-size: 14px; word-break: break-all;">${resetLink}</p>
         <hr style="border: 0; border-top: 1px solid #e5e7eb; margin: 32px 0;" />
-        <p style="color: #9ca3af; font-size: 12px;">If you did not request this, you can ignore this email.</p>
+        <p style="color: #9ca3af; font-size: 12px;">This link works for one hour. Your password stays the same until you choose a new one.</p>
       </div>
     `,
   });
 }
 
 /** Verification link as sent by Better Auth (`sendVerificationEmail` callback). */
-export async function sendVerificationEmailLink(email: string, verifyLink: string) {
-  await sendEmail({
+export async function sendVerificationEmailLink(email: string, verifyLink: string): Promise<boolean> {
+  return sendEmail({
     to: email,
     subject: "Verify your email",
-    text: `Please verify your email by clicking this link: ${verifyLink}`,
+    text: `You have an account at ${siteConfig.name}. Confirm that this is your email address: ${verifyLink}`,
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;">
         <h2 style="color: #111827; margin-top: 0;">Verify your email</h2>
-        <p style="color: #4b5563; line-height: 1.5;">Thank you for signing up. Please click the button below to verify your email address and unlock all features.</p>
+        <p style="color: #4b5563; line-height: 1.5;">You have an account at ${siteConfig.name}. Click the button below to confirm that this is your email address.</p>
         <div style="margin: 32px 0;">
           <a href="${verifyLink}" style="background-color: #111827; color: #ffffff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 500; display: inline-block;">Verify Email</a>
         </div>
         <p style="color: #6b7280; font-size: 14px;">If the button doesn't work, copy and paste this link into your browser:</p>
         <p style="color: #6b7280; font-size: 14px; word-break: break-all;">${verifyLink}</p>
         <hr style="border: 0; border-top: 1px solid #e5e7eb; margin: 32px 0;" />
-        <p style="color: #9ca3af; font-size: 12px;">This link will expire soon.</p>
+        <p style="color: #9ca3af; font-size: 12px;">This link works for one hour.</p>
       </div>
     `,
   });

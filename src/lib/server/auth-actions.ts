@@ -5,7 +5,9 @@ import {
   VERIFY_EMAIL_PATH,
 } from "@/config/auth-paths";
 import { auth } from "./better-auth";
+import { AFTER_VERIFY_URL } from "./account-links";
 import { getAuthUser, requireAuth } from "./auth";
+import { isEmailReady } from "./email";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
@@ -51,6 +53,7 @@ export async function signup(formData: FormData): Promise<ActionResult> {
         name,
         email,
         password,
+        callbackURL: AFTER_VERIFY_URL,
       },
       headers: await headers(),
     });
@@ -73,12 +76,13 @@ export async function resendVerificationEmail(): Promise<ActionResult> {
   if (user.emailVerified) {
     return { error: "Email already verified" };
   }
+  if (!isEmailReady) return { error: "This site cannot send email yet. Ask an administrator." };
 
   try {
     await auth.api.sendVerificationEmail({
       body: {
         email: user.email,
-        callbackURL: `${env.APP_URL}/dashboard`,
+        callbackURL: AFTER_VERIFY_URL,
       },
       headers: await headers(),
     });

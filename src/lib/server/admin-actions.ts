@@ -1,15 +1,16 @@
 "use server";
 
 import type { RoleSummary, UserSummary } from "@/lib/types";
+import { sendResetLink, sendVerificationLink } from "./account-links";
+import { isEmailReady, sendInBackground } from "./email";
 import { prisma } from "./prisma";
+import { checkRateLimit } from "./rate-limit";
 import { withActionPermission, type ActionResult } from "./action-helpers";
 import {
   getUsers,
   addUser as addUserService,
   updateUserRole as updateUserRoleService,
-  updateUserPassword as updateUserPasswordService,
   deleteUser as deleteUserService,
-  endSessions,
 } from "./services/user.service";
 import {
   getRolesWithCounts,
@@ -25,7 +26,7 @@ import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
 import { fieldError, parseForm } from "@/lib/forms";
 import { updateSiteConfigSchema } from "@/lib/validation/site-config";
 import { createRoleSchema, updateRoleSchema } from "@/lib/validation/role";
-import { addUserSchema, adminUpdatePasswordSchema, updateUserRoleSchema } from "@/lib/validation/user";
+import { addUserSchema, updateUserRoleSchema } from "@/lib/validation/user";
 import * as argon2 from "argon2";
 import { revalidatePath } from "next/cache";
 
@@ -95,10 +96,12 @@ export async function addUser(formData: FormData): Promise<ActionResult> {
       type: argon2.argon2id,
     });
 
-    return applyAccessChange(async (tx) => {
+    const result = await applyAccessChange(async (tx) => {
       await assertCanGive(tx, actor, role);
       return addUserService({ email, role, passwordHash }, tx);
     });
+    if ("success" in result) sendInBackground(sendVerificationLink(result.data as UserSummary));
+    return result;
   });
 }
 
@@ -136,23 +139,26 @@ export async function deleteUser(userId: string): Promise<ActionResult> {
   });
 }
 
-export async function updateUserPassword(
-  userId: string,
-  formData: FormData
-): Promise<ActionResult> {
+/**
+ * Emails the person a link to choose a new password. An admin never sets one:
+ * whoever knows it could sign in as that person and read their workspaces.
+ */
+export async function sendPasswordReset(userId: string): Promise<ActionResult> {
   return withActionPermission(["admin:users"], async (actor) => {
-    const parsed = parseForm(adminUpdatePasswordSchema, formData);
-    if (!parsed.success) return parsed;
-
-    const passwordHash = await argon2.hash(parsed.data.newPassword, {
-      type: argon2.argon2id,
-    });
-
-    return applyAccessChange(async (tx) => {
-      await assertCanManageUser(tx, actor, userId);
-      await updateUserPasswordService(userId, passwordHash, tx);
-      await endSessions(userId, actor.sessionId, tx);
-    });
+    try {
+      await assertCanManageUser(prisma, actor, userId);
+    } catch (error) {
+      if (error instanceof AccessError) return { error: error.message };
+      throw error;
+    }
+    if (!isEmailReady) return { error: "This site cannot send email yet. Set SMTP_* first." };
+    if (!(await checkRateLimit("admin-reset", actor.id)).allowed) {
+      return { error: "Too many reset links. Try again in an hour." };
+    }
+    const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, email: true } });
+    if (!user) return { error: "User not found" };
+    if (!(await sendResetLink(user))) return { error: "The email could not be sent. Look under Errors." };
+    return { success: true };
   });
 }
 

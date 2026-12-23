@@ -6,8 +6,8 @@ import { canManage, PERMISSIONS, PERMISSION_LABELS } from "@/lib/rbac";
 import type { RoleSummary, UserSummary } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 import {
-  ChangePasswordButton,
   DeleteUserButton,
+  SendResetLinkButton,
   UserRoleSelect,
 } from "./UserActions";
 
@@ -96,7 +96,7 @@ export function UserDetails({
         </ul>
       </div>
       <div className="flex flex-wrap gap-2">
-        <ChangePasswordButton user={user} disabled={locked} />
+        <SendResetLinkButton user={user} disabled={locked} />
         <DeleteUserButton user={user} disabled={isCurrentUser || locked} />
       </div>
     </DetailPanel>

@@ -8,7 +8,7 @@ import * as argon2 from "argon2";
 import { prisma } from "./prisma";
 import { checkAuthRateLimit } from "./rate-limit";
 import { env } from "@/config/env";
-import { sendPasswordResetEmail, sendVerificationEmailLink } from "./email";
+import { sendInBackground, sendPasswordResetEmail, sendVerificationEmailLink } from "./email";
 import { recordError } from "./services/error.service";
 import { isForgotPasswordEnabled, isSignupEnabled } from "./site-config";
 
@@ -70,6 +70,7 @@ export const auth = betterAuth({
     provider: "postgresql",
   }),
   plugins: [nextCookies()],
+  advanced: { backgroundTasks: { handler: sendInBackground } },
   hooks: {
     // Here and not in the forms, because /api/auth can be called without them.
     before: createAuthMiddleware(async (ctx) => {
@@ -115,8 +116,9 @@ export const auth = betterAuth({
     },
   },
   emailVerification: {
+    sendOnSignUp: true,
     sendVerificationEmail: async ({ user, url }) => {
-      void sendVerificationEmailLink(user.email, url);
+      sendInBackground(sendVerificationEmailLink(user.email, url));
     },
   },
 });

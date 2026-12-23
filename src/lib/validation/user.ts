@@ -32,8 +32,6 @@ export const changePasswordSchema = z
   .object({ currentPassword: z.string().min(1, "Enter your current password"), ...passwordPair })
   .refine(samePasswords, notTheSame);
 
-export const adminUpdatePasswordSchema = z.object({ newPassword: newPasswordSchema });
-
 export const forgotPasswordRequestSchema = z.object({ email: emailSchema });
 
 export const resetPasswordWithTokenSchema = z

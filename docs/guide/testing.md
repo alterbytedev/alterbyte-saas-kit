@@ -30,6 +30,7 @@ makes the tests fail.
 
 | Area | Where |
 | --- | --- |
+| Verification email, reset link from an admin, the example secret | `tests/unit/account-emails.test.ts` |
 | Sign-up, sign-in, email check, forbidden pages, sign-out | `tests/e2e/auth.spec.ts` |
 | Access checks on pages and API routes | `tests/unit/auth.test.ts`, `api-helpers-*.test.ts`, `rbac.test.ts` |
 | Who can change whom, the last admin, sign-up turned off | `tests/unit/access.service.test.ts`, `auth-hooks.test.ts` |
@@ -42,6 +43,6 @@ makes the tests fail.
 | Form, table, steps, menu, buttons, choosing permissions | `tests/component` |
 | Documents: links, rule files, components that have no description | `tests/unit/docs.test.ts` |
 
-Not covered yet: file storage (`src/lib/server/r2.ts`), the admin actions
-(`src/lib/server/admin-actions.ts`), email links and password reset. Add tests
+Not covered yet: file storage (`src/lib/server/r2.ts`) and most admin actions
+(`src/lib/server/admin-actions.ts`). Add tests
 when you change these, and always for payment, sign-in and who can see which data.

@@ -3,26 +3,16 @@
 import { useOptimistic, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  Button,
-  ConfirmDialog,
-  Form,
-  FormField,
-  Input,
-  Modal,
-  ModalActions,
-  SubmitButton,
-} from "@/components/ui";
+import { Button, ConfirmDialog } from "@/components/ui";
 import {
   deleteUser,
-  updateUserPassword,
+  sendPasswordReset,
   updateUserRole,
 } from "@/lib/server/admin-actions";
 import type { RoleSummary, UserSummary } from "@/lib/types";
-import { adminUpdatePasswordSchema } from "@/lib/validation/user";
 import { RoleSelect } from "./RoleSelect";
 
-export function ChangePasswordButton({
+export function SendResetLinkButton({
   user,
   disabled,
 }: {
@@ -34,35 +24,20 @@ export function ChangePasswordButton({
   return (
     <>
       <Button variant="outline" disabled={disabled} onClick={() => setOpen(true)}>
-        Change password
+        Send reset link
       </Button>
-      <Modal
+      <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
-        title="Change password"
-        description={user.email}
-      >
-        <Form
-          key={String(open)}
-          schema={adminUpdatePasswordSchema}
-          action={updateUserPassword.bind(null, user.id)}
-          onSuccess={() => {
-            toast.success("Password updated");
-            setOpen(false);
-          }}
-          className="space-y-4 text-left"
-        >
-          <FormField name="newPassword" label="New password" hint="At least 8 characters">
-            <Input type="password" autoComplete="new-password" />
-          </FormField>
-          <ModalActions>
-            <Button variant="outline" onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
-            <SubmitButton>Update</SubmitButton>
-          </ModalActions>
-        </Form>
-      </Modal>
+        title="Send password reset link"
+        description={`Email ${user.email} a link to choose a new password? The current one works until they do.`}
+        confirmLabel="Send link"
+        onConfirm={async () => {
+          const result = await sendPasswordReset(user.id);
+          if (!result?.error) toast.success(`Reset link sent to ${user.email}`);
+          return result;
+        }}
+      />
     </>
   );
 }

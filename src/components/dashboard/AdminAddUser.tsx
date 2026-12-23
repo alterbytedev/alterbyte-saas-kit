@@ -35,7 +35,7 @@ export function AdminAddUser({
         open={open}
         onOpenChange={setOpen}
         title="Add user"
-        description="They can sign in with this email and password once their email is verified."
+        description="They get an email to confirm the address, and sign in with this password."
       >
         <Form
           // Opens empty every time.

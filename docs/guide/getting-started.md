@@ -34,11 +34,11 @@ The app checks them when it starts and names any that are missing.
 | Variable | Needed | What it is |
 | --- | --- | --- |
 | `DATABASE_URL` | Yes | Address of the PostgreSQL database |
-| `BETTER_AUTH_SECRET` | Yes | Secret that signs sessions, at least 32 characters. Changing it signs everyone out |
+| `BETTER_AUTH_SECRET` | Yes | Secret that signs sessions and email links, at least 32 characters. The example text is refused. Changing it signs everyone out |
 | `APP_URL` | When deployed | Public address, without a slash at the end. Used in email links |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | When deployed | First admin account, created by the first build |
 | `BETTER_AUTH_URL` | No | Only if sign-in runs on another address than `APP_URL` |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | For email | Without them, emails are printed in the terminal during development |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | For email | While developing without them, emails are printed in the terminal. A deployed site needs them: people cannot verify their email or get a reset link otherwise |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` | For files | Cloudflare R2 storage |
 | `R2_PUBLIC_URL` | No | Public address of the bucket |
 

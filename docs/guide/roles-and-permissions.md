@@ -13,11 +13,12 @@ Manager, is a choice from that list, and admins make it in the app. A user has o
 
 ## Who can change whom
 
-- You can only change people, and give out roles, with the same access as yours or less. So a manager cannot make anyone an admin, or change an admin's password.
+- You can only change people, and give out roles, with the same access as yours or less. So a manager cannot make anyone an admin, or change an admin.
 - `admin:site` stands above this rule, because it decides what every role allows. Treat it as full control and give it to as few people as possible.
 - Nobody can change their own role or remove themselves.
 - At least one person always keeps `admin:users` and `admin:site`. The app refuses the change that would take it from the last one.
-- A new role or password applies at once. A new password also signs the person out everywhere.
+- Nobody can set or see someone else's password. **Send reset link** emails the person a link to choose a new one, which also signs them out everywhere. It needs `SMTP_*`.
+- A new role applies at once.
 - A role without permissions allows nothing. Someone who has not verified their email cannot use the dashboard or its actions.
 
 Give each role only what the job needs. It is easier to add a permission later
