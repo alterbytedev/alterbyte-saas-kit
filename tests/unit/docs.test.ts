@@ -53,6 +53,32 @@ describe("documentation", () => {
     expect(missing, "Add a row to the first table in docs/ai/components.md").toEqual([]);
   });
 
+  it("tells agents about every shared helper and hook", () => {
+    // Nobody picks these for new code. The reason stands behind each group.
+    const internal = [
+      // Inside one component, which is in components.md.
+      "button-variants", "qr", "use-drag-sort", "use-file", "use-table-view",
+      // Only for the error log, the build or the database connection.
+      "capture-request-error", "database-url", "error-report", "source-map-pack", "stack-trace", "sync-access",
+      // Actions and hooks of one screen that is there already.
+      "error-actions", "use-sign-out", "workspace-actions",
+      // Not used yet, see "Add Google sign-in" in the developer guide.
+      "auth-client",
+    ];
+    const guides = ["AGENTS.md", ...inFolder("docs/ai").map((name) => `docs/ai/${name}`)].map(read).join("\n");
+    const known = (word: string) => new RegExp(`(?<![\\w-])${word}(?![\\w-])`).test(guides);
+    const missing = ["src/lib", "src/lib/server", "src/hooks"]
+      .flatMap((folder) => readdirSync(join(root, folder)).map((name) => `${folder}/${name}`))
+      .filter((path) => /\.ts$/.test(path) && !path.endsWith("/index.ts"))
+      .filter((path) => {
+        const name = path.split("/").pop()!;
+        if (internal.includes(name.replace(".ts", ""))) return false;
+        const exported = [...read(path).matchAll(/^export (?:async )?(?:function|const|class) (\w+)/gm)].map((match) => match[1]);
+        return ![name.replace(".", "\\."), ...exported].some(known);
+      });
+    expect(missing, "Say in the matching file of docs/ai when to use it, or add it to `internal` with a reason").toEqual([]);
+  });
+
   it("lists every guide and report in docs/README.md", () => {
     const index = read("docs/README.md");
     const missing = ["guide", "history"].flatMap((folder) =>

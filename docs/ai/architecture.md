@@ -22,7 +22,7 @@ decides whose rows they show. See [backend.md](./backend.md).
 | `src/components/layout/` | Page frame: `PageHeader`, `ContentSection`, sidebar, navbar, `QuickSearch` (Ctrl+K) |
 | `src/components/dashboard/` | Parts of one feature |
 | `src/config/` | `env.ts` (checked settings), `nav.ts` (every dashboard page with its permissions), `site.ts`, `auth-paths.ts` |
-| `src/hooks/` | `useServerAction`, `useServerTable`, `useRefreshList`, `useCrudList`, `useToday` and UI hooks |
+| `src/hooks/` | `useServerAction`, `useServerTable`, `useRefreshList`, `useCrudList`, `useToday`, and for layout `useMediaQuery` and `useElementWidth` |
 | `src/lib/server/` | Server-only code |
 | `src/lib/server/services/` | Business logic and database queries |
 | `src/lib/validation/` | Zod schemas and the types made from them |

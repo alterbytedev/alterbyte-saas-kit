@@ -98,7 +98,8 @@ await prisma.project.updateMany({ where: { id, workspaceId: workspace.id }, data
 
 ## Sign-in and secrets
 
-- Better Auth with Argon2, set up in `src/lib/server/better-auth.ts`. Extend it there. Never compare passwords or create sessions yourself.
+- Better Auth with Argon2, set up in `src/lib/server/better-auth.ts`. Extend it there. Never compare passwords or create sessions yourself. A password is only ever hashed by `hashPassword` in `src/lib/server/password.ts`.
+- Site settings that an admin switches, such as public sign-up: read them with `getSiteConfig` from `src/lib/server/site-config.ts`, save with `saveSiteConfig`.
 - Anyone can call `/api/auth/*` directly, without our forms. A rule for sign-up or sign-in belongs in `hooks.before` in that file, not only in the server action.
 - Never send someone to an address from a link or form. After sign-in: `getPathAfterLogin`. Never show text from the address either.
 - Never log passwords, tokens, reset links or `env` values.

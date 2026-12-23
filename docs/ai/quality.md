@@ -10,8 +10,8 @@ read_when: Fixing a bug, testing, finishing a task
 - [ ] `npm run check` passes. For documents only, run `npx vitest run tests/unit/docs.test.ts`.
 - [ ] Changed logic has a test.
 - [ ] Changed screens pass the list at the end of [design-system.md](./design-system.md).
-- [ ] Documents and rules that describe the change are updated: [After every change](./documentation.md#after-every-change).
-- [ ] You report honestly: what you ran, what failed, what you skipped.
+- [ ] You went through every row of [After every change](./documentation.md#after-every-change). A green docs test is not enough: it cannot see that a guide is missing.
+- [ ] You report honestly: what you ran, what failed, what you skipped. For documents, name per row what you updated, or why nothing was needed. Do this before you offer to push.
 
 `npm run check` runs a dependency check, Prisma generate and validate, ESLint,
 TypeScript, Vitest, a production build and an audit. If it stops, run that step
