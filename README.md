@@ -112,7 +112,7 @@ Not included: billing and single sign-on.
 ## Security
 
 - Passwords are hashed with Argon2id.
-- Every page, API route and server action checks access on the server.
+- Every page, API route and server action checks access on the server. Only `/api/health` and the error reports of browsers are open.
 - Sign-in, sign-up, password reset and the API are rate limited, with counts shared by all servers.
 - Pages are sent with security headers, including a Content Security Policy.
 - Input is validated with Zod on the server, and forms use the same rules in the browser.

@@ -21,7 +21,6 @@ const forbiddenServerOnlyImports = [
   "@/lib/server/services/access.service",
   "@/lib/server/services/role.service",
   "@/lib/server/services/user.service",
-  "@/lib/server/services/crud-factory",
   "@/lib/server/services/activity.service",
   "@/lib/server/services/error.service",
   "@/lib/server/services/workspace.service",

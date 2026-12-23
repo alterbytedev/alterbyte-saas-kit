@@ -1,16 +1,19 @@
 "use client";
 
-import { DataTable, Link, Status, type DataTableColumn } from "@/components/ui";
-import type { ErrorIssueRow } from "@/lib/types";
+import { Link, ServerTable, Status, type DataTableColumn } from "@/components/ui";
+import { useServerTable } from "@/hooks";
+import type { ErrorIssueRow, FromApi } from "@/lib/types";
 import { formatDateTime } from "@/lib/utils";
 
-const columns: DataTableColumn<ErrorIssueRow>[] = [
+type Row = FromApi<ErrorIssueRow>;
+
+const columns: DataTableColumn<Row>[] = [
   {
     key: "message",
     header: "Error",
     mobile: "title",
     className: "max-w-xs",
-    sortValue: (issue) => issue.message,
+    sortable: true,
     cell: (issue) => (
       <Link
         href={`/dashboard/admin/errors/${issue.id}`}
@@ -25,7 +28,7 @@ const columns: DataTableColumn<ErrorIssueRow>[] = [
     header: "Place",
     mobile: "subtitle",
     className: "max-w-56",
-    sortValue: (issue) => issue.location ?? issue.route ?? "",
+    sortable: true,
     cell: (issue) => (
       <span className="block truncate font-mono text-xs text-muted-foreground">
         {issue.location ?? issue.route ?? "Unknown"}
@@ -37,7 +40,7 @@ const columns: DataTableColumn<ErrorIssueRow>[] = [
     header: "Times",
     mobile: "end",
     className: "text-right tabular-nums",
-    sortValue: (issue) => issue.count,
+    sortable: true,
     cell: (issue) => (
       <>
         {issue.count}
@@ -46,10 +49,10 @@ const columns: DataTableColumn<ErrorIssueRow>[] = [
     ),
   },
   {
-    key: "lastSeen",
+    key: "lastSeenAt",
     header: "Last seen",
     mobile: "hidden",
-    sortValue: (issue) => issue.lastSeenAt.getTime(),
+    sortable: true,
     cell: (issue) => formatDateTime(issue.lastSeenAt),
   },
   {
@@ -64,22 +67,20 @@ export function ErrorStatus({ resolved }: { resolved: boolean }) {
   return <Status tone={resolved ? "success" : "destructive"}>{resolved ? "Fixed" : "Open"}</Status>;
 }
 
-export function ErrorTable({ issues }: { issues: ErrorIssueRow[] }) {
+export function ErrorTable() {
+  const list = useServerTable<Row>("admin/errors", { sort: { key: "lastSeenAt", descending: true } });
   return (
-    <DataTable
+    <ServerTable
+      list={list}
       columns={columns}
-      data={issues}
       getRowId={(issue) => issue.id}
       emptyMessage="No errors recorded."
-      searchText={(issue) =>
-        [issue.name, issue.message, issue.location, issue.route, issue.keywords].join(" ")
-      }
+      hasSearch
       searchPlaceholder="Search error ID, email or text"
       filters={[
         {
           key: "status",
           label: "Status",
-          value: (issue) => (issue.resolved ? "fixed" : "open"),
           options: [
             { value: "open", label: "Open" },
             { value: "fixed", label: "Fixed" },
@@ -88,14 +89,12 @@ export function ErrorTable({ issues }: { issues: ErrorIssueRow[] }) {
         {
           key: "source",
           label: "Where",
-          value: (issue) => issue.source,
           options: [
             { value: "server", label: "Server" },
             { value: "browser", label: "Browser" },
           ],
         },
       ]}
-      pageSize={20}
     />
   );
 }

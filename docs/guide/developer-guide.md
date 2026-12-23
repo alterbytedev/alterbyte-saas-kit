@@ -273,7 +273,8 @@ const list = useServerTable<Project>("projects", { pageSize: 20 });
 
 It sends `_start`, `_end`, `_sort`, `_order` and `_search` to `/api/projects`.
 A `sortable` column sends its `key`, so the route must allow that field.
-The route reads the range with `parsePagination`.
+The route reads them with `parseListQuery`, as `src/app/api/admin/users/route.ts` does.
+An action that changes the rows calls `useRefreshList("projects")` when it is done.
 
 ## Ask before deleting
 

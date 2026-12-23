@@ -9,7 +9,6 @@ import { checkRateLimit } from "./rate-limit";
 import { saveSiteConfig } from "./site-config";
 import { withActionPermission, type ActionResult } from "./action-helpers";
 import {
-  getUsers,
   addUser as addUserService,
   updateUserRole as updateUserRoleService,
   deleteUser as deleteUserService,
@@ -24,7 +23,6 @@ import {
 import { AccessError, assertCanGive, assertCanManageUser, changeAccess } from "./services/access.service";
 import { leaveAllWorkspaces, WorkspaceError } from "./services/workspace.service";
 import { FULL_ACCESS_ROLE, PERMISSIONS } from "@/lib/rbac";
-import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
 import { fieldError, parseForm } from "@/lib/forms";
 import { updateSiteConfigSchema } from "@/lib/validation/site-config";
 import { createRoleSchema, updateRoleSchema } from "@/lib/validation/role";
@@ -141,21 +139,6 @@ export async function sendPasswordReset(userId: string): Promise<ActionResult> {
     if (!user) return { error: "User not found" };
     if (!(await sendResetLink(user))) return { error: "The email could not be sent. Look under Errors." };
     return { success: true };
-  });
-}
-
-export async function getAdminData(): Promise<{
-  users: UserSummary[];
-  roles: RoleSummary[];
-  currentUser: { id: string; permissions: readonly string[] };
-}> {
-  return withActionPermission(["admin:users"], async (user) => {
-    const [users, roles, permissions] = await Promise.all([
-      getUsers(),
-      getRolesWithCounts(),
-      getPermissionsForRoleAsync(user.role),
-    ]);
-    return { users, roles, currentUser: { id: user.id, permissions } };
   });
 }
 

@@ -23,22 +23,6 @@ type AuthedHandler<R extends Response, Context = void> = (
 ) => Promise<R>;
 
 /**
- * Wraps a route handler to require authentication.
- * Returns 401 if the user is not authenticated.
- */
-export function withAuth<Args extends unknown[], R extends Response>(
-  handler: (...args: Args) => Promise<R>
-): (...args: Args) => Promise<R | NextResponse> {
-  return async (...args: Args) => {
-    const user = await getAuthUser();
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-    return handler(...args);
-  };
-}
-
-/**
  * Wraps a route handler to enforce API rate limiting by IP.
  * Returns 429 if the client exceeds the rate limit.
  */
@@ -59,17 +43,7 @@ export function withRateLimit<Args extends unknown[], R extends Response>(
 }
 
 /**
- * Combines rate limiting and auth. Use for CRUD API routes.
- * Rate limit is checked first, then authentication.
- */
-export function withAuthAndRateLimit<Args extends unknown[], R extends Response>(
-  handler: (...args: Args) => Promise<R>
-): (...args: Args) => Promise<R | NextResponse> {
-  return withRateLimit(withAuth(handler));
-}
-
-/**
- * Like withAuth, but passes the user to the handler and needs a verified email.
+ * Signed in with a verified email. Passes the user to the handler.
  * Returns 401 when signed out, 403 when the email is not verified.
  */
 export function withAuthUser<R extends Response, Context = void>(
@@ -161,18 +135,6 @@ export function validateCuid(id: string): { valid: true } | { valid: false; erro
   return { valid: true };
 }
 
-/**
- * Check if an error is Prisma P2025 (record not found).
- */
-export function isPrismaNotFoundError(e: unknown): boolean {
-  return (
-    e !== null &&
-    typeof e === "object" &&
-    "code" in e &&
-    (e as { code: string }).code === "P2025"
-  );
-}
-
 const MAX_PAGE_SIZE = 100;
 const MAX_SKIP = 100_000;
 
@@ -197,4 +159,28 @@ export function parsePagination(searchParams: URLSearchParams): {
   const take = Math.min(rawTake, MAX_PAGE_SIZE);
 
   return { skip, take };
+}
+
+export interface ListQuery<Field extends string> {
+  skip: number;
+  take: number;
+  sort: Field;
+  order: "asc" | "desc";
+  search?: string;
+}
+
+/**
+ * Everything `ServerTable` sends, except filters. `fields` are the ones the list
+ * may be sorted by; the first is the default. Unknown values never reach Prisma.
+ */
+export function parseListQuery<Field extends string>(
+  params: URLSearchParams,
+  fields: readonly [Field, ...Field[]]
+): ListQuery<Field> {
+  return {
+    ...parsePagination(params),
+    sort: fields.find((field) => field === params.get("_sort")) ?? fields[0],
+    order: params.get("_order") === "asc" ? "asc" : "desc",
+    search: params.get("_search")?.trim().slice(0, 100) || undefined,
+  };
 }

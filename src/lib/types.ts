@@ -31,10 +31,9 @@ export interface UserOverview {
   newest: UserSummary[];
 }
 
-/** One line of the error list. Built by `listErrorIssues`, shown by `ErrorTable`. */
+/** One line of the error list. Built by `listErrorPage`, shown by `ErrorTable`. */
 export interface ErrorIssueRow {
   id: string;
-  source: string;
   name: string;
   message: string;
   location: string | null;
@@ -42,6 +41,7 @@ export interface ErrorIssueRow {
   count: number;
   lastSeenAt: Date;
   resolved: boolean;
-  /** What the search box also looks in: codes, addresses and people. */
-  keywords: string;
 }
+
+/** The same record as the browser gets it from an API route: JSON has no dates. */
+export type FromApi<T> = { [Key in keyof T]: T[Key] extends Date ? string : T[Key] };
