@@ -152,6 +152,7 @@ export function DateRangePicker({ value, onValueChange, names, placeholder = "Ch
   const [open, setOpen] = useState(false);
   /** The first day, while the second is still to come. */
   const [first, setFirst] = useState<Day>();
+  useRecheck(value ? `${value.from} ${value.to}` : "");
 
   function choose(range: DayRange | null) {
     onValueChange(range);
