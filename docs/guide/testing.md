@@ -18,7 +18,7 @@ it yourself before you push.
 They need a database with the tables in place, and a browser once:
 
 ```bash
-npx playwright install chromium
+npx playwright install chromium    # once, and after an update of Playwright
 npm run test:e2e
 ```
 
@@ -30,6 +30,7 @@ makes the tests fail.
 
 | Area | Where |
 | --- | --- |
+| Signing up, in and out, changing and forgetting a password | `tests/unit/auth-actions.test.ts` |
 | Verification email, accounts and reset links from an admin, the example secret | `tests/unit/account-emails.test.ts` |
 | Sign-up, sign-in, email check, forbidden pages, sign-out | `tests/e2e/auth.spec.ts` |
 | Access checks on pages and API routes | `tests/unit/auth.test.ts`, `api-helpers-*.test.ts`, `rbac.test.ts` |
@@ -44,6 +45,5 @@ makes the tests fail.
 | Form, tables in the browser and from the server, a lost connection, homepage, steps, menu, buttons, choosing permissions | `tests/component` |
 | Documents: links, rule files, components that have no description | `tests/unit/docs.test.ts` |
 
-Not covered yet: uploading and deleting files (`src/lib/server/r2.ts`) and some admin
-actions (`src/lib/server/admin-actions.ts`). Add tests
+Not covered yet: uploading and deleting files (`src/lib/server/r2.ts`). Add tests
 when you change these, and always for payment, sign-in and who can see which data.
