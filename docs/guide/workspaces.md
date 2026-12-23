@@ -63,6 +63,14 @@ the email of the person, also after their account is gone.
 It is a record for people to read, not a tamper-proof audit trail: a failed
 write is reported on the Errors page and does not stop the change.
 
+## Notifications
+
+The bell in the top bar shows what others changed for you: an invitation, another
+role, being removed, and a new password or role of your account. Owners and
+admins also see who joined or left. It looks for news once a minute, keeps the
+newest 30, and removes them after 90 days. Someone who leaves a company no
+longer sees what was about it. No email is sent for these, except the invitation.
+
 ## Use it in your feature
 
 Give the table a `workspaceId`, and name the active workspace in every query:
@@ -77,6 +85,18 @@ change worked:
 
 ```ts
 await logActivity({ workspace, user }, "project.deleted", `deleted the project “${name}”`);
+```
+
+Tell someone what changed for them, but not the person who did it:
+
+```ts
+if (ownerId !== user.id) {
+  await notify([ownerId], {
+    title: `You are now owner of ${name}`,
+    href: `/dashboard/projects/${id}`,
+    workspaceId: workspace.id,
+  });
+}
 ```
 
 The [developer guide](./developer-guide.md#add-a-list-people-can-edit) has the

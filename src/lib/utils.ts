@@ -36,3 +36,15 @@ const dateTimeFormat = new Intl.DateTimeFormat("en-GB", {
 export function formatDateTime(date: Date | string): string {
   return dateTimeFormat.format(new Date(date));
 }
+
+const agoFormat = new Intl.RelativeTimeFormat("en-GB", { numeric: "auto" });
+
+/** "5 minutes ago", "yesterday", and the date after a week. Changes with the clock, so not in text that the server draws. */
+export function formatAgo(date: Date | string, now = new Date()): string {
+  const minutes = Math.floor((now.getTime() - new Date(date).getTime()) / 60_000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return agoFormat.format(-minutes, "minute");
+  if (minutes < 24 * 60) return agoFormat.format(-Math.floor(minutes / 60), "hour");
+  const days = Math.floor(minutes / (24 * 60));
+  return days <= 7 ? agoFormat.format(-days, "day") : formatDate(date);
+}

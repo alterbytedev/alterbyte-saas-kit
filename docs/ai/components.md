@@ -65,7 +65,7 @@ from `@/components/layout`. How it should look is in
 | Signature | `SignaturePad` in a `FormField`. Save who signed, when and which version too |
 | Messages back and forth | `Chat` |
 | Remarks on a record | `Comments` |
-| What happened while someone was away | `NotificationMenu` next to the user menu |
+| What happened while someone was away | The bell of the dashboard, filled by `notify` on the server; `NotificationMenu` is its look |
 | Pick files that go with a form | `FileDrop` |
 | Send files at once, with progress, cancel and retry | `FileUpload` with `uploadFile` from `@/lib/upload`. The route reads them with `readUpload` |
 | Show a PDF, picture, CSV or text file | `FileViewer`, with a height. `FileIcon` next to a file name |
@@ -150,7 +150,7 @@ Copy a sample into your feature folder and change it there. Never import from
 - `FileViewer` draws a PDF as a picture: people cannot select its text yet, and a PDF without its own Chinese, Japanese or Korean letters shows gaps. Offer the download next to it.
 - `QrCode` holds about 200 letters. Give it a short address, not the data.
 - `Board` and `SortableList` only say what moved. Save the new place in a server action, and put it back when that fails.
-- `NotificationMenu` only shows a list. Where it is saved, and who has read it, is up to the feature.
+- The bell in the top bar is there already: put something in it with `notify`, see [backend.md](./backend.md). `NotificationMenu` is only what it looks like.
 
 ## Adding a component
 

@@ -6,6 +6,7 @@ import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
 import { Sidebar, Navbar } from "@/components/layout";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { InvitesForMe } from "@/components/dashboard/workspace/InvitesForMe";
+import { listNotifications } from "@/lib/server/services/notification.service";
 import { listInvitesFor } from "@/lib/server/services/workspace.service";
 import { getActiveWorkspace, getMyWorkspaces } from "@/lib/server/workspace";
 import { DashboardToasts } from "@/components/dashboard/DashboardToasts";
@@ -17,11 +18,12 @@ export default async function DashboardLayout({
   children: ReactNode;
 }) {
   const user = await requireVerifiedAuth();
-  const [userPermissions, workspaces, activeWorkspace, invites] = await Promise.all([
+  const [userPermissions, workspaces, activeWorkspace, invites, notifications] = await Promise.all([
     getPermissionsForRoleAsync(user.role),
     getMyWorkspaces(user.id),
     getActiveWorkspace(user),
     listInvitesFor(user.email),
+    listNotifications(user.id),
   ]);
 
   const justSignedIn = (await cookies()).has(SIGNED_IN_COOKIE);
@@ -39,6 +41,8 @@ export default async function DashboardLayout({
           workspaces={workspaces}
           activeWorkspace={activeWorkspace}
           justSignedIn={justSignedIn}
+          // Dates as text, the same as from the API.
+          notifications={notifications.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() }))}
         />
         <main className="w-full max-w-400 flex-1 p-4 md:px-5 print:p-0">
           <InvitesForMe invites={invites} />

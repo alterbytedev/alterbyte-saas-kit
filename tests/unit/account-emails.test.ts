@@ -33,6 +33,8 @@ vi.mock("@/lib/server/rate-limit", () => ({
   checkAuthRateLimit: async () => ({}),
   checkRateLimit: async () => ({ allowed: allowed.rate }),
 }));
+const { notify } = vi.hoisted(() => ({ notify: vi.fn() }));
+vi.mock("@/lib/server/services/notification.service", () => ({ notify, PASSWORD_CHANGED: "changed" }));
 vi.mock("@/lib/server/site-config", () => ({
   isSignupEnabled: async () => true,
   isForgotPasswordEnabled: async () => allowed.reset,
@@ -92,7 +94,9 @@ describe("reset link from an admin", () => {
     expect(to).toBe(person.email);
     const page = new URL((await auth.handler(new Request(link))).headers.get("location")!);
     expect(page.pathname).toBe("/reset-password");
+    db.user[0].emailVerified = true;
     await auth.api.resetPassword({ body: { token: page.searchParams.get("token")!, newPassword: "second-password" } });
+    expect(notify).toHaveBeenCalledWith([person.id], "changed");
 
     expect(db.session).toHaveLength(0);
     expect(await signIn("first-password")).toBe(false);
@@ -150,6 +154,8 @@ describe("account made by an admin", () => {
     expect(db.user.find((row) => row.id === user.id)!.emailVerified).toBe(true);
     const signedIn = await auth.api.signInEmail({ body: { email: "new@example.com", password: "my-own-password" } });
     expect(signedIn.user.id).toBe(user.id);
+    // The first password is no news. A later one is.
+    expect(notify).not.toHaveBeenCalled();
   });
 
   it("is not made when the site cannot send email", async () => {

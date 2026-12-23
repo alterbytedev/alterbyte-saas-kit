@@ -64,7 +64,7 @@ export default async function HeadersPage() {
         <Example title="Page numbers" uses="PageNumbers">
           <Pages />
         </Example>
-        <Example title="Notifications" uses="NotificationMenu" description="Belongs next to the user menu. Only for things people have to know or do.">
+        <Example title="Notifications" uses="NotificationMenu" description="The one in the bar at the top is real: `notify` on the server puts something in it.">
           <Bell />
         </Example>
         <Example title="Search for a page" uses="CommandPalette" description="Already in the bar at the top. Every page in the menu is in it by itself.">

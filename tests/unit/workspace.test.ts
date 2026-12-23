@@ -30,6 +30,8 @@ vi.mock("@/lib/server/action-helpers", () => ({
 const { sendWorkspaceInviteEmail, logActivity } = vi.hoisted(() => ({ sendWorkspaceInviteEmail: vi.fn(), logActivity: vi.fn() }));
 vi.mock("@/lib/server/services/activity.service", () => ({ logActivity }));
 vi.mock("@/lib/server/email", () => ({ sendWorkspaceInviteEmail }));
+const told = vi.hoisted(() => ({ notify: vi.fn(), notifyAddress: vi.fn(), notifyManagers: vi.fn(), removeNotifications: vi.fn() }));
+vi.mock("@/lib/server/services/notification.service", () => told);
 vi.mock("@/lib/server/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
 
 import { Prisma } from "@/generated/prisma";
@@ -53,6 +55,41 @@ beforeEach(() => {
   db.$transaction.mockImplementation((run: (tx: typeof db) => unknown) => run(db));
   db.workspaceMember.findMany.mockResolvedValue([company("member"), personal]);
   db.workspace.create.mockResolvedValue({ id: "new" });
+  db.workspaceInvite.upsert.mockResolvedValue({ id: "i" });
+});
+
+describe("changes that others make", () => {
+  beforeEach(() => {
+    cookie.value = "c";
+    db.workspaceMember.findMany.mockResolvedValue([personal, company("owner")]);
+    db.workspaceMember.findUnique.mockImplementation(async ({ where }) => ({
+      role: where.workspaceId_userId.userId === "me" ? "owner" : "member",
+      user: { email: "ana@example.com" },
+    }));
+    db.workspaceMember.count.mockResolvedValue(1);
+  });
+
+  it("are told to that person, not to the one who did it", async () => {
+    await actions.changeMemberRole("ana", form({ role: "admin" }));
+    expect(told.notify).toHaveBeenCalledWith(["ana"], expect.objectContaining({ title: "You are now Admin in Acme", workspaceId: "c" }));
+    told.notify.mockClear();
+    await actions.changeMemberRole("me", form({ role: "admin" }));
+    expect(told.notify).not.toHaveBeenCalled();
+  });
+
+  it("reach someone who is removed, who is not in the workspace any more", async () => {
+    await actions.removeMember("ana");
+    const [people, notification] = told.notify.mock.calls[0];
+    expect(people).toEqual(["ana"]);
+    expect(notification.title).toBe("You were removed from Acme");
+    expect(notification).not.toHaveProperty("workspaceId");
+  });
+
+  it("are not told when they were refused", async () => {
+    db.workspaceMember.count.mockResolvedValue(0);
+    expect(await actions.changeMemberRole("ana", form({ role: "member" }))).toHaveProperty("error");
+    expect(told.notify).not.toHaveBeenCalled();
+  });
 });
 
 describe("active workspace", () => {
@@ -167,6 +204,29 @@ describe("invitations", () => {
       "member.invited",
       "invited a@b.co as Member"
     );
+  });
+
+  it("are told to the person, and answers to owners and admins", async () => {
+    cookie.value = "c";
+    db.workspaceMember.findMany.mockResolvedValue([personal, company("owner")]);
+    await actions.inviteMember(form({ email: "A@b.co", role: "member" }));
+    expect(told.notifyAddress).toHaveBeenCalledWith("a@b.co", expect.objectContaining({ title: "You are invited to Acme", href: "/dashboard?invite=i" }));
+    told.removeNotifications.mockClear();
+
+    db.workspaceInvite.findFirst.mockResolvedValue({ id: "i", workspaceId: "c", role: "member" });
+    await actions.acceptInvite("i");
+    expect(told.notifyManagers).toHaveBeenCalledWith("c", "me", expect.objectContaining({ title: "Me@example.com joined Acme" }));
+    // The question is answered.
+    expect(told.removeNotifications).toHaveBeenCalledWith("/dashboard?invite=i");
+  });
+
+  it("of someone else cannot be declined, and stays in their bell", async () => {
+    db.workspaceInvite.deleteMany.mockResolvedValue({ count: 0 });
+    await actions.declineInvite("i");
+    expect(told.removeNotifications).not.toHaveBeenCalled();
+    db.workspaceInvite.deleteMany.mockResolvedValue({ count: 1 });
+    await actions.declineInvite("i");
+    expect(told.removeNotifications).toHaveBeenCalledWith("/dashboard?invite=i");
   });
 
   it("cannot make someone owner, and send one email", async () => {

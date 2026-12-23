@@ -19,7 +19,7 @@ decides whose rows they show. See [backend.md](./backend.md).
 | `src/app/dashboard/<feature>/` | One signed-in feature per folder |
 | `src/app/api/` | Route handlers: `health`, `auth/[...all]`, `errors`, yours |
 | `src/components/ui/` | Generic parts, exported from `index.ts`; charts in `ui/charts` |
-| `src/components/layout/` | Page frame: `PageHeader`, `ContentSection`, sidebar, navbar, `QuickSearch` (Ctrl+K) |
+| `src/components/layout/` | Page frame: `PageHeader`, `ContentSection`, sidebar, navbar, `QuickSearch` (Ctrl+K), `Notifications` (the bell) |
 | `src/components/dashboard/` | Parts of one feature |
 | `src/config/` | `env.ts` (checked settings), `nav.ts` (every dashboard page with its permissions), `site.ts`, `auth-paths.ts` |
 | `src/hooks/` | `useServerAction`, `useServerTable`, `useRefreshList`, `useCrudList`, `useToday`, and for layout `useMediaQuery` and `useElementWidth` |

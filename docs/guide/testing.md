@@ -36,6 +36,7 @@ makes the tests fail.
 | Access checks on pages and API routes | `tests/unit/auth.test.ts`, `api-helpers-*.test.ts`, `rbac.test.ts` |
 | Who can change whom, the last admin, sign-up turned off | `tests/unit/access.service.test.ts`, `auth-hooks.test.ts` |
 | Who can do what in a workspace, invitations, the last owner | `tests/unit/workspace.test.ts` |
+| Notifications: who is told, who may read them | `tests/unit/notification.test.ts`, `workspace.test.ts` |
 | The activity log: who, what, 90 days, personal workspaces | `tests/unit/activity.test.ts` |
 | Every dashboard page is protected and listed, roles after a deploy | `tests/unit/pages.test.ts`, `sync-access.test.ts` |
 | Limits on attempts, security headers, who may read the API | `tests/unit/rate-limit.test.ts`, `security-headers.test.ts`, `middleware.test.ts` |

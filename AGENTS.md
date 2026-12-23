@@ -26,7 +26,7 @@ Read only the files that match the task.
 | Task | Read first |
 | --- | --- |
 | Finding where something lives, adding files, types or data access | [docs/ai/architecture.md](./docs/ai/architecture.md) |
-| API route, server action, sign-in, permissions, uploads, rows of a workspace, the activity log | [docs/ai/backend.md](./docs/ai/backend.md) |
+| API route, server action, sign-in, permissions, uploads, rows of a workspace, the activity log, notifications | [docs/ai/backend.md](./docs/ai/backend.md) |
 | Choosing, changing or adding a component or a chart | [docs/ai/components.md](./docs/ai/components.md) |
 | Any screen or text a user sees | [docs/ai/design-system.md](./docs/ai/design-system.md) |
 | Adding or changing a rule or a document | [docs/ai/documentation.md](./docs/ai/documentation.md) |

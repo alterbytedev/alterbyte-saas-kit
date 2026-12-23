@@ -5,6 +5,7 @@ import { sendResetLink, sendWelcomeLink } from "./account-links";
 import { isEmailReady } from "./email";
 import { prisma } from "./prisma";
 import { isDuplicate, isStillUsed } from "./prisma-errors";
+import { notify } from "./services/notification.service";
 import { checkRateLimit } from "./rate-limit";
 import { saveSiteConfig } from "./site-config";
 import { withActionPermission, type ActionResult } from "./action-helpers";
@@ -97,11 +98,16 @@ export async function updateUserRole(
       return { error: "You cannot change your own role." };
     }
 
-    return applyAccessChange(async (tx) => {
+    const result = await applyAccessChange(async (tx) => {
       await assertCanManageUser(tx, actor, userId);
       await assertCanGive(tx, actor, parsed.data.role);
       await updateUserRoleService(userId, parsed.data.role, tx);
     });
+    if ("success" in result) {
+      const role = await prisma.role.findUnique({ where: { name: parsed.data.role }, select: { label: true } });
+      await notify([userId], { title: `Your role is now ${role?.label ?? parsed.data.role}`, text: "It decides which pages you can open.", href: "/dashboard" });
+    }
+    return result;
   });
 }
 

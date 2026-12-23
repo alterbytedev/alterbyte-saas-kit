@@ -102,6 +102,7 @@ More about each setting is in
 | **Access control** | Roles and permissions that administrators change in the app |
 | **Workspaces** | A personal workspace for everyone, and company workspaces with email invitations and owner, admin and member roles |
 | **Activity log** | Who did what in each company, kept for 90 days |
+| **Notifications** | A bell for invitations, changed roles and a changed password |
 | **Administration** | User management, site settings, error log |
 | **Error tracking** | An error ID for users, the failing line of code for administrators, and a report to paste into an AI |
 | **Interface** | Tables, charts, forms, dialogs, step flows, calendars, boards to drag cards on, file upload with a PDF viewer, CSV import, signatures and more, for desktop and phone |

@@ -11,6 +11,7 @@ import { env } from "@/config/env";
 import { MAX_NAME } from "@/lib/validation/user";
 import { sendInBackground, sendPasswordResetEmail, sendVerificationEmailLink } from "./email";
 import { recordError } from "./services/error.service";
+import { notify, PASSWORD_CHANGED } from "./services/notification.service";
 import { isForgotPasswordEnabled, isSignupEnabled } from "./site-config";
 
 /** When APP_URL uses `localhost` but the user opens `127.0.0.1` (or the reverse), POST /sign-out fails CSRF origin checks unless both are trusted. */
@@ -114,7 +115,9 @@ export const auth = betterAuth({
     },
     // The link only goes to the address of the account, so using it proves the address.
     onPasswordReset: async ({ user }) => {
-      if (!user.emailVerified) await (await auth.$context).internalAdapter.updateUser(user.id, { emailVerified: true });
+      // The first password of an account that an admin made is no news.
+      if (user.emailVerified) await notify([user.id], PASSWORD_CHANGED);
+      else await (await auth.$context).internalAdapter.updateUser(user.id, { emailVerified: true });
     },
     password: { hash: hashPassword, verify: verifyPassword },
   },
