@@ -80,6 +80,13 @@ describe("recordError", () => {
     expect(db.errorIssue.upsert.mock.calls[0][0].update.resolvedAt).toBeNull();
   });
 
+  it("keeps errors of signed-out browsers from pushing out others", async () => {
+    await recordError(new Error("first time"), context);
+    const [anonymous, others] = db.errorIssue.findMany.mock.calls.map(([query]) => query);
+    expect(anonymous).toMatchObject({ where: { source: "browser", events: { none: { userId: { not: null } } } }, skip: 100 });
+    expect(others).toMatchObject({ where: { NOT: anonymous.where }, skip: 400 });
+  });
+
   it("saves one error once, also when it is reported and thrown on", async () => {
     const error = new Error("once");
     await recordError(error, context);

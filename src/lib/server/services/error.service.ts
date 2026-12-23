@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
+import type { Prisma } from "@/generated/prisma";
 import { env } from "@/config/env";
 import type { Breadcrumb } from "@/lib/error-report";
 import { redact } from "@/lib/server/redact";
@@ -11,6 +12,8 @@ import type { ErrorIssueRow } from "@/lib/types";
 /** Enough to see a pattern, without one error filling the database. */
 const EVENTS_PER_ISSUE = 20;
 const MAX_ISSUES = 500;
+/** Part of it for errors that only signed-out browsers sent. Anyone can send those, so they never push out others. */
+const MAX_ANONYMOUS_ISSUES = 100;
 const KEEP_DAYS = 90;
 
 export interface ErrorContext {
@@ -107,11 +110,15 @@ async function save(error: unknown, context: ErrorContext): Promise<void> {
 
 async function removeOldIssues(): Promise<void> {
   const limit = new Date(Date.now() - KEEP_DAYS * 24 * 60 * 60 * 1000);
-  const extra = await prisma.errorIssue.findMany({
-    orderBy: { lastSeenAt: "desc" },
-    skip: MAX_ISSUES,
-    select: { id: true },
-  });
+  const anonymous = { source: "browser", events: { none: { userId: { not: null } } } };
+  const beyond = (where: Prisma.ErrorIssueWhereInput, skip: number) =>
+    prisma.errorIssue.findMany({ where, orderBy: { lastSeenAt: "desc" }, skip, select: { id: true } });
+  const extra = (
+    await Promise.all([
+      beyond(anonymous, MAX_ANONYMOUS_ISSUES),
+      beyond({ NOT: anonymous }, MAX_ISSUES - MAX_ANONYMOUS_ISSUES),
+    ])
+  ).flat();
   await prisma.errorIssue.deleteMany({
     where: { OR: [{ lastSeenAt: { lt: limit } }, { id: { in: extra.map(({ id }) => id) } }] },
   });

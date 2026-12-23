@@ -1,6 +1,9 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
+import { getIP } from "better-auth/api";
+import { getSessionCookie } from "better-auth/cookies";
+import { env } from "@/config/env";
 import { prisma } from "./prisma";
 
 const MINUTE = 60;
@@ -11,6 +14,10 @@ export const RATE_LIMITS = {
   login: { max: 10, seconds: 15 * MINUTE },
   /** One address over all accounts. Higher, because an office shares one address. */
   "login-address": { max: 50, seconds: 15 * MINUTE },
+  /** One account from all addresses together, for guessing that is spread out. */
+  "login-account": { max: 100, seconds: 60 * MINUTE },
+  /** Guessing the current password in a session that was left open or stolen. */
+  "own-password": { max: 10, seconds: 15 * MINUTE },
   signup: { max: 5, seconds: 15 * MINUTE },
   "resend-email": { max: 3, seconds: 15 * MINUTE },
   "forgot-password": { max: 5, seconds: 15 * MINUTE },
@@ -23,10 +30,15 @@ export const RATE_LIMITS = {
 
 type RateLimitAction = keyof typeof RATE_LIMITS;
 
-/** The visitor's IP address. Vercel sets these headers itself, so a visitor cannot fake them. */
+/**
+ * The visitor's IP address, written as Better Auth saves it with a session. One
+ * IPv6 line has countless addresses, so those count as one (the first 64 bits).
+ * Vercel sets these headers itself, so a visitor cannot fake them.
+ */
 export function getClientIdentifier(headers: Headers | undefined): string {
   const forwarded = headers?.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwarded || headers?.get("x-real-ip") || "unknown";
+  const address = forwarded || headers?.get("x-real-ip");
+  return address ? (getIP(new Headers({ "x-forwarded-for": address }), {}) ?? address) : "unknown";
 }
 
 /**
@@ -58,6 +70,16 @@ export async function checkRateLimit(
 }
 
 /**
+ * Whether the person has a session from this address. Someone who is guessing
+ * from many addresses must not be able to lock the owner out.
+ */
+async function isOwnAddress(address: string, email: string): Promise<boolean> {
+  return Boolean(
+    await prisma.session.findFirst({ where: { ipAddress: address, user: { email } }, select: { id: true } })
+  );
+}
+
+/**
  * The limit for a Better Auth path, or nothing when the path has none. Runs inside
  * Better Auth, so it counts our forms and direct calls to /api/auth alike.
  */
@@ -67,21 +89,28 @@ export async function checkAuthRateLimit(
   email: unknown
 ): Promise<{ error?: string }> {
   // Set by Playwright: its tests sign in many times from one address.
-  if (process.env.E2E_SKIP_AUTH_RATE_LIMIT === "1") return {};
+  if (process.env.E2E_SKIP_AUTH_RATE_LIMIT === "1" && !env.isProduction) return {};
 
   const address = getClientIdentifier(headers);
+  const account = String(email).toLowerCase().trim();
   const checks: [RateLimitAction, string][] = [];
   if (path === "/sign-in/email") {
     checks.push(["login-address", address]);
-    checks.push(["login", `${address} ${String(email).toLowerCase().trim()}`]);
+    checks.push(["login", `${address} ${account}`]);
+    checks.push(["login-account", account]);
   }
   if (path === "/sign-up/email") checks.push(["signup", address]);
   if (path === "/send-verification-email") checks.push(["resend-email", address]);
+  if (path === "/change-password" || path === "/verify-password") {
+    checks.push(["own-password", (headers && getSessionCookie(headers)) || address]);
+  }
   if (path === "/request-password-reset") checks.push(["forgot-password", address]);
 
   for (const [action, identifier] of checks) {
     if (!(await checkRateLimit(action, identifier)).allowed) {
-      return { error: "Too many attempts. Please try again in 15 minutes." };
+      if (action === "login-account" && (await isOwnAddress(address, account))) continue;
+      const wait = RATE_LIMITS[action].seconds / MINUTE;
+      return { error: `Too many attempts. Please try again in ${wait} minutes.` };
     }
   }
   return {};
