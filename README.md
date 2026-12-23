@@ -2,7 +2,7 @@
 
 [![Vercel](https://img.shields.io/github/deployments/alterbytedev/alterbyte-saas-kit/Production?label=vercel)](https://github.com/alterbytedev/alterbyte-saas-kit/deployments)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
-![Node 22](https://img.shields.io/badge/node-22-339933?logo=nodedotjs&logoColor=white)
+![Node 24](https://img.shields.io/badge/node-24-339933?logo=nodedotjs&logoColor=white)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 
@@ -19,14 +19,13 @@ and forms.
 
 ## Set up locally
 
-**You need** [Node.js](https://nodejs.org) 22, Git, and PostgreSQL (or Docker).
+**You need** [Node.js](https://nodejs.org) 24, Git, and PostgreSQL (or Docker).
 
 ```bash
 git clone https://github.com/alterbytedev/alterbyte-saas-kit.git
 cd alterbyte-saas-kit
 docker compose up -d db        # skip if you already have PostgreSQL
-npm install
-cp .env.example .env
+cp .env.example .env           # before npm install, which reads it
 ```
 
 In `.env`, set two values:
@@ -36,9 +35,10 @@ In `.env`, set two values:
 | `DATABASE_URL` | With the Docker database, keep the value from `.env.example` |
 | `BETTER_AUTH_SECRET` | The output of `openssl rand -base64 32` (at least 32 characters) |
 
-Then create the tables and start the app:
+Then install, create the tables and start the app:
 
 ```bash
+npm install
 npm run db:setup
 npm run dev
 ```

@@ -4,7 +4,7 @@
   "private": true,
   "license": "MIT",
   "engines": {
-    "node": "22.x"
+    "node": "24.x"
   },
   "scripts": {
     "postinstall": "prisma generate",
@@ -71,7 +71,7 @@
   "devDependencies": {
     "@playwright/test": "^1.49.0",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^22",
+    "@types/node": "^24.19.5",
     "@types/nodemailer": "^7.0.11",
     "@types/pg": "^8.11.11",
     "@types/react": "^19",
