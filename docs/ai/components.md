@@ -60,6 +60,11 @@ from `@/components/layout`. How it should look is in
 | Folders, departments, categories inside each other | `Tree` |
 | Many records from a file | `CsvImport`, with the schema that the server action checks again |
 | Go to a page or do something by typing | `CommandPalette`. The dashboard has one for every page of the menu (Ctrl+K) |
+| Paper: invoice, delivery note, report | `PrintButton`. The menu and top bar are not printed; give other parts `print:hidden`, rows `break-inside-avoid` |
+| Address for a phone camera | `QrCode` |
+| Signature | `SignaturePad` in a `FormField`. Save who signed, when and which version too |
+| Messages back and forth | `Chat` |
+| Remarks on a record | `Comments` |
 | What happened while someone was away | `NotificationMenu` next to the user menu |
 | Pick files that go with a form | `FileDrop` |
 | Send files at once, with progress, cancel and retry | `FileUpload` with `uploadFile` from `@/lib/upload`. The route reads them with `readUpload` |
@@ -122,11 +127,15 @@ Parts and finished screens to copy from, at `/dashboard/samples` in the running 
 | List, board and details side by side | `tickets` |
 | Record page with approval | `record` |
 | Every field type, save bar | `forms` |
-| Messages, notes, empty and loading states | `feedback` |
+| Messages, notes, comments, empty and loading states | `feedback` |
 | Pick a day or a period | `dates` |
 | Month with appointments | `calendar` |
 | Cards to drag between columns | `board` |
 | Rows from a CSV file | `import` |
+| Page to print, code to pay | `invoice` |
+| Read and sign a document | `signing` |
+| Conversations | `inbox` |
+| Plans and prices | `pricing` |
 | Upload, file viewer, pictures | `files` |
 | Folders with preview, move and delete | `documents` |
 | Page behind a permission | `protected` |

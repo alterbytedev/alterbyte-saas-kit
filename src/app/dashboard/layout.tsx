@@ -40,7 +40,7 @@ export default async function DashboardLayout({
           activeWorkspace={activeWorkspace}
           justSignedIn={justSignedIn}
         />
-        <main className="w-full max-w-400 flex-1 p-4 md:px-5">
+        <main className="w-full max-w-400 flex-1 p-4 md:px-5 print:p-0">
           <InvitesForMe invites={invites} />
           {/* A new workspace starts the page again: nothing fetched or typed for the old one stays. */}
           <QueryProvider key={activeWorkspace.id}>{children}</QueryProvider>

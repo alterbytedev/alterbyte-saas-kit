@@ -127,3 +127,8 @@ export { CommandPalette, type CommandItem } from "./command-palette";
 export { NotificationMenu, type Notification } from "./notification-menu";
 export { Tree, type TreeNode } from "./tree";
 export { CsvImport, type ImportField } from "./csv-import";
+export { QrCode } from "./qr-code";
+export { PrintButton } from "./print-button";
+export { SignaturePad } from "./signature-pad";
+export { Chat, type ChatMessage } from "./chat";
+export { Comments, type Comment } from "./comments";
