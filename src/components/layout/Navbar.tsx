@@ -19,6 +19,7 @@ import { useSignOut } from "@/hooks/use-sign-out";
 import type { Permission } from "@/lib/rbac";
 import { Breadcrumb } from "./Breadcrumb";
 import { MobileMenu } from "./MobileMenu";
+import { QuickSearch } from "./QuickSearch";
 import { SidebarNav } from "./SidebarNav";
 import { WorkspaceSwitcher, type WorkspaceSwitcherProps } from "./WorkspaceSwitcher";
 
@@ -56,6 +57,7 @@ export function Navbar({ user, userPermissions, workspaces, activeWorkspace, jus
           <Breadcrumb />
         </div>
         <div className="flex shrink-0 items-center gap-1">
+          <QuickSearch userPermissions={userPermissions} />
           <WorkspaceSwitcher
             workspaces={workspaces}
             active={activeWorkspace}

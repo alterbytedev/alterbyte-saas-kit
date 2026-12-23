@@ -57,6 +57,10 @@ from `@/components/layout`. How it should look is in
 | Appointments and deadlines by month | `MonthCalendar` |
 | Work that moves through states | `Board`, with `moveItem` from `@/lib/reorder` |
 | List that people put in order | `SortableList` |
+| Folders, departments, categories inside each other | `Tree` |
+| Many records from a file | `CsvImport`, with the schema that the server action checks again |
+| Go to a page or do something by typing | `CommandPalette`. The dashboard has one for every page of the menu (Ctrl+K) |
+| What happened while someone was away | `NotificationMenu` next to the user menu |
 | Pick files that go with a form | `FileDrop` |
 | Send files at once, with progress, cancel and retry | `FileUpload` with `uploadFile` from `@/lib/upload`. The route reads them with `readUpload` |
 | Show a PDF, picture, CSV or text file | `FileViewer`, with a height. `FileIcon` next to a file name |
@@ -107,8 +111,8 @@ Parts and finished screens to copy from, at `/dashboard/samples` in the running 
 | --- | --- |
 | Button variants, icons, loading, groups, menus | `buttons` |
 | Headings, paragraphs, lists, quotes, code | `text` |
-| Page, section and website headers, footer, breadcrumb, tabs | `headers` |
-| Cards, lists, a list to put in order, carousel, people | `cards` |
+| Page, section and website headers, footer, breadcrumb, tabs, notifications | `headers` |
+| Cards, lists, a list to put in order, a tree, carousel, people | `cards` |
 | Dialogs of every size, full screen, every edge, popover, tooltip | `dialogs` |
 | Search in a list, numbers, slider, password, code | `inputs` |
 | Bulk actions, export, subtotals, expandable rows, edit in place | `tables` |
@@ -122,6 +126,7 @@ Parts and finished screens to copy from, at `/dashboard/samples` in the running 
 | Pick a day or a period | `dates` |
 | Month with appointments | `calendar` |
 | Cards to drag between columns | `board` |
+| Rows from a CSV file | `import` |
 | Upload, file viewer, pictures | `files` |
 | Folders with preview, move and delete | `documents` |
 | Page behind a permission | `protected` |

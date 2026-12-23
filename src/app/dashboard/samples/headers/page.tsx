@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { Download, Plus } from "lucide-react";
 import { ContentSection } from "@/components/layout/ContentSection";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Breadcrumbs, Button, Status } from "@/components/ui";
+import { Breadcrumbs, Button, Kbd, Status } from "@/components/ui";
 import { requirePageAccess } from "@/lib/server/auth";
 import { Example } from "../Example";
-import { Pages, TabStyles } from "./NavigationDemos";
+import { Bell, Pages, TabStyles } from "./NavigationDemos";
 import { AppHeader, HeroHeader, SiteFooter, SiteHeader } from "./SiteHeaders";
 
 export const metadata: Metadata = { title: "Headers and navigation" };
@@ -63,6 +63,12 @@ export default async function HeadersPage() {
         </Example>
         <Example title="Page numbers" uses="PageNumbers">
           <Pages />
+        </Example>
+        <Example title="Notifications" uses="NotificationMenu" description="Belongs next to the user menu. Only for things people have to know or do.">
+          <Bell />
+        </Example>
+        <Example title="Search for a page" uses="CommandPalette" description="Already in the bar at the top. Every page in the menu is in it by itself.">
+          <p>Press <Kbd>Ctrl K</Kbd>, or <Kbd>⌘K</Kbd> on a Mac.</p>
         </Example>
       </div>
       <Example title="Tabs" uses="Tabs" description="For parts of the same thing. For different things, use separate pages." className="grid gap-8 lg:grid-cols-2">
