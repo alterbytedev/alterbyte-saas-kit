@@ -5,10 +5,9 @@
 You need [Node.js](https://nodejs.org) 24 and PostgreSQL. With Docker,
 `docker compose up -d db` starts PostgreSQL for you.
 
-1. Install the packages and make your settings file:
+1. Make your settings file. Do this first: installing reads it.
 
    ```bash
-   npm install
    cp .env.example .env
    ```
 
@@ -17,9 +16,10 @@ You need [Node.js](https://nodejs.org) 24 and PostgreSQL. With Docker,
    - `DATABASE_URL`. For the Docker database: `postgresql://postgres:postgres@localhost:5432/nextjs_saas`
    - `BETTER_AUTH_SECRET`. Make one with `npx @better-auth/cli secret`
 
-3. Create the tables and start the app:
+3. Install the packages, create the tables and start the app:
 
    ```bash
+   npm install
    npm run db:setup
    npm run dev
    ```

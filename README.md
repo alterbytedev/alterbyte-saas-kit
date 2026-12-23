@@ -25,8 +25,7 @@ and forms.
 git clone https://github.com/alterbytedev/alterbyte-saas-kit.git
 cd alterbyte-saas-kit
 docker compose up -d db        # skip if you already have PostgreSQL
-npm install
-cp .env.example .env
+cp .env.example .env           # before npm install, which reads it
 ```
 
 In `.env`, set two values:
@@ -36,9 +35,10 @@ In `.env`, set two values:
 | `DATABASE_URL` | With the Docker database, keep the value from `.env.example` |
 | `BETTER_AUTH_SECRET` | The output of `openssl rand -base64 32` (at least 32 characters) |
 
-Then create the tables and start the app:
+Then install, create the tables and start the app:
 
 ```bash
+npm install
 npm run db:setup
 npm run dev
 ```
