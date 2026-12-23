@@ -12,10 +12,12 @@ import {
   SidePanel,
   SubmitButton,
 } from "@/components/ui";
+import { useRefreshList } from "@/hooks";
 import { addUser } from "@/lib/server/admin-actions";
 import type { RoleSummary } from "@/lib/types";
 import { addUserSchema } from "@/lib/validation/user";
 import { RoleSelect } from "./RoleSelect";
+import { USERS } from "./users";
 
 /** "Add user" button and the panel with its form. */
 export function AdminAddUser({
@@ -24,6 +26,7 @@ export function AdminAddUser({
   availableRoles: RoleSummary[];
 }) {
   const [open, setOpen] = useState(false);
+  const refresh = useRefreshList(USERS);
 
   return (
     <>
@@ -44,6 +47,7 @@ export function AdminAddUser({
           action={addUser}
           onSuccess={() => {
             toast.success("User added");
+            void refresh();
             setOpen(false);
           }}
           className="space-y-4"

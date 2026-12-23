@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { headers } from "next/headers";
 import { VERIFY_EMAIL_PATH } from "@/config/auth-paths";
 import { dashboardNav, type DashboardPath } from "@/config/nav";
@@ -41,7 +42,8 @@ export type AuthUser = {
   sessionId: string;
 };
 
-export async function getAuthUser(): Promise<AuthUser | null> {
+/** Read once per page, however many parts of it ask. */
+export const getAuthUser = cache(async (): Promise<AuthUser | null> => {
   const session = await getSessionOrSignOut();
   if (!session?.user) return null;
   const u = session.user as {
@@ -57,7 +59,7 @@ export async function getAuthUser(): Promise<AuthUser | null> {
     emailVerified: u.emailVerified,
     sessionId: session.session.id,
   };
-}
+});
 
 export async function requireAuth(): Promise<AuthUser> {
   const user = await getAuthUser();

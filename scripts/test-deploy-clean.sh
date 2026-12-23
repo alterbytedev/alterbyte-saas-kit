@@ -112,11 +112,11 @@ fi
 
 # Step 9: Security Audit
 echo -e "${BLUE}[9/9] Checking for dependency vulnerabilities (High/Critical)...${NC}"
-if npm audit --audit-level=high > /dev/null 2>&1; then
-    echo -e "${GREEN}✓ No high/critical vulnerabilities found.${NC}"
+if npm run --silent audit:check; then
+    echo -e "${GREEN}✓ No high/critical vulnerabilities to look at.${NC}"
 else
-    echo -e "${WARNING}⚠ High/Critical vulnerabilities found (audit passed but warnings exist).${NC}"
-    echo -e "${BLUE}Run 'npm audit' for full report.${NC}"
+    echo -e "${RED}✗ Look at the vulnerabilities above first.${NC}"
+    exit 1
 fi
 
-echo -e "\n${GREEN}READY TO DEPLOY: Local state matches CI requirements.${NC}"
+echo -e "\n${GREEN}READY TO DEPLOY: all checks passed.${NC}"

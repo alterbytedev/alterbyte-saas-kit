@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Prisma } from "@/generated/prisma";
+import type { ListQuery } from "@/lib/server/api-helpers";
 import { prisma } from "@/lib/server/prisma";
 import { logActivity, type ActivityContext } from "@/lib/server/services/activity.service";
 import type { ProjectInput, ProjectStatus } from "./schema";
@@ -25,12 +26,7 @@ const typed = (row: StoredProject): ProjectRow => ({ ...row, status: row.status 
 export const PROJECT_SORT_FIELDS = ["createdAt", "name", "dueDate", "status"] as const;
 export type ProjectSortField = (typeof PROJECT_SORT_FIELDS)[number];
 
-export interface ProjectQuery {
-  skip: number;
-  take: number;
-  sort: ProjectSortField;
-  order: "asc" | "desc";
-  search?: string;
+export interface ProjectQuery extends ListQuery<ProjectSortField> {
   status?: ProjectStatus;
 }
 

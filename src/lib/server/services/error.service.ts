@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import type { Prisma } from "@/generated/prisma";
 import { env } from "@/config/env";
 import type { Breadcrumb } from "@/lib/error-report";
+import type { ListQuery } from "@/lib/server/api-helpers";
 import { redact } from "@/lib/server/redact";
 import { prisma } from "@/lib/server/prisma";
 import { readStack } from "@/lib/server/stack-trace";
@@ -142,32 +143,46 @@ export async function recordError(error: unknown, context: ErrorContext): Promis
   }
 }
 
-export async function listErrorIssues(): Promise<ErrorIssueRow[]> {
-  const issues = await prisma.errorIssue.findMany({
-    orderBy: { lastSeenAt: "desc" },
-    take: MAX_ISSUES,
-    include: {
-      events: { orderBy: { createdAt: "desc" }, select: { code: true, path: true, userId: true } },
-    },
-  });
-  const emails = await getEmails(issues.flatMap(({ events }) => events.map(({ userId }) => userId)));
+export const ERROR_SORT_FIELDS = ["lastSeenAt", "message", "location", "count"] as const;
 
-  return issues.map(({ events, ...issue }) => ({
-    id: issue.id,
-    source: issue.source,
-    name: issue.name,
-    message: issue.message,
-    location: issue.location,
-    route: issue.route,
-    count: issue.count,
-    lastSeenAt: issue.lastSeenAt,
-    resolved: issue.resolvedAt !== null,
-    /** What the search box also looks in: codes, addresses and people. */
-    keywords: events
-      .flatMap(({ code, path, userId }) => [code, path, userId && emails.get(userId)])
-      .filter(Boolean)
-      .join(" "),
-  }));
+export interface ErrorQuery extends ListQuery<(typeof ERROR_SORT_FIELDS)[number]> {
+  resolved?: boolean;
+  source?: "server" | "browser";
+}
+
+/** Finds an error by its text, by the ID a person was shown, or by who and where. */
+async function matching(search: string): Promise<Prisma.ErrorIssueWhereInput> {
+  const contains = { contains: search, mode: "insensitive" as const };
+  const people = await prisma.user.findMany({ where: { email: contains }, select: { id: true }, take: 100 });
+  return {
+    OR: [
+      { name: contains },
+      { message: contains },
+      { location: contains },
+      { route: contains },
+      { events: { some: { OR: [{ code: contains }, { path: contains }, { userId: { in: people.map(({ id }) => id) } }] } } },
+    ],
+  };
+}
+
+export async function listErrorPage({ skip, take, sort, order, search, resolved, source }: ErrorQuery) {
+  const where: Prisma.ErrorIssueWhereInput = {
+    ...(search && (await matching(search))),
+    ...(resolved !== undefined && { resolvedAt: resolved ? { not: null } : null }),
+    source,
+  };
+  const [issues, total] = await Promise.all([
+    prisma.errorIssue.findMany({
+      where,
+      orderBy: [sort === "location" ? { location: { sort: order, nulls: "last" } } : { [sort]: order }, { id: "asc" }],
+      skip,
+      take,
+      select: { id: true, name: true, message: true, location: true, route: true, count: true, lastSeenAt: true, resolvedAt: true },
+    }),
+    prisma.errorIssue.count({ where }),
+  ]);
+  const items: ErrorIssueRow[] = issues.map(({ resolvedAt, ...issue }) => ({ ...issue, resolved: resolvedAt !== null }));
+  return { items, total };
 }
 
 export async function getErrorIssue(id: string) {

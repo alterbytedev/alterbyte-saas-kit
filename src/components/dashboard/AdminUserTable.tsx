@@ -1,33 +1,35 @@
 "use client";
 
 import { useState } from "react";
-import { DataTable, type DataTableColumn } from "@/components/ui";
-import type { RoleSummary, UserSummary } from "@/lib/types";
+import { ServerTable, type DataTableColumn } from "@/components/ui";
+import { useServerTable } from "@/hooks";
+import type { RoleSummary } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 import { UserDetails, UserStatus } from "./UserDetails";
+import { USERS, type UserRow } from "./users";
 
 interface AdminUserTableProps {
-  users: UserSummary[];
   currentUser: { id: string; permissions: readonly string[] };
   availableRoles: RoleSummary[];
 }
 
 export function AdminUserTable({
-  users,
   currentUser,
   availableRoles,
 }: AdminUserTableProps) {
-  const [selectedId, setSelectedId] = useState<string>();
-  const selected = users.find((user) => user.id === selectedId);
+  const list = useServerTable<UserRow>(USERS, { sort: { key: "email", descending: false } });
+  const [opened, setOpened] = useState<UserRow>();
+  // Fresh after a change. Someone who is on another page by now stays open.
+  const selected = opened && (list.visibleRows.find((user) => user.id === opened.id) ?? opened);
   const roleLabel = (name: string) =>
     availableRoles.find((role) => role.name === name)?.label ?? name;
 
-  const columns: DataTableColumn<UserSummary>[] = [
+  const columns: DataTableColumn<UserRow>[] = [
     {
       key: "name",
       header: "Name",
       mobile: "title",
-      sortValue: (user) => user.name,
+      sortable: true,
       cell: (user) => user.name,
     },
     {
@@ -35,14 +37,14 @@ export function AdminUserTable({
       header: "Email",
       className: "text-muted-foreground",
       mobile: "subtitle",
-      sortValue: (user) => user.email,
+      sortable: true,
       cell: (user) => user.email,
     },
     {
       key: "role",
       header: "Role",
       mobile: "end",
-      sortValue: (user) => roleLabel(user.role),
+      sortable: true,
       cell: (user) => roleLabel(user.role),
     },
     {
@@ -52,29 +54,28 @@ export function AdminUserTable({
       cell: (user) => <UserStatus verified={user.emailVerified} />,
     },
     {
-      key: "created",
+      key: "createdAt",
       header: "Created",
       mobile: "hidden",
-      sortValue: (user) => user.createdAt.getTime(),
+      sortable: true,
       cell: (user) => formatDate(user.createdAt),
     },
   ];
 
   return (
     <div className="flex items-start gap-5">
-      <DataTable
+      <ServerTable
+        list={list}
         className="flex-1"
         columns={columns}
-        data={users}
         getRowId={(user) => user.id}
         emptyMessage="No users yet."
-        searchText={(user) => `${user.name} ${user.email}`}
+        hasSearch
         searchPlaceholder="Search name or email"
         filters={[
           {
             key: "role",
             label: "Role",
-            value: (user) => user.role,
             options: availableRoles.map((role) => ({
               value: role.name,
               label: role.label,
@@ -83,15 +84,13 @@ export function AdminUserTable({
           {
             key: "status",
             label: "Status",
-            value: (user) => (user.emailVerified ? "verified" : "pending"),
             options: [
               { value: "verified", label: "Verified" },
               { value: "pending", label: "Pending" },
             ],
           },
         ]}
-        pageSize={20}
-        onRowSelect={(user) => setSelectedId(user.id)}
+        onRowSelect={(user) => setOpened(user)}
         selectedId={selected?.id}
       />
       {selected && (
@@ -100,7 +99,8 @@ export function AdminUserTable({
           user={selected}
           currentUser={currentUser}
           availableRoles={availableRoles}
-          onClose={() => setSelectedId(undefined)}
+          onRoleChanged={(role) => setOpened({ ...selected, role })}
+          onClose={() => setOpened(undefined)}
         />
       )}
     </div>

@@ -4,7 +4,7 @@ import {
   parseBody,
   validateCuid,
   parsePagination,
-  isPrismaNotFoundError,
+  parseListQuery,
 } from "@/lib/server/api-helpers";
 
 /** 25-char CUID-style id: `c` + 24 lowercase alphanumeric. */
@@ -95,14 +95,18 @@ describe("parsePagination", () => {
   });
 });
 
-describe("isPrismaNotFoundError", () => {
-  it("returns true for P2025", () => {
-    expect(isPrismaNotFoundError({ code: "P2025" })).toBe(true);
+describe("parseListQuery", () => {
+  const fields = ["createdAt", "name"] as const;
+  const read = (query: string) => parseListQuery(new URLSearchParams(query), fields);
+
+  it("takes a known field, and the default for anything else", () => {
+    expect(read("_sort=name&_order=asc")).toMatchObject({ sort: "name", order: "asc" });
+    expect(read("_sort=password&_order=x")).toMatchObject({ sort: "createdAt", order: "desc" });
   });
 
-  it("returns false for other codes or non-objects", () => {
-    expect(isPrismaNotFoundError({ code: "P2002" })).toBe(false);
-    expect(isPrismaNotFoundError(null)).toBe(false);
-    expect(isPrismaNotFoundError("err")).toBe(false);
+  it("cleans the search text", () => {
+    expect(read("_search=%20ana%20").search).toBe("ana");
+    expect(read("_search=%20").search).toBeUndefined();
+    expect(read(`_search=${"a".repeat(500)}`).search).toHaveLength(100);
   });
 });

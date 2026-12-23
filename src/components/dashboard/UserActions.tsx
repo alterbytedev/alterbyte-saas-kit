@@ -1,7 +1,6 @@
 "use client";
 
 import { useOptimistic, useState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button, ConfirmDialog } from "@/components/ui";
 import {
@@ -9,15 +8,16 @@ import {
   sendPasswordReset,
   updateUserRole,
 } from "@/lib/server/admin-actions";
-import { useServerAction } from "@/hooks";
-import type { RoleSummary, UserSummary } from "@/lib/types";
+import { useRefreshList, useServerAction } from "@/hooks";
+import type { RoleSummary } from "@/lib/types";
+import { USERS, type UserRow } from "./users";
 import { RoleSelect } from "./RoleSelect";
 
 export function SendResetLinkButton({
   user,
   disabled,
 }: {
-  user: UserSummary;
+  user: UserRow;
   disabled: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -47,13 +47,16 @@ export function UserRoleSelect({
   user,
   disabled,
   availableRoles,
+  onChanged,
 }: {
-  user: UserSummary;
+  user: UserRow;
   disabled: boolean;
   availableRoles: RoleSummary[];
+  onChanged: (role: string) => void;
 }) {
   const [optimisticRole, setOptimisticRole] = useOptimistic(user.role);
   const { run, pending } = useServerAction();
+  const refresh = useRefreshList(USERS);
 
   function handleChange(newRole: string) {
     run(() => {
@@ -61,6 +64,9 @@ export function UserRoleSelect({
       const formData = new FormData();
       formData.set("role", newRole);
       return updateUserRole(user.id, formData);
+    }, "Role changed", async () => {
+      await refresh();
+      onChanged(newRole);
     });
   }
 
@@ -79,18 +85,21 @@ export function UserRoleSelect({
 export function DeleteUserButton({
   user,
   disabled,
+  onDeleted,
 }: {
-  user: UserSummary;
+  user: UserRow;
   disabled: boolean;
+  onDeleted: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const router = useRouter();
+  const refresh = useRefreshList(USERS);
 
   const handleConfirm = async () => {
     const result = await deleteUser(user.id);
     if (result?.error) return result;
     toast.success("User removed");
-    router.refresh();
+    await refresh();
+    onDeleted();
   };
 
   return (

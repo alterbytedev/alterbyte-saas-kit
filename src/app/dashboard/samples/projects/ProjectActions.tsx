@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -16,6 +15,7 @@ import {
   SidePanel,
   SubmitButton,
 } from "@/components/ui";
+import { useRefreshList } from "@/hooks";
 import { addProject, removeProject, updateProject } from "./actions";
 import {
   PROJECT_STATUS_LABELS,
@@ -30,16 +30,6 @@ export interface ProjectOwner {
   name: string;
 }
 
-/** The list reads from the API, so it must be told that something changed. */
-function useRefreshProjects() {
-  const queryClient = useQueryClient();
-  const router = useRouter();
-  return () => {
-    void queryClient.invalidateQueries({ queryKey: ["samples/projects"] });
-    router.refresh();
-  };
-}
-
 interface ProjectPanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -50,7 +40,7 @@ interface ProjectPanelProps {
 
 /** Add and edit are the same form. A list mounts one panel for all its rows, not one per row. */
 export function ProjectPanel({ open, onOpenChange, owners, project }: ProjectPanelProps) {
-  const refresh = useRefreshProjects();
+  const refresh = useRefreshList("samples/projects");
   // Someone who left the workspace is still shown, so saving does not clear them by accident.
   const options =
     project?.owner && !owners.some(({ id }) => id === project.owner?.id)
@@ -65,7 +55,7 @@ export function ProjectPanel({ open, onOpenChange, owners, project }: ProjectPan
         action={project ? updateProject.bind(null, project.id) : addProject}
         onSuccess={() => {
           toast.success(project ? "Project saved" : "Project added");
-          refresh();
+          void refresh();
           onOpenChange(false);
         }}
         className="space-y-4"
@@ -138,7 +128,7 @@ interface DeleteProjectDialogProps {
 }
 
 export function DeleteProjectDialog({ open, project, onOpenChange, redirectTo }: DeleteProjectDialogProps) {
-  const refresh = useRefreshProjects();
+  const refresh = useRefreshList("samples/projects");
   const router = useRouter();
 
   return (
@@ -154,7 +144,7 @@ export function DeleteProjectDialog({ open, project, onOpenChange, redirectTo }:
         if (!result?.error) {
           toast.success("Project deleted");
           if (redirectTo) router.push(redirectTo);
-          else refresh();
+          else await refresh();
         }
         return result;
       }}

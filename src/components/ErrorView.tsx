@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { InlineCode } from "@/components/ui/code";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -19,7 +19,7 @@ export function ErrorView({ error, retry, home }: ErrorViewProps) {
 
   useEffect(() => {
     // Reporting also makes the code, so it is only known after the page is shown.
-    setCode(reportBrowserError(error));
+    startTransition(() => setCode(reportBrowserError(error)));
   }, [error]);
 
   return (

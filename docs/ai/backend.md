@@ -65,7 +65,7 @@ export const POST = withPermissionAndRateLimit(["project:create"], async (reques
 - Status codes: 400 bad input, 401 signed out, 403 not allowed, 404 not found, 429 too many requests, 503 service not set up.
 - A route with `[id]` takes the second argument of Next.js as the third of the handler: `async (request, user, { params }: { params: Promise<{ id: string }> }) => { const { id } = await params; ... }`.
 - `params` is a promise: `const { id } = await params;`. Check ids of your own models with `validateCuid(id)`. User ids are not cuids.
-- Lists get `_start`, `_end`, `_sort`, `_order` and `_search` from `useServerTable` (or `useCrudList` below it), and any extra `filters` you pass. `parsePagination` reads the first two safely. Sort and filter only by allowed values. Fall back to the default for anything else, never pass the value on to Prisma.
+- Lists get `_start`, `_end`, `_sort`, `_order` and `_search` from `useServerTable` (or `useCrudList` below it), and any extra `filters` you pass. `parseListQuery(params, SORT_FIELDS)` reads them safely. Check filters against allowed values too, and never pass anything else on to Prisma. After an action that changes the rows: `useRefreshList(resource)`.
 
 ## Server actions
 
@@ -74,7 +74,7 @@ Take `formData`, read it with `parseForm` and answer with an `ActionResult`. See
 
 ## Rows that belong to a workspace
 
-`createCrudService` and plain `where: { id }` queries are **not** scoped: any
+Plain `where: { id }` queries are **not** scoped: any
 signed-in user could reach any row. Give the model a `workspaceId` (with
 `onDelete: Cascade` and an index) and name it in every read, update and delete.
 

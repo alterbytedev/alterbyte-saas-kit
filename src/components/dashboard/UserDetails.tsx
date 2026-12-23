@@ -3,13 +3,14 @@
 import { Check, Minus } from "lucide-react";
 import { DescriptionList, DetailPanel, FormField, Status } from "@/components/ui";
 import { canManage, PERMISSIONS, PERMISSION_LABELS } from "@/lib/rbac";
-import type { RoleSummary, UserSummary } from "@/lib/types";
+import type { RoleSummary } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 import {
   DeleteUserButton,
   SendResetLinkButton,
   UserRoleSelect,
 } from "./UserActions";
+import type { UserRow } from "./users";
 
 export function UserStatus({ verified }: { verified: boolean }) {
   return verified ? (
@@ -20,9 +21,11 @@ export function UserStatus({ verified }: { verified: boolean }) {
 }
 
 interface UserDetailsProps {
-  user: UserSummary;
+  user: UserRow;
   currentUser: { id: string; permissions: readonly string[] };
   availableRoles: RoleSummary[];
+  /** The new role can move the person to another page of the table. */
+  onRoleChanged: (role: string) => void;
   onClose: () => void;
 }
 
@@ -30,6 +33,7 @@ export function UserDetails({
   user,
   currentUser,
   availableRoles,
+  onRoleChanged,
   onClose,
 }: UserDetailsProps) {
   const granted =
@@ -68,6 +72,7 @@ export function UserDetails({
           user={user}
           disabled={isCurrentUser || locked}
           availableRoles={roles}
+          onChanged={onRoleChanged}
         />
       </FormField>
       <div>
@@ -97,7 +102,7 @@ export function UserDetails({
       </div>
       <div className="flex flex-wrap gap-2">
         <SendResetLinkButton user={user} disabled={locked} />
-        <DeleteUserButton user={user} disabled={isCurrentUser || locked} />
+        <DeleteUserButton user={user} disabled={isCurrentUser || locked} onDeleted={onClose} />
       </div>
     </DetailPanel>
   );

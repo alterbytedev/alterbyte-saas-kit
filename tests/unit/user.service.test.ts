@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
-  getUsers,
+  listUserPage,
   addUser,
   updateUserRole,
   deleteUser,
@@ -11,6 +11,7 @@ vi.mock("@/lib/server/prisma", () => ({
   prisma: {
     user: {
       findMany: vi.fn(),
+      count: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
       delete: vi.fn(),
@@ -28,31 +29,16 @@ describe("user.service", () => {
     vi.clearAllMocks();
   });
 
-  describe("getUsers", () => {
-    it("returns users ordered by email ascending", async () => {
-      const rows = [
-        { id: "u1", email: "a@example.com", role: "standard" },
-        { id: "u2", email: "b@example.com", role: "admin" },
-      ];
-      vi.mocked(prisma.user.findMany).mockResolvedValue(
-        rows as Awaited<ReturnType<typeof prisma.user.findMany>>
-      );
-
-      const result = await getUsers();
-
-      expect(prisma.user.findMany).toHaveBeenCalledWith({
-        orderBy: { email: "asc" },
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          role: true,
-          emailVerified: true,
-          createdAt: true,
-          updatedAt: true,
-        },
-      });
-      expect(result).toEqual(rows);
+  describe("listUserPage", () => {
+    it("searches name and email, filters, and keeps a fixed order between pages", async () => {
+      vi.mocked(prisma.user.findMany).mockResolvedValue([]);
+      vi.mocked(prisma.user.count).mockResolvedValue(0);
+      const page = { skip: 20, take: 20, sort: "role", order: "asc" } as const;
+      expect(await listUserPage({ ...page, search: "ana", verified: false })).toEqual({ items: [], total: 0 });
+      const query = vi.mocked(prisma.user.findMany).mock.calls[0][0]!;
+      expect(query).toMatchObject({ skip: 20, take: 20, orderBy: [{ role: "asc" }, { id: "asc" }] });
+      expect(query.where).toMatchObject({ emailVerified: false, OR: [{ name: { contains: "ana" } }, { email: { contains: "ana" } }] });
+      expect(JSON.stringify(query.select)).not.toMatch(/account|password|session/);
     });
   });
 

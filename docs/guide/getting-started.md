@@ -51,6 +51,7 @@ The app checks them when it starts and names any that are missing.
 | `npm run start` | Starts the built app |
 | `npm run check` | Full check before a push or deploy (`npm run ci:check` is the same) |
 | `npm run lint`, `npm run typecheck` | Code style, types |
+| `npm run audit:check` | Fails on a high or critical security problem in a package. Exceptions are in `scripts/audit.mjs`, with a reason and an end date |
 | `npm test`, `npm run test:e2e` | Tests, see [Testing](./testing.md) |
 | `npm run db:setup` | Creates tables and the local admin |
 | `npm run db:generate`, `npm run db:push`, `npm run db:seed` | The Prisma client, a quick try of a schema change without a migration, and only the roles and admin |
