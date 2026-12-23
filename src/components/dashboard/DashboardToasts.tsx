@@ -13,7 +13,8 @@ export function DashboardToasts() {
     const error = searchParams.get("error");
 
     if (verified === "true") {
-      toast.success("Email verified successfully!");
+      // A link that is too old comes back with both.
+      if (!error) toast.success("Email verified successfully!");
       // Remove query params
       const newParams = new URLSearchParams(searchParams.toString());
       newParams.delete("verified");

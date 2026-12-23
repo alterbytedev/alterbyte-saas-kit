@@ -8,7 +8,7 @@ import * as argon2 from "argon2";
 import { prisma } from "./prisma";
 import { checkAuthRateLimit } from "./rate-limit";
 import { env } from "@/config/env";
-import { sendPasswordResetEmail, sendVerificationEmailLink } from "./email";
+import { sendInBackground, sendPasswordResetEmail, sendVerificationEmailLink } from "./email";
 import { recordError } from "./services/error.service";
 import { isForgotPasswordEnabled, isSignupEnabled } from "./site-config";
 
@@ -70,6 +70,7 @@ export const auth = betterAuth({
     provider: "postgresql",
   }),
   plugins: [nextCookies()],
+  advanced: { backgroundTasks: { handler: sendInBackground } },
   hooks: {
     // Here and not in the forms, because /api/auth can be called without them.
     before: createAuthMiddleware(async (ctx) => {
@@ -105,6 +106,10 @@ export const auth = betterAuth({
       }
       await sendPasswordResetEmail(user.email, url);
     },
+    // The link only goes to the address of the account, so using it proves the address.
+    onPasswordReset: async ({ user }) => {
+      if (!user.emailVerified) await (await auth.$context).internalAdapter.updateUser(user.id, { emailVerified: true });
+    },
     password: {
       hash: async (password: string) => {
         return argon2.hash(password, { type: argon2.argon2id });
@@ -115,8 +120,9 @@ export const auth = betterAuth({
     },
   },
   emailVerification: {
+    sendOnSignUp: true,
     sendVerificationEmail: async ({ user, url }) => {
-      void sendVerificationEmailLink(user.email, url);
+      sendInBackground(sendVerificationEmailLink(user.email, url));
     },
   },
 });

@@ -1,15 +1,16 @@
 "use server";
 
 import type { RoleSummary, UserSummary } from "@/lib/types";
+import { sendResetLink, sendWelcomeLink } from "./account-links";
+import { isEmailReady } from "./email";
 import { prisma } from "./prisma";
+import { checkRateLimit } from "./rate-limit";
 import { withActionPermission, type ActionResult } from "./action-helpers";
 import {
   getUsers,
   addUser as addUserService,
   updateUserRole as updateUserRoleService,
-  updateUserPassword as updateUserPasswordService,
   deleteUser as deleteUserService,
-  endSessions,
 } from "./services/user.service";
 import {
   getRolesWithCounts,
@@ -25,9 +26,10 @@ import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
 import { fieldError, parseForm } from "@/lib/forms";
 import { updateSiteConfigSchema } from "@/lib/validation/site-config";
 import { createRoleSchema, updateRoleSchema } from "@/lib/validation/role";
-import { addUserSchema, adminUpdatePasswordSchema, updateUserRoleSchema } from "@/lib/validation/user";
-import * as argon2 from "argon2";
+import { addUserSchema, updateUserRoleSchema } from "@/lib/validation/user";
 import { revalidatePath } from "next/cache";
+
+const NO_EMAIL = "This site cannot send email yet. Set SMTP_* first.";
 
 /** Runs a change to users or roles. A rule that forbids it becomes the message to show. */
 async function applyAccessChange(
@@ -76,12 +78,14 @@ export async function updateSiteConfig(formData: FormData): Promise<ActionResult
   });
 }
 
+/** The person gets a link to choose a password: an admin never knows one. */
 export async function addUser(formData: FormData): Promise<ActionResult> {
   return withActionPermission(["admin:users"], async (actor) => {
     const parsed = parseForm(addUserSchema, formData);
     if (!parsed.success) return parsed;
 
-    const { email, password, role } = parsed.data;
+    if (!isEmailReady) return { error: NO_EMAIL };
+    const { email, role } = parsed.data;
 
     const existing = await prisma.user.findUnique({
       where: { email },
@@ -91,14 +95,14 @@ export async function addUser(formData: FormData): Promise<ActionResult> {
       return fieldError("email", "This email already has an account");
     }
 
-    const passwordHash = await argon2.hash(password, {
-      type: argon2.argon2id,
-    });
-
-    return applyAccessChange(async (tx) => {
+    const result = await applyAccessChange(async (tx) => {
       await assertCanGive(tx, actor, role);
-      return addUserService({ email, role, passwordHash }, tx);
+      return addUserService({ email, role }, tx);
     });
+    if ("success" in result && !(await sendWelcomeLink(result.data as UserSummary))) {
+      return { error: "The user was added, but the email could not be sent. Look under Errors, then send a reset link." };
+    }
+    return result;
   });
 }
 
@@ -136,23 +140,26 @@ export async function deleteUser(userId: string): Promise<ActionResult> {
   });
 }
 
-export async function updateUserPassword(
-  userId: string,
-  formData: FormData
-): Promise<ActionResult> {
+/**
+ * Emails the person a link to choose a new password. An admin never sets one:
+ * whoever knows it could sign in as that person and read their workspaces.
+ */
+export async function sendPasswordReset(userId: string): Promise<ActionResult> {
   return withActionPermission(["admin:users"], async (actor) => {
-    const parsed = parseForm(adminUpdatePasswordSchema, formData);
-    if (!parsed.success) return parsed;
-
-    const passwordHash = await argon2.hash(parsed.data.newPassword, {
-      type: argon2.argon2id,
-    });
-
-    return applyAccessChange(async (tx) => {
-      await assertCanManageUser(tx, actor, userId);
-      await updateUserPasswordService(userId, passwordHash, tx);
-      await endSessions(userId, actor.sessionId, tx);
-    });
+    try {
+      await assertCanManageUser(prisma, actor, userId);
+    } catch (error) {
+      if (error instanceof AccessError) return { error: error.message };
+      throw error;
+    }
+    if (!isEmailReady) return { error: NO_EMAIL };
+    if (!(await checkRateLimit("admin-reset", actor.id)).allowed) {
+      return { error: "Too many reset links. Try again in an hour." };
+    }
+    const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, email: true } });
+    if (!user) return { error: "User not found" };
+    if (!(await sendResetLink(user))) return { error: "The email could not be sent. Look under Errors." };
+    return { success: true };
   });
 }
 

@@ -43,7 +43,8 @@ Any code that changes a user, a role or what a role allows runs inside
 `src/lib/server/admin-actions.ts` does. It undoes a change that leaves nobody in charge.
 
 - Before changing a person: `assertCanManageUser`. Before giving a role: `assertCanGive`. Nobody can give out or take over more access than they have; only `admin:site` stands above this.
-- After setting someone's password: `endSessions`.
+- Never set someone else's password: whoever knows it can sign in as them and read their workspaces. Email a link with `sendResetLink` or `sendWelcomeLink` from `src/lib/server/account-links.ts`.
+- Check `isEmailReady` before you say that an email is on its way. Send with `sendInBackground` when nobody waits for the result, never with `void`: the server may stop first.
 - In the interface use `canManage` from `@/lib/rbac` to disable what the server would refuse.
 
 ## Route handlers

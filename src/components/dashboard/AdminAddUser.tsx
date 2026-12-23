@@ -35,7 +35,7 @@ export function AdminAddUser({
         open={open}
         onOpenChange={setOpen}
         title="Add user"
-        description="They can sign in with this email and password once their email is verified."
+        description="They get an email with a link to choose their password."
       >
         <Form
           // Opens empty every time.
@@ -50,9 +50,6 @@ export function AdminAddUser({
         >
           <FormField name="email" label="Email">
             <Input type="email" placeholder="name@company.com" />
-          </FormField>
-          <FormField name="password" label="Password" hint="At least 8 characters">
-            <Input type="password" autoComplete="new-password" />
           </FormField>
           <FormField name="role" label="Role">
             <RoleSelect roles={availableRoles} defaultValue="standard" className="w-full" />

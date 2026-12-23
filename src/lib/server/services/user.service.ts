@@ -43,10 +43,10 @@ export async function getUserOverview(newestCount = 8): Promise<UserOverview> {
   return { total, pending, recent, newest };
 }
 
+/** Without a password: nobody can sign in until the person chose one with the emailed link. */
 export async function addUser(data: {
   email: string;
   role: string;
-  passwordHash: string;
 }, db: Db = prisma): Promise<UserSummary> {
   const id = randomUUID();
   const name = data.email.split("@")[0] || "User";
@@ -57,14 +57,6 @@ export async function addUser(data: {
       email: data.email,
       role: data.role,
       emailVerified: false,
-      accounts: {
-        create: {
-          id: randomUUID(),
-          accountId: id,
-          providerId: "credential",
-          password: data.passwordHash,
-        },
-      },
     },
     select: userSummarySelect,
   });
@@ -81,39 +73,8 @@ export async function updateUserRole(
   });
 }
 
-export async function updateUserPassword(
-  userId: string,
-  passwordHash: string,
-  db: Db = prisma
-): Promise<void> {
-  const existing = await db.account.findFirst({
-    where: { userId, providerId: "credential" },
-  });
-  if (existing) {
-    await db.account.update({
-      where: { id: existing.id },
-      data: { password: passwordHash },
-    });
-    return;
-  }
-  await db.account.create({
-    data: {
-      id: randomUUID(),
-      accountId: userId,
-      providerId: "credential",
-      userId,
-      password: passwordHash,
-    },
-  });
-}
-
 export async function deleteUser(userId: string, db: Db = prisma): Promise<void> {
   await db.user.delete({
     where: { id: userId },
   });
-}
-
-/** Signs the person out everywhere, except in the session given. */
-export async function endSessions(userId: string, exceptId: string, db: Db = prisma): Promise<void> {
-  await db.session.deleteMany({ where: { userId, id: { not: exceptId } } });
 }
