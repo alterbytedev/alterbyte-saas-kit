@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
+  "sideEffects": [
+    "**/*.css",
+    "./src/instrumentation*.ts"
+  ],
   "engines": {
     "node": "24.x"
   },

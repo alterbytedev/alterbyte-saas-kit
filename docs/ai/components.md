@@ -154,6 +154,7 @@ Write a new one only when nothing above fits and it will be used at least twice.
 - Leave outer margin to the parent.
 - Stay a server component unless it needs state or events.
 - Add it to the first table in the same change. A test checks this.
+- Do nothing while the file loads: no listeners, no global state. `sideEffects` in `package.json` promises that, so a page only downloads the components it uses. A file that has to do something on loading is listed there.
 
 ## Anything that pops up
 
