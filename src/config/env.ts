@@ -37,10 +37,8 @@ const envSchema = z.object({
   ),
   SMTP_USER: emptyToUndefined,
   SMTP_PASS: emptyToUndefined,
-  SMTP_FROM: z.preprocess(
-    (v) => (v === "" || v === undefined ? "noreply@example.com" : v),
-    z.string()
-  ),
+  /** No default: mail services refuse a sender from a domain that is not yours. */
+  SMTP_FROM: emptyToUndefined,
   R2_ACCOUNT_ID: emptyToUndefined,
   R2_ACCESS_KEY_ID: emptyToUndefined,
   R2_SECRET_ACCESS_KEY: emptyToUndefined,

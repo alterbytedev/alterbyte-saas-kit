@@ -67,7 +67,7 @@ This account is for your computer only.
 
 Before you invite real users:
 
-- [ ] **Email:** set `SMTP_HOST`, `SMTP_USER` and `SMTP_PASS` (also `SMTP_PORT` and `SMTP_FROM`). Without them, new users cannot verify their email, and nobody can get a password reset link.
+- [ ] **Email:** set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `SMTP_FROM`, an address on a domain that your mail service has verified. Without them, new users cannot verify their email, and nobody can get a password reset link.
 - [ ] **Preview database:** give Preview deployments their own `DATABASE_URL`, so a test branch never changes production data.
 - [ ] **Region:** run the Vercel functions close to the database.
 - [ ] **Domain:** after you add your own domain, update `APP_URL` and redeploy.

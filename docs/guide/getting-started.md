@@ -38,7 +38,7 @@ The app checks them when it starts and names any that are missing.
 | `APP_URL` | When deployed | Public address, without a slash at the end. Used in email links |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | When deployed | First admin account, created by the first build |
 | `BETTER_AUTH_URL` | No | Only if sign-in runs on another address than `APP_URL` |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | For email | While developing without them, emails are printed in the terminal. A deployed site needs them: people cannot verify their email or get a reset link otherwise |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | For email | While developing without them, emails are printed in the terminal. A deployed site needs them: people cannot verify their email or get a reset link otherwise. `SMTP_FROM` is the sender, on a domain that your mail service has verified |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` | For files | Cloudflare R2 storage |
 | `R2_PUBLIC_URL` | No | Public address of the bucket |
 
@@ -94,5 +94,5 @@ does nothing once the account exists.
 | "Too many attempts" | Wait 15 minutes, or empty the `RateLimit` table in your local database |
 | Port 3000 is in use | `npm run dev -- -p 3001` |
 | `argon2` does not install | Install build tools: `build-essential` on Ubuntu, Xcode tools on macOS |
-| No email arrives | Without `SMTP_*`, look in the terminal. Deployed: look under **Errors** in the dashboard |
+| No email arrives | Without `SMTP_*`, look in the terminal. Deployed: look under **Errors** in the dashboard. "Domain is not verified" is about the domain in `SMTP_FROM`. Deploy again after changing a setting |
 | "Something went wrong" in the app | Search the error ID under **Errors**, see [Errors](./errors.md) |

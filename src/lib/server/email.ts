@@ -17,7 +17,7 @@ const isProd = env.isProduction;
 const printsEmail = !isProd && !SMTP_HOST;
 
 /** False on a deployed site without `SMTP_*`: do not tell people that an email is on its way. */
-export const isEmailReady = printsEmail || Boolean(SMTP_HOST && SMTP_USER && SMTP_PASS);
+export const isEmailReady = printsEmail || Boolean(SMTP_HOST && SMTP_USER && SMTP_PASS && SMTP_FROM);
 
 /**
  * Keeps the server awake until an email is sent, without making the visitor
@@ -55,8 +55,8 @@ export async function sendEmail({
     return true;
   }
 
-  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
-    await reportError(new Error("Email not sent: SMTP_HOST, SMTP_USER or SMTP_PASS is missing"), "email");
+  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS || !SMTP_FROM) {
+    await reportError(new Error("Email not sent: SMTP_HOST, SMTP_USER, SMTP_PASS or SMTP_FROM is missing"), "email");
     return false;
   }
 
