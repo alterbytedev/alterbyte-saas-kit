@@ -70,19 +70,19 @@ export async function deleteObject(key: string): Promise<void> {
   );
 }
 
-/**
- * Get a presigned URL for reading a file. Expires in 1 hour by default.
- */
+/** For files that everyone may see, always. Needs R2_PUBLIC_URL and a public bucket. */
+export function getPublicUrl(key: string): string {
+  if (!env.R2_PUBLIC_URL) throw new Error("R2_PUBLIC_URL is not configured");
+  return `${env.R2_PUBLIC_URL.replace(/\/$/, "")}/${key.split("/").map(encodeURIComponent).join("/")}`;
+}
+
+/** A link for reading a private file. Expires in 1 hour by default. */
 export async function getSignedUrlForKey(
   key: string,
   expiresIn = 3600
 ): Promise<string> {
   if (!r2Client || !r2BucketName) {
     throw new Error("R2 is not configured");
-  }
-  const publicUrl = env.R2_PUBLIC_URL;
-  if (publicUrl) {
-    return `${publicUrl.replace(/\/$/, "")}/${key}`;
   }
   const command = new GetObjectCommand({
     Bucket: r2BucketName,

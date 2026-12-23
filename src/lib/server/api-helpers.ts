@@ -174,11 +174,12 @@ export function isPrismaNotFoundError(e: unknown): boolean {
 }
 
 const MAX_PAGE_SIZE = 100;
-const MAX_SKIP = 10_000;
+const MAX_SKIP = 100_000;
 
 /**
  * Parses _start and _end query params into safe skip/take for list APIs.
- * Handles NaN, enforces max page size and bounds skip to prevent DoS.
+ * Handles NaN and enforces the page size. Past MAX_SKIP the page is empty: counting
+ * that far is slow, so a list that long needs a search or a cursor (`listActivity`).
  */
 export function parsePagination(searchParams: URLSearchParams): {
   skip: number;
@@ -188,7 +189,8 @@ export function parsePagination(searchParams: URLSearchParams): {
   const _end = searchParams.get("_end");
 
   const rawSkip = _start != null ? parseInt(_start, 10) : 0;
-  const skip = Number.isNaN(rawSkip) || rawSkip < 0 ? 0 : Math.min(rawSkip, MAX_SKIP);
+  const skip = Number.isNaN(rawSkip) || rawSkip < 0 ? 0 : rawSkip;
+  if (skip > MAX_SKIP) return { skip: MAX_SKIP, take: 0 };
 
   const rawEnd = _end != null ? parseInt(_end, 10) : skip + 10;
   const rawTake = Number.isNaN(rawEnd) ? 10 : Math.max(0, rawEnd - skip);

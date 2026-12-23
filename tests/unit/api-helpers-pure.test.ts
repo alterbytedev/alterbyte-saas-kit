@@ -79,12 +79,14 @@ describe("parsePagination", () => {
     expect(parsePagination(params).skip).toBe(0);
   });
 
-  it("caps skip at MAX_SKIP (10_000)", () => {
+  it("keeps the page size far into a list, and is empty past the end", () => {
     const params = new URLSearchParams({
-      _start: "99999",
-      _end: "100000",
+      _start: "10010",
+      _end: "10020",
     });
-    expect(parsePagination(params).skip).toBe(10_000);
+    expect(parsePagination(params)).toEqual({ skip: 10_010, take: 10 });
+    const beyond = new URLSearchParams({ _start: "999990", _end: "1000000" });
+    expect(parsePagination(beyond).take).toBe(0);
   });
 
   it("caps take at 100", () => {
