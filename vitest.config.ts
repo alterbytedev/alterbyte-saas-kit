@@ -14,8 +14,12 @@ export default defineConfig({
         "01234567890123456789012345678901",
       APP_URL: process.env.APP_URL ?? "http://localhost:3000",
     },
-    environment: "jsdom",
-    include: ["tests/**/*.{test,spec}.{ts,tsx}"],
+    // A pretended browser costs half a second per file, so only where there is a screen.
+    // One unit test that needs it starts with `// @vitest-environment jsdom`.
+    projects: [
+      { extends: true, test: { name: "unit", environment: "node", include: ["tests/unit/**/*.test.{ts,tsx}"] } },
+      { extends: true, test: { name: "component", environment: "jsdom", include: ["tests/component/**/*.test.tsx"] } },
+    ],
     exclude: [
       "**/node_modules/**",
       "**/dist/**",

@@ -17,7 +17,7 @@
     "build": "npm run db:deploy && prisma db seed && npm run build:app",
     "build:app": "tsx scripts/build-app.ts",
     "start": "next start",
-    "lint": "eslint .",
+    "lint": "eslint . --cache --cache-location node_modules/.cache/eslint/",
     "typecheck": "tsc --noEmit",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",

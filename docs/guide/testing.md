@@ -24,6 +24,12 @@ npx playwright install chromium    # once, and after an update of Playwright
 npm run test:e2e
 ```
 
+Only the pages you changed, in half a minute:
+
+```bash
+PAGES=/dashboard/tenant,/login npx playwright test pages
+```
+
 Playwright starts the app for you. If it is already running, start it with
 `npm run dev:e2e` instead of `npm run dev`, or the limit on sign-in attempts
 makes the tests fail.
@@ -69,9 +75,9 @@ what usually helps. Each column is explained in [speed.md](../ai/speed.md#what-i
 | Writing and pasting: what is allowed in the text, copies from Word, Google Docs, websites and Notepad, pictures, saving by itself | `tests/unit/rich-text.test.tsx`, `tests/unit/paste.test.ts`, `tests/unit/fetch-picture.test.ts`, `tests/component/use-auto-save.test.tsx` |
 | Speed: every page, list and service function with a full database, missing indexes, size of a page | `tests/speed` |
 | Work that explodes with the number of items (O(n²)) | `tests/unit/growth.test.tsx` |
-| Usability: contrast, names for screen readers, size of buttons, the keyboard, on a computer and a phone | `tests/e2e/usability.spec.ts` |
+| Usability: contrast, names for screen readers, size of buttons, the keyboard | `tests/e2e/pages.spec.ts` |
 | How fast the screen reacts on a slow device | `tests/speed/response.speed.ts` |
-| Tidy pages: one of three widths, the same edges, no empty half, nothing scrolls sideways | `tests/unit/layout.test.ts`, `tests/e2e/layout.spec.ts` |
+| Tidy pages: one of three widths, the same edges, no empty half, nothing scrolls sideways | `tests/unit/layout.test.ts`, `tests/e2e/pages.spec.ts` |
 | Code that is hard to maintain: two words for one thing, rules in two places, unused code, large files | `tests/unit/maintainability.test.ts` |
 | Documents: links, rule files, components, helpers and hooks that have no description | `tests/unit/docs.test.ts` |
 

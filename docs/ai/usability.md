@@ -5,9 +5,14 @@ read_when: A new screen, form, button or flow, or a test of usability that fails
 # Usability
 
 People come to get something done, some of them with a keyboard, a screen reader, bad
-sight or one thumb. `npx playwright test usability` opens every page of the menu and
-the public ones, on a computer and a phone, and checks what a test can see. A new page in
+sight or one thumb. `tests/e2e/pages.spec.ts` opens every page of the menu and the
+public ones, large and at the width of a phone, and checks what a test can see. A new page in
 `nav.ts` is checked by itself.
+
+```bash
+PAGES=/dashboard/tenant,/login npx playwright test pages   # the pages you changed, half a minute
+npx playwright test pages                                  # all, after a change to ui, layout or globals.css
+```
 
 ## What the test checks
 

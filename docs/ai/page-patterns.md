@@ -31,7 +31,7 @@ the space between parts stay. `Page` from `@/components/layout` takes care of th
 - **Look at it** at 1600, 1280, 768 and 360 pixels before you say it is done, next to a page that exists already. Same edges, no large hole, nothing scrolls sideways?
 
 `tests/unit/layout.test.ts` refuses a page without `Page`, a second title and
-widths of your own. `tests/e2e/layout.spec.ts` opens every page in `nav.ts` and
+widths of your own. `tests/e2e/pages.spec.ts` opens every page in `nav.ts` and
 measures the edges, so a new page is checked by itself. Whether it looks good, only
 you can see.
 

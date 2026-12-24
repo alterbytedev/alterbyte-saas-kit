@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { globSync, readFileSync } from "node:fs";
 import { getSchema } from "@tiptap/core";
 import { FileText } from "lucide-react";

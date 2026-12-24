@@ -17,7 +17,7 @@ const ACTIONS: { name: string; path: string; prepare?: (page: Page) => Promise<v
   {
     name: "Search in 300 members",
     path: "/dashboard/tenant",
-    act: (page) => page.getByRole("searchbox", { name: "Search members" }).pressSequentially("person 12", { delay: 80 }),
+    act: (page) => page.getByRole("searchbox", { name: "Search members" }).pressSequentially("person 12", { delay: 40 }),
   },
   {
     name: "Sort 300 members",
@@ -27,7 +27,7 @@ const ACTIONS: { name: string; path: string; prepare?: (page: Page) => Promise<v
   {
     name: "Search in all users",
     path: "/dashboard/platform/users",
-    act: (page) => page.getByRole("searchbox").first().pressSequentially("person 12", { delay: 80 }),
+    act: (page) => page.getByRole("searchbox").first().pressSequentially("person 12", { delay: 40 }),
   },
   {
     name: "Find a page with Ctrl+K",
@@ -36,7 +36,7 @@ const ACTIONS: { name: string; path: string; prepare?: (page: Page) => Promise<v
       await page.keyboard.press("Control+k");
       await page.getByRole("combobox").waitFor();
     },
-    act: (page) => page.keyboard.type("sett", { delay: 80 }),
+    act: (page) => page.keyboard.type("sett", { delay: 40 }),
   },
   {
     name: "Open and close the panel to add a member",
@@ -52,7 +52,7 @@ const ACTIONS: { name: string; path: string; prepare?: (page: Page) => Promise<v
     name: "Write in an article",
     path: "/dashboard/samples/article",
     prepare: (page) => page.getByRole("textbox", { name: "Text", exact: true }).click(),
-    act: (page) => page.keyboard.type("Some more words", { delay: 80 }),
+    act: (page) => page.keyboard.type("Some more words", { delay: 40 }),
   },
   {
     name: "Tick all rows of a table",

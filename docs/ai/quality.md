@@ -22,7 +22,7 @@ All four, for every change. Skip a line only when it cannot apply, and say so.
 
 **Everyone can use it**, when a screen changed
 
-- [ ] `npx playwright test usability layout` passes, see [usability.md](./usability.md).
+- [ ] `PAGES=/the/page npx playwright test pages` passes for the pages you changed; without `PAGES` after a change to a shared component. See [usability.md](./usability.md).
 - [ ] You did its main task yourself, and went through [what only you can see](./usability.md#what-only-you-can-see) and the end of [design-system.md](./design-system.md).
 
 **Others can go on**
@@ -34,6 +34,18 @@ All four, for every change. Skip a line only when it cannot apply, and say so.
 TypeScript, Vitest, a production build, the speed of every page and function, and an audit. If it stops, run that step
 alone and fix the cause. A failure that was there before your change: say so, do
 not hide it.
+
+## How much to run
+
+| When | Run | Takes about |
+| --- | --- | --- |
+| While you write | `npx vitest run tests/unit/x.test.ts` | seconds |
+| A change is done | `npm run typecheck && npm test -- --run` | a minute |
+| Before a push | `npm run check`, and `PAGES=… npx playwright test pages` for a changed screen | four minutes |
+| Sign-in, tenants, roles or a shared component changed | `npm run test:e2e` | five minutes |
+
+Do not run more than the change can break, and nothing twice: `npm run check` includes the
+two rows above it.
 
 ## Tests
 

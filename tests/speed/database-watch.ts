@@ -160,7 +160,7 @@ export async function watchDatabase(url: string) {
 }
 
 /** The best of a few times. The computer being busy makes one slower, never faster. */
-export async function measureBest(watch: Pick<Awaited<ReturnType<typeof watchDatabase>>, "measure">, action: () => Promise<unknown>, times = 3): Promise<Measured> {
+export async function measureBest(watch: Pick<Awaited<ReturnType<typeof watchDatabase>>, "measure">, action: () => Promise<unknown>, times = 2): Promise<Measured> {
   await action(); // Opens connections and fills caches.
   const all: Measured[] = [];
   for (let time = 0; time < times; time++) all.push(await watch.measure(action));

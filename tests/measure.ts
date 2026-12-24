@@ -2,11 +2,11 @@
 
 const STEP = 8;
 /** Milliseconds. Shorter than this and the clock says little. */
-const LONG_ENOUGH = 1;
+const LONG_ENOUGH = 0.5;
 const LARGEST = 200_000;
 
 /** The best of a few times. The computer being busy makes one slower, never faster. */
-export function measure(run: () => unknown, times = 4): number {
+export function measure(run: () => unknown, times = 3): number {
   let best = Infinity;
   for (let time = 0; time < times; time++) {
     const start = performance.now();
