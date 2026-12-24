@@ -15,6 +15,8 @@ import type { TenantMemberRow } from "@/lib/types";
 import { ChangeRolePanel } from "./ChangeRolePanel";
 import { formatDate } from "@/lib/utils";
 
+const PAGE_SIZE = 20;
+
 interface MemberTableProps {
   members: TenantMemberRow[];
   currentUserId: string;
@@ -96,6 +98,10 @@ export function MemberTable({ members, currentUserId, below }: MemberTableProps)
         data={members}
         getRowId={(member) => member.id}
         emptyMessage="No members."
+        pageSize={PAGE_SIZE}
+        // A few people are found faster by looking.
+        searchText={members.length > PAGE_SIZE ? (member) => `${member.name} ${member.email}` : undefined}
+        searchPlaceholder="Search members"
       />
       {changing && (
         <ChangeRolePanel
@@ -119,8 +125,15 @@ export function MemberTable({ members, currentUserId, below }: MemberTableProps)
   );
 }
 
+interface InviteRow {
+  id: string;
+  email: string;
+  role: string;
+  expiresAt: Date;
+}
+
 interface InviteListProps {
-  invites: { id: string; email: string; role: string; expiresAt: Date }[];
+  invites: InviteRow[];
   /** Same as in `MemberTable`. */
   below: readonly TenantRole[];
 }
@@ -129,29 +142,36 @@ export function InviteList({ invites, below }: InviteListProps) {
   const { run, pending } = useServerAction();
   const words = useTenantWords();
 
-  return (
-    <ul className="divide-y divide-border rounded-lg border border-border">
-      {invites.map((invite) => (
-        <li key={invite.id} className="flex items-center justify-between gap-3 px-4 py-2">
-          <div className="min-w-0">
-            <p className="truncate">{invite.email}</p>
-            <p className="text-xs text-muted-foreground">
-              {words.roles[invite.role as TenantRole]}, until {formatDate(invite.expiresAt)}
-            </p>
-          </div>
-          {below.includes(invite.role as TenantRole) && (
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={pending}
-              aria-label={`Withdraw the invitation of ${invite.email}`}
-              onClick={() => run(() => withdrawInvite(invite.id))}
-            >
-              Withdraw
-            </Button>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
+  const columns: DataTableColumn<InviteRow>[] = [
+    { key: "email", header: "Email", mobile: "title", sortValue: (invite) => invite.email, cell: (invite) => invite.email },
+    { key: "role", header: "Role", mobile: "end", cell: (invite) => words.roles[invite.role as TenantRole] },
+    {
+      key: "until",
+      header: "Open until",
+      mobile: "subtitle",
+      className: "text-muted-foreground",
+      sortValue: (invite) => invite.expiresAt.getTime(),
+      cell: (invite) => formatDate(invite.expiresAt),
+    },
+    {
+      key: "actions",
+      header: "",
+      mobile: "end-subtitle",
+      className: "text-right",
+      cell: (invite) =>
+        below.includes(invite.role as TenantRole) && (
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={pending}
+            aria-label={`Withdraw the invitation of ${invite.email}`}
+            onClick={() => run(() => withdrawInvite(invite.id))}
+          >
+            Withdraw
+          </Button>
+        ),
+    },
+  ];
+
+  return <DataTable columns={columns} data={invites} getRowId={(invite) => invite.id} pageSize={PAGE_SIZE} />;
 }

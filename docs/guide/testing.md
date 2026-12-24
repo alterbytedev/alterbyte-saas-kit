@@ -7,10 +7,11 @@
 | `npx vitest run tests/unit/auth.test.ts` | One file |
 | `npm run test:coverage` | Once, with a report in `coverage/` |
 | `npm run test:e2e` | Whole journeys in a real browser |
+| `npm run speed` | How much every page and function costs, with a full database |
 | `npm run check` | Everything needed before a deploy, except the browser tests |
 
 `npm run check` also looks at dependencies, the database schema, code style and
-types, and makes a production build. No automatic checks run on GitHub, so run
+types, makes a production build and measures its speed. No automatic checks run on GitHub, so run
 it yourself before you push.
 
 ## Browser tests
@@ -25,6 +26,22 @@ npm run test:e2e
 Playwright starts the app for you. If it is already running, start it with
 `npm run dev:e2e` instead of `npm run dev`, or the limit on sign-in attempts
 makes the tests fail.
+
+## Speed
+
+`npm run speed` needs the PostgreSQL of `docker compose up -d`. It makes a
+database called `speed_check` next to yours, fills it with thousands of rows and
+leaves your own data alone. It refuses a database on another computer.
+
+At the end it prints a table, also when all is well:
+
+```text
+page                 steps  queries  slowest ms  html kB  js kB  reads whole table
+/dashboard/tenant        6       13           3      291    314
+```
+
+Above a limit it stops and says what is slow, which questions went to the database, and
+what usually helps. Each column is explained in [speed.md](../ai/speed.md#what-it-measures).
 
 ## What is covered
 
@@ -49,6 +66,7 @@ makes the tests fail.
 | Days, moving cards, CSV import, page search, QR codes | `tests/unit/dates.test.ts`, `tests/unit/qr.test.ts`, `tests/component/csv-import.test.tsx` |
 | Uploads: what is really in a file, limits, cancel and retry; reading CSV | `tests/unit/files.test.ts`, `tests/component/file-upload.test.tsx` |
 | Writing and pasting: what is allowed in the text, copies from Word, Google Docs, websites and Notepad, pictures, saving by itself | `tests/unit/rich-text.test.tsx`, `tests/unit/paste.test.ts`, `tests/unit/fetch-picture.test.ts`, `tests/component/use-auto-save.test.tsx` |
+| Speed: every page, list and service function with a full database, missing indexes, size of a page | `tests/speed` |
 | Tidy pages: one of three widths, the same edges, no empty half, nothing scrolls sideways | `tests/unit/layout.test.ts`, `tests/e2e/layout.spec.ts` |
 | Code that is hard to maintain: two words for one thing, rules in two places, unused code, large files | `tests/unit/maintainability.test.ts` |
 | Documents: links, rule files, components, helpers and hooks that have no description | `tests/unit/docs.test.ts` |

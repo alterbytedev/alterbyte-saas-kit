@@ -20,14 +20,15 @@ export default async function DashboardLayout({
   children: ReactNode;
 }) {
   const user = await requireVerifiedAuth();
-  const tenant = await findTenant(user.id);
-  if (!tenant && !user.superAdmin) redirect(WELCOME_PATH);
-  const [userPermissions, invites, notifications, multiTenant] = await Promise.all([
+  // At the same time: every page of the dashboard waits for this.
+  const [tenant, userPermissions, invites, notifications, multiTenant] = await Promise.all([
+    findTenant(user.id),
     getPermissions(user),
     listInvitesFor(user.email),
     listNotifications(user.id),
     isMultiTenant(),
   ]);
+  if (!tenant && !user.superAdmin) redirect(WELCOME_PATH);
 
   return (
     <TenantWordsProvider multiTenant={multiTenant}>

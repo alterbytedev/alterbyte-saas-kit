@@ -18,6 +18,10 @@ const marked = [
   "docs/README.md",
   "docs/ai/components.md",
   "docs/guide/developer-guide.md",
+  "tests/speed/fill.sql",
+  "tests/speed/functions.speed.ts",
+  "tests/speed/limits.ts",
+  "tests/speed/pages.speed.ts",
 ];
 // The marker lines go too, with one blank line before them if there is one.
 const block = /(?:\n[ \t]*)?\n[^\n]*samples:start[\s\S]*?samples:end[^\n]*(?=\n|$)/g;

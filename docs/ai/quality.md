@@ -10,12 +10,13 @@ read_when: Fixing a bug, testing, finishing a task
 - [ ] `npm run check` passes. For documents only, run `npx vitest run tests/unit/docs.test.ts`.
 - [ ] Changed logic has a test.
 - [ ] It is easy to maintain: you did [Before you finish](./maintainability.md#before-you-finish).
+- [ ] Nothing got slow: `npm run check` measured it. "NOT measured" means start PostgreSQL and run `npm run speed`, see [speed.md](./speed.md).
 - [ ] Changed screens pass the list at the end of [design-system.md](./design-system.md).
 - [ ] You went through every row of [After every change](./documentation.md#after-every-change). A green docs test is not enough: it cannot see that a guide is missing.
 - [ ] You report honestly: what you ran, what failed, what you skipped. For documents, name per row what you updated, or why nothing was needed. Do this before you offer to push.
 
 `npm run check` runs a dependency check, Prisma generate and validate, ESLint,
-TypeScript, Vitest, a production build and an audit. If it stops, run that step
+TypeScript, Vitest, a production build, the speed of every page and function, and an audit. If it stops, run that step
 alone and fix the cause. A failure that was there before your change: say so, do
 not hide it.
 
@@ -26,6 +27,7 @@ not hide it.
 | Service, helper, calculation | `tests/unit/*.test.ts` |
 | Component with behaviour | `tests/component/*.test.tsx` |
 | Sign-in, access, main user journey | `tests/e2e/*.spec.ts` |
+| New service function, table or page with `[id]` | A line in `tests/speed`, see [speed.md](./speed.md#add-something-new) |
 
 - Test what a user or caller sees, not internals. A test that cannot fail is worth nothing.
 - Use `createRoot` with `act` as in `tests/component/data-table.test.tsx`. There is no testing-library.
@@ -45,6 +47,7 @@ An error with a code or a report from the error log: see [errors.md](./errors.md
 | Route answers 500 | Missing `await`, `params` not awaited, Zod `parse` instead of `parseBody` |
 | A role is refused | `from` in `src/config/nav.ts`, the ticks on the Roles page, or code that checks the role name |
 | "server-only" build error | Server code reached a client component. Pass props instead |
+| Page is slow, or `npm run speed` fails | [speed.md](./speed.md) |
 | Page scrolls sideways | A child wider than the screen. Add `min-w-0` to the flex or grid child |
 | Type errors in `.next/types` after deleting a page | Delete `.next` and build again |
 | `ERESOLVE` on install | Align versions, or use `overrides` in `package.json` |

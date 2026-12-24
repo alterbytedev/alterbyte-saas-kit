@@ -147,8 +147,9 @@ docs             Guides, AI rules and feature specs
 | Command | Does |
 | --- | --- |
 | `npm run dev` | Starts the app for development |
-| `npm run check` | Lint, types, tests and production build. Run it before you push |
+| `npm run check` | Lint, types, tests, production build and speed. Run it before you push |
 | `npm run test:e2e` | End-to-end tests in a browser |
+| `npm run speed` | Measures every page and function with thousands of rows. Part of the check |
 | `npm run db:migrate` | Makes a migration after you change the database schema |
 
 See [all commands](./docs/guide/getting-started.md#commands).
