@@ -91,7 +91,8 @@ model RoleAccess {
 
 model SiteConfig {
   id                    String   @id @default(cuid())
-  signupEnabled         Boolean  @default(true) @map("signup_enabled")
+  /// Closed at first: people join by invitation, and an invited address can always sign up
+  signupEnabled         Boolean  @default(false) @map("signup_enabled")
   forgotPasswordEnabled Boolean  @default(true) @map("forgot_password_enabled")
   updatedAt             DateTime @updatedAt
 }

@@ -6,10 +6,10 @@ import { marketingNavLinks, siteConfig } from "@/config/site";
 import { Container } from "./Section";
 
 interface HeaderProps {
-  signupEnabled?: boolean;
+  signupEnabled: boolean;
 }
 
-export function Header({ signupEnabled = true }: HeaderProps) {
+export function Header({ signupEnabled }: HeaderProps) {
   const githubLink = {
     href: siteConfig.githubUrl,
     target: "_blank",

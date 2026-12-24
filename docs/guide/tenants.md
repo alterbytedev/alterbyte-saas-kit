@@ -39,8 +39,8 @@ people stay.
 
 - An invitation is valid for 7 days. Inviting the same address again renews it.
 - Without email set up (`SMTP_*`) no message is sent, but the invitation still shows after signing in.
-- An invited person can also sign up when public sign-up is closed.
-- Someone who signs up without an invitation has an account, but waits on a page that says to ask for one.
+- Public sign-up is closed at first: only invited people can make an account. A super admin can open it under **Site settings**.
+- When it is open, someone without an invitation gets an account, but waits on a page that says to ask for one.
 - Someone in another tenant sees the invitation too, but has to leave that one before they can accept.
 
 ## Leaving

@@ -19,14 +19,19 @@ export async function markUserEmailVerified(email: string): Promise<void> {
   await query('UPDATE "User" SET email_verified = true WHERE email = $1', [email.toLowerCase()]);
 }
 
-/** Makes a tenant with this person as its admin, as if a super admin invited them and they accepted. */
-export async function joinTenant(email: string, name: string): Promise<void> {
+/** Makes a tenant that waits for this person as its admin, as a super admin does. */
+export async function inviteToNewTenant(email: string, name: string): Promise<void> {
   await query(
     `WITH tenant AS (
        INSERT INTO "Tenant" (id, name, "updatedAt") VALUES ('e2e-' || md5($1), $2, now()) RETURNING id
      )
-     INSERT INTO "TenantMember" (id, "tenantId", "userId", role)
-     SELECT 'e2e-' || md5($1), tenant.id, "User".id, 'admin' FROM tenant, "User" WHERE "User".email = $1`,
+     INSERT INTO "TenantInvite" (id, "tenantId", email, role, "expiresAt")
+     SELECT 'e2e-' || md5($1), tenant.id, $1, 'admin', now() + interval '1 day' FROM tenant`,
     [email.toLowerCase(), name]
   );
+}
+
+/** The default. A developer may have opened it on their own computer. */
+export async function closeSignup(): Promise<void> {
+  await query('UPDATE "SiteConfig" SET signup_enabled = false', []);
 }

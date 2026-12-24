@@ -56,7 +56,7 @@ and everyone can read what that role can do.
 | FR-7 | Nobody invites above their own role, or removes someone at or above it, except tenant admins |
 | FR-8 | Platform pages are only for super admins, whatever is saved for a role. Only they create and delete tenants |
 | FR-9 | At least one verified super admin stays, and nobody changes this for themselves |
-| FR-10 | An invited address can sign up while public sign-up is closed |
+| FR-10 | Public sign-up is closed at first. An invited address can sign up while it is |
 
 ## Acceptance criteria
 

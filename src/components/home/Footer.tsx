@@ -3,10 +3,10 @@ import { marketingNavLinks, siteConfig } from "@/config/site";
 import { Container } from "./Section";
 
 interface FooterProps {
-  signupEnabled?: boolean;
+  signupEnabled: boolean;
 }
 
-export function Footer({ signupEnabled = true }: FooterProps) {
+export function Footer({ signupEnabled }: FooterProps) {
   const links = [
     ...marketingNavLinks,
     { href: "/login", label: "Sign in" },

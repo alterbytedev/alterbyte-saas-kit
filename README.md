@@ -98,7 +98,7 @@ More about each setting is in
 
 | Area | Included |
 | --- | --- |
-| **Accounts** | Sign-up, sign-in, email verification, password reset, account settings |
+| **Accounts** | Sign-up by invitation or open to everyone, sign-in, email verification, password reset, account settings |
 | **Access control** | Tenant admin, Operator and Viewer, and a page to change what each one can do |
 | **Tenants** | Multi-tenant: every customer has their own people and data, with email invitations |
 | **Activity log** | Who did what in each tenant, kept for 90 days |

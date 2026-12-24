@@ -32,7 +32,7 @@ makes the tests fail.
 | --- | --- |
 | Signing up, in and out, changing and forgetting a password | `tests/unit/auth-actions.test.ts` |
 | Verification email, accounts and reset links from a super admin, the example secret | `tests/unit/account-emails.test.ts` |
-| Sign-up, sign-in, email check, waiting for a tenant, forbidden pages, sign-out | `tests/e2e/auth.spec.ts` |
+| Closed sign-up, signing up with an invitation, email check, joining a tenant, sign-in, forbidden pages, sign-out | `tests/e2e/auth.spec.ts` |
 | Access checks on pages and API routes | `tests/unit/auth.test.ts`, `api-helpers-*.test.ts`, `rbac.test.ts` |
 | The last super admin, sign-up turned off | `tests/unit/rules.test.ts`, `auth-hooks.test.ts` |
 | Who can do what in a tenant, invitations, the last admin | `tests/unit/tenant.test.ts` |
