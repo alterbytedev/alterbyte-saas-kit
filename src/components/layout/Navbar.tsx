@@ -12,8 +12,9 @@ import {
   LoadingBar,
 } from "@/components/ui";
 import { Building2, LogOut, UserRound } from "lucide-react";
+import { useTenantWords } from "@/components/providers/tenant-words-provider";
 import { ButtonLink } from "@/components/ui/button-link";
-import { TENANT_ROLE_LABELS, type Permission } from "@/lib/rbac";
+import type { Permission } from "@/lib/rbac";
 import type { ActiveTenant } from "@/lib/types";
 import { siteConfig } from "@/config/site";
 import { useSignOut } from "@/hooks/use-sign-out";
@@ -33,6 +34,7 @@ interface NavbarProps {
 
 export function Navbar({ user, userPermissions, tenant, notifications }: NavbarProps) {
   const { signOut, isPending } = useSignOut();
+  const { multiTenant, roles } = useTenantWords();
 
   const initials = user.email
     .split("@")[0]
@@ -51,7 +53,7 @@ export function Navbar({ user, userPermissions, tenant, notifications }: NavbarP
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <QuickSearch userPermissions={userPermissions} />
-          {tenant && userPermissions.includes("tenant:read") && (
+          {multiTenant && tenant && userPermissions.includes("tenant:read") && (
             <ButtonLink
               href="/dashboard/tenant"
               variant="ghost"
@@ -88,7 +90,8 @@ export function Navbar({ user, userPermissions, tenant, notifications }: NavbarP
                 <p className="text-sm font-medium wrap-anywhere">{user.email}</p>
                 {tenant && (
                   <p className="text-xs wrap-anywhere text-muted-foreground">
-                    {TENANT_ROLE_LABELS[tenant.role]} in {tenant.name}
+                    {roles[tenant.role]}
+                    {multiTenant && ` in ${tenant.name}`}
                   </p>
                 )}
                 {user.superAdmin && <p className="text-xs text-muted-foreground">Super admin</p>}

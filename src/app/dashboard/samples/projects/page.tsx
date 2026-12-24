@@ -25,7 +25,7 @@ export default async function ProjectsPage() {
     <div className="space-y-4">
       <PageHeader
         title="Projects"
-        description={`Projects of ${tenant.name}. Everyone in the tenant sees the same list.`}
+        description={`Projects of ${tenant.name}. Everyone there sees the same list.`}
         actions={canEdit && <AddProject owners={owners} />}
       />
       <ProjectTable canEdit={canEdit} owners={owners} />

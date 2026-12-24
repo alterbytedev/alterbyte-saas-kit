@@ -5,9 +5,11 @@ import { requireVerifiedAuth } from "@/lib/server/auth";
 import { getPermissions } from "@/lib/server/permissions";
 import { Sidebar, Navbar } from "@/components/layout";
 import { QueryProvider } from "@/components/providers/query-provider";
+import { TenantWordsProvider } from "@/components/providers/tenant-words-provider";
 import { InvitesForMe } from "@/components/dashboard/tenant/InvitesForMe";
 import { listNotifications } from "@/lib/server/services/notification.service";
 import { listInvitesFor } from "@/lib/server/services/tenant.service";
+import { isMultiTenant } from "@/lib/server/site-config";
 import { findTenant } from "@/lib/server/tenant";
 import { DashboardToasts } from "@/components/dashboard/DashboardToasts";
 import { Suspense } from "react";
@@ -20,32 +22,35 @@ export default async function DashboardLayout({
   const user = await requireVerifiedAuth();
   const tenant = await findTenant(user.id);
   if (!tenant && !user.superAdmin) redirect(WELCOME_PATH);
-  const [userPermissions, invites, notifications] = await Promise.all([
+  const [userPermissions, invites, notifications, multiTenant] = await Promise.all([
     getPermissions(user),
     listInvitesFor(user.email),
     listNotifications(user.id),
+    isMultiTenant(),
   ]);
 
   return (
-    <div className="flex min-h-screen">
-      <Suspense>
-        <DashboardToasts />
-      </Suspense>
-      <Sidebar userPermissions={userPermissions} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <Navbar
-          user={user}
-          userPermissions={userPermissions}
-          tenant={tenant}
-          // Dates as text, the same as from the API.
-          notifications={notifications.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() }))}
-        />
-        <main className="w-full max-w-400 flex-1 p-4 md:px-5 print:p-0">
-          <InvitesForMe invites={invites} current={tenant?.name} />
-          {/* Another tenant starts the page again: nothing fetched or typed for the old one stays. */}
-          <QueryProvider key={tenant?.id ?? "none"}>{children}</QueryProvider>
-        </main>
+    <TenantWordsProvider multiTenant={multiTenant}>
+      <div className="flex min-h-screen">
+        <Suspense>
+          <DashboardToasts />
+        </Suspense>
+        <Sidebar userPermissions={userPermissions} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <Navbar
+            user={user}
+            userPermissions={userPermissions}
+            tenant={tenant}
+            // Dates as text, the same as from the API.
+            notifications={notifications.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() }))}
+          />
+          <main className="w-full max-w-400 flex-1 p-4 md:px-5 print:p-0">
+            <InvitesForMe invites={invites} current={tenant?.name} />
+            {/* Another tenant starts the page again: nothing fetched or typed for the old one stays. */}
+            <QueryProvider key={tenant?.id ?? "none"}>{children}</QueryProvider>
+          </main>
+        </div>
       </div>
-    </div>
+    </TenantWordsProvider>
   );
 }

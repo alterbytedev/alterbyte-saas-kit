@@ -38,12 +38,15 @@ vi.mock("next/navigation", () => ({
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/server/prisma", () => ({ prisma: { verification: { deleteMany: vi.fn() } } }));
-const { notify } = vi.hoisted(() => ({ notify: vi.fn() }));
+const { notify, join } = vi.hoisted(() => ({ notify: vi.fn(), join: vi.fn(async () => {}) }));
 vi.mock("@/lib/server/services/notification.service", () => ({ notify, PASSWORD_CHANGED: "changed" }));
 vi.mock("@/lib/server/services/error.service", () => ({ recordError: vi.fn() }));
 vi.mock("@/lib/server/rate-limit", () => ({ checkAuthRateLimit: async () => ({}) }));
-vi.mock("@/lib/server/site-config", () => ({
+vi.mock("@/lib/server/services/tenancy.service", () => ({
   isSignupAllowed: async (email: string) => setting.signup || email === "invited@example.com",
+  joinOnlyTenant: join,
+}));
+vi.mock("@/lib/server/site-config", () => ({
   isForgotPasswordEnabled: async () => setting.forgot,
 }));
 vi.mock("@/lib/server/email", () => ({
@@ -111,6 +114,13 @@ describe("signing up", () => {
   it("never lets someone make themselves super admin", async () => {
     await run(signup(form({ email: "eve@example.com", password: "some-password", superAdmin: "true" })));
     expect(db.user.find((user) => user.email === "eve@example.com")?.superAdmin).toBe(false);
+  });
+
+  it("offers every new account to the only tenant, and still works when that fails", async () => {
+    join.mockClear();
+    join.mockRejectedValueOnce(new Error("down"));
+    expect(await run(signup(form({ email: "bo@example.com", password: "some-password" })))).toBe("REDIRECT /verify-email");
+    expect(join).toHaveBeenCalledWith(expect.objectContaining({ email: "bo@example.com" }));
   });
 });
 

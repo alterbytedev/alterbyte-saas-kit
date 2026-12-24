@@ -8,6 +8,7 @@ import { notify } from "./services/notification.service";
 import { checkRateLimit } from "./rate-limit";
 import { saveSiteConfig } from "./site-config";
 import { showRules, withActionPermission, type ActionResult } from "./action-helpers";
+import * as tenancy from "./services/tenancy.service";
 import * as users from "./services/user.service";
 import { saveRoleLevels } from "./services/role.service";
 import { getRoleLevels } from "@/lib/rbac";
@@ -36,7 +37,17 @@ export async function updateSiteConfig(formData: FormData): Promise<ActionResult
   });
 }
 
-/** The person gets a link to choose a password: nobody else ever knows it. They make or join a tenant themselves. */
+/** Its own action, because it changes more than a setting: who is in a tenant, and whether sign-up is open. */
+export async function setMultiTenant(multiTenant: boolean): Promise<ActionResult> {
+  return withActionPermission(["platform:site"], () =>
+    showRules(async () => {
+      await tenancy.setMultiTenant(multiTenant === true);
+      revalidatePath("/", "layout");
+    })
+  );
+}
+
+/** The person gets a link to choose a password: nobody else ever knows it. */
 export async function addUser(formData: FormData): Promise<ActionResult> {
   return withActionPermission(["platform:users"], async () => {
     const parsed = parseForm(addUserSchema, formData);

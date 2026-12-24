@@ -1,58 +1,55 @@
 "use client";
 
 import { useOptimistic } from "react";
-import { Status, Switch } from "@/components/ui";
+import { NativeSelect, NativeSelectOption, Status, Switch } from "@/components/ui";
 import { useServerAction } from "@/hooks";
 import { updateSiteConfig } from "@/lib/server/platform-actions";
+import { getTenantWords } from "@/lib/tenant-words";
 import type { SiteConfig } from "@/lib/types";
-
-interface SiteSettingsProps {
-  siteConfig: SiteConfig;
-}
+import { NEW_USER_ROLES } from "@/lib/validation/site-config";
 
 /** Add a row here to show another on/off setting. */
-const settings = [
-  {
-    field: "signupEnabled",
-    title: "User signups",
-    description: "Anyone can create an account, and then waits for an invitation to a tenant. When closed, only invited people can.",
-    on: "Open",
-    off: "Closed",
-  },
-  {
-    field: "forgotPasswordEnabled",
-    title: "Password reset by email",
-    description: "Users can request a reset link from the sign-in page.",
-    on: "Enabled",
-    off: "Disabled",
-  },
-] as const;
+const getSettings = ({ multiTenant }: SiteConfig) =>
+  [
+    {
+      field: "signupEnabled",
+      title: "User signups",
+      description: multiTenant
+        ? "Anyone can create an account, and then waits for an invitation to a tenant. When closed, only invited people can."
+        : "Anyone can create an account and see what is in the app. When closed, only invited people can.",
+      on: "Open",
+      off: "Closed",
+    },
+    {
+      field: "forgotPasswordEnabled",
+      title: "Password reset by email",
+      description: "Users can request a reset link from the sign-in page.",
+      on: "Enabled",
+      off: "Disabled",
+    },
+  ] as const;
 
-type SettingField = (typeof settings)[number]["field"];
+type Values = Pick<SiteConfig, "signupEnabled" | "forgotPasswordEnabled" | "newUserRole">;
 
-export function SiteSettings({ siteConfig }: SiteSettingsProps) {
-  const [values, setValues] = useOptimistic<Record<SettingField, boolean>>({
-    signupEnabled: siteConfig.signupEnabled ?? false,
-    forgotPasswordEnabled: siteConfig.forgotPasswordEnabled ?? false,
-  });
+export function SiteSettings({ siteConfig }: { siteConfig: SiteConfig }) {
+  const { signupEnabled, forgotPasswordEnabled, newUserRole, multiTenant } = siteConfig;
+  const [values, setValues] = useOptimistic<Values>({ signupEnabled, forgotPasswordEnabled, newUserRole });
   const { run, pending } = useServerAction();
+  const { roles } = getTenantWords(multiTenant);
 
-  function toggle(field: SettingField, checked: boolean) {
+  function save(change: Partial<Values>) {
     run(() => {
-      const next = { ...values, [field]: checked };
+      const next = { ...values, ...change };
       setValues(next);
-
       const formData = new FormData();
-      for (const setting of settings) {
-        formData.set(setting.field, String(next[setting.field]));
-      }
+      Object.entries(next).forEach(([field, value]) => formData.set(field, String(value)));
       return updateSiteConfig(formData);
     }, "Configuration updated");
   }
 
   return (
     <div className="divide-y divide-border rounded-lg border border-border">
-      {settings.map(({ field, title, description, on, off }) => (
+      {getSettings(siteConfig).map(({ field, title, description, on, off }) => (
         <div key={field} className="flex items-center gap-4 px-4 py-3">
           <div className="min-w-0 flex-1">
             <h2 className="text-sm font-medium">{title}</h2>
@@ -66,11 +63,31 @@ export function SiteSettings({ siteConfig }: SiteSettingsProps) {
           <Switch
             aria-label={title}
             checked={values[field]}
-            onCheckedChange={(checked) => toggle(field, checked)}
+            onCheckedChange={(checked) => save({ [field]: checked })}
             disabled={pending}
           />
         </div>
       ))}
+      {!multiTenant && (
+        <div className="flex items-center gap-4 px-4 py-3">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-sm font-medium">Role of new people</h2>
+            <p className="text-muted-foreground">For whoever signs up. An invitation decides its own role.</p>
+          </div>
+          <NativeSelect
+            aria-label="Role of new people"
+            value={values.newUserRole}
+            disabled={pending}
+            onChange={(event) => save({ newUserRole: event.target.value })}
+          >
+            {NEW_USER_ROLES.map((role) => (
+              <NativeSelectOption key={role} value={role}>
+                {roles[role]}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </div>
+      )}
     </div>
   );
 }

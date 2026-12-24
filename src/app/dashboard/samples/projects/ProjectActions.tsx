@@ -75,7 +75,7 @@ export function ProjectPanel({ open, onOpenChange, owners, project }: ProjectPan
         <FormField name="dueDate" label="Due date" hint="Optional">
           <Input type="date" defaultValue={project?.dueDate?.slice(0, 10)} />
         </FormField>
-        <FormField name="ownerId" label="Owner" hint="Optional. Someone in your tenant">
+        <FormField name="ownerId" label="Owner" hint="Optional. Someone who works with you here">
           <NativeSelect defaultValue={project?.owner?.id ?? ""} className="w-full">
             <NativeSelectOption value="">No owner</NativeSelectOption>
             {options.map(({ id, name }) => (

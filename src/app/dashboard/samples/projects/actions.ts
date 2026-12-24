@@ -7,7 +7,7 @@ import { getActiveTenant } from "@/lib/server/tenant";
 import * as projects from "./project.service";
 import { projectSchema } from "./schema";
 
-const NOT_IN_TENANT = "This person is not in the tenant";
+const NOT_IN_TENANT = "This person is not a member";
 
 export async function addProject(formData: FormData): Promise<ActionResult> {
   return withActionPermission(["samples:projects-edit"], async (user) => {

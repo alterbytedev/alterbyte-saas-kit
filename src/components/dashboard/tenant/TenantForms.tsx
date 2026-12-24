@@ -31,7 +31,7 @@ export function RenameTenant({ name }: { name: string }) {
         onSuccess={() => toast.success("Name saved")}
         className="max-w-sm space-y-4"
       >
-        <FormField name="name" label="Tenant name">
+        <FormField name="name" label="Name">
           <Input defaultValue={name} />
         </FormField>
         <SubmitButton variant="outline">Save name</SubmitButton>

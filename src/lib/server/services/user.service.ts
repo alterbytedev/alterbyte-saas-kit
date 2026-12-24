@@ -5,6 +5,7 @@ import type { Prisma } from "@/generated/prisma";
 import type { ListQuery } from "@/lib/server/api-helpers";
 import { prisma } from "@/lib/server/prisma";
 import { changeWithRules, RuleError, type Tx } from "@/lib/server/rules";
+import { addToOnlyTenant } from "./tenancy.service";
 import { leaveBeforeDeletion } from "./tenant.service";
 import { MAX_NAME } from "@/lib/validation/user";
 import { daysFromNow } from "@/lib/utils";
@@ -69,9 +70,13 @@ export async function getUserOverview(newestCount = 8): Promise<UserOverview> {
 /** Without a password: nobody can sign in until the person chose one with the emailed link. */
 export async function addUser(email: string): Promise<UserSummary> {
   const name = email.split("@")[0].slice(0, MAX_NAME) || "User";
-  return prisma.user.create({
-    data: { id: randomUUID(), name, email, emailVerified: false },
-    select: userSummarySelect,
+  return changeWithRules(async (tx) => {
+    const user = await tx.user.create({
+      data: { id: randomUUID(), name, email, emailVerified: false },
+      select: userSummarySelect,
+    });
+    await addToOnlyTenant(tx, [user]);
+    return user;
   });
 }
 

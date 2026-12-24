@@ -31,6 +31,8 @@ const getCode: HomeLink = { label: "Get the code", href: siteConfig.githubUrl };
  * - The first action is the filled button. Links to /signup disappear by
  *   themselves while sign-up is closed in Site settings.
  * - Name, menu and footer links are in `site.ts`.
+ * - Multi-tenancy off in Site settings does not change this text: the part
+ *   about tenants is yours to rewrite.
  */
 export const homeContent: HomeContent = {
   pageTitle: `${siteConfig.name}: a starting point for business apps`,

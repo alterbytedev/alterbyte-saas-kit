@@ -37,14 +37,15 @@ describe("two admins at the same moment", () => {
   it("save the settings in the one row, also when another request just made it", async () => {
     prisma.siteConfig.findFirst.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: "site" });
     prisma.siteConfig.create.mockRejectedValue(refuse("P2002"));
-    expect(await updateSiteConfig(form({ signupEnabled: "false", forgotPasswordEnabled: "true" }))).toEqual({ success: true });
+    expect(await updateSiteConfig(form({ signupEnabled: "false", forgotPasswordEnabled: "true", newUserRole: "viewer" }))).toEqual({ success: true });
     expect(prisma.siteConfig.update).toHaveBeenCalledWith({
       where: { id: "site" },
-      data: { signupEnabled: false, forgotPasswordEnabled: true },
+      data: { signupEnabled: false, forgotPasswordEnabled: true, newUserRole: "viewer" },
     });
   });
 
   it("get a message for an email that was just taken", async () => {
+    prisma.$transaction.mockImplementationOnce((run: (tx: typeof prisma) => unknown) => run(prisma));
     prisma.user.create.mockRejectedValue(refuse("P2002"));
     expect(await addUser(form({ email: "a@b.co" }))).toMatchObject({ fieldErrors: { email: expect.any(String) } });
   });

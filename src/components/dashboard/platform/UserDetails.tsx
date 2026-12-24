@@ -1,5 +1,6 @@
 "use client";
 
+import { useTenantWords } from "@/components/providers/tenant-words-provider";
 import { DescriptionList, DetailPanel, Status } from "@/components/ui";
 import { formatDate } from "@/lib/utils";
 import { DeleteUserButton, SuperAdminButton, SendResetLinkButton } from "./UserActions";
@@ -20,6 +21,7 @@ interface UserDetailsProps {
 }
 
 export function UserDetails({ user, currentUserId, onClose }: UserDetailsProps) {
+  const words = useTenantWords();
   // The server checks the same rule. This only explains it.
   const isCurrentUser = user.id === currentUserId;
 
@@ -28,8 +30,8 @@ export function UserDetails({ user, currentUserId, onClose }: UserDetailsProps) 
       <DescriptionList
         items={[
           { label: "Email status", value: <UserStatus verified={user.emailVerified} /> },
-          { label: "Tenant", value: user.membership?.tenant.name ?? "None yet" },
-          { label: "Role there", value: getRoleLabel(user) ?? "None yet" },
+          ...(words.multiTenant ? [{ label: "Tenant", value: user.membership?.tenant.name ?? "None yet" }] : []),
+          { label: "Role", value: getRoleLabel(user, words) ?? "None yet" },
           { label: "Super admin", value: user.superAdmin ? "Yes, runs the platform" : "No" },
           { label: "Created", value: formatDate(user.createdAt) },
           { label: "Updated", value: formatDate(user.updatedAt) },
@@ -38,7 +40,7 @@ export function UserDetails({ user, currentUserId, onClose }: UserDetailsProps) 
       <p className="text-muted-foreground">
         {isCurrentUser
           ? "This is you. Another super admin can change or remove your account."
-          : "The admins of a tenant decide who is in it and with which role."}
+          : `Admins decide about roles, on the ${words.page} page.`}
       </p>
       <div className="flex flex-wrap gap-2">
         <SendResetLinkButton user={user} />

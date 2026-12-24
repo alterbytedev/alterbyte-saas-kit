@@ -12,12 +12,12 @@ import {
   SubmitButton,
   type DataTableColumn,
 } from "@/components/ui";
+import { useTenantWords } from "@/components/providers/tenant-words-provider";
 import { useServerAction } from "@/hooks";
 import { changeMemberRole, removeMember, withdrawInvite } from "@/lib/server/tenant-actions";
 import {
   canRemoveMember,
   isTenantAdmin,
-  TENANT_ROLE_LABELS,
   TENANT_ROLES,
   type TenantRole,
 } from "@/lib/rbac";
@@ -37,6 +37,7 @@ interface MemberTableProps {
 
 /** The server checks the same rules; this only hides what it would refuse. */
 export function MemberTable({ members, currentUserId, actor, canManage }: MemberTableProps) {
+  const words = useTenantWords();
   const [removing, setRemoving] = useState<TenantMemberRow>();
   // The person stays set while the panel closes, so its text does not go blank.
   const [changing, setChanging] = useState<TenantMemberRow>();
@@ -63,7 +64,7 @@ export function MemberTable({ members, currentUserId, actor, canManage }: Member
       header: "Role",
       mobile: "end",
       sortValue: (member) => TENANT_ROLES.indexOf(member.role),
-      cell: (member) => TENANT_ROLE_LABELS[member.role],
+      cell: (member) => words.roles[member.role],
     },
     {
       key: "actions",
@@ -113,14 +114,14 @@ export function MemberTable({ members, currentUserId, actor, canManage }: Member
           open={changeOpen}
           onOpenChange={setChangeOpen}
           title="Change role"
-          description={changing.id === currentUserId ? "Your own role. Without Tenant admin you cannot change it back." : changing.email}
+          description={changing.id === currentUserId ? `Your own role. When you are not ${words.roles.admin} any more, you cannot change it back.` : changing.email}
         >
           <Form
             key={`${changing.id}-${changeOpen}`}
             schema={memberRoleSchema}
             action={changeMemberRole.bind(null, changing.id)}
             onSuccess={({ role }) => {
-              toast.success(`${changing.name} is now ${TENANT_ROLE_LABELS[role]}`);
+              toast.success(`${changing.name} is now ${words.roles[role]}`);
               setChangeOpen(false);
             }}
             className="space-y-4"
@@ -154,6 +155,7 @@ interface InviteListProps {
 
 export function InviteList({ invites }: InviteListProps) {
   const { run, pending } = useServerAction();
+  const words = useTenantWords();
 
   return (
     <ul className="divide-y divide-border rounded-lg border border-border">
@@ -162,7 +164,7 @@ export function InviteList({ invites }: InviteListProps) {
           <div className="min-w-0">
             <p className="truncate">{invite.email}</p>
             <p className="text-xs text-muted-foreground">
-              {TENANT_ROLE_LABELS[invite.role as TenantRole]}, until {formatDate(invite.expiresAt)}
+              {words.roles[invite.role as TenantRole]}, until {formatDate(invite.expiresAt)}
             </p>
           </div>
           <Button

@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Search } from "lucide-react";
 import { toast } from "sonner";
+import { useTenantWords } from "@/components/providers/tenant-words-provider";
 import { Button, Checkbox, Form, Input, InputGroup, InputGroupText, SubmitButton } from "@/components/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
@@ -11,7 +12,6 @@ import {
   isTenantAdmin,
   ROLE_GROUPS,
   setRoleLevel,
-  TENANT_ROLE_LABELS,
   TENANT_ROLES,
   type Permission,
   type PermissionGroup,
@@ -20,6 +20,7 @@ import {
 } from "@/lib/rbac";
 import { updateRoleLevels } from "@/lib/server/platform-actions";
 import { roleLevelsSchema } from "@/lib/validation/role-levels";
+import { getPageName } from "@/lib/tenant-words";
 import { cn } from "@/lib/utils";
 
 const defaults = getRoleLevels();
@@ -46,6 +47,7 @@ const isSame = (a: RoleLevels, b: RoleLevels) =>
  * action comes with its page. Give it `key` from `levels`, so it starts again after saving.
  */
 export function RoleMatrix({ levels }: { levels: RoleLevels }) {
+  const words = useTenantWords();
   const [chosen, setChosen] = useState(levels);
   const [query, setQuery] = useState("");
   const groups = findGroups(query);
@@ -67,7 +69,7 @@ export function RoleMatrix({ levels }: { levels: RoleLevels }) {
         <TableCell key={role} className={cn("text-center", getColumnClass(role))}>
           <label className="inline-flex cursor-pointer p-2 pointer-coarse:p-3">
             <Checkbox
-              aria-label={`${TENANT_ROLE_LABELS[role]}: ${name}`}
+              aria-label={`${words.roles[role]}: ${name}`}
               checked={hasTenantRole(role, chosen[permission] ?? "admin")}
               disabled={isTenantAdmin(role)}
               onChange={(event) => toggle(group, permission, role, event.target.checked)}
@@ -110,7 +112,7 @@ export function RoleMatrix({ levels }: { levels: RoleLevels }) {
               <TableHead className="sticky left-0 z-10">Page or action</TableHead>
               {TENANT_ROLES.map((role) => (
                 <TableHead key={role} className={cn("w-24 text-center", getColumnClass(role))}>
-                  {TENANT_ROLE_LABELS[role]}
+                  {words.roles[role]}
                 </TableHead>
               ))}
             </TableRow>
@@ -127,9 +129,9 @@ export function RoleMatrix({ levels }: { levels: RoleLevels }) {
               row(
                 group,
                 group.permission,
-                `Open ${group.label}`,
+                `Open ${getPageName(group, words)}`,
                 <>
-                  <span className="font-medium">{group.label}</span>
+                  <span className="font-medium">{getPageName(group, words)}</span>
                   {group.note && <span className="block text-xs text-muted-foreground">{group.note}</span>}
                   {group.pages.length > 2 && <PageNames pages={group.pages} />}
                 </>
@@ -150,7 +152,7 @@ export function RoleMatrix({ levels }: { levels: RoleLevels }) {
       </div>
       <div className="sticky bottom-0 z-20 flex flex-wrap items-center justify-end gap-2 bg-background py-3">
         <p className="mr-auto text-muted-foreground" role="status">
-          {unsaved ? "You have changes that are not saved." : "Applies to every tenant."}
+          {unsaved ? "You have changes that are not saved." : "Applies to everyone at once."}
         </p>
         <Button variant="outline" disabled={isSame(chosen, defaults)} onClick={() => setChosen(defaults)}>
           Reset to default

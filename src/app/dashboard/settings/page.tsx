@@ -5,14 +5,14 @@ import { ContentSection } from "@/components/layout/ContentSection";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { DescriptionList } from "@/components/ui/description-list";
 import { requirePageAccess } from "@/lib/server/auth";
+import { readTenantWords } from "@/lib/server/site-config";
 import { findTenant } from "@/lib/server/tenant";
-import { TENANT_ROLE_LABELS } from "@/lib/rbac";
 
 export const metadata: Metadata = { title: "Account settings" };
 
 export default async function SettingsPage() {
   const user = await requirePageAccess("/dashboard/settings");
-  const tenant = await findTenant(user.id);
+  const [tenant, words] = await Promise.all([findTenant(user.id), readTenantWords()]);
 
   return (
     <div className="max-w-3xl space-y-6">
@@ -28,8 +28,8 @@ export default async function SettingsPage() {
               label: "Email status",
               value: <UserStatus verified={user.emailVerified} />,
             },
-            { label: "Tenant", value: tenant?.name ?? "None" },
-            { label: "Role", value: tenant ? TENANT_ROLE_LABELS[tenant.role] : "Super admin" },
+            ...(words.multiTenant ? [{ label: "Tenant", value: tenant?.name ?? "None" }] : []),
+            { label: "Role", value: tenant ? words.roles[tenant.role] : "Super admin" },
           ]}
         />
       </ContentSection>

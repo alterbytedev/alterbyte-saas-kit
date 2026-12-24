@@ -8,7 +8,7 @@ const { db, email, actor, prisma, allowed } = vi.hoisted(() => ({
   email: { isEmailReady: true, verify: vi.fn(), reset: vi.fn(), welcome: vi.fn() },
   actor: { id: "super", superAdmin: true, email: "m@example.com" },
   allowed: { reset: true, rate: true },
-  prisma: { user: { findUnique: vi.fn(), create: vi.fn() }, verification: { deleteMany: vi.fn() } },
+  prisma: { $transaction: vi.fn(), user: { findUnique: vi.fn(), create: vi.fn() }, verification: { deleteMany: vi.fn() } },
 }));
 
 // The real settings of src/lib/server/better-auth.ts, on a database in memory.
@@ -32,10 +32,14 @@ vi.mock("@/lib/server/rate-limit", () => ({
   checkAuthRateLimit: async () => ({}),
   checkRateLimit: async () => ({ allowed: allowed.rate }),
 }));
-const { notify } = vi.hoisted(() => ({ notify: vi.fn() }));
+const { notify, join } = vi.hoisted(() => ({ notify: vi.fn(), join: vi.fn(async () => {}) }));
 vi.mock("@/lib/server/services/notification.service", () => ({ notify, PASSWORD_CHANGED: "changed" }));
-vi.mock("@/lib/server/site-config", () => ({
+vi.mock("@/lib/server/services/tenancy.service", () => ({
   isSignupAllowed: async () => true,
+  joinOnlyTenant: join,
+  addToOnlyTenant: vi.fn(),
+}));
+vi.mock("@/lib/server/site-config", () => ({
   isForgotPasswordEnabled: async () => allowed.reset,
 }));
 vi.mock("@/lib/server/action-helpers", async (original) => ({
@@ -63,6 +67,7 @@ beforeEach(async () => {
   await auth.api.signUpEmail({ body: { name: "Ana", email: person.email, password: "first-password" } });
   person.id = String(db.user[0].id);
   prisma.user.findUnique.mockResolvedValue({ ...person });
+  prisma.$transaction.mockImplementation((run: (tx: unknown) => unknown) => run(prisma));
 });
 
 describe("verification email", () => {

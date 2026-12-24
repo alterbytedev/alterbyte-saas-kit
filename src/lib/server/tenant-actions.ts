@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { fieldError, parseForm } from "@/lib/forms";
-import { isTenantAdmin, TENANT_ROLE_LABELS, type Permission, type TenantRole } from "@/lib/rbac";
+import { isTenantAdmin, type Permission, type TenantRole } from "@/lib/rbac";
 import type { ActiveTenant } from "@/lib/types";
 import { inviteSchema, memberRoleSchema, tenantAdminSchema, tenantSchema, tenantNameSchema } from "@/lib/validation/tenant";
 import { showRules, withActionPermission, type ActionResult } from "./action-helpers";
@@ -12,6 +12,7 @@ import { logActivity } from "./services/activity.service";
 import { notify, notifyAddress, notifyManagers, removeNotifications } from "./services/notification.service";
 import { checkRateLimit } from "./rate-limit";
 import { RuleError } from "./rules";
+import { readTenantWords } from "./site-config";
 import * as tenants from "./services/tenant.service";
 import { getActiveTenant } from "./tenant";
 
@@ -43,7 +44,8 @@ function manage(permission: Permission, change: Change): Promise<ActionResult> {
 
 /** The invitation is saved: tells the person, in the app and by email. */
 async function announceInvite(id: string, tenant: { id: string; name: string }, user: AuthUser, email: string, role: TenantRole) {
-  await logActivity({ tenant, user }, "member.invited", `invited ${email} as ${TENANT_ROLE_LABELS[role]}`);
+  const { roles } = await readTenantWords();
+  await logActivity({ tenant, user }, "member.invited", `invited ${email} as ${roles[role]}`);
   await sendTenantInviteEmail(email, tenant.name, user.email);
   // Again for the same person replaces the first one.
   await removeNotifications(getInvitePage(id));
@@ -103,7 +105,7 @@ export async function renameTenant(formData: FormData): Promise<ActionResult> {
     const parsed = parseForm(tenantNameSchema, formData);
     if (!parsed.success) return parsed;
     await tenants.renameTenant(tenant.id, parsed.data.name);
-    await logActivity({ tenant, user }, "tenant.renamed", `renamed the tenant from “${tenant.name}” to “${parsed.data.name}”`);
+    await logActivity({ tenant, user }, "tenant.renamed", `changed the name from “${tenant.name}” to “${parsed.data.name}”`);
   });
 }
 
@@ -127,15 +129,16 @@ export async function withdrawInvite(id: string): Promise<ActionResult> {
 export async function changeMemberRole(userId: string, formData: FormData): Promise<ActionResult> {
   return manage("tenant:read", async (tenant, user) => {
     // Fixed: no setting on the Roles page changes who decides about roles.
-    if (!isTenantAdmin(tenant.role)) return { error: "Only a tenant admin can do this." };
+    if (!isTenantAdmin(tenant.role)) return { error: "Only an admin can do this." };
     const parsed = parseForm(memberRoleSchema, formData);
     if (!parsed.success) return parsed;
+    const label = (await readTenantWords()).roles[parsed.data.role];
     const email = await tenants.getMemberEmail(tenant.id, userId);
     await tenants.changeMemberRole(tenant.id, userId, parsed.data.role);
-    await logActivity({ tenant, user }, "member.role-changed", `made ${email ?? "a member"} ${TENANT_ROLE_LABELS[parsed.data.role]}`);
+    await logActivity({ tenant, user }, "member.role-changed", `made ${email ?? "a member"} ${label}`);
     if (userId !== user.id) {
       await notify([userId], {
-        title: `You are now ${TENANT_ROLE_LABELS[parsed.data.role]} in ${tenant.name}`,
+        title: `You are now ${label} in ${tenant.name}`,
         text: `Changed by ${user.email}.`,
         href: TENANT_PAGE,
         tenantId: tenant.id,
@@ -160,7 +163,7 @@ export async function leaveTenant(): Promise<ActionResult> {
   return run(async () => {
     const tenant = await getActiveTenant(user);
     await tenants.removeMember(tenant.id, user.id, user.id);
-    await logActivity({ tenant, user }, "member.left", "left the tenant");
+    await logActivity({ tenant, user }, "member.left", "left");
     await notifyManagers(tenant.id, user.id, { title: `${user.email} left ${tenant.name}`, href: TENANT_PAGE });
   });
 }
@@ -170,7 +173,7 @@ export async function acceptInvite(id: string): Promise<ActionResult> {
   return run(async () => {
     const tenant = await tenants.acceptInvite(id, user);
     await removeNotifications(getInvitePage(id));
-    await logActivity({ tenant, user }, "member.joined", "joined the tenant");
+    await logActivity({ tenant, user }, "member.joined", "joined");
     await notifyManagers(tenant.id, user.id, { title: `${user.email} joined ${tenant.name}`, href: TENANT_PAGE });
   });
 }

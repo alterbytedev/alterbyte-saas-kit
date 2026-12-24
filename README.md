@@ -100,7 +100,7 @@ More about each setting is in
 | --- | --- |
 | **Accounts** | Sign-up by invitation or open to everyone, sign-in, email verification, password reset, account settings |
 | **Access control** | Tenant admin, Operator and Viewer, and a page to change what each one can do |
-| **Tenants** | Multi-tenant: every customer has their own people and data, with email invitations |
+| **Tenants** | Multi-tenant or single tenant, with one switch in the app. Every customer has their own people and data, with email invitations |
 | **Activity log** | Who did what in each tenant, kept for 90 days |
 | **Notifications** | A bell for invitations, changed roles and a changed password |
 | **Platform pages** | For super admins: tenants, users, site settings, error log |

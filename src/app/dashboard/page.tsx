@@ -7,9 +7,9 @@ import { DescriptionList } from "@/components/ui/description-list";
 import { requirePageAccess } from "@/lib/server/auth";
 import { getPermissions } from "@/lib/server/permissions";
 import { getUserOverview } from "@/lib/server/services/user.service";
-import { getSiteConfig } from "@/lib/server/site-config";
+import { getSiteConfig, readTenantWords } from "@/lib/server/site-config";
 import { getActiveTenant } from "@/lib/server/tenant";
-import { TENANT_ROLE_DESCRIPTIONS, TENANT_ROLE_LABELS } from "@/lib/rbac";
+import { TENANT_ROLE_DESCRIPTIONS } from "@/lib/rbac";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -26,7 +26,7 @@ export default async function DashboardPage() {
     );
   }
 
-  const [tenant, permissions] = await Promise.all([getActiveTenant(user), getPermissions(user)]);
+  const [tenant, permissions, words] = await Promise.all([getActiveTenant(user), getPermissions(user), readTenantWords()]);
 
   return (
     <div className="max-w-3xl space-y-4">
@@ -45,8 +45,8 @@ export default async function DashboardPage() {
         <DescriptionList
           items={[
             { label: "Email", value: user.email },
-            { label: "Tenant", value: tenant.name },
-            { label: "Role", value: TENANT_ROLE_LABELS[tenant.role] },
+            ...(words.multiTenant ? [{ label: "Tenant", value: tenant.name }] : []),
+            { label: "Role", value: words.roles[tenant.role] },
             { label: "What it is for", value: TENANT_ROLE_DESCRIPTIONS[tenant.role] },
           ]}
         />

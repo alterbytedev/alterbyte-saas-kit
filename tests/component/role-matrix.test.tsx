@@ -9,6 +9,7 @@ vi.mock("@/lib/server/platform-actions", () => ({ updateRoleLevels }));
 import { RoleMatrix } from "@/components/dashboard/platform/RoleMatrix";
 import { RoleGuide } from "@/components/dashboard/tenant/RoleGuide";
 import { getRoleLevels } from "@/lib/rbac";
+import { getTenantWords } from "@/lib/tenant-words";
 
 let root: Root;
 let host: HTMLElement;
@@ -68,7 +69,7 @@ describe("RoleMatrix", () => {
 
 it("RoleGuide says what each role adds, from the same settings", () => {
   const html = renderToStaticMarkup(
-    <RoleGuide levels={getRoleLevels([{ permission: "tenant:activity", role: "operator" }])} current="viewer" />
+    <RoleGuide words={getTenantWords(true)} levels={getRoleLevels([{ permission: "tenant:activity", role: "operator" }])} current="viewer" />
   );
   const [, , operator, admin] = html.split("<li class=\"rounded");
   expect(operator).toContain("See who changed what");

@@ -1,11 +1,14 @@
 "use client";
 
+import { useTenantWords } from "@/components/providers/tenant-words-provider";
 import { DataTable } from "@/components/ui";
 import type { UserSummary } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
+import { getRoleLabel } from "./users";
 
 /** Client wrapper: table columns hold functions, which a server page cannot pass. */
 export function NewestUsers({ users }: { users: UserSummary[] }) {
+  const words = useTenantWords();
   return (
     <DataTable
       data={users}
@@ -28,9 +31,9 @@ export function NewestUsers({ users }: { users: UserSummary[] }) {
         },
         {
           key: "tenant",
-          header: "Tenant",
+          header: words.multiTenant ? "Tenant" : "Role",
           mobile: "end",
-          cell: (user) => user.membership?.tenant.name ?? "None yet",
+          cell: (user) => (words.multiTenant ? user.membership?.tenant.name : getRoleLabel(user, words)) ?? "None yet",
         },
         {
           key: "created",

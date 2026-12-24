@@ -10,9 +10,11 @@ import { checkAuthRateLimit } from "./rate-limit";
 import { env } from "@/config/env";
 import { MAX_NAME, SIGNUP_CLOSED } from "@/lib/validation/user";
 import { sendInBackground, sendPasswordResetEmail, sendVerificationEmailLink } from "./email";
+import { reportError } from "./report-error";
 import { recordError } from "./services/error.service";
 import { notify, PASSWORD_CHANGED } from "./services/notification.service";
-import { isForgotPasswordEnabled, isSignupAllowed } from "./site-config";
+import { isSignupAllowed, joinOnlyTenant } from "./services/tenancy.service";
+import { isForgotPasswordEnabled } from "./site-config";
 
 /** When APP_URL uses `localhost` but the user opens `127.0.0.1` (or the reverse), POST /sign-out fails CSRF origin checks unless both are trusted. */
 function alternateLoopbackOrigin(url: string): string | null {
@@ -89,6 +91,14 @@ export const auth = betterAuth({
         throw new APIError("FORBIDDEN", { message: SIGNUP_CLOSED });
       }
     }),
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        // Without this the account still works: the person waits on /welcome for an invitation.
+        after: (user) => joinOnlyTenant(user).catch((error: unknown) => reportError(error, "join-tenant")),
+      },
+    },
   },
   user: {
     additionalFields: {

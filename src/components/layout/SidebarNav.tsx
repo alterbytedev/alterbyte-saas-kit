@@ -1,9 +1,11 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { useTenantWords } from "@/components/providers/tenant-words-provider";
 import { Link } from "@/components/ui/link";
 import { dashboardNav, getCurrentNav, getVisibleNav } from "@/config/nav";
 import type { Permission } from "@/lib/rbac";
+import { getPageName } from "@/lib/tenant-words";
 import { cn } from "@/lib/utils";
 
 interface SidebarNavProps {
@@ -17,6 +19,7 @@ export function SidebarNav({
   userPermissions,
   collapsed = false,
 }: SidebarNavProps) {
+  const words = useTenantWords();
   const pathname = usePathname();
   const sections = getVisibleNav(dashboardNav, userPermissions);
   const currentHref = getCurrentNav(sections, pathname)?.item.href;
@@ -41,7 +44,9 @@ export function SidebarNav({
             </p>
           )}
           <ul className="space-y-px">
-            {items.map(({ href, label: itemLabel, icon: Icon }) => {
+            {items.map((item) => {
+              const { href, icon: Icon } = item;
+              const itemLabel = getPageName(item, words);
               const current = href === currentHref;
               return (
                 <li key={href}>

@@ -7,6 +7,7 @@ import type { ActiveTenant, InviteForMe, TenantMemberRow, TenantRow } from "@/li
 import { daysFromNow } from "@/lib/utils";
 import { isDuplicate } from "@/lib/server/prisma-errors";
 import { changeWithRules, RuleError, type Tx } from "@/lib/server/rules";
+import { findSiteConfig } from "@/lib/server/site-config";
 import { canRemoveMember, getInviteRoles, isTenantAdmin, type TenantRole } from "@/lib/rbac";
 
 const INVITE_DAYS = 7;
@@ -22,13 +23,23 @@ export async function readTenantOf(userId: string): Promise<ActiveTenant | null>
   return member && { ...member.tenant, role: member.role as TenantRole };
 }
 
+/** With a single tenant, it stays the only one, and everyone stays in it. */
+async function assertMultiTenant(tx: Tx): Promise<void> {
+  if ((await findSiteConfig(tx))?.multiTenant === false) {
+    throw new RuleError("Not possible while multi-tenancy is off.");
+  }
+}
+
 /** A tenant with nobody in it yet, and the invitation for its first admin. */
 export async function createTenant(name: string, adminEmail: string): Promise<{ id: string; inviteId: string }> {
-  const { id, invites } = await prisma.tenant.create({
-    data: { name, invites: { create: { email: adminEmail, role: "admin", expiresAt: daysFromNow(INVITE_DAYS) } } },
-    select: { id: true, invites: { select: { id: true } } },
+  return changeWithRules(async (tx) => {
+    await assertMultiTenant(tx);
+    const { id, invites } = await tx.tenant.create({
+      data: { name, invites: { create: { email: adminEmail, role: "admin", expiresAt: daysFromNow(INVITE_DAYS) } } },
+      select: { id: true, invites: { select: { id: true } } },
+    });
+    return { id, inviteId: invites[0].id };
   });
-  return { id, inviteId: invites[0].id };
 }
 
 export const TENANT_SORT_FIELDS = ["createdAt", "name"] as const;
@@ -74,7 +85,10 @@ export async function renameTenant(tenantId: string, name: string): Promise<void
 
 /** Also deletes everything in it. */
 export async function deleteTenant(tenantId: string): Promise<void> {
-  await prisma.tenant.deleteMany({ where: { id: tenantId } });
+  await changeWithRules(async (tx) => {
+    await assertMultiTenant(tx);
+    await tx.tenant.deleteMany({ where: { id: tenantId } });
+  });
 }
 
 /** For the activity log: said before a change that makes the person or invitation vanish. */
@@ -104,13 +118,13 @@ async function findMember(tx: Tx, tenantId: string, userId: string): Promise<Ten
     where: { tenantId_userId: { tenantId, userId } },
     select: { role: true },
   });
-  if (!member) throw new RuleError("This person is not in the tenant.");
+  if (!member) throw new RuleError("This person is not a member any more.");
   return member.role as TenantRole;
 }
 
 async function assertAdminLeft(tx: Tx, tenantId: string): Promise<void> {
   if ((await tx.tenantMember.count({ where: { tenantId, role: "admin" } })) === 0) {
-    throw new RuleError("A tenant needs an admin. Make someone else tenant admin first.");
+    throw new RuleError("There must be an admin. Make someone else admin first.");
   }
 }
 
@@ -133,7 +147,8 @@ export async function changeMemberRole(
 export async function removeMember(tenantId: string, actorId: string, userId: string): Promise<void> {
   await changeWithRules(async (tx) => {
     const target = await findMember(tx, tenantId, userId);
-    if (actorId !== userId && !canRemoveMember(await findMember(tx, tenantId, actorId), target)) {
+    if (actorId === userId) await assertMultiTenant(tx);
+    else if (!canRemoveMember(await findMember(tx, tenantId, actorId), target)) {
       throw new RuleError("You can only remove people whose role is below yours.");
     }
     await tx.tenantMember.deleteMany({ where: { tenantId, userId } });
@@ -149,7 +164,7 @@ export async function leaveBeforeDeletion(tx: Tx, userId: string): Promise<void>
   await tx.tenantMember.delete({ where: { userId } });
   const left = await tx.tenantMember.findMany({ where: { tenantId }, select: { role: true } });
   if (left.length > 0 && !left.some(({ role }) => isTenantAdmin(role as TenantRole))) {
-    throw new RuleError("This person is the only admin of a tenant. They must make someone else tenant admin first.");
+    throw new RuleError("This person is the only admin. Someone else must become admin first.");
   }
 }
 
@@ -188,7 +203,7 @@ export async function createInvite(
     where: { tenantId, user: { email } },
     select: { id: true },
   });
-  if (member) throw new RuleError("This person is in the tenant already.");
+  if (member) throw new RuleError("This person is a member already.");
   // Expired addresses are personal data without a purpose.
   await prisma.tenantInvite.deleteMany({ where: { expiresAt: { lt: new Date() } } });
 

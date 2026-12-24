@@ -9,17 +9,21 @@ import { requirePageAccess } from "@/lib/server/auth";
 import { getPermissions } from "@/lib/server/permissions";
 import { readRoleLevels } from "@/lib/server/services/role.service";
 import { listInvites, listMembers } from "@/lib/server/services/tenant.service";
+import { readTenantWords } from "@/lib/server/site-config";
 import { getActiveTenant } from "@/lib/server/tenant";
-import { isTenantAdmin, TENANT_ROLE_LABELS } from "@/lib/rbac";
+import { isTenantAdmin } from "@/lib/rbac";
 
-export const metadata: Metadata = { title: "Tenant" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await readTenantWords()).page };
+}
 
 export default async function TenantPage() {
   const user = await requirePageAccess("/dashboard/tenant");
-  const [tenant, permissions, levels] = await Promise.all([
+  const [tenant, permissions, levels, words] = await Promise.all([
     getActiveTenant(user),
     getPermissions(user),
     readRoleLevels(),
+    readTenantWords(),
   ]);
   const canManage = permissions.includes("tenant:manage");
   const [members, invites] = await Promise.all([
@@ -30,8 +34,8 @@ export default async function TenantPage() {
   return (
     <div className="max-w-4xl space-y-6">
       <PageHeader
-        title={tenant.name}
-        description={`Your role here: ${TENANT_ROLE_LABELS[tenant.role]}`}
+        title={words.multiTenant ? tenant.name : words.page}
+        description={`Your role here: ${words.roles[tenant.role]}`}
         actions={
           <>
             {permissions.includes("tenant:activity") && (
@@ -53,12 +57,12 @@ export default async function TenantPage() {
       )}
       <ContentSection
         title="What each role can do"
-        description={isTenantAdmin(tenant.role) ? undefined : "Need another role? Ask a tenant admin in the list above."}
+        description={isTenantAdmin(tenant.role) ? undefined : "Need another role? Ask an admin in the list above."}
       >
-        <RoleGuide levels={levels} current={tenant.role} />
+        <RoleGuide words={words} levels={levels} current={tenant.role} />
       </ContentSection>
-      {canManage && <RenameTenant name={tenant.name} />}
-      <LeaveTenant name={tenant.name} />
+      {canManage && words.multiTenant && <RenameTenant name={tenant.name} />}
+      {words.multiTenant && <LeaveTenant name={tenant.name} />}
     </div>
   );
 }

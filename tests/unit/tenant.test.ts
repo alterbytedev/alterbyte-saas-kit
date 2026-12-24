@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const { db, guard } = vi.hoisted(() => ({
   db: {
     $transaction: vi.fn(),
+    siteConfig: { findFirst: vi.fn() },
     tenant: { create: vi.fn(), findUnique: vi.fn(), delete: vi.fn(), deleteMany: vi.fn(), update: vi.fn() },
     tenantMember: {
       findMany: vi.fn(), findFirst: vi.fn(), findUnique: vi.fn(),
@@ -53,6 +54,7 @@ const form = (values: Record<string, string>) => {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  db.siteConfig.findFirst.mockResolvedValue({ multiTenant: true });
   db.$transaction.mockImplementation((run: (tx: typeof db) => unknown) => run(db));
   inside("operator");
   db.tenantInvite.upsert.mockResolvedValue({ id: "i" });
@@ -120,7 +122,7 @@ describe("what a role allows", () => {
   it("only tenant admins change roles, whatever the settings say", async () => {
     for (const role of ["operator", "viewer"]) {
       inside(role);
-      expect(await actions.changeMemberRole("me", form({ role: "admin" }))).toEqual({ error: "Only a tenant admin can do this." });
+      expect(await actions.changeMemberRole("me", form({ role: "admin" }))).toEqual({ error: "Only an admin can do this." });
     }
     expect(db.tenantMember.update).not.toHaveBeenCalled();
   });
@@ -156,8 +158,8 @@ describe("members", () => {
   it("the last admin cannot leave or step down", async () => {
     db.tenantMember.findUnique.mockResolvedValue({ role: "admin" });
     db.tenantMember.count.mockResolvedValue(0);
-    await expect(service.removeMember("c", "me", "me")).rejects.toThrow("needs an admin");
-    await expect(service.changeMemberRole("c", "me", "operator")).rejects.toThrow("needs an admin");
+    await expect(service.removeMember("c", "me", "me")).rejects.toThrow("must be an admin");
+    await expect(service.changeMemberRole("c", "me", "operator")).rejects.toThrow("must be an admin");
   });
 
   it("an operator cannot remove an admin by calling the action", async () => {

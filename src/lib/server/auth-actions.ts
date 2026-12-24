@@ -19,7 +19,8 @@ import {
   resetPasswordWithTokenSchema,
   signupSchema,
 } from "@/lib/validation/user";
-import { isForgotPasswordEnabled, isSignupAllowed } from "./site-config";
+import { isSignupAllowed } from "./services/tenancy.service";
+import { isForgotPasswordEnabled } from "./site-config";
 import { env } from "@/config/env";
 import { MAX_NAME, SIGNUP_CLOSED } from "@/lib/validation/user";
 import { fieldError, parseForm, type ActionResult } from "@/lib/forms";

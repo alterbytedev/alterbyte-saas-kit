@@ -4,15 +4,18 @@ import { useEffect, useState, useSyncExternalStore, useTransition } from "react"
 import { useRouter } from "next/navigation";
 import { LogOut, Search } from "lucide-react";
 import { Button, CommandPalette, Kbd, LoadingBar, type CommandItem } from "@/components/ui";
+import { useTenantWords } from "@/components/providers/tenant-words-provider";
 import { dashboardNav, getVisibleNav } from "@/config/nav";
 import { useSignOut } from "@/hooks/use-sign-out";
 import type { Permission } from "@/lib/rbac";
+import { getPageName } from "@/lib/tenant-words";
 
 const never = () => () => {};
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.userAgent);
 
 /** Opens any page of the menu by name, with Ctrl+K or ⌘K. New pages in `config/nav.ts` are in it by themselves. */
 export function QuickSearch({ userPermissions }: { userPermissions: readonly Permission[] }) {
+  const words = useTenantWords();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -32,9 +35,9 @@ export function QuickSearch({ userPermissions }: { userPermissions: readonly Per
 
   const items: CommandItem[] = [
     ...getVisibleNav(dashboardNav, userPermissions).flatMap(({ label: group = "Pages", items: pages }) =>
-      pages.map(({ href, label, icon }) => ({
+      pages.map(({ href, icon, ...page }) => ({
         id: href.replaceAll("/", "-"),
-        label,
+        label: getPageName(page, words),
         icon,
         group,
         onSelect: () => startTransition(() => router.push(href)),

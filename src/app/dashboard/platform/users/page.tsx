@@ -13,7 +13,7 @@ export default async function UsersPage() {
     <div className="space-y-4">
       <PageHeader
         title="Users"
-        description="Everyone with an account, and the tenant they are in."
+        description="Everyone with an account, and their role."
         actions={<AddUser />}
       />
       <UserTable currentUserId={user.id} />

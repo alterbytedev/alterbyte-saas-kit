@@ -3,15 +3,9 @@ export const TENANT_ROLES = ["admin", "operator", "viewer"] as const;
 
 export type TenantRole = (typeof TENANT_ROLES)[number];
 
-export const TENANT_ROLE_LABELS: Record<TenantRole, string> = {
-  admin: "Tenant admin",
-  operator: "Operator",
-  viewer: "Viewer",
-};
-
-/** What each role is meant for. The Roles page decides the details. */
+/** What each role is meant for. The Roles page decides the details. The names are in `tenant-words.ts`. */
 export const TENANT_ROLE_DESCRIPTIONS: Record<TenantRole, string> = {
-  admin: "Manages the tenant: its people, their roles and its name. Can do everything in it.",
+  admin: "Manages the people and their roles. Can do everything.",
   operator: "Works with the data: adds, changes and deletes.",
   viewer: "Looks at the data and changes nothing.",
 };

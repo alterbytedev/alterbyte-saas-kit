@@ -46,7 +46,7 @@ export function SuperAdminButton({ user, disabled }: { user: UserRow; disabled: 
         title={user.superAdmin ? "Remove as super admin" : "Make super admin"}
         description={
           user.superAdmin
-            ? `${user.email} can no longer open the pages under Platform. Their tenant stays the same.`
+            ? `${user.email} can no longer open the pages under Platform. Their role stays the same.`
             : `${user.email} can then manage every user, what roles can do, and the site settings, just like you.`
         }
         confirmLabel={user.superAdmin ? "Remove" : "Make super admin"}
@@ -90,7 +90,7 @@ export function DeleteUserButton({
         open={open}
         onOpenChange={setOpen}
         title="Remove user"
-        description={`Remove ${user.email}? What they made in their tenant stays. This cannot be undone.`}
+        description={`Remove ${user.email}? What they made stays. This cannot be undone.`}
         confirmLabel="Remove"
         variant="destructive"
         onConfirm={handleConfirm}

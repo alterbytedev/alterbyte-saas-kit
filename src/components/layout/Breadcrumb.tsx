@@ -2,10 +2,13 @@
 
 import { usePathname } from "next/navigation";
 import { ChevronRight } from "lucide-react";
+import { useTenantWords } from "@/components/providers/tenant-words-provider";
 import { dashboardNav, getCurrentNav } from "@/config/nav";
+import { getPageName } from "@/lib/tenant-words";
 
 /** Where the user is, read from the menu in `config/nav.ts`. */
 export function Breadcrumb() {
+  const words = useTenantWords();
   const current = getCurrentNav(dashboardNav, usePathname());
   if (!current) return null;
 
@@ -17,7 +20,7 @@ export function Breadcrumb() {
           <ChevronRight className="size-3.5 max-sm:hidden" aria-hidden="true" />
         </>
       )}
-      <span className="truncate text-foreground">{current.item.label}</span>
+      <span className="truncate text-foreground">{getPageName(current.item, words)}</span>
     </p>
   );
 }
