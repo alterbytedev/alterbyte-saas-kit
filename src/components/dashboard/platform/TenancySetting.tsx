@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { SettingsRow, SettingsSection } from "@/components/layout/SettingsSection";
 import { ConfirmDialog, Status, Switch } from "@/components/ui";
 import { setMultiTenant } from "@/lib/server/platform-actions";
 
@@ -16,19 +17,20 @@ export function TenancySetting({ multiTenant, waiting }: TenancySettingProps) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="flex items-center gap-4 rounded-lg border border-border px-4 py-3">
-      <div className="min-w-0 flex-1">
-        <h2 className="text-sm font-medium">Multi-tenancy</h2>
-        <p className="text-muted-foreground">
-          {multiTenant
+    <SettingsSection title="Customers" description="Whether the app serves many customers, or one company or community.">
+      <SettingsRow
+        title="Multi-tenancy"
+        description={
+          multiTenant
             ? "Every customer has a tenant of their own. People join by invitation."
-            : "The app serves one company or community. Everyone who signs up works together."}
-        </p>
-      </div>
-      <span className="max-sm:hidden">
-        <Status tone={multiTenant ? "success" : "neutral"}>{multiTenant ? "On" : "Off"}</Status>
-      </span>
-      <Switch aria-label="Multi-tenancy" checked={multiTenant} onCheckedChange={() => setOpen(true)} />
+            : "Everyone who signs up works together."
+        }
+      >
+        <span className="max-sm:hidden">
+          <Status tone={multiTenant ? "success" : "neutral"}>{multiTenant ? "On" : "Off"}</Status>
+        </span>
+        <Switch aria-label="Multi-tenancy" checked={multiTenant} onCheckedChange={() => setOpen(true)} />
+      </SettingsRow>
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
@@ -64,6 +66,6 @@ export function TenancySetting({ multiTenant, waiting }: TenancySettingProps) {
           )}
         </ul>
       </ConfirmDialog>
-    </div>
+    </SettingsSection>
   );
 }

@@ -6,6 +6,35 @@ read_when: Building or rearranging a whole page, adding it to the menu
 
 Pick the closest one. The parts are explained in [components.md](./components.md).
 
+## Every page is tidy
+
+Going from page to page, only the content changes: the title, the left edge and
+the space between parts stay. `Page` from `@/components/layout` takes care of that.
+
+```tsx
+<Page title="Projects" description="Work your team is tracking." actions={<AddProject />} width="full">
+  <ProjectTable projects={projects} />
+</Page>
+```
+
+| `width` | For | Used by |
+| --- | --- | --- |
+| `regular` (default) | Settings, one record, a mix of sections | Account settings, Tenant, Roles |
+| `full` | Data that people compare | Users, Errors, Projects, board, calendar, charts |
+| `narrow` | One task and nothing beside it | A long form, steps, an import, an invoice |
+
+- **Never set a width yourself** (`max-w-…`) on a page, a section or a form. Pick one of the three. Unsure: `regular`.
+- **Every part fills the page.** Its lines, tables and frames end at the same right edge.
+- **No empty right half.** Put short fields in two columns (`grid gap-4 sm:grid-cols-2`), short sections next to each other (`grid gap-6 lg:grid-cols-2`), and settings in `SettingsSection`. Still empty? Then it is a `narrow` page.
+- **A value stands next to its label.** `DescriptionList` does this; do not push things apart with `justify-between` over the whole page. Only a control or a number belongs at the far right, in a row with a line or frame.
+- **One rhythm.** `Page` puts the space between its parts. Do not add margins or padding around them.
+- **Look at it** at 1600, 1280, 768 and 360 pixels before you say it is done, next to a page that exists already. Same edges, no large hole, nothing scrolls sideways?
+
+`tests/unit/layout.test.ts` refuses a page without `Page`, a second title and
+widths of your own. `tests/e2e/layout.spec.ts` opens every page in `nav.ts` and
+measures the edges, so a new page is checked by itself. Whether it looks good, only
+you can see.
+
 ## List page
 
 Used by Users and Errors. Header, toolbar, table, pager, in that order.
@@ -19,14 +48,14 @@ export default async function ProjectsPage() {
   const projects = await listProjects();
 
   return (
-    <div className="space-y-4">
-      <PageHeader
-        title="Projects"
-        description="Work your team is tracking."
-        actions={<AddProject />}
-      />
+    <Page
+      width="full"
+      title="Projects"
+      description="Work your team is tracking."
+      actions={<AddProject />}
+    >
       <ProjectTable projects={projects} />
-    </div>
+    </Page>
   );
 }
 ```
@@ -62,20 +91,31 @@ const columns: DataTableColumn<Project>[] = [
 
 ## Record page
 
-One record in full. `PageHeader` with the state and its actions, a `Stepper` if
+One record in full. `Page` with the state and its actions, a `Stepper` if
 it moves through approval, then details beside history (`lg:grid-cols-[3fr_2fr]`).
 
 ## Form in steps
 
-For forms too long for a `SidePanel`. `Stepper` on top, one group of fields per
+For forms too long for a `SidePanel`. `width="narrow"`, `Stepper` on top, one group of fields per
 step, Back and Continue below, a review as the last step. Check each step before
 the next one opens and keep what was typed when going back.
 
 ## Settings page
 
-Used by Site settings and Account settings. `max-w-3xl`, then one bordered list
-of rows (title, explanation, control) or `ContentSection` blocks. Switches save
-at once and confirm with a toast; text fields have a save button.
+Used by Site settings, Account settings and the end of the Tenant page. One
+`SettingsSection` per subject: what it is about on the left, the settings in a frame
+on the right. On a phone they stand below each other.
+
+```tsx
+<SettingsSection title="Accounts" description="How people get in.">
+  <SettingsRow title="User signups" description="Anyone can create an account.">
+    <Switch aria-label="User signups" checked={open} onCheckedChange={save} />
+  </SettingsRow>
+</SettingsSection>
+```
+
+- One setting with a switch, select or button: `SettingsRow`. A form: `SettingsBody` around it, with its button at the right. Facts: `DescriptionList isFramed`.
+- Switches save at once and confirm with a toast; text fields have a save button.
 
 ## Overview page
 

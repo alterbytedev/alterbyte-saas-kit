@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CircleHelp } from "lucide-react";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import { Button, Popover, Tooltip } from "@/components/ui";
 import { requirePageAccess } from "@/lib/server/auth";
 import { Example } from "../Example";
@@ -12,11 +12,10 @@ export default async function DialogsPage() {
   await requirePageAccess("/dashboard/samples/dialogs");
 
   return (
-    <div className="max-w-5xl space-y-8">
-      <PageHeader
-        title="Dialogs and panels"
-        description="All of them close with Escape and return to the button that opened them."
-      />
+    <Page
+      title="Dialogs and panels"
+      description="All of them close with Escape and return to the button that opened them."
+    >
       <div className="grid gap-8 lg:grid-cols-2">
         <Example title="In the centre" uses="Modal size" description="For one short task. Long content scrolls and the buttons stay in view.">
           <CentredDialogs />
@@ -45,6 +44,6 @@ export default async function DialogsPage() {
           <Tooltip text="On the left" side="left"><Button variant="outline">Left</Button></Tooltip>
         </Example>
       </div>
-    </div>
+    </Page>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import { StatGroup } from "@/components/ui/stat-group";
 import { requirePageAccess } from "@/lib/server/auth";
 import { ChartGallery } from "./ChartGallery";
@@ -10,11 +10,11 @@ export default async function ChartsPage() {
   await requirePageAccess("/dashboard/samples/charts");
 
   return (
-    <div className="space-y-4">
-      <PageHeader
-        title="Charts"
-        description="Point at a chart to read its values, or switch it to a table."
-      />
+    <Page
+      width="full"
+      title="Charts"
+      description="Point at a chart to read its values, or switch it to a table."
+    >
       <StatGroup
         items={[
           {
@@ -48,6 +48,6 @@ export default async function ChartsPage() {
         ]}
       />
       <ChartGallery />
-    </div>
+    </Page>
   );
 }

@@ -5,7 +5,7 @@ import { Check, Paperclip, Send } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { ContentSection } from "@/components/layout/ContentSection";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import {
   Button,
   Form,
@@ -50,29 +50,28 @@ export function RecordActions({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Laboratory freezers for Jakarta"
-        description={
-          <span className="flex flex-wrap gap-x-4">
-            PR-3307
-            {!decision && <Status tone="warning">Waiting for finance</Status>}
-            {decision === "approved" && <Status tone="success">Approved</Status>}
-            {decision === "rejected" && <Status tone="destructive">Rejected</Status>}
-          </span>
-        }
-        backHref="/dashboard/samples"
-        actions={
-          !decision && (
-            <>
-              <Button variant="outline" onClick={() => setRejecting(true)}>
-                Reject
-              </Button>
-              <Button onClick={() => decide("approved")}>Approve</Button>
-            </>
-          )
-        }
-      />
+    <Page
+      title="Laboratory freezers for Jakarta"
+      description={
+        <span className="flex flex-wrap gap-x-4">
+          PR-3307
+          {!decision && <Status tone="warning">Waiting for finance</Status>}
+          {decision === "approved" && <Status tone="success">Approved</Status>}
+          {decision === "rejected" && <Status tone="destructive">Rejected</Status>}
+        </span>
+      }
+      backHref="/dashboard/samples"
+      actions={
+        !decision && (
+          <>
+            <Button variant="outline" onClick={() => setRejecting(true)}>
+              Reject
+            </Button>
+            <Button onClick={() => decide("approved")}>Approve</Button>
+          </>
+        )
+      }
+    >
       <Stepper
         steps={approvals.map((step, i) =>
           i === 2 && decision
@@ -126,6 +125,6 @@ export function RecordActions({ children }: { children: React.ReactNode }) {
           </ModalActions>
         </Form>
       </Modal>
-    </div>
+    </Page>
   );
 }

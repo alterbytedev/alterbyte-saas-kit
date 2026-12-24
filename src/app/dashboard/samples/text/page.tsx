@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import { CodeBlock, InlineCode, Kbd, Lead, Link, Prose, SectionNav } from "@/components/ui";
 import { requirePageAccess } from "@/lib/server/auth";
 import warehouse from "../cards/warehouse.svg";
@@ -35,11 +35,10 @@ export default async function TextPage() {
   await requirePageAccess("/dashboard/samples/text");
 
   return (
-    <div className="max-w-5xl space-y-8">
-      <PageHeader
-        title="Text"
-        description="Long text goes inside Prose, which styles plain HTML. The list on the right follows as you read."
-      />
+    <Page
+      title="Text"
+      description="Long text goes inside Prose, which styles plain HTML. The list on the right follows as you read."
+    >
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_12rem]">
         <Prose className="[&_h2]:scroll-mt-16">
           <Lead>How we count stock, and what to do when the shelf and the screen do not agree.</Lead>
@@ -111,6 +110,6 @@ export default async function TextPage() {
           <div className="sticky top-16"><SectionNav items={sections} /></div>
         </aside>
       </div>
-    </div>
+    </Page>
   );
 }

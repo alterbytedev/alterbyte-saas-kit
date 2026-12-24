@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { RoleMatrix } from "@/components/dashboard/platform/RoleMatrix";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import { requirePageAccess } from "@/lib/server/auth";
 import { readRoleLevels } from "@/lib/server/services/role.service";
 import { readTenantWords } from "@/lib/server/site-config";
@@ -13,11 +13,10 @@ export default async function RolesPage() {
   const [levels, { roles }] = await Promise.all([readRoleLevels(), readTenantWords()]);
 
   return (
-    <div className="max-w-4xl space-y-6">
-      <PageHeader
-        title="Roles"
-        description="What each role can do. A higher role always has what a lower one has, so ticks follow each other."
-      />
+    <Page
+      title="Roles"
+      description="What each role can do. A higher role always has what a lower one has, so ticks follow each other."
+    >
       <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {RANKS.map((rank) => (
           <div key={rank}>
@@ -28,6 +27,6 @@ export default async function RolesPage() {
       </dl>
       {/* Starts again from what was saved. */}
       <RoleMatrix key={JSON.stringify(levels)} levels={levels} />
-    </div>
+    </Page>
   );
 }

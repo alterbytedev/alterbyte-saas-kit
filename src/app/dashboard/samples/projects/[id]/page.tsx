@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import { DescriptionList } from "@/components/ui";
 import { requirePageAccess } from "@/lib/server/auth";
 import { getPermissions } from "@/lib/server/permissions";
@@ -37,20 +37,19 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   };
 
   return (
-    <div className="max-w-3xl space-y-4">
-      <PageHeader
-        title={project.name}
-        backHref="/dashboard/samples/projects"
-        description={`A project of ${tenant.name}`}
-        actions={
-          canEdit && (
-            <>
-              <EditProject project={item} owners={owners} />
-              <DeleteProject project={item} redirectTo="/dashboard/samples/projects" />
-            </>
-          )
-        }
-      />
+    <Page
+      title={project.name}
+      backHref="/dashboard/samples/projects"
+      description={`A project of ${tenant.name}`}
+      actions={
+        canEdit && (
+          <>
+            <EditProject project={item} owners={owners} />
+            <DeleteProject project={item} redirectTo="/dashboard/samples/projects" />
+          </>
+        )
+      }
+    >
       <DescriptionList
         items={[
           { label: "Status", value: <ProjectStatusLabel status={project.status} /> },
@@ -59,6 +58,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           { label: "Created", value: formatDate(project.createdAt) },
         ]}
       />
-    </div>
+    </Page>
   );
 }

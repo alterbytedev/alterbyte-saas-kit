@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ContentSection } from "@/components/layout/ContentSection";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import { CodeBlock, InlineCode } from "@/components/ui/code";
 import { requirePageAccess } from "@/lib/server/auth";
 import { getPermissions } from "@/lib/server/permissions";
@@ -15,11 +15,11 @@ export default async function ProtectedPage() {
   const permissions = await getPermissions(user);
 
   return (
-    <div className="max-w-3xl space-y-6">
-      <PageHeader
-        title="Protected page"
-        description="You can read this because your role may open it. A super admin can change that under Roles."
-      />
+    <Page
+      width="narrow"
+      title="Protected page"
+      description="You can read this because your role may open it. A super admin can change that under Roles."
+    >
       <ContentSection
         title="An action with its own permission"
         description="A role can open the page without being allowed to use the button."
@@ -55,6 +55,6 @@ export default async function ProtectedPage() {
         To protect your own page, follow{" "}
         <InlineCode>docs/guide/roles-and-permissions.md</InlineCode>.
       </p>
-    </div>
+    </Page>
   );
 }

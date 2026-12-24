@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import { ButtonLink, EmptyState } from "@/components/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { History } from "lucide-react";
@@ -24,12 +24,11 @@ export default async function ActivityPage({
   const { items, olderCursor, newerCursor } = await listActivity(tenant.id, { before, after });
 
   return (
-    <div className="max-w-4xl space-y-4">
-      <PageHeader
-        title="Activity"
-        backHref="/dashboard/tenant"
-        description={`Who changed what in ${tenant.name}. Entries are kept for ${ACTIVITY_RETENTION_DAYS} days.`}
-      />
+    <Page
+      title="Activity"
+      backHref="/dashboard/tenant"
+      description={`Who changed what in ${tenant.name}. Entries are kept for ${ACTIVITY_RETENTION_DAYS} days.`}
+    >
       {items.length === 0 ? (
         <EmptyState icon={History} title="Nothing yet" description="Changes to members and data show up here." />
       ) : (
@@ -72,6 +71,6 @@ export default async function ActivityPage({
           )}
         </div>
       )}
-    </div>
+    </Page>
   );
 }

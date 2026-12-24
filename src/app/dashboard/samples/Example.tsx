@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { ContentSection } from "@/components/layout/ContentSection";
-import { cn } from "@/lib/utils";
 
 /** One example on a component page, with the names of the parts it uses. */
 export function Example({
@@ -23,8 +22,9 @@ export function Example({
       description={description}
       action={uses && <code className="shrink-0 font-mono text-xs text-muted-foreground max-sm:hidden">{uses}</code>}
     >
-      <div className={cn("border-t border-border pt-3", className ?? "flex flex-wrap items-center gap-2")}>
-        {children}
+      {/* The line keeps the width of the section, also above something small. */}
+      <div className="border-t border-border pt-3">
+        <div className={className ?? "flex flex-wrap items-center gap-2"}>{children}</div>
       </div>
     </ContentSection>
   );

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button-link";
 
-interface PageHeaderProps {
+export interface PageHeaderProps {
   title: string;
   description?: ReactNode;
   /** Shows a back arrow before the title. */
@@ -11,7 +11,7 @@ interface PageHeaderProps {
   actions?: ReactNode;
 }
 
-/** Title block for every dashboard page. */
+/** Title block of a page. `Page` puts it there; do not use it by itself. */
 export function PageHeader({
   title,
   description,

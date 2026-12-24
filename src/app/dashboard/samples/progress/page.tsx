@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ContentSection } from "@/components/layout/ContentSection";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import { Progress, ProgressRing } from "@/components/ui/progress";
 import { Stepper } from "@/components/ui/stepper";
 import { requirePageAccess } from "@/lib/server/auth";
@@ -26,11 +26,10 @@ export default async function ProgressPage() {
   await requirePageAccess("/dashboard/samples/progress");
 
   return (
-    <div className="max-w-5xl space-y-8">
-      <PageHeader
-        title="Steps and progress"
-        description="Show people where they are, what is running and what comes next."
-      />
+    <Page
+      title="Steps and progress"
+      description="Show people where they are, what is running and what comes next."
+    >
       <ContentSection
         title="Steps that follow a running job"
         description="The line fills as each step moves forward."
@@ -78,6 +77,6 @@ export default async function ProgressPage() {
           </div>
         </ContentSection>
       </div>
-    </div>
+    </Page>
   );
 }

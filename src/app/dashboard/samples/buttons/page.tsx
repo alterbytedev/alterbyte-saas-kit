@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowRight, Download, Pencil, Plus, RefreshCw, Search, Settings, Trash2 } from "lucide-react";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import { Button, ButtonLink, Spinner, Tooltip } from "@/components/ui";
 import { requirePageAccess } from "@/lib/server/auth";
 import { Example } from "../Example";
@@ -12,11 +12,10 @@ export default async function ButtonsPage() {
   await requirePageAccess("/dashboard/samples/buttons");
 
   return (
-    <div className="max-w-5xl space-y-8">
-      <PageHeader
-        title="Buttons"
-        description="One filled button per view, for the main action. The others are outline or ghost."
-      />
+    <Page
+      title="Buttons"
+      description="One filled button per view, for the main action. The others are outline or ghost."
+    >
       <div className="grid gap-8 lg:grid-cols-2">
         <Example title="Variants" uses="variant">
           <Button>Save changes</Button>
@@ -63,11 +62,11 @@ export default async function ButtonsPage() {
           <ButtonLink href="/dashboard/samples/forms">New project</ButtonLink>
           <ButtonLink href="/dashboard/samples" variant="outline">All samples</ButtonLink>
         </Example>
-        <Example title="Full width" uses='className="w-full"' description="In narrow panels and on sign-in pages." className="max-w-72 space-y-2">
+        <Example title="Full width" uses='className="w-full"' description="In narrow panels and on sign-in pages." className="space-y-2">
           <Button className="w-full">Sign in</Button>
           <Button className="w-full" variant="outline">Create account</Button>
         </Example>
       </div>
-    </div>
+    </Page>
   );
 }

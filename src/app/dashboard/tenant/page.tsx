@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { AddMember, LeaveTenant, RenameTenant } from "@/components/dashboard/tenant/TenantForms";
+import { AddMember, TenantSettings } from "@/components/dashboard/tenant/TenantForms";
 import { InviteList, MemberTable } from "@/components/dashboard/tenant/MemberTable";
 import { RoleGuide } from "@/components/dashboard/tenant/RoleGuide";
 import { ButtonLink } from "@/components/ui";
 import { ContentSection } from "@/components/layout/ContentSection";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import { requirePageAccess } from "@/lib/server/auth";
 import { getPermissions } from "@/lib/server/permissions";
 import { readRoleLevels } from "@/lib/server/services/role.service";
@@ -33,21 +33,20 @@ export default async function TenantPage() {
   ]);
 
   return (
-    <div className="max-w-4xl space-y-6">
-      <PageHeader
-        title={words.multiTenant ? tenant.name : words.page}
-        description={`Your role here: ${words.roles[tenant.rank]}`}
-        actions={
-          <>
-            {permissions.includes("tenant:activity") && (
-              <ButtonLink variant="outline" href="/dashboard/tenant/activity">
-                Activity
-              </ButtonLink>
-            )}
-            {below.length > 0 && <AddMember below={below} />}
-          </>
-        }
-      />
+    <Page
+      title={words.multiTenant ? tenant.name : words.page}
+      description={`Your role here: ${words.roles[tenant.rank]}`}
+      actions={
+        <>
+          {permissions.includes("tenant:activity") && (
+            <ButtonLink variant="outline" href="/dashboard/tenant/activity">
+              Activity
+            </ButtonLink>
+          )}
+          {below.length > 0 && <AddMember below={below} />}
+        </>
+      }
+    >
       <ContentSection title="Members">
         <MemberTable members={members} currentUserId={user.id} below={below} />
       </ContentSection>
@@ -62,8 +61,7 @@ export default async function TenantPage() {
       >
         <RoleGuide words={words} levels={levels} current={tenant.rank} />
       </ContentSection>
-      {canManage && words.multiTenant && <RenameTenant name={tenant.name} />}
-      {words.multiTenant && <LeaveTenant name={tenant.name} />}
-    </div>
+      {words.multiTenant && <TenantSettings name={tenant.name} canRename={canManage} />}
+    </Page>
   );
 }

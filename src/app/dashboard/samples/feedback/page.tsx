@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Inbox } from "lucide-react";
 import { ContentSection } from "@/components/layout/ContentSection";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import { Badge } from "@/components/ui/badge";
 import { Callout } from "@/components/ui/callout";
 import { Disclosure } from "@/components/ui/disclosure";
@@ -17,11 +17,10 @@ export default async function FeedbackPage() {
   await requirePageAccess("/dashboard/samples/feedback");
 
   return (
-    <div className="max-w-5xl space-y-8">
-      <PageHeader
-        title="Messages"
-        description="Tell people what happened, what needs attention and what to do next."
-      />
+    <Page
+      title="Messages"
+      description="Tell people what happened, what needs attention and what to do next."
+    >
       <ContentSection
         title="After an action"
         description="A short message that goes away by itself."
@@ -38,7 +37,7 @@ export default async function FeedbackPage() {
         <DismissibleNote />
       </ContentSection>
       <ContentSection title="Comments" description="Remarks on one record, with answers. You can change and delete your own.">
-        <div className="max-w-2xl"><RecordComments /></div>
+        <RecordComments />
       </ContentSection>
       <div className="grid gap-8 md:grid-cols-2">
         <ContentSection title="Status and tags" description="A status changes over time. A tag describes a kind.">
@@ -82,6 +81,6 @@ export default async function FeedbackPage() {
           </div>
         </ContentSection>
       </div>
-    </div>
+    </Page>
   );
 }

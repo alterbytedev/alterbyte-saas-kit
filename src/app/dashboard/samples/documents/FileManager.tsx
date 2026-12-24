@@ -5,7 +5,7 @@ import Image from "next/image";
 import { ChevronRight, Folder, FolderPlus, LayoutGrid, List, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import {
   Button,
   ConfirmDialog,
@@ -73,24 +73,24 @@ export function FileManager() {
     setEntries((prev) => [...prev, { ...entry, id: crypto.randomUUID(), folder: folderId, changed: new Date(), by: "You" }]);
 
   return (
-    <div className="space-y-4">
-      <PageHeader
-        title="File manager"
-        description="Folders, search, preview and actions on several files at once."
-        actions={
-          <>
-            {/* One level of folders keeps this example short. */}
-            {!folder && (
-              <Button variant="outline" onClick={() => setDialog({ kind: "folder" })}>
-                <FolderPlus /> New folder
-              </Button>
-            )}
-            <Button onClick={() => setDialog({ kind: "upload" })}>
-              <Upload /> Upload
+    <Page
+      width="full"
+      title="File manager"
+      description="Folders, search, preview and actions on several files at once."
+      actions={
+        <>
+          {/* One level of folders keeps this example short. */}
+          {!folder && (
+            <Button variant="outline" onClick={() => setDialog({ kind: "folder" })}>
+              <FolderPlus /> New folder
             </Button>
-          </>
-        }
-      />
+          )}
+          <Button onClick={() => setDialog({ kind: "upload" })}>
+            <Upload /> Upload
+          </Button>
+        </>
+      }
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <nav aria-label="Folder" className="flex min-w-0 items-center gap-1">
           {!folder && <span className="font-medium" aria-current="page">All files</span>}
@@ -207,7 +207,7 @@ export function FileManager() {
           toast.success("Deleted");
         }}
       />
-    </div>
+    </Page>
   );
 }
 

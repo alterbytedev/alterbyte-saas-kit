@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Download, Plus } from "lucide-react";
 import { ContentSection } from "@/components/layout/ContentSection";
+import { Page } from "@/components/layout/Page";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Breadcrumbs, Button, Kbd, Status } from "@/components/ui";
 import { requirePageAccess } from "@/lib/server/auth";
@@ -10,17 +11,16 @@ import { AppHeader, HeroHeader, SiteFooter, SiteHeader } from "./SiteHeaders";
 
 export const metadata: Metadata = { title: "Headers and navigation" };
 
-const frame = "space-y-4 border-t border-border pt-3";
+const frame = "space-y-4";
 
 export default async function HeadersPage() {
   await requirePageAccess("/dashboard/samples/headers");
 
   return (
-    <div className="max-w-5xl space-y-8">
-      <PageHeader
-        title="Headers and navigation"
-        description="How people see where they are and get to the next place."
-      />
+    <Page
+      title="Headers and navigation"
+      description="How people see where they are and get to the next place."
+    >
       <Example title="Page header" uses="PageHeader" description="Title, one sentence and the actions for the whole page." className={frame}>
         <PageHeader
           title="Invoices"
@@ -74,6 +74,6 @@ export default async function HeadersPage() {
       <Example title="Tabs" uses="Tabs" description="For parts of the same thing. For different things, use separate pages." className="grid gap-8 lg:grid-cols-2">
         <TabStyles />
       </Example>
-    </div>
+    </Page>
   );
 }

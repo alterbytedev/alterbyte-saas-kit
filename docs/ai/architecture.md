@@ -24,7 +24,7 @@ who signs up is in it. It is the same code with one row: never write a second pa
 | `src/app/dashboard/<feature>/` | One signed-in feature per folder |
 | `src/app/api/` | Route handlers: `health`, `auth/[...all]`, `errors`, yours |
 | `src/components/ui/` | Generic parts, exported from `index.ts`; charts in `ui/charts` |
-| `src/components/layout/` | Page frame: `PageHeader`, `ContentSection`, sidebar, navbar, `QuickSearch` (Ctrl+K), `Notifications` (the bell) |
+| `src/components/layout/` | Page frame: `Page`, `ContentSection`, `SettingsSection`, sidebar, navbar, `QuickSearch` (Ctrl+K), `Notifications` (the bell) |
 | `src/components/dashboard/` | Parts of one feature: `platform/` for super admins, `tenant/` for the people of a tenant |
 | `src/config/` | `env.ts` (checked settings), `nav.ts` (every dashboard page with its permissions), `site.ts`, `auth-paths.ts` |
 | `src/hooks/` | `useServerAction`, `useServerTable`, `useRefreshList`, `useCrudList`, `useToday`, and for layout `useMediaQuery` and `useElementWidth` |

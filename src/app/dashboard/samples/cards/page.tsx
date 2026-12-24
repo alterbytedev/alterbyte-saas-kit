@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Building2, FileText, KeyRound, Users } from "lucide-react";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import {
   Avatar,
   AvatarBadge,
@@ -34,11 +34,10 @@ export default async function CardsPage() {
   await requirePageAccess("/dashboard/samples/cards");
 
   return (
-    <div className="max-w-5xl space-y-8">
-      <PageHeader
-        title="Cards, lists and carousel"
-        description="Use a card for one thing that stands on its own. For many of the same thing, a list or table reads faster."
-      />
+    <Page
+      title="Cards, lists and carousel"
+      description="Use a card for one thing that stands on its own. For many of the same thing, a list or table reads faster."
+    >
       <Example title="Cards" uses="Card" className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Card>
           <CardHeader>
@@ -113,6 +112,6 @@ export default async function CardsPage() {
           </AvatarGroup>
         </Example>
       </div>
-    </div>
+    </Page>
   );
 }

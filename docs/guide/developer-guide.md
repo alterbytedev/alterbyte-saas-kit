@@ -29,7 +29,7 @@ It comes with sign-in, roles, user management, site settings and
 
    ```tsx
    import type { Metadata } from "next";
-   import { PageHeader } from "@/components/layout/PageHeader";
+   import { Page } from "@/components/layout/Page";
    import { requirePageAccess } from "@/lib/server/auth";
 
    export const metadata: Metadata = { title: "Reports" };
@@ -38,12 +38,15 @@ It comes with sign-in, roles, user management, site settings and
      await requirePageAccess("/dashboard/reports");
 
      return (
-       <div className="space-y-4">
-         <PageHeader title="Reports" description="Monthly figures for your team." />
-       </div>
+       <Page title="Reports" description="Monthly figures for your team.">
+         {/* Your content */}
+       </Page>
      );
    }
    ```
+
+   `Page` gives every page the same edges and spacing. Add `width="full"` for a
+   table or board, and `width="narrow"` for one form. The tests refuse a page without it.
 
 2. Add it to a section in `src/config/nav.ts`. Choose an icon from [Lucide](https://lucide.dev/icons):
 
@@ -190,10 +193,9 @@ export default async function ProjectsPage() {
   const projects = await listProjects(tenant.id);
 
   return (
-    <div className="space-y-4">
-      <PageHeader title="Projects" actions={<AddProject />} />
+    <Page width="full" title="Projects" actions={<AddProject />}>
       <ProjectTable projects={projects} />
-    </div>
+    </Page>
   );
 }
 ```

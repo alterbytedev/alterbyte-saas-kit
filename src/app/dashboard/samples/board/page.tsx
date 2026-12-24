@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import { requirePageAccess } from "@/lib/server/auth";
 import { TaskBoard } from "./TaskBoard";
 
@@ -9,9 +9,8 @@ export default async function BoardPage() {
   await requirePageAccess("/dashboard/samples/board");
 
   return (
-    <div className="space-y-4">
-      <PageHeader title="Board" description="Drag a card by its dots, or select the dots and use the arrow keys. A column that is too full turns red." />
+    <Page width="full" title="Board" description="Drag a card by its dots, or select the dots and use the arrow keys. A column that is too full turns red.">
       <TaskBoard />
-    </div>
+    </Page>
   );
 }

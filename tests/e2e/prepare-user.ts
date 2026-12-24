@@ -35,3 +35,14 @@ export async function inviteToNewTenant(email: string, name: string): Promise<vo
 export async function closeSignup(): Promise<void> {
   await query('UPDATE "SiteConfig" SET signup_enabled = false', []);
 }
+
+/** So a test can open the pages under Platform too. Delete the account afterwards. */
+export async function makeSuperAdmin(email: string): Promise<void> {
+  await query('UPDATE "User" SET "superAdmin" = true WHERE email = $1', [email.toLowerCase()]);
+}
+
+/** With the tenant that `inviteToNewTenant` made. */
+export async function deleteUser(email: string): Promise<void> {
+  await query(`DELETE FROM "Tenant" WHERE id = 'e2e-' || md5($1)`, [email.toLowerCase()]);
+  await query('DELETE FROM "User" WHERE email = $1', [email.toLowerCase()]);
+}

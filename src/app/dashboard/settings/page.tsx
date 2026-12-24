@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { SettingsClient } from "@/components/dashboard/SettingsClient";
+import { ChangePassword } from "@/components/dashboard/ChangePassword";
 import { UserStatus } from "@/components/dashboard/platform/UserDetails";
-import { ContentSection } from "@/components/layout/ContentSection";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
+import { SettingsSection } from "@/components/layout/SettingsSection";
 import { DescriptionList } from "@/components/ui/description-list";
 import { requirePageAccess } from "@/lib/server/auth";
 import { readTenantWords } from "@/lib/server/site-config";
@@ -15,13 +15,13 @@ export default async function SettingsPage() {
   const [tenant, words] = await Promise.all([findTenant(user.id), readTenantWords()]);
 
   return (
-    <div className="max-w-3xl space-y-6">
-      <PageHeader
-        title="Account settings"
-        description="Your profile and how you sign in."
-      />
-      <ContentSection title="Profile">
+    <Page
+      title="Account settings"
+      description="Your profile and how you sign in."
+    >
+      <SettingsSection title="Profile" description="Who you are here and what you can do.">
         <DescriptionList
+          isFramed
           items={[
             { label: "Email", value: user.email },
             {
@@ -32,8 +32,8 @@ export default async function SettingsPage() {
             { label: "Role", value: words.roles[tenant?.rank ?? "super-admin"] },
           ]}
         />
-      </ContentSection>
-      <SettingsClient />
-    </div>
+      </SettingsSection>
+      <ChangePassword />
+    </Page>
   );
 }
