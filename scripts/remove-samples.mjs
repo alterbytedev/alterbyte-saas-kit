@@ -23,6 +23,7 @@ const marked = [
   "tests/speed/functions.speed.ts",
   "tests/speed/limits.ts",
   "tests/speed/pages.speed.ts",
+  "tests/speed/response.speed.ts",
 ];
 // The marker lines go too, with one blank line before them if there is one.
 const block = /(?:\n[ \t]*)?\n[^\n]*samples:start[\s\S]*?samples:end[^\n]*(?=\n|$)/g;
