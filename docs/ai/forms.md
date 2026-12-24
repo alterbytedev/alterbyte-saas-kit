@@ -59,6 +59,7 @@ the server action checks them again with the same one.
 | --- | --- |
 | `Form` | Shows each error at its field, goes to the first one, removes it once fixed, keeps the input after an error, empties the form after success, shows an error ID when the server fails |
 | `FormField name` | Gives its one control the `id`, `name` and error. Do not set these yourself |
+| `FormField showCount` | Shows "12 / 80" for an `Input` or `Textarea`. The number is the `.max()` of the schema, so do not write it again |
 | `SubmitButton` | Shows that the form is sending |
 | `parseForm` | Turns text into what the schema asks: `z.number()`, `z.date()`, `z.boolean()` for a checkbox, `z.array()` for several values with one name. An empty optional field is `undefined` |
 
@@ -67,8 +68,9 @@ the server action checks them again with the same one.
 - A day is text, such as `2027-01-31`: `z.iso.date("Choose a day")` with `DatePicker` or `Input type="date"`. Use `z.date()` only when the column is a moment.
 - A period: `DateRangePicker` with `names={{ from: "from", to: "to" }}` sends two fields. Check the order with `.refine`.
 - `SignaturePad` sends a picture as text: `z.string().startsWith("data:image/png", "Put your signature in the box")`. On the server also limit its length. Save who signed, when, and which version of the document.
+- Text with formatting: `RichTextField` with `richText()` in the schema, see [rich-text.md](./rich-text.md).
 - Files that belong to the form: `FileDrop`. Files that are sent at once: `FileUpload`, and the form only sends the keys.
-- Your own control: pass on the props of `FormField`, put the value in `<input type="hidden" name={name}>`, and call `recheck` from `FormContext` when it changes. A hidden field tells the browser nothing, so the error would stay. `date-picker.tsx` is the example.
+- Your own control: pass on the props of `FormField`, put the value in `<input type="hidden" name={name}>`, and call `useRecheck(value)` and `useFormReset` from `use-form-control.ts`. A hidden field tells the browser nothing, so the error would stay and a new form would not be empty. `date-picker.tsx` is the example.
 
 ## Rules
 

@@ -106,6 +106,7 @@ More about each setting is in
 | **Platform pages** | For super admins: tenants, users, site settings, error log |
 | **Error tracking** | An error ID for users, the failing line of code for super admins, and a report to paste into an AI |
 | **Interface** | Tables, charts, forms, dialogs, step flows, calendars, boards to drag cards on, file upload with a PDF viewer, CSV import, signatures and more, for desktop and phone |
+| **Writing** | A field with light formatting, and a page to write articles on that saves by itself. Paste text with its pictures from a website, Google Docs or Notepad |
 | **Integrations** | Optional email (SMTP) and file storage (Cloudflare R2) |
 
 Not included: billing and single sign-on.

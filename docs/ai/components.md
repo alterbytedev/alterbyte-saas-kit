@@ -5,7 +5,7 @@ read_when: Choosing, changing or adding a component or a chart
 # Components
 
 Everything comes from `@/components/ui`, except `Page`, `SettingsSection` and `ContentSection`
-from `@/components/layout`. How it should look is in
+from `@/components/layout`, the charts and the two editors from `@/components/ui/editor`. How it should look is in
 [design-system.md](./design-system.md).
 
 ## Which component to use
@@ -45,6 +45,11 @@ from `@/components/layout`. How it should look is in
 | Confirm something destructive | `ConfirmDialog` |
 | Any form | `Form` with a Zod schema, see [forms.md](./forms.md) |
 | Field with label, hint and error | `FormField` around one control: `Input`, `Textarea`, `NativeSelect` or another |
+| Text of one line: a name, a title | `Input`, with `showCount` on its `FormField` when the length matters |
+| A few plain sentences: a reason, a summary | `Textarea`, the same |
+| Some paragraphs with lists and links, in a form | `RichTextField`, see [rich-text.md](./rich-text.md) |
+| A whole article with pictures, on a page of its own | `ArticleEditor`, see [rich-text.md](./rich-text.md) |
+| Show what these two saved | `RichText`, with `size="sm"` between other things |
 | Copy a text | `CopyButton` |
 | Field with an icon, unit or button at its end | `InputGroup` with `InputGroupText` |
 | One choice of a few, or several choices | `Choice` with `type="radio"` or `"checkbox"` |
@@ -129,6 +134,8 @@ Parts and finished screens to copy from, at `/dashboard/samples` in the running 
 | Record page with approval | `record` |
 | Every field type, save bar | `forms` |
 | Messages, notes, comments, empty and loading states | `feedback` |
+| Which field for how much text, with formatting | `writing` |
+| Write an article that saves by itself, paste text with pictures | `article` |
 | Pick a day or a period | `dates` |
 | Month with appointments | `calendar` |
 | Cards to drag between columns | `board` |

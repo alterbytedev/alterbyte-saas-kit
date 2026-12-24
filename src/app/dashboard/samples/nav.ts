@@ -19,7 +19,9 @@ import {
   Lock,
   MessageSquareWarning,
   MousePointerClick,
+  Newspaper,
   PanelTop,
+  PenLine,
   SquarePen,
   Table2,
   TextCursorInput,
@@ -74,6 +76,13 @@ export const sampleComponents = [
     uses: ["InputGroup", "Combobox", "MultiCombobox", "NumberInput", "Slider", "CodeInput", "PasswordInput", "Chip"],
   },
   {
+    href: "/dashboard/samples/writing",
+    label: "Writing",
+    icon: PenLine,
+    about: "One line, a few sentences, text with formatting, a whole article: which field for how much text",
+    uses: ["Input", "Textarea", "RichTextField", "RichText", "FormField"],
+  },
+  {
     href: "/dashboard/samples/dates",
     label: "Dates",
     icon: CalendarRange,
@@ -125,6 +134,13 @@ export const samplePages = [
     icon: ListChecks,
     about: "A form in four steps with checks per step, a review and a final confirmation",
     uses: ["Stepper", "FormField", "Choice", "DescriptionList"],
+  },
+  {
+    href: "/dashboard/samples/article",
+    label: "Article",
+    icon: Newspaper,
+    about: "An empty page to write on, that saves by itself. Paste text with pictures from a website",
+    uses: ["ArticleEditor", "RichText", "useAutoSave", "fetchPicture"],
   },
   {
     href: "/dashboard/samples/tickets",

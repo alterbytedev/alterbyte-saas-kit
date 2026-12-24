@@ -20,7 +20,7 @@ interface FormProps<S extends z.ZodObject>
 /** The element to focus for a field with an error. */
 function findControl(form: HTMLFormElement, name: string) {
   return form.querySelector<HTMLElement>(
-    `[data-field="${CSS.escape(name)}"] :is(input:not([type=hidden], [aria-hidden=true]), select, textarea, [role=combobox])`
+    `[data-field="${CSS.escape(name)}"] :is(input:not([type=hidden], [aria-hidden=true]), select, textarea, [role=combobox], [contenteditable=true])`
   );
 }
 

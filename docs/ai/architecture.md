@@ -23,17 +23,18 @@ who signs up is in it. It is the same code with one row: never write a second pa
 | `src/app/` | Pages, layouts, route handlers |
 | `src/app/dashboard/<feature>/` | One signed-in feature per folder |
 | `src/app/api/` | Route handlers: `health`, `auth/[...all]`, `errors`, yours |
-| `src/components/ui/` | Generic parts, exported from `index.ts`; charts in `ui/charts` |
+| `src/components/ui/` | Generic parts, exported from `index.ts`; charts in `ui/charts`, text editors in `ui/editor` |
 | `src/components/layout/` | Page frame: `Page`, `ContentSection`, `SettingsSection`, sidebar, navbar, `QuickSearch` (Ctrl+K), `Notifications` (the bell) |
 | `src/components/dashboard/` | Parts of one feature: `platform/` for super admins, `tenant/` for the people of a tenant |
 | `src/config/` | `env.ts` (checked settings), `nav.ts` (every dashboard page with its permissions), `site.ts`, `auth-paths.ts` |
-| `src/hooks/` | `useServerAction`, `useServerTable`, `useRefreshList`, `useCrudList`, `useToday`, and for layout `useMediaQuery` and `useElementWidth` |
+| `src/hooks/` | `useServerAction`, `useAutoSave`, `useServerTable`, `useRefreshList`, `useCrudList`, `useToday`, and for layout `useMediaQuery` and `useElementWidth` |
 | `src/lib/server/` | Server-only code |
 | `src/lib/server/services/` | Business logic and database queries |
 | `src/lib/validation/` | Zod schemas and the types made from them |
 | `src/lib/forms.ts` | `parseForm` and `ActionResult`, for browser and server |
 | `src/lib/dates.ts` | Days as text (`Day`): `addDays`, `addMonths`, `toDay`, names of days and months |
 | `src/lib/files.ts`, `csv.ts`, `upload.ts` | Size and kind of a file, `parseCsv` and `downloadCsv`, `uploadFile` with progress |
+| `src/lib/rich-text.ts` | What text with formatting can hold, and `getPlainText` |
 | `src/lib/reorder.ts` | `moveItem`, for a list or board after a card moved |
 | `src/lib/rbac/` | Everything about roles and permissions: what exists, the roles, and which role has what. Import from `@/lib/rbac` |
 | `src/generated/prisma/` | Generated. Never edit |
