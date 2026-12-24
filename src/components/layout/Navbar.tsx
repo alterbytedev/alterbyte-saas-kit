@@ -73,7 +73,7 @@ export function Navbar({ user, userPermissions, tenant, notifications }: NavbarP
                   variant="ghost"
                   size="icon"
                   className="rounded-full"
-                  aria-label="User menu"
+                  aria-label={`${initials}, user menu`}
                   data-testid="user-menu-trigger"
                   {...props}
                 >

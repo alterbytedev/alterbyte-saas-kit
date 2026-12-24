@@ -43,7 +43,8 @@ export function CodeBlock({
           {title}
         </figcaption>
       )}
-      <pre className="overflow-x-auto p-4 font-mono text-xs sm:text-sm">
+      {/* Focusable, so the keyboard can scroll it too. */}
+      <pre tabIndex={0} className="overflow-x-auto p-4 font-mono text-xs sm:text-sm">
         <code>{children}</code>
       </pre>
     </figure>

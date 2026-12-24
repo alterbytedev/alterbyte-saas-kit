@@ -87,6 +87,8 @@ The dashboard layout sets the page padding. Pages do not add their own.
 
 ## Access for everyone
 
+Checked on every page, see [usability.md](./usability.md).
+
 - Colour never carries meaning alone. `Status` pairs the dot with a word.
 - Icon-only buttons have an `aria-label`.
 - Every action works from the keyboard and shows the focus ring. Do not remove `focus-visible` styles.

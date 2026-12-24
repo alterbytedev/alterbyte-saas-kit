@@ -107,6 +107,7 @@ export async function getInviteEmail(tenantId: string, id: string): Promise<stri
 }
 
 export async function listMembers(tenantId: string): Promise<TenantMemberRow[]> {
+  // All: the page searches and sorts in the browser. A few hundred is fine; for thousands use ServerTable.
   const members = await prisma.tenantMember.findMany({
     where: { tenantId },
     orderBy: { createdAt: "asc" },
@@ -180,13 +181,15 @@ export async function leaveBeforeDeletion(tx: Tx, userId: string): Promise<void>
   if (!membership) return;
   const { tenantId } = membership;
   await tx.tenantMember.delete({ where: { userId } });
-  const left = await tx.tenantMember.findMany({ where: { tenantId }, select: { role: true } });
+  // Which roles are left, not who: a tenant can have thousands of people.
+  const left = await tx.tenantMember.groupBy({ by: ["role"], where: { tenantId } });
   if (left.length > 0 && !left.some(({ role }) => isTenantAdmin(role as TenantRole))) {
     throw new RuleError("This person is the only admin. Make someone else admin first.");
   }
 }
 
 export function listInvites(tenantId: string) {
+  // All: they expire after a week.
   return prisma.tenantInvite.findMany({
     where: { tenantId, expiresAt: { gt: new Date() } },
     orderBy: { createdAt: "desc" },
@@ -199,6 +202,7 @@ export async function listInvitesFor(email: string): Promise<InviteForMe[]> {
   const invites = await prisma.tenantInvite.findMany({
     where: { email: email.toLowerCase(), expiresAt: { gt: new Date() } },
     orderBy: { createdAt: "desc" },
+    take: 20,
     select: { id: true, role: true, tenant: { select: { name: true } } },
   });
   return invites.map(({ id, role, tenant }) => ({

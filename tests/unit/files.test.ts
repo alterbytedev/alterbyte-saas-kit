@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import { parseCsv, toCsv } from "@/lib/csv";
 import { formatBytes, getFileKind, isAccepted } from "@/lib/files";

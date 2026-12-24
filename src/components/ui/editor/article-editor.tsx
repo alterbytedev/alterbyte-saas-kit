@@ -53,7 +53,7 @@ function TitleLine({ className, onChange, onEnter, ...props }: Omit<ComponentPro
   return (
     <textarea
       rows={1}
-      onChange={(event) => onChange(event.target.value.replace(/\s*\n\s*/g, " "))}
+      onChange={(event) => onChange(event.target.value.includes("\n") ? event.target.value.split("\n").map((line) => line.trim()).filter(Boolean).join(" ") : event.target.value)}
       onKeyDown={(event) => {
         if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
         event.preventDefault();

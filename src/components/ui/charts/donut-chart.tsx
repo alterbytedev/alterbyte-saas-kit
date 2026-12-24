@@ -30,7 +30,7 @@ export function DonutChart({
   return (
     <figure className="min-w-0 rounded-lg border border-border p-4">
       <figcaption>
-        <h3 className="font-semibold">{title}</h3>
+        <h2 className="font-semibold">{title}</h2>
         {description && <p className="text-muted-foreground">{description}</p>}
       </figcaption>
       <div className="mt-4 flex flex-wrap items-center gap-6">

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 /**
  * Keeps every dashboard page tidy, also the next one, see docs/ai/page-patterns.md.
- * tests/e2e/layout.spec.ts measures the same in a browser. Do not add an exception
+ * tests/e2e/pages.spec.ts measures the same in a browser. Do not add an exception
  * to get past a check: use `Page` as it is meant, or ask.
  */
 const read = (path: string) => ({ path: path.replaceAll("\\", "/"), source: readFileSync(path, "utf8") });

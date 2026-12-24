@@ -79,10 +79,25 @@ const noServerInClientBundles = {
   },
 };
 
+/** One after the other takes as long as all of them together. Most can wait at the same time, or are one query. */
+const noWaitingInLoops = {
+  name: "no-waiting-in-loops",
+  files: ["src/**/*.{ts,tsx}"],
+  ignores: [
+    // Each step needs the answer of the one before, or stops at the first that is enough.
+    "src/hooks/use-auto-save.ts",
+    "src/lib/server/fetch-picture.ts",
+    "src/lib/server/rate-limit.ts",
+    "src/lib/server/stack-trace.ts",
+  ],
+  rules: { "no-await-in-loop": "error" },
+};
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   useSharedForm,
+  noWaitingInLoops,
   useSharedLink,
   // After useSharedLink: the last matching block replaces the rule options.
   noServerInClientBundles,

@@ -4,6 +4,10 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+/** On the table and not on every cell: a long list would repeat it thousands of times. */
+const stackedClass =
+  "max-sm:block max-sm:[&_tbody]:block max-sm:[&_thead]:sr-only max-sm:[&_tr]:block max-sm:[&_tr]:px-2 max-sm:[&_tr]:py-2 max-sm:[&_td]:flex max-sm:[&_td]:items-center max-sm:[&_td]:justify-between max-sm:[&_td]:gap-4 max-sm:[&_td]:text-right max-sm:[&_td]:wrap-anywhere max-sm:[&_td]:whitespace-normal max-sm:[&_td[data-label]]:before:shrink-0 max-sm:[&_td[data-label]]:before:font-normal max-sm:[&_td[data-label]]:before:text-muted-foreground max-sm:[&_td[data-label]]:before:content-[attr(data-label)]"
+
 /**
  * With `stacked`, every row becomes a label/value card below the `sm`
  * breakpoint. Pass `label` to each TableCell to name its value there.
@@ -13,16 +17,31 @@ function Table({
   stacked = false,
   ...props
 }: React.ComponentProps<"table"> & { stacked?: boolean }) {
+  const container = React.useRef<HTMLDivElement>(null)
+  const [isScrollable, setIsScrollable] = React.useState(false)
+  React.useEffect(() => {
+    const element = container.current
+    if (!element || typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(() =>
+      setIsScrollable(element.scrollWidth > element.clientWidth)
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <div
+      ref={container}
       data-slot="table-container"
+      // Wider than the screen: the keyboard has to be able to scroll it.
+      tabIndex={isScrollable ? 0 : undefined}
       className="relative w-full overflow-x-auto"
     >
       <table
         data-slot="table"
-        data-stacked={stacked}
         className={cn(
-          "group/table w-full caption-bottom text-sm max-sm:data-[stacked=true]:block",
+          "w-full caption-bottom text-sm",
+          stacked && stackedClass,
           className
         )}
         {...props}
@@ -36,7 +55,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
     <thead
       data-slot="table-header"
       className={cn(
-        "[&_tr]:border-b max-sm:group-data-[stacked=true]/table:sr-only",
+        "[&_tr]:border-b",
         className
       )}
       {...props}
@@ -49,7 +68,7 @@ function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
     <tbody
       data-slot="table-body"
       className={cn(
-        "[&_tr:last-child]:border-0 max-sm:group-data-[stacked=true]/table:block",
+        "[&_tr:last-child]:border-0",
         className
       )}
       {...props}
@@ -75,7 +94,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b transition-colors hover:bg-muted data-[state=selected]:bg-primary-soft max-sm:group-data-[stacked=true]/table:block max-sm:group-data-[stacked=true]/table:px-2 max-sm:group-data-[stacked=true]/table:py-2",
+        "border-b transition-colors hover:bg-muted data-[state=selected]:bg-primary-soft",
         className
       )}
       {...props}
@@ -107,8 +126,6 @@ function TableCell({
       data-label={label}
       className={cn(
         "h-9 px-3 py-1 align-middle pointer-coarse:h-11 whitespace-nowrap [&:has([role=checkbox])]:pr-0",
-        "max-sm:group-data-[stacked=true]/table:flex max-sm:group-data-[stacked=true]/table:items-center max-sm:group-data-[stacked=true]/table:justify-between max-sm:group-data-[stacked=true]/table:gap-4 max-sm:group-data-[stacked=true]/table:text-right max-sm:group-data-[stacked=true]/table:wrap-anywhere max-sm:group-data-[stacked=true]/table:whitespace-normal",
-        "max-sm:group-data-[stacked=true]/table:data-label:before:shrink-0 max-sm:group-data-[stacked=true]/table:data-label:before:font-normal max-sm:group-data-[stacked=true]/table:data-label:before:text-muted-foreground max-sm:group-data-[stacked=true]/table:data-label:before:content-[attr(data-label)]",
         className
       )}
       {...props}

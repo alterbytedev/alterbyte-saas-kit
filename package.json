@@ -17,7 +17,7 @@
     "build": "npm run db:deploy && prisma db seed && npm run build:app",
     "build:app": "tsx scripts/build-app.ts",
     "start": "next start",
-    "lint": "eslint .",
+    "lint": "eslint . --cache --cache-location node_modules/.cache/eslint/",
     "typecheck": "tsc --noEmit",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
@@ -28,6 +28,8 @@
     "test": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "compare": "tsx scripts/compare.ts",
+    "speed": "npm run build:app && vitest run --config vitest.speed.config.ts",
     "generate:spec": "tsx scripts/generate-spec.ts",
     "docs:sync": "node scripts/sync-docs.mjs",
     "samples:remove": "node scripts/remove-samples.mjs",
@@ -83,6 +85,7 @@
     "seed": "tsx prisma/seed.ts"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "~1.58.2",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^24.19.5",

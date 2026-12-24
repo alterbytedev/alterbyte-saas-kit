@@ -44,6 +44,7 @@ export async function notify(userIds: string[], notification: NewNotification): 
 /** The admins of a tenant, except the person it is about. */
 export async function notifyManagers(tenantId: string, exceptUserId: string, notification: Omit<NewNotification, "tenantId">): Promise<void> {
   try {
+    // All: every admin has to know.
     const managers = await prisma.tenantMember.findMany({
       where: { tenantId, role: "admin", userId: { not: exceptUserId } },
       select: { userId: true },

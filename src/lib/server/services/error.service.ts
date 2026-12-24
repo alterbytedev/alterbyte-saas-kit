@@ -100,6 +100,7 @@ async function save(error: unknown, context: ErrorContext): Promise<void> {
     },
   });
 
+  // All: only what is beyond the number that is kept, usually one.
   const old = await prisma.errorEvent.findMany({
     where: { issueId: issue.id },
     orderBy: { createdAt: "desc" },
@@ -114,6 +115,7 @@ async function removeOldIssues(): Promise<void> {
   const limit = daysFromNow(-KEEP_DAYS);
   const anonymous = { source: "browser", events: { none: { userId: { not: null } } } };
   const beyond = (where: Prisma.ErrorIssueWhereInput, skip: number) =>
+    // All: only what is beyond the number that is kept.
     prisma.errorIssue.findMany({ where, orderBy: { lastSeenAt: "desc" }, skip, select: { id: true } });
   const extra = (
     await Promise.all([
@@ -205,6 +207,7 @@ export async function getErrorIssue(id: string) {
 async function getEmails(ids: (string | null)[]): Promise<Map<string, string>> {
   const known = [...new Set(ids.filter((id): id is string => id !== null))];
   if (known.length === 0) return new Map();
+  // All: as many as were asked for.
   const users = await prisma.user.findMany({
     where: { id: { in: known } },
     select: { id: true, email: true },

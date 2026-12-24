@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const { prisma, tx } = vi.hoisted(() => {
   const tx = {
     user: { count: vi.fn(), update: vi.fn(), delete: vi.fn() },
-    tenantMember: { findUnique: vi.fn(), findMany: vi.fn(), delete: vi.fn() },
+    tenantMember: { findUnique: vi.fn(), delete: vi.fn() },
   };
   return { tx, prisma: { $transaction: vi.fn() } };
 });

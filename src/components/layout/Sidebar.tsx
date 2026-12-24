@@ -18,6 +18,7 @@ export function Sidebar({ userPermissions }: SidebarProps) {
 
   return (
     <aside
+      aria-label="Sidebar"
       className={cn(
         "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-sidebar transition-[width] duration-200 md:flex print:hidden",
         collapsed ? "w-13" : "w-58"

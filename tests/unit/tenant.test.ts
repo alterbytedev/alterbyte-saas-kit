@@ -6,7 +6,7 @@ const { db, guard } = vi.hoisted(() => ({
     siteConfig: { findFirst: vi.fn() },
     tenant: { create: vi.fn(), findUnique: vi.fn(), delete: vi.fn(), deleteMany: vi.fn(), update: vi.fn() },
     tenantMember: {
-      findMany: vi.fn(), findFirst: vi.fn(), findUnique: vi.fn(),
+      findMany: vi.fn(), findFirst: vi.fn(), findUnique: vi.fn(), groupBy: vi.fn(),
       create: vi.fn(), update: vi.fn(), delete: vi.fn(), deleteMany: vi.fn(), count: vi.fn(),
     },
     tenantInvite: { findFirst: vi.fn(), findMany: vi.fn(), upsert: vi.fn(), delete: vi.fn(), deleteMany: vi.fn() },
@@ -180,9 +180,9 @@ describe("members", () => {
 
   it("an account that goes leaves an empty tenant as it is, but never a team without admin", async () => {
     db.tenantMember.findUnique.mockResolvedValue({ tenantId: "c" });
-    db.tenantMember.findMany.mockResolvedValueOnce([]);
+    db.tenantMember.groupBy.mockResolvedValueOnce([]);
     await expect(service.leaveBeforeDeletion(db as never, "me")).resolves.toBeUndefined();
-    db.tenantMember.findMany.mockResolvedValueOnce([{ role: "operator" }]);
+    db.tenantMember.groupBy.mockResolvedValueOnce([{ role: "operator" }]);
     await expect(service.leaveBeforeDeletion(db as never, "me")).rejects.toThrow("only admin");
     expect(db.tenant.delete).not.toHaveBeenCalled();
   });

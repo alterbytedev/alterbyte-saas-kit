@@ -28,7 +28,7 @@ Follow this order so types exist before they are used.
 | 5. Action or route | `"use server"` file or `src/app/api/<resources>/` | Thin, guarded |
 | 6. Page | `src/app/dashboard/<feature>/page.tsx` | Guard, `metadata`, data, then components. See [page-patterns.md](./page-patterns.md) |
 | 7. Components | `src/components/dashboard/` | See [components.md](./components.md) and [forms.md](./forms.md) |
-| 8. Tests | `tests/unit`, `tests/component` | See [quality.md](./quality.md) |
+| 8. Tests | `tests/unit`, `tests/component`, `tests/speed` | See [quality.md](./quality.md) and [speed.md](./speed.md#add-something-new) |
 
 Skip the steps a feature does not need.
 

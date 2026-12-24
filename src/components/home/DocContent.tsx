@@ -15,7 +15,7 @@ export function DocContent({ content }: { content: string }) {
           code: ({ children, className }) =>
             className || String(children).includes("\n") ? <code>{children}</code> : <InlineCode>{children}</InlineCode>,
           pre: ({ children }) => (
-            <pre className="overflow-x-auto rounded-lg bg-code p-4 font-mono text-xs text-code-foreground sm:text-sm">
+            <pre tabIndex={0} className="overflow-x-auto rounded-lg bg-code p-4 font-mono text-xs text-code-foreground sm:text-sm">
               {children}
             </pre>
           ),

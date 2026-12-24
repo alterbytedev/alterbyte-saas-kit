@@ -79,6 +79,7 @@ export function useRichTextEditor({ content, placeholder, pictures, isDisabled =
       attributes: {
         role: "textbox",
         "aria-multiline": "true",
+        ...(isDisabled && { "aria-disabled": "true" }),
         ...attributes,
         class: cn(
           proseClass,

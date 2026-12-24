@@ -21,14 +21,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
     getActiveTenant(user),
     getPermissions(user),
   ]);
-  // A project of another tenant is not found, not forbidden: its existence stays private.
-  const project = await getProject(tenant.id, id);
-  if (!project) notFound();
-
   const canEdit = permissions.includes("samples:projects-edit");
-  const owners = canEdit
-    ? (await listMembers(tenant.id)).map(({ id: memberId, name }) => ({ id: memberId, name }))
-    : [];
+  const [project, members] = await Promise.all([
+    getProject(tenant.id, id),
+    canEdit ? listMembers(tenant.id) : [],
+  ]);
+  // A project of another tenant is not found, not forbidden: its existence stays private.
+  if (!project) notFound();
+  const owners = members.map(({ id: memberId, name }) => ({ id: memberId, name }));
   // What a client component may receive: dates as text.
   const item = {
     ...project,
