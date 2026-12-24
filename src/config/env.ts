@@ -44,6 +44,14 @@ const envSchema = z.object({
   R2_SECRET_ACCESS_KEY: emptyToUndefined,
   R2_BUCKET_NAME: emptyToUndefined,
   R2_PUBLIC_URL: emptyToUndefined,
+  /** Signing in through another website, see docs/guide/single-sign-on.md. Read by src/config/sso.ts */
+  SSO_NAME: emptyToUndefined,
+  SSO_ISSUER: emptyToUndefined,
+  SSO_CLIENT_ID: emptyToUndefined,
+  SSO_CLIENT_SECRET: emptyToUndefined,
+  SSO_LOGIN_URL: emptyToUndefined,
+  SSO_PUBLIC_KEY: emptyToUndefined,
+  SSO_JWKS_URL: emptyToUndefined,
   /** Set by Vercel. The error log keeps them, to know which version failed. */
   VERCEL_GIT_COMMIT_SHA: emptyToUndefined,
   VERCEL_ENV: emptyToUndefined,
@@ -82,6 +90,13 @@ function loadEnv() {
     R2_SECRET_ACCESS_KEY: process.env.R2_SECRET_ACCESS_KEY,
     R2_BUCKET_NAME: process.env.R2_BUCKET_NAME,
     R2_PUBLIC_URL: process.env.R2_PUBLIC_URL,
+    SSO_NAME: process.env.SSO_NAME,
+    SSO_ISSUER: process.env.SSO_ISSUER,
+    SSO_CLIENT_ID: process.env.SSO_CLIENT_ID,
+    SSO_CLIENT_SECRET: process.env.SSO_CLIENT_SECRET,
+    SSO_LOGIN_URL: process.env.SSO_LOGIN_URL,
+    SSO_PUBLIC_KEY: process.env.SSO_PUBLIC_KEY,
+    SSO_JWKS_URL: process.env.SSO_JWKS_URL,
     VERCEL_GIT_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA,
     VERCEL_ENV: process.env.VERCEL_ENV,
   });

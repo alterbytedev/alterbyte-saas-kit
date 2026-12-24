@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
  * Every message says what to do instead. Do not raise a limit or add an exception
  * to get past one: fix the code, or ask.
  */
-const files = globSync(["src/**/*.{ts,tsx}", "middleware.ts"])
+const files = globSync("src/**/*.{ts,tsx}")
   .map((path) => path.replaceAll("\\", "/"))
   .filter((path) => !path.startsWith("src/generated/"))
   .map((path) => ({ path, source: readFileSync(path, "utf8") }));

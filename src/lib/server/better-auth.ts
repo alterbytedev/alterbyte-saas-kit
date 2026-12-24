@@ -4,17 +4,21 @@ import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
+import { genericOAuth } from "better-auth/plugins/generic-oauth";
 import { hashPassword, verifyPassword } from "./password";
 import { prisma } from "./prisma";
 import { checkAuthRateLimit } from "./rate-limit";
 import { env } from "@/config/env";
+import { sso } from "@/config/sso";
 import { MAX_NAME, SIGNUP_CLOSED } from "@/lib/validation/user";
 import { sendInBackground, sendPasswordResetEmail, sendVerificationEmailLink } from "./email";
 import { reportError } from "./report-error";
 import { recordError } from "./services/error.service";
 import { notify, PASSWORD_CHANGED } from "./services/notification.service";
+import { getRefusal, getSsoSession, SSO_PROVIDER } from "./services/sso.service";
 import { isSignupAllowed, joinOnlyTenant } from "./services/tenancy.service";
 import { isForgotPasswordEnabled } from "./site-config";
+import { getSsoProvider } from "./sso-provider";
 
 /** When APP_URL uses `localhost` but the user opens `127.0.0.1` (or the reverse), POST /sign-out fails CSRF origin checks unless both are trusted. */
 function alternateLoopbackOrigin(url: string): string | null {
@@ -73,7 +77,8 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
-  plugins: [nextCookies()],
+  // nextCookies has to be the last one.
+  plugins: [...(sso ? [genericOAuth({ config: [getSsoProvider(sso)] })] : []), nextCookies()],
   advanced: { backgroundTasks: { handler: sendInBackground } },
   hooks: {
     // Here and not in the forms, because /api/auth can be called without them.
@@ -99,8 +104,26 @@ export const auth = betterAuth({
         after: (user) => joinOnlyTenant(user).catch((error: unknown) => reportError(error, "join-tenant")),
       },
     },
+    session: {
+      create: {
+        before: async (session, ctx) =>
+          ctx?.path === "/callback/:id" && ctx.params?.id === SSO_PROVIDER
+            ? { data: { ...session, ssoSession: await getSsoSession(session.userId) } }
+            : undefined,
+      },
+    },
+  },
+  session: {
+    additionalFields: { ssoSession: { type: "string", required: false, input: false, returned: false } },
   },
   user: {
+    // Before an account is made, linked or used through the other website.
+    validateUserInfo: async ({ user, source }) => {
+      if (source.oauth?.providerId !== SSO_PROVIDER) return;
+      const isNew = source.action === "create-user";
+      const refusal = await getRefusal({ id: user.id, email: user.email ?? "", emailVerified: user.emailVerified === true }, isNew);
+      return refusal ? { error: refusal } : undefined;
+    },
     additionalFields: {
       superAdmin: {
         type: "boolean",

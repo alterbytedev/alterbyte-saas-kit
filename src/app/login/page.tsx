@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { LoginForm } from "@/components/auth/login-form";
 import { AuthLink } from "@/components/auth/auth-link";
 import { AuthPageLayout } from "@/components/auth/auth-page-layout";
+import { SsoButton } from "@/components/auth/sso-button";
+import { Callout } from "@/components/ui";
+import { SSO_ERRORS } from "@/config/auth-paths";
+import { sso } from "@/config/sso";
 import { isForgotPasswordEnabled, isSignupEnabled } from "@/lib/server/site-config";
 
 export const metadata: Metadata = {
@@ -14,7 +18,7 @@ export const dynamic = "force-dynamic";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ reset?: string; callbackUrl?: string }>;
+  searchParams: Promise<{ reset?: string; callbackUrl?: string; error?: string }>;
 }) {
   const signupEnabled = await isSignupEnabled();
   const forgotPasswordEnabled = await isForgotPasswordEnabled();
@@ -44,6 +48,13 @@ export default async function LoginPage({
           Your password was updated. You can sign in below.
         </p>
       )}
+      {/* Only our own words: anyone can put a text in the address. */}
+      {params.error && (
+        <Callout variant="destructive" className="mb-4">
+          {(Object.hasOwn(SSO_ERRORS, params.error) && SSO_ERRORS[params.error]) || `Signing in with ${sso?.name ?? "the other website"} did not work. Try again.`}
+        </Callout>
+      )}
+      {sso && <SsoButton name={sso.name} callbackUrl={params.callbackUrl} />}
       <LoginForm showForgotPassword={forgotPasswordEnabled} callbackUrl={params.callbackUrl} />
     </AuthPageLayout>
   );

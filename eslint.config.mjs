@@ -28,6 +28,9 @@ const forbiddenServerOnlyImports = [
   "@/lib/server/services/notification.service",
   "@/lib/server/services/tenant.service",
   "@/lib/server/services/tenancy.service",
+  "@/lib/server/services/sso.service",
+  "@/lib/server/sso-provider",
+  "@/lib/server/sso-tokens",
   "@/lib/server/tenant",
   "@/lib/server/better-auth",
 ].map((name) => ({

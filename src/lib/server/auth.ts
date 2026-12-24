@@ -2,7 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { headers } from "next/headers";
-import { VERIFY_EMAIL_PATH, WELCOME_PATH } from "@/config/auth-paths";
+import { PATH_HEADER, VERIFY_EMAIL_PATH, WELCOME_PATH } from "@/config/auth-paths";
 import { dashboardNav, type DashboardPath } from "@/config/nav";
 import { isAllowed, type Permission } from "@/lib/rbac";
 import { auth } from "./better-auth";
@@ -63,7 +63,8 @@ export async function requireAuth(): Promise<AuthUser> {
   const user = await getAuthUser();
   if (!user) {
     const { redirect } = await import("next/navigation");
-    redirect("/login");
+    const asked = (await headers()).get(PATH_HEADER);
+    redirect(asked ? `/login?${new URLSearchParams({ callbackUrl: asked })}` : "/login");
     throw new Error("Unreachable");
   }
   return user;

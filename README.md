@@ -79,6 +79,7 @@ because a running site keeps the old values.
 | `SMTP_PORT` | Optional | Production and Preview | `587` when left out. `465` also works |
 | `BETTER_AUTH_URL` | Optional | Leave it out | Only if sign-in runs on another address than `APP_URL` |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL` | Optional | Production and Preview | File storage with Cloudflare R2 |
+| `SSO_NAME` with `SSO_ISSUER`, `SSO_CLIENT_ID`, `SSO_CLIENT_SECRET`, or with `SSO_LOGIN_URL`, `SSO_PUBLIC_KEY` (or `SSO_JWKS_URL`) | Optional | Production | People of another website of yours come in without signing in again, see [Single sign-on](./docs/guide/single-sign-on.md) |
 
 The SMTP values are for [Resend](https://resend.com); any SMTP service works.
 Without email the site runs, but new users cannot verify their address and
@@ -99,6 +100,7 @@ More about each setting is in
 | Area | Included |
 | --- | --- |
 | **Accounts** | Sign-up by invitation or open to everyone, sign-in, email verification, password reset, account settings |
+| **Single sign-on** | People who are signed in on another website of yours come in with one click, and are signed out with it. With OpenID Connect (Keycloak, Auth0, Entra) or a small page in Laravel, WordPress, Next.js or Firebase |
 | **Access control** | Tenant admin, Operator and Viewer, and a page to change what each one can do |
 | **Tenants** | Multi-tenant or single tenant, with one switch in the app. Every customer has their own people and data, with email invitations |
 | **Background tasks** | Work of many minutes that goes on when people leave the page, with progress, pause, try again and news in the bell. Also for work of another system |
@@ -110,7 +112,7 @@ More about each setting is in
 | **Writing** | A field with light formatting, and a page to write articles on that saves by itself. Paste text with its pictures from a website, Google Docs or Notepad |
 | **Integrations** | Optional email (SMTP) and file storage (Cloudflare R2) |
 
-Not included: billing and single sign-on.
+Not included: billing, SAML, and more than one other website for single sign-on.
 
 ## Security
 

@@ -1,5 +1,5 @@
 ---
-read_when: API route, server action, sign-in, permissions, uploads, rows of a tenant, the activity log, notifications
+read_when: API route, server action, sign-in, single sign-on, permissions, uploads, rows of a tenant, the activity log, notifications
 ---
 
 # Backend and security
@@ -105,6 +105,8 @@ await prisma.project.updateMany({ where: { id, tenantId: tenant.id }, data });
 - Better Auth with Argon2, set up in `src/lib/server/better-auth.ts`. Extend it there. Never compare passwords or create sessions yourself. A password is only ever hashed by `hashPassword` in `src/lib/server/password.ts`.
 - Site settings that a super admin switches, such as public sign-up: read them with `getSiteConfig` from `src/lib/server/site-config.ts`, save with `saveSiteConfig`. Whether an address may sign up: `isSignupAllowed(email)`, because invited people always may.
 - Anyone can call `/api/auth/*` directly, without our forms. A rule for sign-up or sign-in belongs in `hooks.before` in that file, not only in the server action.
+- Single sign-on: [the guide](../guide/single-sign-on.md) says how it works. The other website is a provider of Better Auth (`getSsoProvider` in `sso-provider.ts`), so `state` and PKCE protect it. Its tokens are only read by `readSignInToken` and `readLogoutToken` in `sso-tokens.ts`, never with `decodeJwt` first. Who may come in is decided by `getRefusal` in `sso.service.ts` alone. Never take a role, a tenant or super admin from the other website.
+- Link to `/sso` with a plain `<a>`: `Link` opens addresses ahead of time, and this one starts a sign-in.
 - Never send someone to an address from a link or form. After sign-in: `getPathAfterLogin`. Never show text from the address either.
 - Never log passwords, tokens, reset links or `env` values.
 - Limits on attempts are in `RATE_LIMITS` in `src/lib/server/rate-limit.ts` and counted in the database. `checkAuthRateLimit` covers the `/api/auth` paths, for forms and direct calls; the route helpers above include the API limit. Another action that can be abused: `checkRateLimit`.

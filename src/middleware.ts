@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
+import { PATH_HEADER } from "@/config/auth-paths";
 import { env } from "@/config/env";
 
 /** Only our own address may read answers from another tab or site. Others get no header, so the browser refuses. */
@@ -31,6 +32,10 @@ export function middleware(request: NextRequest) {
       loginUrl.searchParams.set("callbackUrl", `${pathname}${request.nextUrl.search}`);
       return NextResponse.redirect(loginUrl);
     }
+    // The cookie can belong to a session that ended. Then the page itself sends people to sign in.
+    const headers = new Headers(request.headers);
+    headers.set(PATH_HEADER, `${pathname}${request.nextUrl.search}`);
+    return NextResponse.next({ request: { headers } });
   }
 
   if (!isApiRoute) return NextResponse.next();

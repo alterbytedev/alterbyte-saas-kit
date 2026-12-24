@@ -42,10 +42,13 @@ model Session {
   ipAddress String?
   userAgent String?
   userId    String
+  /// Signed in through another website: its session there, or the person. Signing out there ends these. See sso.service.ts
+  ssoSession String?
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([token])
   @@index([userId])
+  @@index([ssoSession])
   @@map("Session")
 }
 
@@ -67,6 +70,8 @@ model Account {
   updatedAt             DateTime  @updatedAt
 
   @@index([userId])
+  /// Every sign-in through another website looks for the person this way
+  @@index([providerId, accountId])
   @@map("Account")
 }
 
