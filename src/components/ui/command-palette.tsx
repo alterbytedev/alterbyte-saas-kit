@@ -36,8 +36,8 @@ export function findCommands(items: CommandItem[], text: string): CommandItem[] 
     const all = `${label} ${group} ${keywords}`.toLowerCase();
     return words.every((word) => all.includes(word));
   });
-  const starts = found.filter(({ label }) => label.toLowerCase().startsWith(query));
-  return [...starts, ...found.filter((item) => !starts.includes(item))];
+  const starts = ({ label }: CommandItem) => label.toLowerCase().startsWith(query);
+  return [...found.filter(starts), ...found.filter((item) => !starts(item))];
 }
 
 /** Go anywhere or do something by typing a part of its name. */

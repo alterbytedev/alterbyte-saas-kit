@@ -54,6 +54,7 @@ The app checks them when it starts and names any that are missing.
 | `npm run audit:check` | Fails on a high or critical security problem in a package. Exceptions are in `scripts/audit.mjs`, with a reason and an end date |
 | `npm test`, `npm run test:e2e` | Tests, see [Testing](./testing.md) |
 | `npm run speed` | Measures every page and function, see [Testing](./testing.md#speed) |
+| `npm run compare <file>` | Compares ways to write something, see [Testing](./testing.md) |
 | `npm run db:setup` | Creates tables and the local admin |
 | `npm run db:generate`, `npm run db:push`, `npm run db:seed` | The Prisma client, a quick try of a schema change without a migration, and only the admin |
 | `npm run db:deploy` | Applies new migrations, part of `npm run build` |

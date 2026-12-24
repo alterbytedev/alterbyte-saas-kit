@@ -18,7 +18,7 @@ The starting point for every AI agent (Codex, Cursor, Claude and others) in
 10. **Docs follow code.** In the same change, update every document the change makes untrue, and add the rule a future agent needs. Use the list in [documentation.md](./docs/ai/documentation.md#after-every-change).
 11. **Easy to maintain, for years.** One word for one thing, one place for each rule, nothing left behind. Follow [maintainability.md](./docs/ai/maintainability.md); `tests/unit/maintainability.test.ts` checks what a test can see.
 12. **Tidy screens.** Every dashboard page is a `Page` with one of its three widths, and its parts fill it. Follow [page-patterns.md](./docs/ai/page-patterns.md#every-page-is-tidy) and look at the result.
-13. **Fast, also with thousands of rows.** Every page, list and service function is measured by `npm run speed`. Something is slow? Find the cause and fix it, never raise the limit. Follow [speed.md](./docs/ai/speed.md).
+13. **Fast, also with thousands of rows.** Every page, list and service function is measured by `npm run speed`, and `tests/unit/growth.test.tsx` finds work that explodes with the number of items. Something is slow? Find the cause and fix it, never raise the limit. Two ways to do it? Compare them with `npm run compare`, do not guess. Follow [speed.md](./docs/ai/speed.md).
 14. Run the checks in [quality.md](./docs/ai/quality.md) before you say a task is done.
 
 ## Read before you work
@@ -40,7 +40,7 @@ Read only the files that match the task.
 | Building or rearranging a whole page, adding it to the menu | [docs/ai/page-patterns.md](./docs/ai/page-patterns.md) |
 | Fixing a bug, testing, finishing a task | [docs/ai/quality.md](./docs/ai/quality.md) |
 | Text with formatting, an editor, an article, pasting, pictures from other websites | [docs/ai/rich-text.md](./docs/ai/rich-text.md) |
-| Reading data, a new page, list, service function or table, anything that feels slow | [docs/ai/speed.md](./docs/ai/speed.md) |
+| Reading data, a loop over a list, a pattern, a new page, service function or table, choosing between two ways, anything slow | [docs/ai/speed.md](./docs/ai/speed.md) |
 <!-- rules:end -->
 
 A feature with a spec: also read `docs/specs/<slug>/SPEC.md`.

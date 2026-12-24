@@ -49,7 +49,8 @@ export function ownPath(source: string | null): string | undefined {
 }
 
 export function addMap(packed: PackedMaps, chunk: string, map: RawMap): void {
-  const files: string[] = [];
+  /** Each file and its place in the list. */
+  const files = new Map<string, number>();
   const entries: Entry[] = [];
 
   for (const { offset, map: part } of map.sections ?? [{ offset: { line: 0, column: 0 }, map }]) {
@@ -73,8 +74,8 @@ export function addMap(packed: PackedMaps, chunk: string, map: RawMap): void {
         const name = names[source];
         let file = -1;
         if (name) {
-          file = files.indexOf(name);
-          if (file === -1) file = files.push(name) - 1;
+          file = files.get(name) ?? files.size;
+          files.set(name, file);
         }
         const last = entries.at(-1);
         const at = name ? sourceLine + 1 : 0;
@@ -83,7 +84,7 @@ export function addMap(packed: PackedMaps, chunk: string, map: RawMap): void {
       }
     });
   }
-  if (files.length > 0) packed.chunks[chunk] = { files, entries };
+  if (files.size > 0) packed.chunks[chunk] = { files: [...files.keys()], entries };
 }
 
 /** Our file and line for a place in a built file. Line and column count from 1, as in a stack trace. */

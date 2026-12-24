@@ -8,6 +8,7 @@
 | `npm run test:coverage` | Once, with a report in `coverage/` |
 | `npm run test:e2e` | Whole journeys in a real browser |
 | `npm run speed` | How much every page and function costs, with a full database |
+| `npm run compare <file>` | Which of two ways to write something is faster, and from how many items on. See [speed.md](../ai/speed.md#choose-between-two-ways) |
 | `npm run check` | Everything needed before a deploy, except the browser tests |
 
 `npm run check` also looks at dependencies, the database schema, code style and
@@ -67,6 +68,7 @@ what usually helps. Each column is explained in [speed.md](../ai/speed.md#what-i
 | Uploads: what is really in a file, limits, cancel and retry; reading CSV | `tests/unit/files.test.ts`, `tests/component/file-upload.test.tsx` |
 | Writing and pasting: what is allowed in the text, copies from Word, Google Docs, websites and Notepad, pictures, saving by itself | `tests/unit/rich-text.test.tsx`, `tests/unit/paste.test.ts`, `tests/unit/fetch-picture.test.ts`, `tests/component/use-auto-save.test.tsx` |
 | Speed: every page, list and service function with a full database, missing indexes, size of a page | `tests/speed` |
+| Work that explodes with the number of items (O(n²)) | `tests/unit/growth.test.tsx` |
 | Tidy pages: one of three widths, the same edges, no empty half, nothing scrolls sideways | `tests/unit/layout.test.ts`, `tests/e2e/layout.spec.ts` |
 | Code that is hard to maintain: two words for one thing, rules in two places, unused code, large files | `tests/unit/maintainability.test.ts` |
 | Documents: links, rule files, components, helpers and hooks that have no description | `tests/unit/docs.test.ts` |

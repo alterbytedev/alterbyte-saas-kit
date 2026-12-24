@@ -1,5 +1,5 @@
 ---
-read_when: Reading data, a new page, list, service function or table, anything that feels slow
+read_when: Reading data, a loop over a list, a pattern, a new page, service function or table, choosing between two ways, anything slow
 ---
 
 # Speed
@@ -27,12 +27,59 @@ Not seconds: those depend on the computer. It counts what makes a page slow ever
 
 A test that fails lists every question the page asked, with when it ran.
 
+## Work that explodes
+
+`tests/unit/growth.test.tsx` gives every shared function and list component eight times as
+much and looks at how much longer it takes. That is the `k` in `time = c · n^k`:
+
+| `k` | What it does | With 1,000 times as much |
+| --- | --- | --- |
+| 0 | Looks something up in a `Map`, or in an index | as fast |
+| 1 | Looks at every item once | 1,000 times as long |
+| 1.1 | Sorts them | 2,000 times |
+| 2 | Compares every item with all others | 1,000,000 times. **The test stops above 1.5** |
+
+It is `includes`, `find`, `indexOf` or `filter` inside a loop, `[...list, item]` in a `reduce`, or a
+pattern such as `/[a-z]+@/` that starts again at every letter: give it a beginning,
+`/(?<![a-z])[a-z]+@/`. Test texts that someone sends on purpose too, not only normal ones.
+
+## Choose between two ways
+
+First: does it matter? Making a part that takes the share `p` of the time `s` times
+faster makes the whole `1 / ((1 - p) + p / s)` times faster. Ten times faster code that is
+5% of a page saves 4.5%. Then take the clear way and stop here.
+
+If it matters, compare. A file that you delete afterwards:
+
+```ts
+export const prepare = (size: number) => Array.from({ length: size }, (_, n) => `u${n}`);
+export const ways = {
+  list: (ids: string[]) => ids.filter((id) => ids.includes(id)).length,
+  set: (ids: string[]) => { const known = new Set(ids); return ids.filter((id) => known.has(id)).length; },
+};
+```
+
+`npm run compare my-ways.ts` checks that the answers are the same, and prints the time for each
+size, the fastest and the `k` of each. Then:
+
+| Result | Choose |
+| --- | --- |
+| About the same at the size this app has | The one that is easier to read |
+| They cross at some size | The one that wins at the largest size this list can get. Say the size in a comment |
+| One has a much lower `k`, and the list has no limit | That one, also when it loses with ten items |
+| Faster, but keeps a copy of everything in memory | Not on the server: a function there has a fixed amount of memory for all requests |
+
+For the database, the way there counts more than the work: `time ≈ steps × distance + work`. Two
+questions at the same time beat one after the other; one question for a list beats one per row. How
+many connections it needs is `requests per second × seconds per request`: 50 requests of 0.1 s hold 5.
+Halving the time of a page doubles how many people the same database can serve.
+
 ## While you write
 
 - Call the guard first, then everything else in one `Promise.all`. The dashboard layout does it the same way.
 - `getActiveTenant`, `getPermissions` and `getSiteConfig` are read once per request, however often you call them.
-- Every list has a `take` or a page size. "There are only a few" is true until it is not.
-- No `await` on the database inside a loop.
+- Every list has a `take` or a page size. Needs all of them? A line above says why, `// All: …`; a test looks for it.
+- No `await` inside a loop. ESLint stops it. A file where each step needs the one before is in `noWaitingInLoops` in `eslint.config.mjs`, with the reason.
 - A search for a part of a word reads every row. That is fine inside one tenant, not over all of them for everyone.
 - Classes that repeat in every row of a list belong once on the parent, as in `table.tsx`.
 
@@ -42,6 +89,7 @@ A test that fails lists every question the page asked, with when it ran.
 | --- | --- |
 | A page or a `GET` route | Nothing. With `[id]` in the address: a row for `EXAMPLES` in `tests/speed/pages.speed.ts` |
 | A function in a `*.service.ts` | A line in `CALLS` in `tests/speed/functions.speed.ts`: `read(...)` or `change(...)` with arguments |
+| A function in `src/lib`, or a component in `ui` that takes a list | A line in `FUNCTIONS` or `COMPONENTS` in `tests/unit/growth.test.tsx` |
 | A table | Thousands of rows in `tests/speed/fill.sql`, with different values in the columns you search |
 
 The test fails and says so when you forget one. The limits are in

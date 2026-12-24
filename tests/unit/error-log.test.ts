@@ -54,6 +54,9 @@ describe("source maps", () => {
 it("removes secrets and email addresses", () => {
   const text = redact("ana@example.com postgresql://app:hunter2@db/x ?token=abcdef123 Bearer abc.def.ghi");
   for (const secret of ["ana@example.com", "hunter2", "abcdef123", "abc.def.ghi"]) expect(text).not.toContain(secret);
+  // Also in the middle of something else.
+  expect(redact("session-eyJhbGci.eyJzdWIi.c2ln next")).toBe("session-[token] next");
+  expect(redact("<b.c+d@example.co.uk>, x@y@z.com a+postgres://me:hunter2@db/x")).toBe("<[email]>, x@[email] a+postgres://[removed]@db/x");
 });
 
 describe("recordError", () => {

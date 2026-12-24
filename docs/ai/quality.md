@@ -27,7 +27,7 @@ not hide it.
 | Service, helper, calculation | `tests/unit/*.test.ts` |
 | Component with behaviour | `tests/component/*.test.tsx` |
 | Sign-in, access, main user journey | `tests/e2e/*.spec.ts` |
-| New service function, table or page with `[id]` | A line in `tests/speed`, see [speed.md](./speed.md#add-something-new) |
+| New service function, table, page with `[id]`, or shared function that takes a list | A line in `tests/speed` or `growth.test.tsx`, see [speed.md](./speed.md#add-something-new) |
 
 - Test what a user or caller sees, not internals. A test that cannot fail is worth nothing.
 - Use `createRoot` with `act` as in `tests/component/data-table.test.tsx`. There is no testing-library.

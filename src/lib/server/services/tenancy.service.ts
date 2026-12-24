@@ -26,8 +26,9 @@ export async function addToOnlyTenant(tx: Tx, users: readonly { id: string; emai
   const tenant = await tx.tenant.findFirst({ orderBy: { createdAt: "asc" }, select: { id: true } });
   if (!tenant) return;
 
+  // All: one per person who joins.
   const invites = await tx.tenantInvite.findMany({
-    where: { tenantId: tenant.id, expiresAt: { gt: new Date() } },
+    where: { tenantId: tenant.id, email: { in: users.map(({ email }) => email.toLowerCase()) }, expiresAt: { gt: new Date() } },
     select: { id: true, email: true, role: true },
   });
   const inviteOf = new Map(invites.map((invite) => [invite.email, invite]));
@@ -67,6 +68,7 @@ export async function setMultiTenant(multiTenant: boolean): Promise<void> {
     }
     await tx.siteConfig.update({ where: { id: config.id }, data: { multiTenant, signupEnabled: !multiTenant } });
     const waiting = { superAdmin: false, membership: null };
+    // All: everyone joins, once, when a super admin switches.
     await addToOnlyTenant(tx, await tx.user.findMany({ where: waiting, select: { id: true, email: true } }));
   });
 }

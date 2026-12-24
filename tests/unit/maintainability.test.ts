@@ -75,6 +75,24 @@ describe("one place for each rule", () => {
   });
 });
 
+describe("lists stay short", () => {
+  it("every query for a list has a largest number, or says why it needs all", () => {
+    const unlimited = under("src/lib/server/", "src/app/").flatMap(({ path, source }) =>
+      [...source.matchAll(/\.findMany\(/g)].flatMap(({ index }) => {
+        // The arguments: up to the bracket that closes the first one.
+        let depth = 0;
+        let end = index + ".findMany".length;
+        do depth += { "(": 1, ")": -1 }[source[end++]] ?? 0;
+        while (depth > 0 && end < source.length);
+        const line = source.slice(0, index).split("\n").length;
+        const above = source.split("\n").slice(Math.max(0, line - 3), line).join("\n");
+        return /\btake\b/.test(source.slice(index, end)) || /\/\/ All: /.test(above) ? [] : [`${path}:${line}`];
+      })
+    );
+    expect(unlimited, "Add `take`, or a line above it that says why: `// All: …`. See docs/ai/speed.md").toEqual([]);
+  });
+});
+
 describe("parts that stay apart", () => {
   const shared = under("src/lib/", "src/hooks/", "src/components/");
 
