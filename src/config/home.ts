@@ -77,6 +77,7 @@ export const homeContent: HomeContent = {
       { title: "Accounts", text: "Sign-up, sign-in, email verification and password reset, with limits on repeated attempts." },
       { title: "Admin console", text: "Create tenants, choose their admins, see every user, decide what each role can do, and open or close public sign-up." },
       { title: "Components", text: "Tables, forms, charts, calendars, boards, a PDF viewer and CSV import, on phone and desktop." },
+      { title: "Writing", text: "An empty page for articles that saves by itself. Paste text from a website and its pictures come along." },
       { title: "Notifications", text: "A bell tells people about invitations, another role or a changed password." },
       { title: "Quick search", text: "Ctrl+K opens any page by typing a part of its name." },
       { title: "Forms", text: "One set of rules checks each field in the browser and again on the server." },

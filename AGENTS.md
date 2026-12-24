@@ -38,6 +38,7 @@ Read only the files that match the task.
 | Writing or changing any code | [docs/ai/maintainability.md](./docs/ai/maintainability.md) |
 | Building or rearranging a whole page, adding it to the menu | [docs/ai/page-patterns.md](./docs/ai/page-patterns.md) |
 | Fixing a bug, testing, finishing a task | [docs/ai/quality.md](./docs/ai/quality.md) |
+| Text with formatting, an editor, an article, pasting, pictures from other websites | [docs/ai/rich-text.md](./docs/ai/rich-text.md) |
 <!-- rules:end -->
 
 A feature with a spec: also read `docs/specs/<slug>/SPEC.md`.

@@ -25,6 +25,8 @@ export function QuickSearch({ userPermissions }: { userPermissions: readonly Per
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey) || event.shiftKey || event.altKey) return;
+      // In an editor these keys make a link.
+      if (event.defaultPrevented) return;
       event.preventDefault();
       // Not on top of a form or question that is open.
       if (!document.querySelector("dialog[open]")) setOpen(true);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useEffect, useEffectEvent, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { CalendarDays, X } from "lucide-react";
 import { useToday } from "@/hooks/use-today";
@@ -8,8 +8,8 @@ import { addDays, endOfMonth, addMonths, startOfMonth, weekday, type Day } from 
 import { cn, formatDate } from "@/lib/utils";
 import { Button } from "./button";
 import { Calendar, type CalendarLimits } from "./calendar";
-import { FormContext } from "./form-field";
 import { usePopupContainer } from "./popup-container";
+import { useFormReset, useRecheck } from "./use-form-control";
 
 /** What `FormField` hands to its control. */
 type FieldProps = Pick<ComponentProps<"button">, "id" | "aria-invalid" | "aria-describedby"> & { "aria-required"?: boolean; "aria-label"?: string };
@@ -60,17 +60,6 @@ function DateField({ text, placeholder, disabled, open, onOpenChange, onClear, c
   );
 }
 
-/** Takes an error away as soon as the field is right, as typing does in other fields. */
-function useRecheck(value: string) {
-  const recheck = useContext(FormContext)?.recheck;
-  const known = useRef(value);
-  useEffect(() => {
-    if (known.current === value) return;
-    known.current = value;
-    recheck?.();
-  }, [value, recheck]);
-}
-
 interface DatePickerProps extends FieldProps, CalendarLimits {
   /** Sends the day with the form around it, as "2027-01-31". */
   name?: string;
@@ -87,14 +76,7 @@ export function DatePicker({ name, value, defaultValue, onValueChange, placehold
   const [open, setOpen] = useState(false);
   const day = value === undefined ? own : value;
   const hidden = useRef<HTMLInputElement>(null);
-  const reset = useEffectEvent(() => setOwn(defaultValue ?? null));
-  useEffect(() => {
-    const form = hidden.current?.form;
-    // `Form` stops the reset after an error, but maybe only after this listener.
-    const onReset = (event: Event) => queueMicrotask(() => !event.defaultPrevented && reset());
-    form?.addEventListener("reset", onReset);
-    return () => form?.removeEventListener("reset", onReset);
-  }, []);
+  useFormReset(hidden, () => setOwn(defaultValue ?? null));
   useRecheck(day ?? "");
 
   function choose(next: Day | null) {

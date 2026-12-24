@@ -52,6 +52,7 @@ for (const path of [
   "docs/specs/projects-feature",
   "tests/unit/samples-projects.test.ts",
   "tests/unit/samples-docs.test.ts",
+  "tests/e2e/editor.spec.ts",
   ".next", // Build output still lists the old pages.
   "scripts/remove-samples.mjs",
 ]) {

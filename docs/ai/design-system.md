@@ -52,6 +52,7 @@ IBM Plex Sans, loaded in `src/app/layout.tsx`. IBM Plex Mono is for code, keys a
 | Section title | `ContentSection` (13px, semibold) |
 | Body, fields, table cells, buttons | `text-sm` (13px, the default) |
 | Table header, hint, small label | `text-xs` (12px) |
+| Text to read: an article, a help page | `Prose`, or `RichText` for what people wrote (16px) |
 | Homepage text | `text-base` and larger |
 
 Write in sentence case: "Add user", not "Add User". Do not use uppercase labels.

@@ -19,11 +19,20 @@ const TYPES = {
   "image/png": (bytes: Uint8Array) => startsWith(bytes, "\x89PNG"),
   "image/jpeg": (bytes: Uint8Array) => bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff,
   "image/webp": (bytes: Uint8Array) => startsWith(bytes, "RIFF") && startsWith(bytes, "WEBP", 8),
+  "image/gif": (bytes: Uint8Array) => startsWith(bytes, "GIF8"),
+  "image/avif": (bytes: Uint8Array) => startsWith(bytes, "ftypavif", 4) || startsWith(bytes, "ftypavis", 4),
   // Text has no mark at the start, so here the name has to agree.
   "text/csv": (bytes: Uint8Array, name: string) => /\.csv$/i.test(name) && isText(bytes),
 } as const;
 
 export type UploadType = keyof typeof TYPES;
+
+/** Pictures that every browser shows. SVG is not one of them, because it can hold scripts. */
+export const PICTURE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/avif"] as const satisfies UploadType[];
+
+/** The real type, or nothing when it is none of these. */
+export const detectType = <T extends UploadType>(bytes: Uint8Array, types: readonly T[], name = ""): T | undefined =>
+  types.find((type) => TYPES[type](bytes, name));
 
 type Checked =
   | { ok: true; bytes: Uint8Array; type: UploadType; name: string }
@@ -47,7 +56,7 @@ export async function readUpload(
   if (file.size > maxSize) return tooLarge;
 
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const type = types.find((candidate) => TYPES[candidate](bytes, file.name));
+  const type = detectType(bytes, types, file.name);
   if (!type) return { ok: false, status: 415, error: "This kind of file is not allowed" };
   return { ok: true, bytes, type, name: file.name.slice(0, 200) };
 }

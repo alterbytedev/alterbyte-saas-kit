@@ -117,6 +117,7 @@ export { Chip } from "./chip";
 export { ListGroup, ListGroupItem } from "./list-group";
 export { Carousel } from "./carousel";
 export { Prose, Lead } from "./prose";
+export { RichText } from "./rich-text";
 export { SectionNav } from "./section-nav";
 export { Calendar } from "./calendar";
 export { DatePicker, DateRangePicker, type DayRange } from "./date-picker";
