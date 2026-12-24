@@ -2,7 +2,8 @@
 
 Every customer is a **tenant**: a company or a team with its own people and data.
 Everyone works in exactly one, and sees nothing of the others. The name in the top
-bar shows which one, and leads to the **Tenant** page.
+bar shows which one, and leads to the **Tenant** page. An app for a single company
+can do without: see [One tenant or many](#one-tenant-or-many).
 
 ## Who is who
 
@@ -18,6 +19,33 @@ is set now. See [Roles and permissions](./roles-and-permissions.md) to change it
 
 A super admin sees the name of every tenant and who is in it, and **not** its data.
 They can also be in a tenant themselves, with a role there like anyone else.
+
+## One tenant or many
+
+The app serves many customers, or one company or community. A super admin switches
+it under **Site settings**, with **Multi-tenancy**. It starts on.
+
+| | On | Off |
+| --- | --- | --- |
+| For | A product with many customers | One company, club or community |
+| Someone new | Joins by invitation | Signs up and works with everyone else at once |
+| Public sign-up | Closed at first | Open at first |
+| Their role | The one in the invitation | The invitation, else **Role of new people** in Site settings: Viewer or Operator |
+| Tenants page, tenant name, leaving | There | Gone |
+| Names on screen | Tenant, Tenant admin | Team, Admin |
+
+> **With one tenant and open sign-up, anyone on the internet can make an account
+> and see the data.** That is right for a community. For an app inside a company,
+> close **User signups** right after switching and invite people instead.
+
+- **Turning it off** needs exactly one tenant: data of customers is never merged. People who were waiting for an invitation join it. Super admins without a tenant stay outside.
+- **Turning it on** is always possible. The people and data stay together in the first tenant, and sign-up closes.
+- Switching sets sign-up to what fits. After that it is yours to change.
+- An admin can still remove someone. That person cannot come back without an invitation.
+
+The code is the same in both: with one tenant, the app has many tenants of which
+there is one. So you can change your mind later. The homepage text is not part of
+the switch; change it in `src/config/home.ts`.
 
 ## Create a tenant
 

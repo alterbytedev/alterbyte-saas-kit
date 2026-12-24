@@ -31,6 +31,7 @@ and everyone can read what that role can do.
 - Several tenants per person. The membership table stays, so it can come later.
 - Roles made by a tenant itself. Billing and plans.
 - Someone starting a tenant without a super admin.
+- An app with a single tenant: see [single-tenant](../single-tenant/SPEC.md).
 
 ## Users & scenarios
 

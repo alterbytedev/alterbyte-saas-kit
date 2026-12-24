@@ -84,6 +84,9 @@ await prisma.project.updateMany({ where: { id, tenantId: tenant.id }, data });
 ```
 
 - Take the tenant from `getActiveTenant`, never from the form, the address or the request body. It reads the membership on every request. `findTenant(userId)` is the same for places without a guard, where it may be null.
+- Works for one tenant and many: always store and query `tenantId`, also when the app has a single tenant. Do not ask `isMultiTenant` (`src/lib/server/site-config.ts`) in a feature; only what adds, deletes, names or leaves a tenant differs, and that is done.
+- Words: write texts that are true in both ("Ask an admin", not "Ask your tenant admin"). For a role or page name use `readTenantWords()` on the server and `useTenantWords()` in client components, from `src/lib/tenant-words.ts`, and `getPageName` for a label from `nav.ts`.
+- Who joins the only tenant, and switching: `src/lib/server/services/tenancy.service.ts`. A new way to make accounts calls `addToOnlyTenant` in the same transaction.
 - A person is in one tenant, and the database refuses a second. Do not build a switcher.
 - Only some roles may do it: that is a permission, not a check of the role. Only changing roles is fixed, to `isTenantAdmin`, and creating and deleting a tenant, to super admins. `canRemoveMember` and `getInviteRoles` from `@/lib/rbac` keep people from acting above their own role.
 - Do not keep rows outside the page (a global store, `localStorage`): someone can leave and join another tenant in the same browser.

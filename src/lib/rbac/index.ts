@@ -24,7 +24,6 @@ export {
   hasTenantRole,
   isTenantAdmin,
   TENANT_ROLE_DESCRIPTIONS,
-  TENANT_ROLE_LABELS,
   TENANT_ROLES,
   type TenantRole,
 } from "./roles";

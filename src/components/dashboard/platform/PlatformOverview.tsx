@@ -5,7 +5,8 @@ import { Link } from "@/components/ui/link";
 import { StatGroup } from "@/components/ui/stat-group";
 import { Status } from "@/components/ui/status";
 import type { SiteConfig, UserOverview } from "@/lib/types";
-import { TENANT_ROLE_LABELS, TENANT_ROLES } from "@/lib/rbac";
+import { TENANT_ROLES } from "@/lib/rbac";
+import { getTenantWords } from "@/lib/tenant-words";
 import { NewestUsers } from "./NewestUsers";
 
 const linkClass = "shrink-0 font-medium text-primary hover:underline";
@@ -17,6 +18,7 @@ interface PlatformOverviewProps {
 
 /** Overview for super admins. */
 export function PlatformOverview({ users, site }: PlatformOverviewProps) {
+  const { roles } = getTenantWords(site.multiTenant);
   const inTenant = TENANT_ROLES.reduce((sum, role) => sum + (users.roles[role] ?? 0), 0);
 
   return (
@@ -33,11 +35,9 @@ export function PlatformOverview({ users, site }: PlatformOverviewProps) {
             value: users.pending,
             hint: "Email not confirmed yet",
           },
-          {
-            label: "Tenants",
-            value: users.tenants,
-            hint: `${users.total - inTenant} users without one`,
-          },
+          ...(site.multiTenant
+            ? [{ label: "Tenants", value: users.tenants, hint: `${users.total - inTenant} users without one` }]
+            : []),
           {
             label: "Public signup",
             value: site.signupEnabled ? "Open" : "Closed",
@@ -71,10 +71,10 @@ export function PlatformOverview({ users, site }: PlatformOverviewProps) {
               max={users.total}
               items={[
                 ...TENANT_ROLES.map((role) => ({
-                  label: TENANT_ROLE_LABELS[role],
+                  label: roles[role],
                   value: users.roles[role] ?? 0,
                 })),
-                { label: "No tenant", value: users.total - inTenant },
+                { label: "No role yet", value: users.total - inTenant },
               ]}
             />
           </ContentSection>

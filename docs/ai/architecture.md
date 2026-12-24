@@ -11,7 +11,10 @@ Several customers share one app (multi-tenant). Data belongs to a **tenant**.
 Everyone is in one, as `admin` (shown as Tenant admin), `operator` or `viewer`: the
 role decides which pages open, the tenant whose rows they show. A **super admin**
 (`User.superAdmin`) runs the platform and sees no data of tenants. Only they create
-tenants. Someone without one only reaches `/welcome`. See [backend.md](./backend.md).
+tenants. Someone without one only reaches `/welcome`.
+
+A super admin can switch multi-tenancy off. Then there is one tenant and everyone
+who signs up is in it. It is the same code with one row: never write a second path. See [backend.md](./backend.md).
 
 ## Where things live
 

@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import { Badge, ServerTable, type DataTableColumn } from "@/components/ui";
+import { useTenantWords } from "@/components/providers/tenant-words-provider";
 import { useServerTable } from "@/hooks";
+import type { TenantWords } from "@/lib/tenant-words";
 import { formatDate } from "@/lib/utils";
-import { TENANT_ROLE_LABELS, TENANT_ROLES } from "@/lib/rbac";
+import { TENANT_ROLES } from "@/lib/rbac";
 import { UserDetails, UserStatus } from "./UserDetails";
 import { getRoleLabel, USERS, type UserRow } from "./users";
 
-const columns: DataTableColumn<UserRow>[] = [
+const getColumns = (words: TenantWords): DataTableColumn<UserRow>[] => [
   {
     key: "name",
     header: "Name",
@@ -29,17 +31,21 @@ const columns: DataTableColumn<UserRow>[] = [
     sortable: true,
     cell: (user) => user.email,
   },
-  {
-    key: "tenant",
-    header: "Tenant",
-    mobile: "hidden",
-    cell: (user) => user.membership?.tenant.name ?? <span className="text-muted-foreground">None yet</span>,
-  },
+  ...(words.multiTenant
+    ? [
+        {
+          key: "tenant",
+          header: "Tenant",
+          mobile: "hidden" as const,
+          cell: (user: UserRow) => user.membership?.tenant.name ?? <span className="text-muted-foreground">None yet</span>,
+        },
+      ]
+    : []),
   {
     key: "role",
-    header: "Role there",
+    header: "Role",
     mobile: "end",
-    cell: (user) => getRoleLabel(user),
+    cell: (user) => getRoleLabel(user, words),
   },
   {
     key: "status",
@@ -56,13 +62,13 @@ const columns: DataTableColumn<UserRow>[] = [
   },
 ];
 
-const filters = [
+const getFilters = (words: TenantWords) => [
   {
     key: "role",
     label: "Role",
     options: [
-      ...TENANT_ROLES.map((role) => ({ value: role as string, label: TENANT_ROLE_LABELS[role] })),
-      { value: "none", label: "No tenant" },
+      ...TENANT_ROLES.map((role) => ({ value: role as string, label: words.roles[role] })),
+      { value: "none", label: "No role yet" },
       { value: "super-admin", label: "Super admin" },
     ],
   },
@@ -77,6 +83,7 @@ const filters = [
 ];
 
 export function UserTable({ currentUserId }: { currentUserId: string }) {
+  const words = useTenantWords();
   const list = useServerTable<UserRow>(USERS, { sort: { key: "email", descending: false } });
   const [opened, setOpened] = useState<UserRow>();
   // Fresh after a change. Someone who is on another page by now stays open.
@@ -87,12 +94,12 @@ export function UserTable({ currentUserId }: { currentUserId: string }) {
       <ServerTable
         list={list}
         className="flex-1"
-        columns={columns}
+        columns={getColumns(words)}
         getRowId={(user) => user.id}
         emptyMessage="No users yet."
         hasSearch
         searchPlaceholder="Search name or email"
-        filters={filters}
+        filters={getFilters(words)}
         onRowSelect={(user) => setOpened(user)}
         selectedId={selected?.id}
       />

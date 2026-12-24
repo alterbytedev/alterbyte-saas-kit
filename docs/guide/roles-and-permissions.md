@@ -14,6 +14,9 @@ it. Everyone has one role in their [tenant](./tenants.md):
 there is one question: from which role on? The roles are the same in every tenant,
 and there are no others.
 
+With [multi-tenancy off](./tenants.md#one-tenant-or-many), Tenant admin is called
+**Admin** and the Tenant page is called **Team**. The rest is the same.
+
 A **super admin** runs the platform and opens Tenants, Users, Roles, Site settings
 and Errors. It is not a role in a tenant, and it gives no access to the data of one.
 

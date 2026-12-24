@@ -7,6 +7,8 @@ import { prisma } from "@/lib/server/prisma";
 
 vi.mock("@/lib/server/prisma", () => ({
   prisma: {
+    $transaction: vi.fn(),
+    siteConfig: { findFirst: vi.fn() },
     user: {
       findMany: vi.fn(),
       count: vi.fn(),
@@ -50,6 +52,7 @@ describe("user.service", () => {
 
   describe("addUser", () => {
     it("creates a user without a password", async () => {
+      vi.mocked(prisma.$transaction).mockImplementation(((run: (tx: unknown) => unknown) => run(prisma)) as never);
       vi.mocked(prisma.user.create).mockResolvedValue({} as never);
 
       await addUser("new@example.com");

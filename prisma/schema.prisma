@@ -93,6 +93,10 @@ model SiteConfig {
   id                    String   @id @default(cuid())
   /// Closed at first: people join by invitation, and an invited address can always sign up
   signupEnabled         Boolean  @default(false) @map("signup_enabled")
+  /// False: one tenant, and everyone is in it. See tenancy.service.ts
+  multiTenant           Boolean  @default(true) @map("multi_tenant")
+  /// "viewer" or "operator", for people who join the only tenant by themselves
+  newUserRole           String   @default("viewer") @map("new_user_role")
   forgotPasswordEnabled Boolean  @default(true) @map("forgot_password_enabled")
   updatedAt             DateTime @updatedAt
 }

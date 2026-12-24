@@ -10,7 +10,7 @@ import {
 import { getPermissions } from "@/lib/server/permissions";
 
 const { db } = vi.hoisted(() => ({
-  db: { roleAccess: { findMany: vi.fn() }, tenantMember: { findUnique: vi.fn() } },
+  db: { siteConfig: { findFirst: vi.fn() }, roleAccess: { findMany: vi.fn() }, tenantMember: { findUnique: vi.fn() } },
 }));
 vi.mock("@/lib/server/prisma", () => ({ prisma: db }));
 
@@ -63,6 +63,7 @@ describe("getPermissions", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     db.roleAccess.findMany.mockResolvedValue([]);
+    db.siteConfig.findFirst.mockResolvedValue({ multiTenant: true });
   });
 
   it("gives a tenant admin nothing of the platform, and a super admin nothing extra in the tenant", async () => {

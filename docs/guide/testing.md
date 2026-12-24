@@ -36,6 +36,7 @@ makes the tests fail.
 | Access checks on pages and API routes | `tests/unit/auth.test.ts`, `api-helpers-*.test.ts`, `rbac.test.ts` |
 | The last super admin, sign-up turned off | `tests/unit/rules.test.ts`, `auth-hooks.test.ts` |
 | Who can do what in a tenant, invitations, the last admin | `tests/unit/tenant.test.ts` |
+| One tenant or many: switching, who joins, what is refused | `tests/unit/tenancy.test.ts` |
 | Notifications: who is told, who may read them | `tests/unit/notification.test.ts`, `tenant.test.ts` |
 | The activity log: who, what, 90 days | `tests/unit/activity.test.ts` |
 | Every dashboard page is protected and listed | `tests/unit/pages.test.ts` |

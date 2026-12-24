@@ -32,7 +32,7 @@ export function AddUser() {
         open={open}
         onOpenChange={setOpen}
         title="Add user"
-        description="An account without a tenant, for example for another super admin. They get an email with a link to choose a password. Everyone else is better invited, on the Tenants or the Tenant page."
+        description="They get an email with a link to choose a password. To choose their role as well, invite them instead."
       >
         <Form
           // Opens empty every time.

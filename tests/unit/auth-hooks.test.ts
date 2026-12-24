@@ -8,7 +8,7 @@ const { isSignupAllowed, checkAuthRateLimit } = vi.hoisted(() => ({
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/server/rate-limit", () => ({ checkAuthRateLimit }));
-vi.mock("@/lib/server/site-config", async (original) => ({
+vi.mock("@/lib/server/services/tenancy.service", async (original) => ({
   ...(await original<object>()),
   isSignupAllowed,
 }));
