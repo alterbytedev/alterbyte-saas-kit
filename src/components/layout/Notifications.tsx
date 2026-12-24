@@ -3,6 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { NotificationMenu } from "@/components/ui";
 import { useServerAction } from "@/hooks";
+import { hasRunningTasks } from "@/hooks/use-background-tasks";
 import { apiFetch } from "@/lib/api";
 import { markNotificationsRead } from "@/lib/server/notification-actions";
 import type { FromApi, NotificationRow } from "@/lib/types";
@@ -11,6 +12,8 @@ import { formatAgo } from "@/lib/utils";
 type Row = FromApi<NotificationRow>;
 
 const EVERY_MS = 60_000;
+/** While a background task of this person is running. */
+const WAITING_MS = 5_000;
 
 export interface NotificationsProps {
   userId: string;
@@ -29,7 +32,7 @@ export function Notifications({ userId, initial }: NotificationsProps) {
     queryFn: () => apiFetch<Row[]>("/api/notifications"),
     initialData: initial,
     // Not while the page is in the background. It asks when someone comes back.
-    refetchInterval: EVERY_MS,
+    refetchInterval: () => (hasRunningTasks(queryClient) ? WAITING_MS : EVERY_MS),
     staleTime: EVERY_MS,
   });
 

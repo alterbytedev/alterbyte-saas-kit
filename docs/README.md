@@ -8,6 +8,7 @@
 | [Developer guide](./guide/developer-guide.md) | Add pages, data and forms, with code you can copy |
 | [Roles and permissions](./guide/roles-and-permissions.md) | Decide what each role can see and do, and who runs the platform |
 | [Tenants](./guide/tenants.md) | Understand whose data is whose, invite people, and who does what |
+| [Background tasks](./guide/background-tasks.md) | Let long work go on in the background, step by step, with code you can copy |
 | [Errors](./guide/errors.md) | Find out what went wrong for a user, and let an AI fix it |
 | [Testing](./guide/testing.md) | Run the tests and see what they cover |
 | [Working with AI agents](./guide/ai-agents.md) | Get good results from Cursor, Codex or Claude |

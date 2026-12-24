@@ -4,11 +4,17 @@
  */
 import { globSync } from "node:fs";
 import { resolve } from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 import { getSpeedDatabase } from "./database";
 import { measureBest, watchDatabase } from "./database-watch";
 import { CHANGE, expectWithin, READ, type Limits } from "./limits";
 import { makeReport } from "./report";
+
+/** The kind of the tasks in fill.sql. The real ones come and go. */
+vi.mock("@/config/background-tasks", () => ({
+  taskKinds: { nothing: { title: "Nothing", href: "/dashboard", permission: "app:dashboard", steps: 10, input: z.any(), run: async () => {} } },
+}));
 
 // Before the services are loaded: they connect to this address.
 const watch = await watchDatabase(getSpeedDatabase());
@@ -32,6 +38,9 @@ const actor = { id: "u20000", superAdmin: true };
 const context = { tenant: { id: "t0" }, user: { id: "u1", email: "person1@example.com" } };
 const list = { skip: 0, take: 20, order: "desc" };
 const { prisma } = await import("@/lib/server/prisma");
+const { getCallbackToken } = await import("@/lib/server/services/background-task.service");
+/** Of a row of BackgroundTask in fill.sql. */
+const ownerOf = (task: number) => ({ tenantId: "t0", userId: `u${(task % 300) + 1}` });
 /** A change inside the transaction of someone else. */
 const inTransaction = (run: (tx: unknown) => Promise<unknown>) => prisma.$transaction((tx) => run(tx));
 
@@ -39,6 +48,18 @@ const inTransaction = (run: (tx: unknown) => Promise<unknown>) => prisma.$transa
 const CALLS: Record<string, ReturnType<typeof read>> = {
   "activity.logActivity": change(() => [context, "member.added", "added someone"]),
   "activity.listActivity": read(() => ["t0"]),
+  "background-task.getTaskKind": read(() => ["nothing"]),
+  "background-task.startTask": change((n) => [{ tenantId: "t0", userId: `u${n + 1000}` }, "nothing", {}]),
+  "background-task.listTasks": read(() => [{ tenantId: "t0", userId: "u1" }]),
+  "background-task.pauseTask": change((n) => [ownerOf(10 * n + 1), `b${10 * n + 1}`]),
+  "background-task.resumeTask": change((n) => [ownerOf(10 * n + 10), `b${10 * n + 10}`]),
+  "background-task.cancelTask": change((n) => [ownerOf(10 * n + 501), `b${10 * n + 501}`]),
+  "background-task.readRun": read(() => [{ id: "b901", runId: "r901" }]),
+  "background-task.saveProgress": change(() => [{ id: "b901", runId: "r901" }, 6, { steps: 10 }]),
+  "background-task.finishRun": change((n) => [{ id: `b${10 * n + 1001}`, runId: `r${10 * n + 1001}` }]),
+  "background-task.failRun": change((n) => [{ id: `b${10 * n + 1501}`, runId: `r${10 * n + 1501}` }, "Broken"]),
+  "background-task.getCallbackToken": read(() => [{ id: "b901", runId: "r901" }]),
+  "background-task.receiveCallback": change(() => ["b901", getCallbackToken({ id: "b901", runId: "r901" }), { status: "running", done: 7 }]),
   "error.recordError": change((n) => [new Error(`Broken ${String.fromCharCode(97 + n)}`), { source: "server", kind: "test" }], { scans: ["ErrorEvent"] }), // Clears out; the error log never gets large.
   "error.listErrorPage": read(() => [{ ...list, sort: "lastSeenAt", search: "person1" }], { scans: ["ErrorEvent"] }),
   "error.getErrorIssue": read(() => ["e1"]),

@@ -39,6 +39,21 @@ export interface ErrorIssueRow {
   resolved: boolean;
 }
 
+export type BackgroundTaskStatus = "running" | "paused" | "succeeded" | "failed" | "cancelled";
+
+/** One line of `TaskList`. Built by `listTasks`. */
+export interface BackgroundTaskRow {
+  id: string;
+  title: string;
+  status: BackgroundTaskStatus;
+  done: number;
+  total: number;
+  error: string | null;
+  /** False for work of another system. */
+  canPause: boolean;
+  createdAt: Date;
+}
+
 /** The tenant that a request works in, with the role of the person in it. */
 export interface ActiveTenant {
   id: string;

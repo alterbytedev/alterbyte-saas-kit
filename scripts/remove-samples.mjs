@@ -12,10 +12,12 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const marked = [
   "prisma/schema.prisma",
+  "src/config/background-tasks.ts",
   "src/config/nav.ts",
   "AGENTS.md",
   "README.md",
   "docs/README.md",
+  "docs/guide/background-tasks.md",
   "docs/ai/components.md",
   "docs/guide/developer-guide.md",
   "tests/e2e/pages.spec.ts",
@@ -59,6 +61,7 @@ for (const path of [
   "tests/unit/samples-projects.test.ts",
   "tests/unit/samples-docs.test.ts",
   "tests/e2e/editor.spec.ts",
+  "tests/e2e/tasks.spec.ts",
   ".next", // Build output still lists the old pages.
   "scripts/remove-samples.mjs",
 ]) {

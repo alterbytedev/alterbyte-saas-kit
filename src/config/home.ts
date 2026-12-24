@@ -79,6 +79,7 @@ export const homeContent: HomeContent = {
       { title: "Components", text: "Tables, forms, charts, calendars, boards, a PDF viewer and CSV import, on phone and desktop." },
       { title: "Writing", text: "An empty page for articles that saves by itself. Paste text from a website and its pictures come along." },
       { title: "Notifications", text: "A bell tells people about invitations, another role or a changed password." },
+      { title: "Background tasks", text: "Long work goes on when people leave the page. They see how far it is, pause it, and hear when it is done." },
       { title: "Quick search", text: "Ctrl+K opens any page by typing a part of its name." },
       { title: "Forms", text: "One set of rules checks each field in the browser and again on the server." },
       { title: "File storage", text: "Optional uploads to Cloudflare R2." },

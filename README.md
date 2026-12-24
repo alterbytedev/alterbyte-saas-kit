@@ -101,6 +101,7 @@ More about each setting is in
 | **Accounts** | Sign-up by invitation or open to everyone, sign-in, email verification, password reset, account settings |
 | **Access control** | Tenant admin, Operator and Viewer, and a page to change what each one can do |
 | **Tenants** | Multi-tenant or single tenant, with one switch in the app. Every customer has their own people and data, with email invitations |
+| **Background tasks** | Work of many minutes that goes on when people leave the page, with progress, pause, try again and news in the bell. Also for work of another system |
 | **Activity log** | Who did what in each tenant, kept for 90 days |
 | **Notifications** | A bell for invitations, changed roles and a changed password |
 | **Platform pages** | For super admins: tenants, users, site settings, error log |
@@ -114,7 +115,7 @@ Not included: billing and single sign-on.
 ## Security
 
 - Passwords are hashed with Argon2id.
-- Every page, API route and server action checks access on the server. Only `/api/health` and the error reports of browsers are open.
+- Every page, API route and server action checks access on the server. Open are only `/api/health`, the error reports of browsers, and news about a background task, which needs the token of that one task.
 - Sign-in, sign-up, password reset and the API are rate limited, with counts shared by all servers.
 - Pages are sent with security headers, including a Content Security Policy.
 - Input is validated with Zod on the server, and forms use the same rules in the browser.
