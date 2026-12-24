@@ -17,10 +17,10 @@ async function explain(): Promise<string> {
   const user = await getAuthUser();
   const tenant = user && (await findTenant(user.id));
   if (!tenant) return "Your account does not have access to it.";
-  if (isTenantAdmin(tenant.role)) return "It is only for the people who run this site.";
+  if (user.superAdmin || isTenantAdmin(tenant.role)) return "It is only for the people who run this site.";
   const admins = (await listMembers(tenant.id)).filter(({ role }) => isTenantAdmin(role)).map(({ email }) => email);
   const { roles } = await readTenantWords();
-  return `Your role is ${roles[tenant.role]}, and it does not include this page. To get another role, ask an admin: ${admins.join(", ")}.`;
+  return `Your role is ${roles[tenant.rank]}, and it does not include this page. To get another role, ask an admin: ${admins.join(", ")}.`;
 }
 
 export default async function ForbiddenPage() {

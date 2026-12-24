@@ -6,7 +6,7 @@ const { db } = vi.hoisted(() => ({
     siteConfig: { findFirst: vi.fn(), update: vi.fn() },
     tenant: { findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn(), deleteMany: vi.fn() },
     tenantMember: { createMany: vi.fn(), findUnique: vi.fn(), deleteMany: vi.fn(), count: vi.fn() },
-    tenantInvite: { findMany: vi.fn(), deleteMany: vi.fn() },
+    tenantInvite: { findFirst: vi.fn(), findMany: vi.fn(), deleteMany: vi.fn() },
     roleAccess: { findMany: vi.fn() },
     user: { findMany: vi.fn(), create: vi.fn() },
   },
@@ -119,14 +119,14 @@ it("turning it on closes sign-up and moves nobody", async () => {
 describe("with a single tenant", () => {
   beforeEach(() => {
     configure(false);
-    db.tenantMember.findUnique.mockResolvedValue({ role: "operator", tenant: { id: "only", name: "Acme" } });
+    db.tenantMember.findUnique.mockResolvedValue({ role: "operator", tenant: { id: "only", name: "Acme" }, user: { superAdmin: true } });
     db.tenantMember.count.mockResolvedValue(1);
   });
 
   it("no tenant is added or deleted, and nobody leaves", async () => {
     await expect(createTenant("New", "a@b.co")).rejects.toThrow("multi-tenancy is off");
     await expect(deleteTenant("only")).rejects.toThrow("multi-tenancy is off");
-    await expect(removeMember("only", "ana", "ana")).rejects.toThrow("multi-tenancy is off");
+    await expect(removeMember("only", { id: "ana", superAdmin: false }, "ana")).rejects.toThrow("multi-tenancy is off");
     expect(db.tenant.create).not.toHaveBeenCalled();
     expect(db.tenant.deleteMany).not.toHaveBeenCalled();
     expect(db.tenantMember.deleteMany).not.toHaveBeenCalled();
@@ -143,5 +143,5 @@ describe("with a single tenant", () => {
 it("the word tenant is only for apps with many", () => {
   const page = { label: "Tenant", permission: "tenant:read" };
   expect(getPageName(page, getTenantWords(true))).toBe("Tenant");
-  expect(JSON.stringify([getTenantWords(false).roles, getPageName(page, getTenantWords(false))])).not.toMatch(/tenant/i);
+  expect(JSON.stringify([Object.values(getTenantWords(false).roles), getPageName(page, getTenantWords(false))])).not.toMatch(/tenant/i);
 });

@@ -105,7 +105,7 @@ const sections = [
         permission: "tenant:read",
         from: "viewer",
         actions: {
-          "tenant:manage": { label: "Invite and remove people, change the name", from: "admin" },
+          "tenant:manage": { label: "Manage people with a lower role, change the name", from: "admin" },
           "tenant:activity": { label: "See who changed what", from: "admin" },
         },
       },

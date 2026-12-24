@@ -6,23 +6,26 @@ it. Everyone has one role in their [tenant](./tenants.md):
 
 | Role | Meant for |
 | --- | --- |
-| Tenant admin | Manages the tenant: its people, their roles and its name. Can do everything in it |
+| Super admin | Runs the platform and chooses who is admin. Sees data only where they are a member |
+| Tenant admin | Adds and manages operators and viewers. Can do everything with the data |
 | Operator | Works with the data: adds, changes and deletes |
 | Viewer | Looks at the data and changes nothing |
 
 **A higher role always has what a lower role has.** So for every page and action
 there is one question: from which role on? The roles are the same in every tenant,
-and there are no others.
+and there are no others. **And everyone manages only the people below them.**
 
 With [multi-tenancy off](./tenants.md#one-tenant-or-many), Tenant admin is called
 **Admin** and the Tenant page is called **Team**. The rest is the same.
 
 A **super admin** runs the platform and opens Tenants, Users, Roles, Site settings
-and Errors. It is not a role in a tenant, and it gives no access to the data of one.
+and Errors. It is no role that someone in a tenant can give, and it gives no access
+to the data of other tenants.
 
 | | Decides | Set by |
 | --- | --- | --- |
-| Role | What someone can do in their own tenant | Tenant admins, on the **Tenant** page |
+| Operator or Viewer | What someone can do in their own tenant | Tenant admins, on the **Tenant** page |
+| Tenant admin | Who manages a tenant | Super admins, on the **Tenants** and **Users** pages |
 | What a role can do | The same for every tenant | Super admins, on the **Roles** page |
 | Super admin | Who runs the platform | Super admins, on the **Users** page |
 
@@ -33,8 +36,9 @@ and Errors. It is not a role in a tenant, and it gives no access to the data of 
 3. Save. It applies at once in every tenant, without a deploy.
 
 **Changed** marks what differs from the code. **Reset to default** brings the
-defaults back, once you save. Tenant admins always have everything, and only they
-can change roles.
+defaults back, once you save. Super admins and tenant admins always have
+everything, so their ticks are fixed. A role that may manage people still only
+manages the roles below it.
 
 Give a role only what it needs. It is easier to open something later than to find
 out who should not have had it.

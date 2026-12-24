@@ -1,47 +1,36 @@
 "use client";
 
 import { useState } from "react";
-import { toast } from "sonner";
 import {
   Button,
   ConfirmDialog,
   DataTable,
-  Form,
-  ModalActions,
-  SidePanel,
-  SubmitButton,
   type DataTableColumn,
 } from "@/components/ui";
 import { useTenantWords } from "@/components/providers/tenant-words-provider";
 import { useServerAction } from "@/hooks";
 import { changeMemberRole, removeMember, withdrawInvite } from "@/lib/server/tenant-actions";
-import {
-  canRemoveMember,
-  isTenantAdmin,
-  TENANT_ROLES,
-  type TenantRole,
-} from "@/lib/rbac";
+import { RANKS, type Rank, type TenantRole } from "@/lib/rbac";
 import type { TenantMemberRow } from "@/lib/types";
-import { memberRoleSchema } from "@/lib/validation/tenant";
-import { RoleChoices } from "./RoleChoices";
+import { ChangeRolePanel } from "./ChangeRolePanel";
 import { formatDate } from "@/lib/utils";
 
 interface MemberTableProps {
   members: TenantMemberRow[];
   currentUserId: string;
-  /** Role of the person who looks at the table. */
-  actor: TenantRole;
-  /** Whether that role allows to remove people. */
-  canManage: boolean;
+  /** From `getRolesBelow`: whom the person who looks at the table may change. Empty for nobody. */
+  below: readonly TenantRole[];
 }
 
 /** The server checks the same rules; this only hides what it would refuse. */
-export function MemberTable({ members, currentUserId, actor, canManage }: MemberTableProps) {
+export function MemberTable({ members, currentUserId, below }: MemberTableProps) {
   const words = useTenantWords();
   const [removing, setRemoving] = useState<TenantMemberRow>();
   // The person stays set while the panel closes, so its text does not go blank.
   const [changing, setChanging] = useState<TenantMemberRow>();
   const [changeOpen, setChangeOpen] = useState(false);
+
+  const isBelow = (rank: Rank) => (below as readonly Rank[]).includes(rank);
 
   const columns: DataTableColumn<TenantMemberRow>[] = [
     {
@@ -63,30 +52,30 @@ export function MemberTable({ members, currentUserId, actor, canManage }: Member
       key: "role",
       header: "Role",
       mobile: "end",
-      sortValue: (member) => TENANT_ROLES.indexOf(member.role),
-      cell: (member) => words.roles[member.role],
+      sortValue: (member) => RANKS.indexOf(member.rank),
+      cell: (member) => words.roles[member.rank],
     },
     {
       key: "actions",
       header: "",
       mobile: "end-subtitle",
       className: "text-right",
-      cell: (member) => (
-        <>
-          {isTenantAdmin(actor) && (
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-label={`Change the role of ${member.name}`}
-              onClick={() => {
-                setChanging(member);
-                setChangeOpen(true);
-              }}
-            >
-              Change role
-            </Button>
-          )}
-          {canManage && member.id !== currentUserId && canRemoveMember(actor, member.role) && (
+      cell: (member) =>
+        isBelow(member.rank) && (
+          <>
+            {below.length > 1 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={`Change the role of ${member.name}`}
+                onClick={() => {
+                  setChanging(member);
+                  setChangeOpen(true);
+                }}
+              >
+                Change role
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="sm"
@@ -95,9 +84,8 @@ export function MemberTable({ members, currentUserId, actor, canManage }: Member
             >
               Remove
             </Button>
-          )}
-        </>
-      ),
+          </>
+        ),
     },
   ];
 
@@ -110,31 +98,13 @@ export function MemberTable({ members, currentUserId, actor, canManage }: Member
         emptyMessage="No members."
       />
       {changing && (
-        <SidePanel
+        <ChangeRolePanel
           open={changeOpen}
           onOpenChange={setChangeOpen}
-          title="Change role"
-          description={changing.id === currentUserId ? `Your own role. When you are not ${words.roles.admin} any more, you cannot change it back.` : changing.email}
-        >
-          <Form
-            key={`${changing.id}-${changeOpen}`}
-            schema={memberRoleSchema}
-            action={changeMemberRole.bind(null, changing.id)}
-            onSuccess={({ role }) => {
-              toast.success(`${changing.name} is now ${words.roles[role]}`);
-              setChangeOpen(false);
-            }}
-            className="space-y-4"
-          >
-            <RoleChoices roles={TENANT_ROLES} defaultValue={changing.role} />
-            <ModalActions>
-              <Button variant="outline" onClick={() => setChangeOpen(false)}>
-                Cancel
-              </Button>
-              <SubmitButton>Save role</SubmitButton>
-            </ModalActions>
-          </Form>
-        </SidePanel>
+          person={changing}
+          roles={below}
+          action={changeMemberRole.bind(null, changing.id)}
+        />
       )}
       <ConfirmDialog
         open={removing !== undefined}
@@ -151,9 +121,11 @@ export function MemberTable({ members, currentUserId, actor, canManage }: Member
 
 interface InviteListProps {
   invites: { id: string; email: string; role: string; expiresAt: Date }[];
+  /** Same as in `MemberTable`. */
+  below: readonly TenantRole[];
 }
 
-export function InviteList({ invites }: InviteListProps) {
+export function InviteList({ invites, below }: InviteListProps) {
   const { run, pending } = useServerAction();
   const words = useTenantWords();
 
@@ -167,15 +139,17 @@ export function InviteList({ invites }: InviteListProps) {
               {words.roles[invite.role as TenantRole]}, until {formatDate(invite.expiresAt)}
             </p>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={pending}
-            aria-label={`Withdraw the invitation of ${invite.email}`}
-            onClick={() => run(() => withdrawInvite(invite.id))}
-          >
-            Withdraw
-          </Button>
+          {below.includes(invite.role as TenantRole) && (
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={pending}
+              aria-label={`Withdraw the invitation of ${invite.email}`}
+              onClick={() => run(() => withdrawInvite(invite.id))}
+            >
+              Withdraw
+            </Button>
+          )}
         </li>
       ))}
     </ul>

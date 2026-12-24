@@ -7,6 +7,8 @@ export const USERS = "platform/users";
 
 export type UserRow = FromApi<UserSummary>;
 
-/** The name of their role, or undefined for someone who is not in a tenant. */
-export const getRoleLabel = ({ membership }: Pick<UserSummary, "membership">, words: TenantWords): string | undefined =>
-  membership ? words.roles[membership.role as TenantRole] : undefined;
+/** The name of their role, or undefined for someone who was not added to a tenant. */
+export function getRoleLabel(user: Pick<UserSummary, "membership" | "superAdmin">, words: TenantWords): string | undefined {
+  if (user.superAdmin) return words.roles["super-admin"];
+  return user.membership ? words.roles[user.membership.role as TenantRole] : undefined;
+}

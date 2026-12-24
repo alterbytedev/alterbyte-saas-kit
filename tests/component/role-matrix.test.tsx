@@ -32,11 +32,11 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-const INVITE = "Invite and remove people, change the name";
+const INVITE = "Manage people with a lower role, change the name";
 
 describe("RoleMatrix", () => {
   it("moves the ticks of higher roles along, and never takes one from the tenant admin", async () => {
-    expect(box(`Tenant admin: ${INVITE}`)).toMatchObject({ checked: true, disabled: true });
+    for (const rank of ["Super admin", "Tenant admin"]) expect(box(`${rank}: ${INVITE}`)).toMatchObject({ checked: true, disabled: true });
     expect(box(`Operator: ${INVITE}`).checked).toBe(false);
     await click(box(`Viewer: ${INVITE}`));
     expect(box(`Operator: ${INVITE}`).checked).toBe(true);

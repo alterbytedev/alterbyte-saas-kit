@@ -36,15 +36,17 @@ import { Prisma } from "@/generated/prisma";
 import * as actions from "@/lib/server/tenant-actions";
 import * as service from "@/lib/server/services/tenant.service";
 import { findTenant, getActiveTenant } from "@/lib/server/tenant";
-import { canRemoveMember, getInviteRoles } from "@/lib/rbac";
+import { getRank, getRolesBelow, RANKS } from "@/lib/rbac";
 
 const duplicate = () => new Prisma.PrismaClientKnownRequestError("dup", { code: "P2002", clientVersion: "7" });
 /** Answers for me as someone with this role in Acme, and for others with the second role. */
-const inside = (role: string, others = "operator") =>
+const inside = (role: string, others = "operator", superAdmin = false) =>
   db.tenantMember.findUnique.mockImplementation(async ({ where }) =>
     where.userId
-      ? { role, tenant: { id: "c", name: "Acme" } }
-      : { role: where.tenantId_userId.userId === "me" ? role : others, user: { email: "ana@example.com" } }
+      ? { role, tenant: { id: "c", name: "Acme" }, user: { superAdmin: false } }
+      : where.tenantId_userId.userId === "me"
+        ? { role, user: { email: me.email, superAdmin: false } }
+        : { role: others, user: { email: "ana@example.com", superAdmin } }
   );
 const form = (values: Record<string, string>) => {
   const data = new FormData();
@@ -54,6 +56,7 @@ const form = (values: Record<string, string>) => {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  me.superAdmin = false;
   db.siteConfig.findFirst.mockResolvedValue({ multiTenant: true });
   db.$transaction.mockImplementation((run: (tx: typeof db) => unknown) => run(db));
   inside("operator");
@@ -66,12 +69,9 @@ describe("changes that others make", () => {
     db.tenantMember.count.mockResolvedValue(1);
   });
 
-  it("are told to that person, not to the one who did it", async () => {
+  it("are told to that person", async () => {
     await actions.changeMemberRole("ana", form({ role: "viewer" }));
     expect(told.notify).toHaveBeenCalledWith(["ana"], expect.objectContaining({ title: "You are now Viewer in Acme", tenantId: "c" }));
-    told.notify.mockClear();
-    await actions.changeMemberRole("me", form({ role: "admin" }));
-    expect(told.notify).not.toHaveBeenCalled();
   });
 
   it("reach someone who is removed, who is not in the tenant any more", async () => {
@@ -83,15 +83,14 @@ describe("changes that others make", () => {
   });
 
   it("are not told when they were refused", async () => {
-    db.tenantMember.count.mockResolvedValue(0);
-    expect(await actions.changeMemberRole("ana", form({ role: "operator" }))).toHaveProperty("error");
+    expect(await actions.changeMemberRole("ana", form({ role: "admin" }))).toHaveProperty("error");
     expect(told.notify).not.toHaveBeenCalled();
   });
 });
 
 describe("the tenant of a person", () => {
   it("is the one they are in, looked up by who they are and nothing else", async () => {
-    expect(await getActiveTenant(me)).toEqual({ id: "c", name: "Acme", role: "operator" });
+    expect(await getActiveTenant(me)).toEqual({ id: "c", name: "Acme", role: "operator", rank: "operator" });
     expect(db.tenantMember.findUnique.mock.calls[0][0].where).toEqual({ userId: "me" });
   });
 
@@ -119,15 +118,43 @@ describe("what a role allows", () => {
     expect(guard.permissions.mock.calls).toEqual(Array(4).fill([["tenant:manage"]]));
   });
 
-  it("only tenant admins change roles, whatever the settings say", async () => {
-    for (const role of ["operator", "viewer"]) {
-      inside(role);
-      expect(await actions.changeMemberRole("me", form({ role: "admin" }))).toEqual({ error: "Only an admin can do this." });
-    }
+  it("an admin manages operators and viewers, and never makes, changes or removes an admin", async () => {
+    const refused = { error: "You can only manage people and roles below your own." };
+    inside("admin", "admin");
+    expect(await actions.changeMemberRole("boss", form({ role: "viewer" }))).toEqual(refused);
+    expect(await actions.removeMember("boss")).toEqual(refused);
+    inside("admin", "operator");
+    expect(await actions.changeMemberRole("ana", form({ role: "admin" }))).toEqual(refused);
+    expect(await actions.changeMemberRole("me", form({ role: "viewer" }))).toEqual(refused);
+    expect(await actions.inviteMember(form({ email: "a@b.co", role: "admin" }))).toMatchObject(refused);
+    db.tenantInvite.findFirst.mockResolvedValue({ role: "admin" });
+    expect(await actions.withdrawInvite("from-a-super-admin")).toEqual(refused);
     expect(db.tenantMember.update).not.toHaveBeenCalled();
+    expect(db.tenantMember.deleteMany).not.toHaveBeenCalled();
+    expect(db.tenantInvite.deleteMany).not.toHaveBeenCalled();
+    expect(db.tenantInvite.upsert).not.toHaveBeenCalled();
+  });
+
+  it("nobody in a tenant manages a super admin who is in it", async () => {
+    inside("admin", "viewer", true);
+    expect(await actions.removeMember("super")).toHaveProperty("error");
+    expect(await actions.changeMemberRole("super", form({ role: "operator" }))).toHaveProperty("error");
+  });
+
+  it("a super admin chooses the admins, without being in the tenant", async () => {
+    db.tenantMember.count.mockResolvedValue(1);
+    db.tenantMember.findUnique.mockImplementation(async ({ where }) => {
+      if (where.tenantId_userId?.userId === "me") return null;
+      return { role: "operator", tenant: { id: "c", name: "Acme" }, user: { email: "ana@example.com", superAdmin: false } };
+    });
+    me.superAdmin = true;
+    expect(await actions.changeUserRole("ana", form({ role: "admin" }))).toEqual({ success: true });
+    expect(guard.permissions).toHaveBeenLastCalledWith(["platform:users"]);
+    expect(db.tenantMember.update.mock.calls[0][0].data).toEqual({ role: "admin" });
   });
 
   it("only super admins delete a tenant or invite an admin into another one", async () => {
+    me.superAdmin = true;
     await actions.deleteTenant("c");
     db.tenant.findUnique.mockResolvedValue(null);
     expect(await actions.inviteTenantAdmin("gone", form({ email: "a@b.co" }))).toEqual({ error: "Tenant not found." });
@@ -137,37 +164,18 @@ describe("what a role allows", () => {
     expect(guard.permissions.mock.calls).toEqual(Array(3).fill([["platform:tenants"]]));
   });
 
-  it("removes people below, and tenant admins remove everyone", () => {
-    expect(canRemoveMember("admin", "admin")).toBe(true);
-    expect(canRemoveMember("operator", "viewer")).toBe(true);
-    expect(canRemoveMember("operator", "operator")).toBe(false);
-    expect(canRemoveMember("operator", "admin")).toBe(false);
-    expect(canRemoveMember("viewer", "viewer")).toBe(false);
-  });
-
-  it("invites up to its own role", async () => {
-    expect(getInviteRoles("admin")).toEqual(["admin", "operator", "viewer"]);
-    expect(getInviteRoles("operator")).toEqual(["operator", "viewer"]);
-    // When a super admin lets operators invite, they still cannot make an admin.
-    expect(await actions.inviteMember(form({ email: "a@b.co", role: "admin" }))).toHaveProperty("error");
-    expect(db.tenantInvite.upsert).not.toHaveBeenCalled();
+  it("everyone manages only who is below them", () => {
+    expect(RANKS.map(getRolesBelow)).toEqual([["admin", "operator", "viewer"], ["operator", "viewer"], ["viewer"], []]);
+    expect(getRank({ superAdmin: true, role: "viewer" })).toBe("super-admin");
   });
 });
 
 describe("members", () => {
   it("the last admin cannot leave or step down", async () => {
-    db.tenantMember.findUnique.mockResolvedValue({ role: "admin" });
+    inside("admin", "admin");
     db.tenantMember.count.mockResolvedValue(0);
-    await expect(service.removeMember("c", "me", "me")).rejects.toThrow("must be an admin");
-    await expect(service.changeMemberRole("c", "me", "operator")).rejects.toThrow("must be an admin");
-  });
-
-  it("an operator cannot remove an admin by calling the action", async () => {
-    db.tenantMember.findUnique.mockImplementation(async ({ where }) => ({
-      role: where.tenantId_userId.userId === "boss" ? "admin" : "operator",
-    }));
-    await expect(service.removeMember("c", "me", "boss")).rejects.toThrow("below yours");
-    expect(db.tenantMember.deleteMany).not.toHaveBeenCalled();
+    await expect(service.removeMember("c", me, "me")).rejects.toThrow("must be an admin");
+    await expect(service.changeMemberRole("c", { id: "s", superAdmin: true }, "boss", "operator")).rejects.toThrow("must be an admin");
   });
 
   it("an account that goes leaves an empty tenant as it is, but never a team without admin", async () => {

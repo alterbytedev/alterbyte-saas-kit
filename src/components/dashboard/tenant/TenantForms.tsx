@@ -19,12 +19,12 @@ import {
   renameTenant,
 } from "@/lib/server/tenant-actions";
 import { inviteSchema, tenantNameSchema } from "@/lib/validation/tenant";
-import { getInviteRoles, type TenantRole } from "@/lib/rbac";
+import type { TenantRole } from "@/lib/rbac";
 import { RoleChoices } from "./RoleChoices";
 
 export function RenameTenant({ name }: { name: string }) {
   return (
-    <ContentSection title="Name">
+    <ContentSection title="Settings">
       <Form
         schema={tenantNameSchema}
         action={renameTenant}
@@ -40,17 +40,17 @@ export function RenameTenant({ name }: { name: string }) {
   );
 }
 
-/** `actor` is the role of the person who invites: nobody can invite above it. */
-export function InviteMember({ actor }: { actor: TenantRole }) {
+/** `below` are the roles that the person may give, from `getRolesBelow`. */
+export function AddMember({ below }: { below: readonly TenantRole[] }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Invite</Button>
+      <Button onClick={() => setOpen(true)}>Add member</Button>
       <SidePanel
         open={open}
         onOpenChange={setOpen}
-        title="Invite someone"
-        description="They get an email, and see the invitation after signing in or signing up with this address."
+        title="Add member"
+        description="They get an invitation by email, and join after signing in or signing up with this address."
       >
         <Form
           key={String(open)}
@@ -66,8 +66,8 @@ export function InviteMember({ actor }: { actor: TenantRole }) {
             <Input type="email" placeholder="name@company.com" />
           </FormField>
           <RoleChoices
-            roles={getInviteRoles(actor)}
-            defaultValue={actor === "viewer" ? "viewer" : "operator"}
+            roles={below}
+            defaultValue={below.includes("operator") ? "operator" : "viewer"}
           />
           <ModalActions>
             <Button variant="outline" onClick={() => setOpen(false)}>

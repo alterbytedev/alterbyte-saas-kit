@@ -5,7 +5,7 @@ import { Link } from "@/components/ui/link";
 import { StatGroup } from "@/components/ui/stat-group";
 import { Status } from "@/components/ui/status";
 import type { SiteConfig, UserOverview } from "@/lib/types";
-import { TENANT_ROLES } from "@/lib/rbac";
+import { RANKS } from "@/lib/rbac";
 import { getTenantWords } from "@/lib/tenant-words";
 import { NewestUsers } from "./NewestUsers";
 
@@ -19,7 +19,7 @@ interface PlatformOverviewProps {
 /** Overview for super admins. */
 export function PlatformOverview({ users, site }: PlatformOverviewProps) {
   const { roles } = getTenantWords(site.multiTenant);
-  const inTenant = TENANT_ROLES.reduce((sum, role) => sum + (users.roles[role] ?? 0), 0);
+  const waiting = users.total - RANKS.reduce((sum, rank) => sum + (users.ranks[rank] ?? 0), 0);
 
   return (
     <>
@@ -36,7 +36,7 @@ export function PlatformOverview({ users, site }: PlatformOverviewProps) {
             hint: "Email not confirmed yet",
           },
           ...(site.multiTenant
-            ? [{ label: "Tenants", value: users.tenants, hint: `${users.total - inTenant} users without one` }]
+            ? [{ label: "Tenants", value: users.tenants, hint: `${waiting} users wait for an invitation` }]
             : []),
           {
             label: "Public signup",
@@ -70,11 +70,11 @@ export function PlatformOverview({ users, site }: PlatformOverviewProps) {
             <BarList
               max={users.total}
               items={[
-                ...TENANT_ROLES.map((role) => ({
-                  label: roles[role],
-                  value: users.roles[role] ?? 0,
+                ...RANKS.map((rank) => ({
+                  label: roles[rank],
+                  value: users.ranks[rank] ?? 0,
                 })),
-                { label: "No role yet", value: users.total - inTenant },
+                { label: "No role yet", value: waiting },
               ]}
             />
           </ContentSection>

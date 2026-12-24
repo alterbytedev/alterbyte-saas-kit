@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { InviteMember, LeaveTenant, RenameTenant } from "@/components/dashboard/tenant/TenantForms";
+import { AddMember, LeaveTenant, RenameTenant } from "@/components/dashboard/tenant/TenantForms";
 import { InviteList, MemberTable } from "@/components/dashboard/tenant/MemberTable";
 import { RoleGuide } from "@/components/dashboard/tenant/RoleGuide";
 import { ButtonLink } from "@/components/ui";
@@ -11,7 +11,7 @@ import { readRoleLevels } from "@/lib/server/services/role.service";
 import { listInvites, listMembers } from "@/lib/server/services/tenant.service";
 import { readTenantWords } from "@/lib/server/site-config";
 import { getActiveTenant } from "@/lib/server/tenant";
-import { isTenantAdmin } from "@/lib/rbac";
+import { getRolesBelow } from "@/lib/rbac";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await readTenantWords()).page };
@@ -26,6 +26,7 @@ export default async function TenantPage() {
     readTenantWords(),
   ]);
   const canManage = permissions.includes("tenant:manage");
+  const below = canManage ? getRolesBelow(tenant.rank) : [];
   const [members, invites] = await Promise.all([
     listMembers(tenant.id),
     canManage ? listInvites(tenant.id) : [],
@@ -35,7 +36,7 @@ export default async function TenantPage() {
     <div className="max-w-4xl space-y-6">
       <PageHeader
         title={words.multiTenant ? tenant.name : words.page}
-        description={`Your role here: ${words.roles[tenant.role]}`}
+        description={`Your role here: ${words.roles[tenant.rank]}`}
         actions={
           <>
             {permissions.includes("tenant:activity") && (
@@ -43,23 +44,23 @@ export default async function TenantPage() {
                 Activity
               </ButtonLink>
             )}
-            {canManage && <InviteMember actor={tenant.role} />}
+            {below.length > 0 && <AddMember below={below} />}
           </>
         }
       />
       <ContentSection title="Members">
-        <MemberTable members={members} currentUserId={user.id} actor={tenant.role} canManage={canManage} />
+        <MemberTable members={members} currentUserId={user.id} below={below} />
       </ContentSection>
       {invites.length > 0 && (
         <ContentSection title="Open invitations">
-          <InviteList invites={invites} />
+          <InviteList invites={invites} below={below} />
         </ContentSection>
       )}
       <ContentSection
         title="What each role can do"
-        description={isTenantAdmin(tenant.role) ? undefined : "Need another role? Ask an admin in the list above."}
+        description="Everyone manages only the people below them."
       >
-        <RoleGuide words={words} levels={levels} current={tenant.role} />
+        <RoleGuide words={words} levels={levels} current={tenant.rank} />
       </ContentSection>
       {canManage && words.multiTenant && <RenameTenant name={tenant.name} />}
       {words.multiTenant && <LeaveTenant name={tenant.name} />}

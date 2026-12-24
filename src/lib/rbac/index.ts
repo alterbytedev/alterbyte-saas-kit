@@ -19,11 +19,13 @@ export {
 } from "./permissions";
 export { getRoleLevels, getRolePermissions, setRoleLevel, type RoleLevels } from "./role-levels";
 export {
-  canRemoveMember,
-  getInviteRoles,
+  getRank,
+  getRolesBelow,
   hasTenantRole,
   isTenantAdmin,
-  TENANT_ROLE_DESCRIPTIONS,
+  RANK_DESCRIPTIONS,
+  RANKS,
   TENANT_ROLES,
+  type Rank,
   type TenantRole,
 } from "./roles";

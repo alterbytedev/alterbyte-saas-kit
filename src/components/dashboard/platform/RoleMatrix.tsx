@@ -12,10 +12,12 @@ import {
   isTenantAdmin,
   ROLE_GROUPS,
   setRoleLevel,
+  RANKS,
   TENANT_ROLES,
   type Permission,
   type PermissionGroup,
   type RoleLevels,
+  type Rank,
   type TenantRole,
 } from "@/lib/rbac";
 import { updateRoleLevels } from "@/lib/server/platform-actions";
@@ -35,8 +37,9 @@ function findGroups(query: string): readonly PermissionGroup[] {
   );
 }
 
-/** A tenant admin always has everything, so a phone leaves that column out to fit the others. */
-const getColumnClass = (role: TenantRole) => (isTenantAdmin(role) ? "max-sm:hidden" : "max-sm:px-1");
+/** These two always have everything, so nothing changes them, and a phone leaves them out to fit the others. */
+const isFixed = (rank: Rank) => rank === "super-admin" || isTenantAdmin(rank);
+const getColumnClass = (rank: Rank) => (isFixed(rank) ? "max-sm:hidden" : "max-sm:px-1");
 
 const isSame = (a: RoleLevels, b: RoleLevels) =>
   (Object.keys(defaults) as Permission[]).every((permission) => a[permission] === b[permission]);
@@ -65,14 +68,14 @@ export function RoleMatrix({ levels }: { levels: RoleLevels }) {
         {title}
         {chosen[permission] !== defaults[permission] && <span className="ml-2 text-xs text-primary">Changed</span>}
       </TableCell>
-      {TENANT_ROLES.map((role) => (
-        <TableCell key={role} className={cn("text-center", getColumnClass(role))}>
+      {RANKS.map((rank) => (
+        <TableCell key={rank} className={cn("text-center", getColumnClass(rank))}>
           <label className="inline-flex cursor-pointer p-2 pointer-coarse:p-3">
             <Checkbox
-              aria-label={`${words.roles[role]}: ${name}`}
-              checked={hasTenantRole(role, chosen[permission] ?? "admin")}
-              disabled={isTenantAdmin(role)}
-              onChange={(event) => toggle(group, permission, role, event.target.checked)}
+              aria-label={`${words.roles[rank]}: ${name}`}
+              checked={rank === "super-admin" || hasTenantRole(rank, chosen[permission] ?? "admin")}
+              disabled={isFixed(rank)}
+              onChange={(event) => rank !== "super-admin" && toggle(group, permission, rank, event.target.checked)}
             />
           </label>
         </TableCell>
@@ -110,9 +113,9 @@ export function RoleMatrix({ levels }: { levels: RoleLevels }) {
           <TableHeader>
             <TableRow>
               <TableHead className="sticky left-0 z-10">Page or action</TableHead>
-              {TENANT_ROLES.map((role) => (
-                <TableHead key={role} className={cn("w-24 text-center", getColumnClass(role))}>
-                  {words.roles[role]}
+              {RANKS.map((rank) => (
+                <TableHead key={rank} className={cn("w-24 text-center", getColumnClass(rank))}>
+                  {words.roles[rank]}
                 </TableHead>
               ))}
             </TableRow>
@@ -121,7 +124,7 @@ export function RoleMatrix({ levels }: { levels: RoleLevels }) {
             {groups.flatMap((group, index) => [
               group.section && group.section !== groups[index - 1]?.section && (
                 <TableRow key={`section-${group.section}`} className="hover:bg-transparent">
-                  <TableCell colSpan={TENANT_ROLES.length + 1} className="pt-3 text-xs text-muted-foreground">
+                  <TableCell colSpan={RANKS.length + 1} className="pt-3 text-xs text-muted-foreground">
                     <span className="sticky left-3">{group.section}</span>
                   </TableCell>
                 </TableRow>
@@ -142,7 +145,7 @@ export function RoleMatrix({ levels }: { levels: RoleLevels }) {
             ])}
             {groups.length === 0 && (
               <TableRow>
-                <TableCell colSpan={TENANT_ROLES.length + 1} className="text-muted-foreground">
+                <TableCell colSpan={RANKS.length + 1} className="text-muted-foreground">
                   No page matches your search.
                 </TableCell>
               </TableRow>
