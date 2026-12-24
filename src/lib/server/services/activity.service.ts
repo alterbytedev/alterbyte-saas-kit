@@ -4,37 +4,35 @@ import { Prisma } from "@/generated/prisma";
 import { prisma } from "@/lib/server/prisma";
 import { reportError } from "@/lib/server/report-error";
 import { daysFromNow } from "@/lib/utils";
-import type { ActiveWorkspace } from "@/lib/workspace-roles";
+import type { ActiveTenant } from "@/lib/types";
 
-/** Entries older than this are deleted when the workspace logs something new. */
+/** Entries older than this are deleted when the tenant logs something new. */
 export const ACTIVITY_RETENTION_DAYS = 90;
 export const ACTIVITY_PAGE_SIZE = 25;
 const MAX_SUMMARY = 200;
 
-/** Who does something, and where. Services that write data take this instead of a bare workspace id. */
+/** Who does something, and where. Services that write data take this instead of a bare tenant id. */
 export interface ActivityContext {
-  workspace: Pick<ActiveWorkspace, "id" | "kind">;
+  tenant: Pick<ActiveTenant, "id">;
   user: { id: string; email: string };
 }
 
 /**
- * Writes down that someone changed something in a company workspace. A personal
- * workspace has one person, so nothing is kept for it.
+ * Writes down that someone changed something in their tenant.
  *
  * Call it after the change worked. `action` is "area.verb" (`member.removed`),
  * `summary` the sentence after the person (`removed ana@example.com`). A failure
  * to write is reported and never stops the change itself.
  */
 export async function logActivity(
-  { workspace, user }: ActivityContext,
+  { tenant, user }: ActivityContext,
   action: string,
   summary: string
 ): Promise<void> {
-  if (workspace.kind !== "company") return;
   try {
     await prisma.activityLog.create({
       data: {
-        workspaceId: workspace.id,
+        tenantId: tenant.id,
         actor: user.email,
         actorId: user.id,
         action,
@@ -42,7 +40,7 @@ export async function logActivity(
       },
     });
     const cutoff = daysFromNow(-ACTIVITY_RETENTION_DAYS);
-    await prisma.activityLog.deleteMany({ where: { workspaceId: workspace.id, createdAt: { lt: cutoff } } });
+    await prisma.activityLog.deleteMany({ where: { tenantId: tenant.id, createdAt: { lt: cutoff } } });
   } catch (error) {
     await reportError(error, "activity-log");
   }
@@ -70,25 +68,25 @@ type Entry = { id: string; actor: string; summary: string; createdAt: Date };
  * boundary the index can jump to, so it costs the same on page 1 and page 4000.
  * Prisma's `where` would make it an OR that scans from the start. Values are parameters.
  */
-function nextTo(workspaceId: string, edge: { createdAt: Date; id: string }, direction: "older" | "newer") {
+function nextTo(tenantId: string, edge: { createdAt: Date; id: string }, direction: "older" | "newer") {
   const when = Prisma.sql`(${edge.createdAt.toISOString()}::timestamp(3), ${edge.id}::text)`;
   return direction === "older"
     ? Prisma.sql`SELECT id, actor, summary, "createdAt" FROM "ActivityLog"
-        WHERE "workspaceId" = ${workspaceId} AND ("createdAt", id) < ${when}
+        WHERE "tenantId" = ${tenantId} AND ("createdAt", id) < ${when}
         ORDER BY "createdAt" DESC, id DESC LIMIT ${ACTIVITY_PAGE_SIZE + 1}`
     : Prisma.sql`SELECT id, actor, summary, "createdAt" FROM "ActivityLog"
-        WHERE "workspaceId" = ${workspaceId} AND ("createdAt", id) > ${when}
+        WHERE "tenantId" = ${tenantId} AND ("createdAt", id) > ${when}
         ORDER BY "createdAt" ASC, id ASC LIMIT ${ACTIVITY_PAGE_SIZE + 1}`;
 }
 
 /**
  * Newest first, 25 at a time, with the position of the page as a cursor instead of
  * an offset and without a total. Every page costs the same however many entries
- * there are: it is read straight from the index. The workspace comes from the
+ * there are: it is read straight from the index. The tenant comes from the
  * server, never from the request. A cursor that makes no sense gives the first page.
  */
 export async function listActivity(
-  workspaceId: string,
+  tenantId: string,
   { before, after }: { before?: string; after?: string } = {}
 ) {
   const from = parseCursor(before);
@@ -97,14 +95,14 @@ export async function listActivity(
   const toNewer = Boolean(to && !from);
   // One more than a page tells whether there is another page, without counting.
   const rows: Entry[] = edge
-    ? await prisma.$queryRaw<Entry[]>(nextTo(workspaceId, edge, toNewer ? "newer" : "older"))
+    ? await prisma.$queryRaw<Entry[]>(nextTo(tenantId, edge, toNewer ? "newer" : "older"))
     : await prisma.activityLog.findMany({
-        where: { workspaceId },
+        where: { tenantId },
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         take: ACTIVITY_PAGE_SIZE + 1,
         select,
       });
-  if (rows.length === 0 && edge) return listActivity(workspaceId);
+  if (rows.length === 0 && edge) return listActivity(tenantId);
 
   const more = rows.length > ACTIVITY_PAGE_SIZE;
   const page = rows.slice(0, ACTIVITY_PAGE_SIZE);

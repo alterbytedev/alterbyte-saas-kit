@@ -37,7 +37,7 @@ export const homeContent: HomeContent = {
 
   hero: {
     title: "Start your business app with the hard parts done",
-    text: "Accounts, roles, company workspaces, an activity log and error tracking, already working together. Your team adds the pages that make the product yours.",
+    text: "Accounts, roles, tenants, an activity log and error tracking, already working together. Your team adds the pages that make the product yours.",
     actions: [createAccount, getCode],
   },
 
@@ -46,8 +46,8 @@ export const homeContent: HomeContent = {
     text: "These parts take weeks to build and are hard to add later. Here they are in place from the first day.",
     items: [
       {
-        title: "Every company in its own workspace",
-        text: "People invite colleagues by email and switch between personal and company data. Each query is limited to the workspace it belongs to.",
+        title: "Every customer in their own tenant",
+        text: "A tenant has its own admins, operators and viewers, who join with an emailed invitation. They see its data, and nobody else does.",
         preview: "members",
       },
       {
@@ -57,7 +57,7 @@ export const homeContent: HomeContent = {
       },
       {
         title: "A record of who changed what",
-        text: "Owners and admins see changes to members and data in their company, for the last 90 days.",
+        text: "Tenant admins see changes to members and data in their tenant, for the last 90 days.",
         preview: "activity",
       },
       {
@@ -73,7 +73,7 @@ export const homeContent: HomeContent = {
     text: "The groundwork around it, connected and tested.",
     items: [
       { title: "Accounts", text: "Sign-up, sign-in, email verification and password reset, with limits on repeated attempts." },
-      { title: "Admin console", text: "Add people, change roles, and open or close public sign-up." },
+      { title: "Admin console", text: "Create tenants, see every user, decide what each role can do, and open or close public sign-up." },
       { title: "Components", text: "Tables, forms, charts, calendars, boards, a PDF viewer and CSV import, on phone and desktop." },
       { title: "Notifications", text: "A bell tells people about invitations, another role or a changed password." },
       { title: "Quick search", text: "Ctrl+K opens any page by typing a part of its name." },

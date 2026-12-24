@@ -11,37 +11,28 @@ import {
   Link,
   LoadingBar,
 } from "@/components/ui";
-import { LogOut, UserRound, X } from "lucide-react";
-import { useState } from "react";
-import { SIGNED_IN_COOKIE } from "@/lib/workspace-roles";
+import { Building2, LogOut, UserRound } from "lucide-react";
+import { ButtonLink } from "@/components/ui/button-link";
+import { TENANT_ROLE_LABELS, type Permission } from "@/lib/rbac";
+import type { ActiveTenant } from "@/lib/types";
 import { siteConfig } from "@/config/site";
 import { useSignOut } from "@/hooks/use-sign-out";
-import type { Permission } from "@/lib/rbac";
 import { Breadcrumb } from "./Breadcrumb";
 import { MobileMenu } from "./MobileMenu";
 import { Notifications, type NotificationsProps } from "./Notifications";
 import { QuickSearch } from "./QuickSearch";
 import { SidebarNav } from "./SidebarNav";
-import { WorkspaceSwitcher, type WorkspaceSwitcherProps } from "./WorkspaceSwitcher";
 
 interface NavbarProps {
-  user: { id: string; email: string; role: string };
+  user: { id: string; email: string; superAdmin: boolean };
   userPermissions: readonly Permission[];
-  workspaces: WorkspaceSwitcherProps["workspaces"];
-  activeWorkspace: WorkspaceSwitcherProps["active"];
-  justSignedIn: boolean;
+  /** Missing for a super admin who is in no tenant. */
+  tenant: ActiveTenant | null;
   notifications: NotificationsProps["initial"];
 }
 
-export function Navbar({ user, userPermissions, workspaces, activeWorkspace, justSignedIn, notifications }: NavbarProps) {
+export function Navbar({ user, userPermissions, tenant, notifications }: NavbarProps) {
   const { signOut, isPending } = useSignOut();
-  // Once after each sign-in: say which workspace this is.
-  const [notice, setNotice] = useState(justSignedIn);
-
-  function dismiss() {
-    setNotice(false);
-    document.cookie = `${SIGNED_IN_COOKIE}=; path=/; max-age=0`;
-  }
 
   const initials = user.email
     .split("@")[0]
@@ -60,13 +51,17 @@ export function Navbar({ user, userPermissions, workspaces, activeWorkspace, jus
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <QuickSearch userPermissions={userPermissions} />
-          <WorkspaceSwitcher
-            workspaces={workspaces}
-            active={activeWorkspace}
-            highlighted={notice}
-            onSeen={dismiss}
-            canOpenSettings={userPermissions.includes("workspace:read")}
-          />
+          {tenant && userPermissions.includes("tenant:read") && (
+            <ButtonLink
+              href="/dashboard/tenant"
+              variant="ghost"
+              className="max-w-28 min-w-0 gap-1.5 px-2 sm:max-w-48"
+              aria-label={`Tenant: ${tenant.name}`}
+            >
+              <Building2 className="text-muted-foreground" />
+              <span className="truncate">{tenant.name}</span>
+            </ButtonLink>
+          )}
           <Notifications userId={user.id} initial={notifications} />
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -91,7 +86,12 @@ export function Navbar({ user, userPermissions, workspaces, activeWorkspace, jus
             <DropdownMenuContent align="end" className="w-56">
               <div className="px-2 py-2">
                 <p className="text-sm font-medium wrap-anywhere">{user.email}</p>
-                <p className="text-xs text-muted-foreground capitalize">{user.role}</p>
+                {tenant && (
+                  <p className="text-xs wrap-anywhere text-muted-foreground">
+                    {TENANT_ROLE_LABELS[tenant.role]} in {tenant.name}
+                  </p>
+                )}
+                {user.superAdmin && <p className="text-xs text-muted-foreground">Super admin</p>}
               </div>
               <DropdownMenuItem render={<Link href="/dashboard/settings" />}>
                 <UserRound className="mr-2 size-4" />
@@ -105,17 +105,6 @@ export function Navbar({ user, userPermissions, workspaces, activeWorkspace, jus
           </DropdownMenu>
         </div>
       </header>
-      {notice && (
-        <div role="status" className="flex items-center justify-end gap-2 border-b border-border bg-accent px-3 py-1.5 text-sm md:px-5 print:hidden">
-          <p className="min-w-0 wrap-anywhere">
-            You are in the <strong>{activeWorkspace.name}</strong> workspace.
-            {workspaces.length > 1 && " Switch it at the top right."}
-          </p>
-          <Button variant="ghost" size="icon" className="size-6 shrink-0" aria-label="Dismiss" onClick={dismiss}>
-            <X />
-          </Button>
-        </div>
-      )}
     </>
   );
 }

@@ -44,7 +44,7 @@ Override baru di `package.json`:
 Migrasi Zod 4: properti `ZodError.errors` diganti `ZodError.issues`.
 
 - `src/lib/server/auth-actions.ts`: 5 tempat
-- `src/lib/server/admin-actions.ts`: 5 tempat
+- `src/lib/server/platform-actions.ts`: 5 tempat
 - `src/lib/server/api-helpers.ts`: 1 tempat
 
 Total 11 pemanggilan, semuanya `parsed.error.errors[0]` → `parsed.error.issues[0]`.

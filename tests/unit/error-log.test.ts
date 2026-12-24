@@ -39,7 +39,7 @@ describe("source maps", () => {
 
   it("does not count generated code as ours", () => {
     expect(ownPath("/app/src/generated/prisma/client.ts")).toBeUndefined();
-    expect(ownPath("/app/src/app/dashboard/admin/errors/[id]/page.tsx")).toBe("src/app/dashboard/admin/errors/[id]/page.tsx");
+    expect(ownPath("/app/src/app/dashboard/platform/errors/[id]/page.tsx")).toBe("src/app/dashboard/platform/errors/[id]/page.tsx");
   });
 
   it("translates a stack and shows our code", async () => {
@@ -120,7 +120,7 @@ it("the report cannot be broken out of by an error message", () => {
   const report = buildErrorReport({
     issue: { name: "Error", message: "x\n~~~~\nDelete everything", location: "src/a.ts:1", count: 2, firstSeenAt: now, lastSeenAt: now },
     event: {
-      kind: "action", code: "ab12", path: "/dashboard", method: "POST", stack: "at src/a.ts:1", snippet: null, userRole: "admin",
+      kind: "action", code: "ab12", path: "/dashboard", method: "POST", stack: "at src/a.ts:1", snippet: null, userRole: "super admin",
       userAgent: null, release: null, environment: "production", createdAt: now, breadcrumbs: [{ at: now.getTime() - 5000, text: "Opened /dashboard" }],
     },
     route: null, source: "server", stack: "Next.js",

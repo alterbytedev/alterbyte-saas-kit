@@ -2,10 +2,10 @@ import "server-only";
 
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { type Permission } from "@/lib/rbac";
-import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
+import { isAllowed, type Permission } from "@/lib/rbac";
 import type { AuthUser } from "./auth";
 import { getAuthUser } from "./auth";
+import { getPermissions } from "./permissions";
 import { checkApiRateLimit } from "./rate-limit";
 import type { z } from "zod";
 
@@ -80,12 +80,7 @@ export function withPermission<R extends Response, Context = void>(
   options: { mode: "any" | "all" } = { mode: "all" }
 ): Wrapped<R, Context> {
   return withAuthUser<Response, Context>(async (request: NextRequest, user: AuthUser, context: Context) => {
-    const userPerms = await getPermissionsForRoleAsync(user.role);
-    const ok =
-      options.mode === "any"
-        ? permissions.some((p) => userPerms.includes(p))
-        : permissions.every((p) => userPerms.includes(p));
-    if (!ok) {
+    if (!isAllowed(await getPermissions(user), permissions, options.mode)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
     return handler(request, user, context);

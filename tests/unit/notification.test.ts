@@ -4,7 +4,7 @@ import { formatAgo } from "@/lib/utils";
 const { db, reportError } = vi.hoisted(() => ({
   db: {
     notification: { createMany: vi.fn(), deleteMany: vi.fn(), findMany: vi.fn(), updateMany: vi.fn() },
-    workspaceMember: { findMany: vi.fn() },
+    tenantMember: { findMany: vi.fn() },
     user: { findUnique: vi.fn() },
   },
   reportError: vi.fn(),
@@ -33,7 +33,7 @@ describe("notify", () => {
   it("never stops the change that it is about", async () => {
     const lost = new Error("no database");
     db.notification.createMany.mockRejectedValue(lost);
-    db.workspaceMember.findMany.mockRejectedValue(lost);
+    db.tenantMember.findMany.mockRejectedValue(lost);
     db.user.findUnique.mockRejectedValue(lost);
     await expect(notify(["a"], { title: "x" })).resolves.toBeUndefined();
     await expect(notifyManagers("w", "a", { title: "x" })).resolves.toBeUndefined();
@@ -42,7 +42,7 @@ describe("notify", () => {
   });
 
   it("asks nothing of the database when there is nobody to tell", async () => {
-    db.workspaceMember.findMany.mockResolvedValue([]);
+    db.tenantMember.findMany.mockResolvedValue([]);
     await notifyManagers("w", "a", { title: "x" });
     db.user.findUnique.mockResolvedValue(null);
     await notifyAddress("nobody@example.com", { title: "x" });
@@ -51,13 +51,13 @@ describe("notify", () => {
 });
 
 describe("reading", () => {
-  it("names the person in every query, and hides workspaces they are not in", async () => {
+  it("names the person in every query, and hides tenants they are not in", async () => {
     db.notification.findMany.mockResolvedValue([{ id: "1", title: "x", text: null, href: null, readAt: new Date(), createdAt: new Date(0) }]);
     const rows = await listNotifications("me");
     expect(rows[0]).toEqual({ id: "1", title: "x", text: null, href: null, isRead: true, createdAt: new Date(0) });
     expect(db.notification.findMany.mock.calls[0][0].where).toEqual({
       userId: "me",
-      OR: [{ workspaceId: null }, { workspace: { members: { some: { userId: "me" } } } }],
+      OR: [{ tenantId: null }, { tenant: { members: { some: { userId: "me" } } } }],
     });
   });
 

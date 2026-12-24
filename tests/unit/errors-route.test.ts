@@ -5,7 +5,6 @@ const { recordError, checkRateLimit } = vi.hoisted(() => ({ recordError: vi.fn()
 vi.mock("@/lib/server/services/error.service", () => ({ recordError }));
 vi.mock("@/lib/server/rate-limit", () => ({ checkRateLimit, checkApiRateLimit: vi.fn(), getClientIdentifier: () => "ip" }));
 vi.mock("@/lib/server/auth", () => ({ getAuthUser: async () => null }));
-vi.mock("@/lib/rbac/role-cache", () => ({}));
 
 import { POST } from "@/app/api/errors/route";
 

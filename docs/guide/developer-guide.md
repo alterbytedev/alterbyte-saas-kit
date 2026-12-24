@@ -21,7 +21,7 @@ A page or action checks who the user is and what they sent, calls a function in
 `src/lib/server/services`, and that function talks to the database.
 
 It comes with sign-in, roles, user management, site settings and
-[workspaces](./workspaces.md). It does not come with billing.
+[tenants](./tenants.md). It does not come with billing.
 
 ## Add a page
 
@@ -53,16 +53,17 @@ It comes with sign-in, roles, user management, site settings and
      label: "Reports",
      icon: ChartColumn,
      permission: "report:read",
+     from: "operator",
    },
    ```
 
-The sidebar, the phone menu, the breadcrumb and the Roles page pick it up. Only
-admins can open it until you tick it for other roles under **Roles**. See
+The sidebar, the phone menu, the breadcrumb and the Roles page pick it up. `from`
+is the lowest role that can open it; super admins can change that under **Roles**. See
 [Roles and permissions](./roles-and-permissions.md).
 
 ## Add a list people can edit
 
-This example adds projects. Everyone sees the projects of the workspace they work in.
+This example adds projects. Everyone sees the projects of their tenant.
 
 <!-- samples:start -->
 A complete version is in `src/app/dashboard/samples/projects`, with status, due
@@ -79,16 +80,16 @@ In `prisma/schema.prisma`, then run `npm run db:migrate`:
 model Project {
   id          String    @id @default(cuid())
   name        String
-  workspaceId String
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
-  @@index([workspaceId])
+  @@index([tenantId])
 }
 ```
 
-Add `projects Project[]` to the `Workspace` model.
+Add `projects Project[]` to the `Tenant` model.
 
 ### 2. Checks
 
@@ -106,8 +107,8 @@ export type ProjectInput = z.infer<typeof projectSchema>;
 
 ### 3. Database functions
 
-`src/lib/server/services/project.service.ts`. Every query names the workspace, so
-nobody can reach another workspace's project by guessing its id:
+`src/lib/server/services/project.service.ts`. Every query names the tenant, so
+nobody can reach another tenant's project by guessing its id:
 
 ```ts
 import "server-only";
@@ -115,17 +116,17 @@ import "server-only";
 import { prisma } from "@/lib/server/prisma";
 import type { ProjectInput } from "@/lib/validation/project";
 
-export function listProjects(workspaceId: string) {
-  return prisma.project.findMany({ where: { workspaceId }, orderBy: { createdAt: "desc" } });
+export function listProjects(tenantId: string) {
+  return prisma.project.findMany({ where: { tenantId }, orderBy: { createdAt: "desc" } });
 }
 
-export function createProject(workspaceId: string, data: ProjectInput) {
-  return prisma.project.create({ data: { ...data, workspaceId } });
+export function createProject(tenantId: string, data: ProjectInput) {
+  return prisma.project.create({ data: { ...data, tenantId } });
 }
 
-/** False when the project does not exist or belongs to another workspace. */
-export async function deleteProject(workspaceId: string, id: string): Promise<boolean> {
-  const { count } = await prisma.project.deleteMany({ where: { id, workspaceId } });
+/** False when the project does not exist or belongs to another tenant. */
+export async function deleteProject(tenantId: string, id: string): Promise<boolean> {
+  const { count } = await prisma.project.deleteMany({ where: { id, tenantId } });
   return count > 0;
 }
 ```
@@ -141,15 +142,15 @@ import { revalidatePath } from "next/cache";
 import { parseForm } from "@/lib/forms";
 import { withActionPermission, type ActionResult } from "@/lib/server/action-helpers";
 import * as projects from "@/lib/server/services/project.service";
-import { getActiveWorkspace } from "@/lib/server/workspace";
+import { getActiveTenant } from "@/lib/server/tenant";
 import { projectSchema } from "@/lib/validation/project";
 
 export async function addProject(formData: FormData): Promise<ActionResult> {
   return withActionPermission(["project:create"], async (user) => {
     const parsed = parseForm(projectSchema, formData);
     if (!parsed.success) return parsed;
-    const workspace = await getActiveWorkspace(user);
-    await projects.createProject(workspace.id, parsed.data);
+    const tenant = await getActiveTenant(user);
+    await projects.createProject(tenant.id, parsed.data);
     revalidatePath("/dashboard/projects");
     return { success: true };
   });
@@ -157,8 +158,8 @@ export async function addProject(formData: FormData): Promise<ActionResult> {
 
 export async function removeProject(id: string): Promise<ActionResult> {
   return withActionPermission(["project:delete"], async (user) => {
-    const workspace = await getActiveWorkspace(user);
-    if (!(await projects.deleteProject(workspace.id, id))) {
+    const tenant = await getActiveTenant(user);
+    if (!(await projects.deleteProject(tenant.id, id))) {
       return { error: "Project not found." };
     }
     revalidatePath("/dashboard/projects");
@@ -169,15 +170,24 @@ export async function removeProject(id: string): Promise<ActionResult> {
 
 ### 5. Page and components
 
-Add the page to `src/config/nav.ts` with `permission: "project:read"` and
-`actions: { "project:create": "Add", "project:delete": "Delete" }`. The page
-loads the projects and passes them on:
+Add the page to `src/config/nav.ts`:
+
+```ts
+permission: "project:read",
+from: "viewer",
+actions: {
+  "project:create": { label: "Add projects", from: "operator" },
+  "project:delete": { label: "Delete projects", from: "admin" },
+},
+```
+
+The page loads the projects and passes them on:
 
 ```tsx
 export default async function ProjectsPage() {
   const user = await requirePageAccess("/dashboard/projects");
-  const workspace = await getActiveWorkspace(user);
-  const projects = await listProjects(workspace.id);
+  const tenant = await getActiveTenant(user);
+  const projects = await listProjects(tenant.id);
 
   return (
     <div className="space-y-4">
@@ -204,8 +214,8 @@ field before anything is sent:
 
 Two working components to copy from:
 
-- `src/components/dashboard/AdminAddUser.tsx`: a button that opens a panel with a form.
-- `src/components/dashboard/AdminUserTable.tsx`: a table with search, filters and details.
+- `src/components/dashboard/platform/AddUser.tsx`: a button that opens a panel with a form.
+- `src/components/dashboard/platform/UserTable.tsx`: a table with search, filters and details.
 
 [Page patterns](../ai/page-patterns.md) shows the table code, and
 [Components](../ai/components.md) says which part fits which need.
@@ -219,12 +229,12 @@ download, or another app. `src/app/api/projects/route.ts`:
 import { NextResponse } from "next/server";
 import { parseBody, withAuthUserAndRateLimit } from "@/lib/server/api-helpers";
 import { createProject, listProjects } from "@/lib/server/services/project.service";
-import { getActiveWorkspace } from "@/lib/server/workspace";
+import { getActiveTenant } from "@/lib/server/tenant";
 import { projectSchema } from "@/lib/validation/project";
 
 export const GET = withAuthUserAndRateLimit(async (_request, user) => {
-  const workspace = await getActiveWorkspace(user);
-  const data = await listProjects(workspace.id);
+  const tenant = await getActiveTenant(user);
+  const data = await listProjects(tenant.id);
   return NextResponse.json({ data, total: data.length });
 });
 
@@ -233,8 +243,8 @@ export const POST = withAuthUserAndRateLimit(async (request, user) => {
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error }, { status: 400 });
   }
-  const workspace = await getActiveWorkspace(user);
-  return NextResponse.json({ data: await createProject(workspace.id, parsed.data) }, { status: 201 });
+  const tenant = await getActiveTenant(user);
+  return NextResponse.json({ data: await createProject(tenant.id, parsed.data) }, { status: 201 });
 });
 ```
 
@@ -273,7 +283,7 @@ const list = useServerTable<Project>("projects", { pageSize: 20 });
 
 It sends `_start`, `_end`, `_sort`, `_order` and `_search` to `/api/projects`.
 A `sortable` column sends its `key`, so the route must allow that field.
-The route reads them with `parseListQuery`, as `src/app/api/admin/users/route.ts` does.
+The route reads them with `parseListQuery`, as `src/app/api/platform/users/route.ts` does.
 An action that changes the rows calls `useRefreshList("projects")` when it is done.
 
 ## Import a CSV file
@@ -299,9 +309,9 @@ export async function importCustomers(rows: unknown): Promise<ActionResult> {
   return withActionPermission(["customers:edit"], async (user) => {
     const parsed = z.array(customerSchema).min(1).max(1000).safeParse(rows);
     if (!parsed.success) return { error: "These rows cannot be imported." };
-    const workspace = await getActiveWorkspace(user);
+    const tenant = await getActiveTenant(user);
     await prisma.customer.createMany({
-      data: parsed.data.map((row) => ({ ...row, workspaceId: workspace.id })),
+      data: parsed.data.map((row) => ({ ...row, tenantId: tenant.id })),
     });
     return { success: true };
   });
@@ -351,13 +361,13 @@ add `tasks Task[]` to `Project`, and read both at once:
 
 ```ts
 prisma.task.findMany({
-  where: { project: { workspaceId } },
+  where: { project: { tenantId } },
   include: { project: { select: { name: true } } },
 });
 ```
 
 In the form, choose the project with a `NativeSelect`. On the server, check that
-the chosen project belongs to the workspace before saving.
+the chosen project belongs to the tenant before saving.
 
 ## Store files
 
@@ -380,7 +390,7 @@ export const POST = withPermissionAndRateLimit(["documents:edit"], async (reques
   const file = await readUpload(request, { maxSize: 4_000_000, types: ["application/pdf"] });
   if (!file.ok) return NextResponse.json({ error: file.error }, { status: file.status });
   const key = await putObject(`documents/${randomUUID()}`, file.bytes, file.type);
-  // Save key, file.name and the workspace in the database.
+  // Save key, file.name and the tenant in the database.
   return NextResponse.json({ data: { key } }, { status: 201 });
 });
 ```

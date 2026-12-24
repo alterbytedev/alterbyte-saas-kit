@@ -9,6 +9,7 @@ read_when: Fixing a bug, testing, finishing a task
 - [ ] It does what was asked and nothing else.
 - [ ] `npm run check` passes. For documents only, run `npx vitest run tests/unit/docs.test.ts`.
 - [ ] Changed logic has a test.
+- [ ] It is easy to maintain: you did [Before you finish](./maintainability.md#before-you-finish).
 - [ ] Changed screens pass the list at the end of [design-system.md](./design-system.md).
 - [ ] You went through every row of [After every change](./documentation.md#after-every-change). A green docs test is not enough: it cannot see that a guide is missing.
 - [ ] You report honestly: what you ran, what failed, what you skipped. For documents, name per row what you updated, or why nothing was needed. Do this before you offer to push.
@@ -17,12 +18,6 @@ read_when: Fixing a bug, testing, finishing a task
 TypeScript, Vitest, a production build and an audit. If it stops, run that step
 alone and fix the cause. A failure that was there before your change: say so, do
 not hide it.
-
-## Simple
-
-- Boring and predictable beats clever. No abstraction before the second real use.
-- Extra complexity needs a proven reason: security, correctness or a measured problem. Keep it in one place.
-- Comment only what the code cannot say: the reason.
 
 ## Tests
 
@@ -48,7 +43,7 @@ An error with a code or a report from the error log: see [errors.md](./errors.md
 | Hydration mismatch | `Date`, `Intl`, `Math.random` or `window` while rendering; a `div` inside a `p`. Use `formatDate` from `src/lib/utils.ts` |
 | Field is empty, then fills in | Form values only set in the browser: also pass `defaultValue` |
 | Route answers 500 | Missing `await`, `params` not awaited, Zod `parse` instead of `parseBody` |
-| Custom role is refused | Permission missing on the role, or code that checks the role name |
+| A role is refused | `from` in `src/config/nav.ts`, the ticks on the Roles page, or code that checks the role name |
 | "server-only" build error | Server code reached a client component. Pass props instead |
 | Page scrolls sideways | A child wider than the screen. Add `min-w-0` to the flex or grid child |
 | Type errors in `.next/types` after deleting a page | Delete `.next` and build again |

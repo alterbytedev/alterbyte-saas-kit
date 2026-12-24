@@ -48,7 +48,7 @@ export async function submitSignup(
   }
 }
 
-/** Navigate to login and submit credentials; waits until navigation to dashboard or verify-email. */
+/** Navigate to login and submit credentials; waits until navigation to dashboard, welcome or verify-email. */
 export async function submitLogin(
   page: Page,
   email: string,
@@ -66,7 +66,7 @@ export async function submitLogin(
   await signInBtn.click();
 
   try {
-    await expect(page).toHaveURL(/\/(dashboard|verify-email)/, {
+    await expect(page).toHaveURL(/\/(dashboard|welcome|verify-email)/, {
       timeout: NAV_TIMEOUT_MS,
     });
   } catch {

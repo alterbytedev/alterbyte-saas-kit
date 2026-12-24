@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { parseBody, validateCuid, withPermissionAndRateLimit } from "@/lib/server/api-helpers";
-import { getActiveWorkspace } from "@/lib/server/workspace";
+import { getActiveTenant } from "@/lib/server/tenant";
 import { deleteProject, updateProject } from "@/app/dashboard/samples/projects/project.service";
 import { projectSchema } from "@/app/dashboard/samples/projects/schema";
 
@@ -18,11 +18,11 @@ export const PUT = withPermissionAndRateLimit(
     const parsed = parseBody(projectSchema, await request.json().catch(() => null));
     if (!parsed.success) return NextResponse.json({ error: parsed.error }, { status: 400 });
 
-    const workspace = await getActiveWorkspace(user);
-    const result = await updateProject({ workspace, user }, id, parsed.data);
+    const tenant = await getActiveTenant(user);
+    const result = await updateProject({ tenant, user }, id, parsed.data);
     if (result === "not-found") return notFound();
     if (result === "bad-owner") {
-      return NextResponse.json({ error: "The owner is not in the workspace" }, { status: 400 });
+      return NextResponse.json({ error: "The owner is not in the tenant" }, { status: 400 });
     }
     return NextResponse.json({ data: { id } });
   }
@@ -35,7 +35,7 @@ export const DELETE = withPermissionAndRateLimit(
     const checked = validateCuid(id);
     if (!checked.valid) return NextResponse.json({ error: checked.error }, { status: 400 });
 
-    const workspace = await getActiveWorkspace(user);
-    return (await deleteProject({ workspace, user }, id)) ? NextResponse.json({ data: { id } }) : notFound();
+    const tenant = await getActiveTenant(user);
+    return (await deleteProject({ tenant, user }, id)) ? NextResponse.json({ data: { id } }) : notFound();
   }
 );

@@ -6,7 +6,7 @@ import { prisma } from "@/lib/server/prisma";
 import { logActivity, type ActivityContext } from "@/lib/server/services/activity.service";
 import type { ProjectInput, ProjectStatus } from "./schema";
 
-/** Every query names the workspace, so a guessed id never reaches someone else's row. */
+/** Every query names the tenant, so a guessed id never reaches someone else's row. */
 const select = {
   id: true,
   name: true,
@@ -30,9 +30,9 @@ export interface ProjectQuery extends ListQuery<ProjectSortField> {
   status?: ProjectStatus;
 }
 
-export async function listProjectPage(workspaceId: string, query: ProjectQuery) {
+export async function listProjectPage(tenantId: string, query: ProjectQuery) {
   const where: Prisma.ProjectWhereInput = {
-    workspaceId,
+    tenantId,
     ...(query.search && { name: { contains: query.search, mode: "insensitive" } }),
     ...(query.status && { status: query.status }),
   };
@@ -49,14 +49,14 @@ export async function listProjectPage(workspaceId: string, query: ProjectQuery) 
   return { items: items.map(typed), total };
 }
 
-export async function getProject(workspaceId: string, id: string): Promise<ProjectRow | null> {
-  const row = await prisma.project.findFirst({ where: { id, workspaceId }, select });
+export async function getProject(tenantId: string, id: string): Promise<ProjectRow | null> {
+  const row = await prisma.project.findFirst({ where: { id, tenantId }, select });
   return row && typed(row);
 }
 
-function isMember(workspaceId: string, userId: string) {
-  return prisma.workspaceMember
-    .findUnique({ where: { workspaceId_userId: { workspaceId, userId } }, select: { id: true } })
+function isMember(tenantId: string, userId: string) {
+  return prisma.tenantMember
+    .findUnique({ where: { tenantId_userId: { tenantId, userId } }, select: { id: true } })
     .then(Boolean);
 }
 
@@ -68,9 +68,9 @@ export type WriteResult = "ok" | "bad-owner" | "not-found";
 
 /** The writes take who does it, so the form and the API are both written in the activity log. */
 export async function createProject(ctx: ActivityContext, input: ProjectInput): Promise<WriteResult> {
-  const workspaceId = ctx.workspace.id;
-  if (input.ownerId && !(await isMember(workspaceId, input.ownerId))) return "bad-owner";
-  await prisma.project.create({ data: { ...toData(input), workspaceId } });
+  const tenantId = ctx.tenant.id;
+  if (input.ownerId && !(await isMember(tenantId, input.ownerId))) return "bad-owner";
+  await prisma.project.create({ data: { ...toData(input), tenantId } });
   await logActivity(ctx, "project.created", `added the project “${input.name}”`);
   return "ok";
 }
@@ -80,23 +80,23 @@ export async function updateProject(
   id: string,
   input: ProjectInput
 ): Promise<WriteResult> {
-  const workspaceId = ctx.workspace.id;
-  const current = await prisma.project.findFirst({ where: { id, workspaceId }, select: { ownerId: true } });
+  const tenantId = ctx.tenant.id;
+  const current = await prisma.project.findFirst({ where: { id, tenantId }, select: { ownerId: true } });
   if (!current) return "not-found";
   // Someone who left stays owner until the project is given to another person.
   const unchanged = input.ownerId === current.ownerId;
-  if (input.ownerId && !unchanged && !(await isMember(workspaceId, input.ownerId))) return "bad-owner";
-  const { count } = await prisma.project.updateMany({ where: { id, workspaceId }, data: toData(input) });
+  if (input.ownerId && !unchanged && !(await isMember(tenantId, input.ownerId))) return "bad-owner";
+  const { count } = await prisma.project.updateMany({ where: { id, tenantId }, data: toData(input) });
   if (count === 0) return "not-found";
   await logActivity(ctx, "project.updated", `changed the project “${input.name}”`);
   return "ok";
 }
 
-/** False when it does not exist or belongs to another workspace. */
+/** False when it does not exist or belongs to another tenant. */
 export async function deleteProject(ctx: ActivityContext, id: string): Promise<boolean> {
-  const workspaceId = ctx.workspace.id;
-  const project = await prisma.project.findFirst({ where: { id, workspaceId }, select: { name: true } });
-  const { count } = await prisma.project.deleteMany({ where: { id, workspaceId } });
+  const tenantId = ctx.tenant.id;
+  const project = await prisma.project.findFirst({ where: { id, tenantId }, select: { name: true } });
+  const { count } = await prisma.project.deleteMany({ where: { id, tenantId } });
   if (count > 0) await logActivity(ctx, "project.deleted", `deleted the project “${project?.name ?? "unknown"}”`);
   return count > 0;
 }

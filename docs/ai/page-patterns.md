@@ -8,7 +8,7 @@ Pick the closest one. The parts are explained in [components.md](./components.md
 
 ## List page
 
-Used by Users and Roles. Header, toolbar, table, pager, in that order.
+Used by Users and Errors. Header, toolbar, table, pager, in that order.
 
 ```tsx
 // src/app/dashboard/projects/page.tsx (server: checks access, reads data)
@@ -98,7 +98,7 @@ this text is still true.
 
 ## Adding a page to the menu
 
-Add it to a section in `src/config/nav.ts` with its `permission` and `actions`.
+Add it to a section in `src/config/nav.ts` with its `permission`, `from` and `actions`.
 The sidebar, phone menu, breadcrumb, Ctrl+K search and Roles page read from there.
 Hiding a link is not access control: the page must also call a guard from
 `src/lib/server/auth.ts`.

@@ -23,7 +23,7 @@ export const RATE_LIMITS = {
   "forgot-password": { max: 5, seconds: 15 * MINUTE },
   /** Reset links that one admin sends to others. */
   "admin-reset": { max: 20, seconds: 60 * MINUTE },
-  "workspace-invite": { max: 20, seconds: 60 * MINUTE },
+  "tenant-invite": { max: 20, seconds: 60 * MINUTE },
   "browser-error": { max: 20, seconds: MINUTE },
   api: { max: 300, seconds: MINUTE },
 } as const;

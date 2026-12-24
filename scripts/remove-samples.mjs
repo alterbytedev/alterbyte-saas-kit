@@ -13,7 +13,6 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const marked = [
   "prisma/schema.prisma",
   "src/config/nav.ts",
-  "src/lib/rbac/role-permissions.ts",
   "AGENTS.md",
   "README.md",
   "docs/README.md",
@@ -70,5 +69,5 @@ Samples removed. Next:
   1. npm run db:migrate, which drops the Project table of the samples.
   2. npm run typecheck && npm test -- --run
   3. git diff, then commit.
-The unused "samples:" rows can stay in the database. They give access to nothing.
-To delete them: DELETE FROM "Permission" WHERE key LIKE 'samples:%';`);
+What was changed for the samples on the Roles page can stay in the database. It
+gives access to nothing, and goes the next time someone saves that page.`);

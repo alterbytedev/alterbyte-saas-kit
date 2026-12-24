@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { dynamicRoleSchema } from "./role";
 
 export const emailSchema = z.string().trim().toLowerCase().email("Enter a valid email address");
 
@@ -28,9 +27,10 @@ export const loginSchema = z.object({
 
 export const signupSchema = z.object({ email: emailSchema, password: newPasswordSchema });
 
-export const addUserSchema = z.object({ email: emailSchema, role: dynamicRoleSchema });
+/** The same answer from the form and from /api/auth. */
+export const SIGNUP_CLOSED = "Sign-up is closed. You can only use an email address that was invited.";
 
-export const updateUserRoleSchema = z.object({ role: dynamicRoleSchema });
+export const addUserSchema = z.object({ email: emailSchema });
 
 export const changePasswordSchema = z
   .object({ currentPassword: z.string().min(1, "Enter your current password"), ...passwordPair })

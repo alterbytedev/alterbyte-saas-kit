@@ -2,6 +2,7 @@ import "server-only";
 
 import { after } from "next/server";
 import nodemailer from "nodemailer";
+import { WELCOME_PATH } from "@/config/auth-paths";
 import { siteConfig } from "@/config/site";
 import { env } from "@/config/env";
 import { reportError } from "./report-error";
@@ -87,15 +88,15 @@ const escapeHtml = (text: string) =>
   text.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 
 /** Has no secret link: the invitation waits in the account with this email address. */
-export async function sendWorkspaceInviteEmail(email: string, workspace: string, invitedBy: string) {
-  const link = `${env.APP_URL}/dashboard/workspace`;
+export async function sendTenantInviteEmail(email: string, tenant: string, invitedBy: string) {
+  const link = `${env.APP_URL}${WELCOME_PATH}`;
   await sendEmail({
     to: email,
-    subject: `Invitation to ${workspace}`,
-    text: `${invitedBy} invites you to ${workspace}. Sign in or sign up with ${email} to accept within 7 days: ${link}`,
+    subject: `Invitation to ${tenant}`,
+    text: `${invitedBy} invites you to ${tenant}. Sign in or sign up with ${email} to accept within 7 days: ${link}`,
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;">
-        <h2 style="color: #111827; margin-top: 0;">Invitation to ${escapeHtml(workspace)}</h2>
+        <h2 style="color: #111827; margin-top: 0;">Invitation to ${escapeHtml(tenant)}</h2>
         <p style="color: #4b5563; line-height: 1.5;">${escapeHtml(invitedBy)} invites you to work together. Sign in or sign up with this email address to accept.</p>
         <div style="margin: 32px 0;">
           <a href="${link}" style="background-color: #111827; color: #ffffff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 500; display: inline-block;">View invitation</a>

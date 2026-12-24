@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { SignupForm } from "@/components/auth/signup-form";
 import { AuthLink } from "@/components/auth/auth-link";
 import { AuthPageLayout } from "@/components/auth/auth-page-layout";
@@ -13,14 +12,15 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function SignupPage() {
-  const signupAllowed = await isSignupEnabled();
-  if (!signupAllowed) {
-    redirect("/login?error=signup_disabled");
-  }
+  const signupEnabled = await isSignupEnabled();
   return (
     <AuthPageLayout
       title="Create an account"
-      description="Enter your email and password to get started."
+      description={
+        signupEnabled
+          ? "Enter your email and password to get started."
+          : "Only for people who were invited. Use the email address that got the invitation."
+      }
       footer={
         <p className="w-full text-center text-sm text-muted-foreground">
           Already have an account?{" "}

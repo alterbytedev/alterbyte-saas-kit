@@ -15,8 +15,8 @@ const groups = [
     items: [
       {
         ...projectsSample,
-        about: "A complete feature: paging and search in the database, add, edit, detail page and API, with rows that belong to a workspace",
-        uses: ["getActiveWorkspace", "useServerTable", "ServerTable", "Form", "parseForm"],
+        about: "A complete feature: paging and search in the database, add, edit, detail page and API, with rows that belong to a tenant",
+        uses: ["getActiveTenant", "useServerTable", "ServerTable", "Form", "parseForm"],
       },
       ...samplePages,
       {

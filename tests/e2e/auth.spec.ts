@@ -6,7 +6,7 @@
  * injects that env for you.
  */
 import { test, expect } from "@playwright/test";
-import { markUserEmailVerified } from "./mark-user-email-verified";
+import { joinTenant, markUserEmailVerified } from "./prepare-user";
 import {
   expectLoggedInDashboard,
   expectLoggedInVerifyEmail,
@@ -67,22 +67,30 @@ test.describe("Auth and Authorization flows", () => {
     await page.context().clearCookies();
     await expectNoSessionForProtectedRoutes(page);
 
-    await page.goto("/dashboard/admin", {
+    await page.goto("/dashboard/platform/users", {
       waitUntil: "domcontentloaded",
     });
     await expect(page).toHaveURL(/\/login/);
   });
 
-  test("authenticated user (role: standard) is forbidden from admin-only routes", async ({
-    page,
-  }) => {
+  test("a verified user waits for a tenant before the dashboard opens", async ({ page }) => {
     await markUserEmailVerified(TEST_EMAIL);
-    await page.context().clearCookies();
+    await submitLogin(page, TEST_EMAIL, TEST_PASSWORD);
+    await expect(page).toHaveURL(/\/welcome$/);
 
+    await expect(page.getByRole("heading", { name: "Waiting for an invitation" })).toBeVisible();
+
+    await joinTenant(TEST_EMAIL, "E2E Ltd");
+    await page.goto("/welcome");
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page.getByRole("link", { name: "Tenant: E2E Ltd" })).toBeVisible();
+  });
+
+  test("a tenant admin is forbidden from platform pages", async ({ page }) => {
     await submitLogin(page, TEST_EMAIL, TEST_PASSWORD);
     await expectLoggedInDashboard(page);
 
-    await page.goto("/dashboard/admin", {
+    await page.goto("/dashboard/platform/users", {
       waitUntil: "domcontentloaded",
     });
 

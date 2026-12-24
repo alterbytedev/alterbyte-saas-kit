@@ -11,7 +11,7 @@ import { getAuthUser, requireAuth } from "./auth";
 import { isEmailReady } from "./email";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { cookies, headers } from "next/headers";
+import { headers } from "next/headers";
 import {
   changePasswordSchema,
   forgotPasswordRequestSchema,
@@ -19,10 +19,9 @@ import {
   resetPasswordWithTokenSchema,
   signupSchema,
 } from "@/lib/validation/user";
-import { isForgotPasswordEnabled, isSignupEnabled } from "./site-config";
+import { isForgotPasswordEnabled, isSignupAllowed } from "./site-config";
 import { env } from "@/config/env";
-import { SIGNED_IN_COOKIE } from "@/lib/workspace-roles";
-import { MAX_NAME } from "@/lib/validation/user";
+import { MAX_NAME, SIGNUP_CLOSED } from "@/lib/validation/user";
 import { fieldError, parseForm, type ActionResult } from "@/lib/forms";
 import { reportError } from "./report-error";
 import { notify, PASSWORD_CHANGED } from "./services/notification.service";
@@ -39,15 +38,11 @@ async function explain(error: unknown, fallback: string): Promise<string> {
 }
 
 export async function signup(formData: FormData): Promise<ActionResult> {
-  const signupAllowed = await isSignupEnabled();
-  if (!signupAllowed) {
-    return { error: "Signup is currently disabled" };
-  }
-
   const parsed = parseForm(signupSchema, formData);
   if (!parsed.success) return parsed;
 
   const { email, password } = parsed.data;
+  if (!(await isSignupAllowed(email))) return fieldError("email", SIGNUP_CLOSED);
   const name = email.split("@")[0].slice(0, MAX_NAME) || "User";
 
   try {
@@ -116,9 +111,6 @@ export async function login(formData: FormData): Promise<ActionResult> {
     }
     return { error: await explain(e, "Could not sign you in.") };
   }
-
-  // Read by the dashboard, to point at the workspace switcher once.
-  (await cookies()).set(SIGNED_IN_COOKIE, "1", { sameSite: "lax", path: "/", maxAge: 10 * 60 });
 
   const user = await getAuthUser();
   if (user && !user.emailVerified) {

@@ -1,54 +1,42 @@
 import type { Metadata } from "next";
-import { AdminOverview } from "@/components/dashboard/AdminOverview";
+import { PlatformOverview } from "@/components/dashboard/platform/PlatformOverview";
 import { ContentSection } from "@/components/layout/ContentSection";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ButtonLink } from "@/components/ui/button-link";
 import { DescriptionList } from "@/components/ui/description-list";
-import { PERMISSION_LABELS, PERMISSIONS } from "@/lib/rbac";
-import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
 import { requirePageAccess } from "@/lib/server/auth";
-import { getRolesWithCounts } from "@/lib/server/services/role.service";
+import { getPermissions } from "@/lib/server/permissions";
 import { getUserOverview } from "@/lib/server/services/user.service";
 import { getSiteConfig } from "@/lib/server/site-config";
+import { getActiveTenant } from "@/lib/server/tenant";
+import { TENANT_ROLE_DESCRIPTIONS, TENANT_ROLE_LABELS } from "@/lib/rbac";
 
 export const metadata: Metadata = { title: "Overview" };
 
 export default async function DashboardPage() {
   const user = await requirePageAccess("/dashboard");
-  const permissions = await getPermissionsForRoleAsync(user.role);
 
-  if (permissions.includes("admin:users")) {
-    const [users, roles, site] = await Promise.all([
-      getUserOverview(),
-      getRolesWithCounts(),
-      getSiteConfig(),
-    ]);
-
+  if (user.superAdmin) {
+    const [users, site] = await Promise.all([getUserOverview(), getSiteConfig()]);
     return (
       <div className="space-y-4">
-        <PageHeader
-          title="Overview"
-          description="Who has access and how the site is set up."
-        />
-        <AdminOverview
-          users={users}
-          roles={roles}
-          site={site}
-          canManageSite={permissions.includes("admin:site")}
-        />
+        <PageHeader title="Overview" description="Who uses the platform and how the site is set up." />
+        <PlatformOverview users={users} site={site} />
       </div>
     );
   }
+
+  const [tenant, permissions] = await Promise.all([getActiveTenant(user), getPermissions(user)]);
 
   return (
     <div className="max-w-3xl space-y-4">
       <PageHeader
         title="Overview"
-        description="Your account and what you can do here."
+        description={`You work in ${tenant.name}.`}
         actions={
-          permissions.includes("app:account") && (
-            <ButtonLink href="/dashboard/settings" variant="outline">
-              Account settings
+          permissions.includes("tenant:read") && (
+            <ButtonLink href="/dashboard/tenant" variant="outline">
+              {permissions.includes("tenant:manage") ? "Invite and manage people" : "See who is in it"}
             </ButtonLink>
           )
         }
@@ -57,16 +45,9 @@ export default async function DashboardPage() {
         <DescriptionList
           items={[
             { label: "Email", value: user.email },
-            {
-              label: "Role",
-              value: <span className="capitalize">{user.role}</span>,
-            },
-            {
-              label: "You can",
-              value: PERMISSIONS.filter((p) => permissions.includes(p))
-                .map((p) => PERMISSION_LABELS[p])
-                .join(", "),
-            },
+            { label: "Tenant", value: tenant.name },
+            { label: "Role", value: TENANT_ROLE_LABELS[tenant.role] },
+            { label: "What it is for", value: TENANT_ROLE_DESCRIPTIONS[tenant.role] },
           ]}
         />
       </ContentSection>

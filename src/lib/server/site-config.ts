@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { prisma } from "./prisma";
 import { isDuplicate } from "./prisma-errors";
+import { listInvitesFor } from "./services/tenant.service";
 import type { SiteConfig } from "@/lib/types";
 
 /** Always the same id, so two first visits cannot make two rows. */
@@ -32,6 +33,12 @@ export async function saveSiteConfig(
 export async function isSignupEnabled(): Promise<boolean> {
   const config = await getSiteConfig();
   return config.signupEnabled;
+}
+
+/** Whether this address may have an account. Someone who is invited may, also when sign-up is closed. */
+export async function isSignupAllowed(email: unknown): Promise<boolean> {
+  if (await isSignupEnabled()) return true;
+  return typeof email === "string" && (await listInvitesFor(email.trim())).length > 0;
 }
 
 export async function isForgotPasswordEnabled(): Promise<boolean> {

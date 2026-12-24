@@ -5,7 +5,7 @@ The menu has two groups with sample data. `/dashboard/samples` lists them all.
 | Group | Pages |
 | --- | --- |
 | Sample components | **Buttons**, **Text**, **Headers and navigation**, **Cards, lists and carousel**, **Dialogs and panels**, **Inputs**, **Dates**, **Files**, **Messages**, **Tables**, **Charts**, **Steps and progress** |
-| Sample pages | **Projects** (a complete feature with real rows, per workspace), **Multi-step form**, **Tickets**, **Calendar**, **Board**, **Import**, **File manager**, **Invoice**, **Signing**, **Inbox**, **Pricing**, **Record page**, **Forms**, **Protected page** |
+| Sample pages | **Projects** (a complete feature with real rows, per tenant), **Multi-step form**, **Tickets**, **Calendar**, **Board**, **Import**, **File manager**, **Invoice**, **Signing**, **Inbox**, **Pricing**, **Record page**, **Forms**, **Protected page** |
 
 ## Use a sample
 
@@ -15,8 +15,9 @@ The menu has two groups with sample data. `/dashboard/samples` lists them all.
 
 With an AI agent: "Build the orders page like the tables sample."
 
-The protected page leads to "forbidden" for everyone at first, admins included.
-To open it, tick **Open the protected sample page** for a role on the Roles page.
+The protected page opens from Operator on, and leads viewers to
+"forbidden". Only tenant admins can use its button. Change both on the Roles page to see
+what happens.
 
 Do not import from the samples folder in your own pages, or removing it will
 break them.
@@ -43,18 +44,13 @@ git diff --stat
 Changed your mind before committing? `git restore .` brings everything back
 (and drops your other uncommitted changes, so commit those first).
 
-The database may keep unused permission rows. They give access to nothing. To
-delete them:
-
-```sql
-DELETE FROM "Permission" WHERE key LIKE 'samples:%';
-```
+What you changed for the samples on the Roles page may stay in the database. It
+gives access to nothing, and goes the next time you save that page.
 
 ## Remove one sample
 
 Delete its folder in `src/app/dashboard/samples/` and its entry in
 `src/app/dashboard/samples/nav.ts`, and its name in the table above and in
 `docs/ai/components.md`. For Projects also delete the `Project` model
-and the `ownedProjects` line of `User` in `prisma/schema.prisma`, the `samples:projects` lines in
-`src/lib/rbac/role-permissions.ts`, `src/app/api/samples` and `tests/unit/samples-projects.test.ts`,
+and the `ownedProjects` line of `User` in `prisma/schema.prisma`, `src/app/api/samples` and `tests/unit/samples-projects.test.ts`,
 then run `npm run db:migrate`.

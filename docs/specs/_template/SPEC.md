@@ -58,10 +58,10 @@ Each AC should be testable (manual, unit, or e2e). Map tests in the PR or in `te
 
 ## Security & access
 
-<!-- Rows belong to a workspace (personal or company). Describe permissions, workspace roles and row ownership. -->
+<!-- Rows belong to a tenant (`tenantId`). Describe permissions, from which role on, and row ownership. -->
 
-- **Auth / roles:** <!-- e.g. any authenticated user, admin only -->
-- **Ownership / IDOR:** <!-- e.g. `where: { id, workspaceId }` on every read/write; see docs/ai/backend.md -->
+- **Auth / roles:** <!-- e.g. from viewer, from admin, super admins only -->
+- **Ownership / IDOR:** <!-- e.g. `where: { id, tenantId }` on every read/write; see docs/ai/backend.md -->
 - **Secrets / PII:** <!-- none / notes -->
 
 ## Observability / errors

@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { DescriptionList } from "@/components/ui";
-import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
 import { requirePageAccess } from "@/lib/server/auth";
-import { listMembers } from "@/lib/server/services/workspace.service";
-import { getActiveWorkspace } from "@/lib/server/workspace";
+import { getPermissions } from "@/lib/server/permissions";
+import { listMembers } from "@/lib/server/services/tenant.service";
+import { getActiveTenant } from "@/lib/server/tenant";
 import { formatDate } from "@/lib/utils";
 import { DeleteProject, EditProject } from "../ProjectActions";
 import { ProjectStatusLabel } from "../ProjectTable";
@@ -17,17 +17,17 @@ export const metadata: Metadata = { title: "Project" };
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePageAccess("/dashboard/samples/projects");
   const { id } = await params;
-  const [workspace, permissions] = await Promise.all([
-    getActiveWorkspace(user),
-    getPermissionsForRoleAsync(user.role),
+  const [tenant, permissions] = await Promise.all([
+    getActiveTenant(user),
+    getPermissions(user),
   ]);
-  // A project of another workspace is not found, not forbidden: its existence stays private.
-  const project = await getProject(workspace.id, id);
+  // A project of another tenant is not found, not forbidden: its existence stays private.
+  const project = await getProject(tenant.id, id);
   if (!project) notFound();
 
   const canEdit = permissions.includes("samples:projects-edit");
   const owners = canEdit
-    ? (await listMembers(workspace.id)).map(({ id: memberId, name }) => ({ id: memberId, name }))
+    ? (await listMembers(tenant.id)).map(({ id: memberId, name }) => ({ id: memberId, name }))
     : [];
   // What a client component may receive: dates as text.
   const item = {
@@ -41,7 +41,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       <PageHeader
         title={project.name}
         backHref="/dashboard/samples/projects"
-        description={`A project of ${workspace.name}`}
+        description={`A project of ${tenant.name}`}
         actions={
           canEdit && (
             <>

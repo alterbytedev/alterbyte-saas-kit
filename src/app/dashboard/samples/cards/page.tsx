@@ -81,8 +81,8 @@ export default async function CardsPage() {
         </Example>
         <Example title="List of links" uses="ListGroup" className="">
           <ListGroup>
-            <ListGroupItem icon={Users} title="Users" description="Who can sign in" end={<span className="text-muted-foreground tabular-nums">48</span>} href="/dashboard/admin" />
-            <ListGroupItem icon={KeyRound} title="Roles" description="What they can do" end={<span className="text-muted-foreground tabular-nums">4</span>} href="/dashboard/admin/roles" />
+            <ListGroupItem icon={Users} title="Users" description="Who can sign in" end={<span className="text-muted-foreground tabular-nums">48</span>} href="/dashboard/platform/users" />
+            <ListGroupItem icon={KeyRound} title="Roles" description="What they can do" end={<span className="text-muted-foreground tabular-nums">4</span>} href="/dashboard/platform/roles" />
             <ListGroupItem icon={Building2} title="Public site" href="/home" />
           </ListGroup>
         </Example>

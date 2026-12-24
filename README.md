@@ -6,8 +6,8 @@
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 
-A starting point for business web apps: sign-in, roles and permissions, company
-workspaces with an activity log, and a dashboard with ready-made tables, charts
+A starting point for business web apps: sign-in, roles and permissions, tenants
+with an activity log, and a dashboard with ready-made tables, charts
 and forms.
 
 **[Set up locally](#set-up-locally)** ·
@@ -57,7 +57,7 @@ verification or password reset link, is printed in the terminal that runs
 1. **Create a PostgreSQL database**, for example at [Neon](https://neon.tech), and copy its connection string.
 2. **Import the repository** with the button above (it makes your own copy), or at [vercel.com/new](https://vercel.com/new).
 3. **Add the [environment variables](#environment-variables)** below.
-4. **Deploy.** The build applies database migrations and creates the administrator.
+4. **Deploy.** The build applies database migrations and creates the first super admin.
 5. **Sign in** at `/login` with that email and password.
 
 ### Environment variables
@@ -70,7 +70,7 @@ because a running site keeps the old values.
 | `DATABASE_URL` | **Required** | Production, and another database for Preview | `postgresql://user:pass@host/db?sslmode=require` |
 | `BETTER_AUTH_SECRET` | **Required** | Production, and another one for Preview | Output of `openssl rand -base64 32` |
 | `APP_URL` | **Required** | Production only | `https://app.yourdomain.com`, without a slash at the end. Links in emails start with it |
-| `ADMIN_EMAIL` | **Required** | Production and Preview | Email of the first administrator |
+| `ADMIN_EMAIL` | **Required** | Production and Preview | Email of the first super admin, who runs the platform |
 | `ADMIN_PASSWORD` | **Required** | Production and Preview | Strong and unique. Only used to create the account |
 | `SMTP_HOST` | **Required** | Production and Preview | `smtp.resend.com` |
 | `SMTP_USER` | **Required** | Production and Preview | `resend` |
@@ -99,12 +99,12 @@ More about each setting is in
 | Area | Included |
 | --- | --- |
 | **Accounts** | Sign-up, sign-in, email verification, password reset, account settings |
-| **Access control** | Roles and permissions that administrators change in the app |
-| **Workspaces** | A personal workspace for everyone, and company workspaces with email invitations and owner, admin and member roles |
-| **Activity log** | Who did what in each company, kept for 90 days |
+| **Access control** | Tenant admin, Operator and Viewer, and a page to change what each one can do |
+| **Tenants** | Multi-tenant: every customer has their own people and data, with email invitations |
+| **Activity log** | Who did what in each tenant, kept for 90 days |
 | **Notifications** | A bell for invitations, changed roles and a changed password |
-| **Administration** | User management, site settings, error log |
-| **Error tracking** | An error ID for users, the failing line of code for administrators, and a report to paste into an AI |
+| **Platform pages** | For super admins: tenants, users, site settings, error log |
+| **Error tracking** | An error ID for users, the failing line of code for super admins, and a report to paste into an AI |
 | **Interface** | Tables, charts, forms, dialogs, step flows, calendars, boards to drag cards on, file upload with a PDF viewer, CSV import, signatures and more, for desktop and phone |
 | **Integrations** | Optional email (SMTP) and file storage (Cloudflare R2) |
 

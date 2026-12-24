@@ -9,6 +9,10 @@ owner: ""
 
 # Workspaces
 
+> Changed on 2026-12-24 by [tenants](../tenants/SPEC.md): no personal
+> workspace, no switcher, one tenant per person, other roles. This file
+> stays as a record of the first version.
+
 ## Problem / outcome
 
 Today every signed-in user shares one app. A business app needs data that

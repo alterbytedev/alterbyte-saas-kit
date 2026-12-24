@@ -1,50 +1,89 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { canManage, ROLE_PERMISSIONS } from "@/lib/rbac";
-import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
-import { prisma } from "@/lib/server/prisma";
+import {
+  getRoleLevels,
+  getRolePermissions,
+  PLATFORM_PERMISSIONS,
+  ROLE_GROUPS,
+  setRoleLevel,
+  TENANT_ROLES,
+} from "@/lib/rbac";
+import { getPermissions } from "@/lib/server/permissions";
 
-vi.mock("@/lib/server/prisma", () => ({ prisma: { role: { findUnique: vi.fn() } } }));
+const { db } = vi.hoisted(() => ({
+  db: { roleAccess: { findMany: vi.fn() }, tenantMember: { findUnique: vi.fn() } },
+}));
+vi.mock("@/lib/server/prisma", () => ({ prisma: db }));
 
-const { admin, manager, standard, viewer } = ROLE_PERMISSIONS;
+const levels = getRoleLevels();
+const tenant = ROLE_GROUPS.find(({ permission }) => permission === "tenant:read")!;
 
-describe("canManage", () => {
-  it("lets a manager handle people with the same access or less", () => {
-    expect(canManage(manager, viewer)).toBe(true);
-    expect(canManage(manager, standard)).toBe(true);
-    expect(canManage(manager, manager)).toBe(true);
+describe("roles in a tenant", () => {
+  it("each have everything the role below has", () => {
+    const [admin, operator, viewer] = TENANT_ROLES.map((role) => getRolePermissions(role, levels));
+    expect(admin).toEqual(expect.arrayContaining(operator));
+    expect(operator).toEqual(expect.arrayContaining(viewer));
+    expect(admin.sort()).toEqual(ROLE_GROUPS.flatMap((group) => [group.permission, ...group.actions.map((a) => a.permission)]).sort());
   });
 
-  it("keeps a manager away from admins and from permissions they lack", () => {
-    expect(canManage(manager, admin)).toBe(false);
-    expect(canManage(manager, ["invoice:read"])).toBe(false);
+  it("let a viewer open pages and change nothing", () => {
+    const actions = ROLE_GROUPS.flatMap((group) => group.actions.map((action) => action.permission));
+    expect(getRolePermissions("viewer", levels).filter((permission) => actions.includes(permission))).toEqual([]);
+    expect(getRolePermissions("viewer", levels)).toContain("app:account");
   });
 
-  it("puts nothing above someone who decides what roles allow", () => {
-    expect(canManage(admin, [...admin, "invoice:read"])).toBe(true);
+  it("never open a platform page, whatever is saved", () => {
+    const saved = getRoleLevels(PLATFORM_PERMISSIONS.map((permission) => ({ permission, role: "viewer" })));
+    for (const permission of PLATFORM_PERMISSIONS) expect(getRolePermissions("admin", saved)).not.toContain(permission);
+  });
+
+  it("use what was saved, ignore nonsense, and never allow an action without its page", () => {
+    const saved = getRoleLevels([
+      { permission: "tenant:read", role: "operator" },
+      { permission: "tenant:manage", role: "viewer" },
+      { permission: "app:dashboard", role: "king" },
+      { permission: "made:up", role: "viewer" },
+    ]);
+    expect(saved["tenant:manage"]).toBe("operator");
+    expect(saved["app:dashboard"]).toBe("viewer");
+    expect(saved).not.toHaveProperty("made:up");
+  });
+
+  it("move a page and its actions together on the Roles page", () => {
+    const closed = setRoleLevel(levels, tenant, "tenant:read", "admin");
+    expect(closed["tenant:manage"]).toBe("admin");
+    const opened = setRoleLevel(closed, tenant, "tenant:manage", "operator");
+    expect(opened["tenant:read"]).toBe("operator");
+    expect(opened["tenant:activity"]).toBe("admin");
   });
 });
 
-describe("getPermissionsForRoleAsync", () => {
+describe("getPermissions", () => {
+  const inside = (role: string) => db.tenantMember.findUnique.mockResolvedValue({ role, tenant: { id: "c", name: "Acme" } });
+
   beforeEach(() => {
-    vi.mocked(prisma.role.findUnique).mockReset();
+    vi.resetAllMocks();
+    db.roleAccess.findMany.mockResolvedValue([]);
   });
 
-  it("reads the role from the database", async () => {
-    vi.mocked(prisma.role.findUnique).mockResolvedValue({
-      permissions: [{ permission: { key: "app:dashboard" } }],
-    } as never);
-    expect(await getPermissionsForRoleAsync("sales")).toEqual(["app:dashboard"]);
+  it("gives a tenant admin nothing of the platform, and a super admin nothing extra in the tenant", async () => {
+    inside("admin");
+    expect(await getPermissions({ id: "a", superAdmin: false })).not.toContain("platform:users");
+    inside("viewer");
+    const superAdmin = await getPermissions({ id: "b", superAdmin: true });
+    expect(superAdmin).toEqual(expect.arrayContaining([...PLATFORM_PERMISSIONS]));
+    expect(superAdmin).not.toContain("tenant:manage");
   });
 
-  it("allows nothing for a built-in role that was emptied or is missing", async () => {
-    vi.mocked(prisma.role.findUnique).mockResolvedValueOnce({ permissions: [] } as never);
-    expect(await getPermissionsForRoleAsync("admin")).toEqual([]);
-    vi.mocked(prisma.role.findUnique).mockResolvedValueOnce(null);
-    expect(await getPermissionsForRoleAsync("manager")).toEqual([]);
+  it("gives nothing without a tenant, except the platform to a super admin", async () => {
+    db.tenantMember.findUnique.mockResolvedValue(null);
+    expect(await getPermissions({ id: "c", superAdmin: false })).toEqual([]);
+    const open = await getPermissions({ id: "e", superAdmin: true });
+    expect([...open].sort()).toEqual([...PLATFORM_PERMISSIONS, "app:account", "app:dashboard"].sort());
   });
 
   it("does not guess when the database fails", async () => {
-    vi.mocked(prisma.role.findUnique).mockRejectedValue(new Error("down"));
-    await expect(getPermissionsForRoleAsync("viewer")).rejects.toThrow("down");
+    inside("admin");
+    db.roleAccess.findMany.mockRejectedValue(new Error("down"));
+    await expect(getPermissions({ id: "d", superAdmin: true })).rejects.toThrow("down");
   });
 });

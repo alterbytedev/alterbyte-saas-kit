@@ -2,7 +2,7 @@ import "dotenv/config";
 import { prisma } from "@/lib/server/prisma";
 import { randomUUID } from "node:crypto";
 import { hashPassword } from "@/lib/server/password";
-import { syncAccess } from "@/lib/server/sync-access";
+import { siteConfig } from "@/config/site";
 
 const DEV_ADMIN_EMAIL = "admin@admin.com";
 const DEV_ADMIN_PASSWORD = "admin123";
@@ -22,10 +22,15 @@ function getAdminCredentials(): { email: string; password: string } | null {
   return null;
 }
 
-async function main() {
-  await syncAccess();
-  console.log("Roles and permissions are up to date.");
+/** A first tenant, so the super admin can try everything at once. */
+async function giveTenant(userId: string) {
+  if (await prisma.tenantMember.findUnique({ where: { userId } })) return;
+  await prisma.tenant.create({
+    data: { name: siteConfig.name, members: { create: { userId, role: "admin" } } },
+  });
+}
 
+async function main() {
   const creds = getAdminCredentials();
   if (!creds) {
     console.log("Skipping admin seed (set ADMIN_EMAIL and ADMIN_PASSWORD in production)");
@@ -42,15 +47,16 @@ async function main() {
     },
   });
 
-  // This runs on every deploy. An admin keeps the password they chose.
-  if (existing?.role === "admin" && existing.accounts.length > 0) {
+  // This runs on every deploy. A super admin keeps the password they chose.
+  if (existing?.superAdmin && existing.accounts.length > 0) {
+    await giveTenant(existing.id);
     console.log("Admin already exists, left as it is.");
     return;
   }
 
   const passwordHash = await hashPassword(creds.password);
 
-  // Someone may have signed up with this email first. Before it becomes admin,
+  // Someone may have signed up with this email first. Before it becomes superAdmin,
   // replace their password and sign them out.
   if (existing) {
     await prisma.session.deleteMany({ where: { userId: existing.id } });
@@ -59,7 +65,7 @@ async function main() {
       data: {
         email,
         name,
-        role: "admin",
+        superAdmin: true,
         emailVerified: true,
       },
     });
@@ -83,7 +89,8 @@ async function main() {
       });
     }
 
-    console.log("Admin updated (password, role, verification):", email);
+    await giveTenant(existing.id);
+    console.log("Admin updated (password, superAdmin, verification):", email);
     return;
   }
 
@@ -94,7 +101,7 @@ async function main() {
       id,
       name,
       email,
-      role: "admin",
+      superAdmin: true,
       emailVerified: true,
       accounts: {
         create: {
@@ -108,6 +115,7 @@ async function main() {
     },
   });
 
+  await giveTenant(id);
   console.log("Admin created:", email);
 }
 

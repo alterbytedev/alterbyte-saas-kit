@@ -59,9 +59,9 @@ describe("documentation", () => {
       // Inside one component, which is in components.md.
       "button-variants", "qr", "use-drag-sort", "use-file", "use-table-view",
       // Only for the error log, the build or the database connection.
-      "capture-request-error", "database-url", "error-report", "source-map-pack", "stack-trace", "sync-access",
+      "capture-request-error", "database-url", "error-report", "source-map-pack", "stack-trace",
       // Actions and hooks of one screen that is there already.
-      "error-actions", "use-sign-out", "workspace-actions",
+      "error-actions", "use-sign-out", "tenant-actions",
       // Not used yet, see "Add Google sign-in" in the developer guide.
       "auth-client",
     ];

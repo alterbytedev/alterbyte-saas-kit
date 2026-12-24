@@ -8,11 +8,11 @@ import { hashPassword, verifyPassword } from "./password";
 import { prisma } from "./prisma";
 import { checkAuthRateLimit } from "./rate-limit";
 import { env } from "@/config/env";
-import { MAX_NAME } from "@/lib/validation/user";
+import { MAX_NAME, SIGNUP_CLOSED } from "@/lib/validation/user";
 import { sendInBackground, sendPasswordResetEmail, sendVerificationEmailLink } from "./email";
 import { recordError } from "./services/error.service";
 import { notify, PASSWORD_CHANGED } from "./services/notification.service";
-import { isForgotPasswordEnabled, isSignupEnabled } from "./site-config";
+import { isForgotPasswordEnabled, isSignupAllowed } from "./site-config";
 
 /** When APP_URL uses `localhost` but the user opens `127.0.0.1` (or the reverse), POST /sign-out fails CSRF origin checks unless both are trusted. */
 function alternateLoopbackOrigin(url: string): string | null {
@@ -85,17 +85,17 @@ export const auth = betterAuth({
       if (String(name ?? "").length > MAX_NAME || String(image ?? "").length > 2000) {
         throw new APIError("BAD_REQUEST", { message: `Use at most ${MAX_NAME} characters for the name.` });
       }
-      if (ctx.path === "/sign-up/email" && !(await isSignupEnabled())) {
-        throw new APIError("FORBIDDEN", { message: "Sign-up is turned off." });
+      if (ctx.path === "/sign-up/email" && !(await isSignupAllowed(ctx.body?.email))) {
+        throw new APIError("FORBIDDEN", { message: SIGNUP_CLOSED });
       }
     }),
   },
   user: {
     additionalFields: {
-      role: {
-        type: "string",
+      superAdmin: {
+        type: "boolean",
         required: false,
-        defaultValue: "standard",
+        defaultValue: false,
         input: false,
       },
     },

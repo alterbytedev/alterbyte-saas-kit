@@ -7,9 +7,11 @@ read_when: Finding where something lives, adding files, types or data access
 Next.js 16 App Router, React 19, TypeScript (strict), PostgreSQL with Prisma 7,
 Better Auth, Tailwind 4 with shadcn/ui on Base UI, TanStack Query, Vitest, Playwright.
 
-Data belongs to a **workspace**: everyone has a personal one, and may be in one
-company workspace. The app-wide role decides which pages open, the workspace
-decides whose rows they show. See [backend.md](./backend.md).
+Several customers share one app (multi-tenant). Data belongs to a **tenant**.
+Everyone is in one, as `admin` (shown as Tenant admin), `operator` or `viewer`: the
+role decides which pages open, the tenant whose rows they show. A **super admin**
+(`User.superAdmin`) runs the platform and sees no data of tenants. Only they create
+tenants. Someone without one only reaches `/welcome`. See [backend.md](./backend.md).
 
 ## Where things live
 
@@ -20,7 +22,7 @@ decides whose rows they show. See [backend.md](./backend.md).
 | `src/app/api/` | Route handlers: `health`, `auth/[...all]`, `errors`, yours |
 | `src/components/ui/` | Generic parts, exported from `index.ts`; charts in `ui/charts` |
 | `src/components/layout/` | Page frame: `PageHeader`, `ContentSection`, sidebar, navbar, `QuickSearch` (Ctrl+K), `Notifications` (the bell) |
-| `src/components/dashboard/` | Parts of one feature |
+| `src/components/dashboard/` | Parts of one feature: `platform/` for super admins, `tenant/` for the people of a tenant |
 | `src/config/` | `env.ts` (checked settings), `nav.ts` (every dashboard page with its permissions), `site.ts`, `auth-paths.ts` |
 | `src/hooks/` | `useServerAction`, `useServerTable`, `useRefreshList`, `useCrudList`, `useToday`, and for layout `useMediaQuery` and `useElementWidth` |
 | `src/lib/server/` | Server-only code |
@@ -30,7 +32,7 @@ decides whose rows they show. See [backend.md](./backend.md).
 | `src/lib/dates.ts` | Days as text (`Day`): `addDays`, `addMonths`, `toDay`, names of days and months |
 | `src/lib/files.ts`, `csv.ts`, `upload.ts` | Size and kind of a file, `parseCsv` and `downloadCsv`, `uploadFile` with progress |
 | `src/lib/reorder.ts` | `moveItem`, for a list or board after a card moved |
-| `src/lib/rbac/` | Permissions read from `nav.ts`, built-in roles |
+| `src/lib/rbac/` | Everything about roles and permissions: what exists, the roles, and which role has what. Import from `@/lib/rbac` |
 | `src/generated/prisma/` | Generated. Never edit |
 | `prisma/` | `schema.prisma`, migrations, seed |
 | `src/instrumentation.ts`, `src/instrumentation-client.ts` | Catch errors for the error log |
@@ -56,7 +58,7 @@ page or server action or route handler   checks access, checks input
 
 - Client code gets data as props from a page, from a server action, or from an API route through the hooks.
 - Components and hooks may import server actions, nothing else from `@/lib/server`. ESLint blocks the modules listed in `eslint.config.mjs` (add a new service there) and `server-only` stops the build for the rest. Fetch in the page and pass props.
-- `@/lib/rbac` is safe in client code. `@/lib/rbac/role-cache` is server-only: import it directly, never add it to the barrel.
+- `@/lib/rbac` is safe in client code. What the signed-in person may do is only known on the server: `getPermissions` in `src/lib/server/permissions.ts`.
 
 ## Types and data
 

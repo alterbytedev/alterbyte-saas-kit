@@ -43,7 +43,7 @@ vi.mock("@/lib/server/services/notification.service", () => ({ notify, PASSWORD_
 vi.mock("@/lib/server/services/error.service", () => ({ recordError: vi.fn() }));
 vi.mock("@/lib/server/rate-limit", () => ({ checkAuthRateLimit: async () => ({}) }));
 vi.mock("@/lib/server/site-config", () => ({
-  isSignupEnabled: async () => setting.signup,
+  isSignupAllowed: async (email: string) => setting.signup || email === "invited@example.com",
   isForgotPasswordEnabled: async () => setting.forgot,
 }));
 vi.mock("@/lib/server/email", () => ({
@@ -102,13 +102,15 @@ describe("signing up", () => {
   it("names the field when the address is taken, and stops when sign-up is closed", async () => {
     expect(await run(signup(form(ana)))).toMatchObject({ fieldErrors: { email: expect.any(String) } });
     setting.signup = false;
-    expect(await run(signup(form({ ...ana, email: "new@example.com" })))).toEqual({ error: "Signup is currently disabled" });
+    expect(await run(signup(form({ ...ana, email: "new@example.com" })))).toMatchObject({ fieldErrors: { email: expect.stringContaining("closed") } });
     expect(db.user).toHaveLength(1);
+    // Someone who is invited can still come in.
+    expect(await run(signup(form({ ...ana, email: "invited@example.com" })))).toBe("REDIRECT /verify-email");
   });
 
-  it("never lets someone choose a role", async () => {
-    await run(signup(form({ email: "eve@example.com", password: "some-password", role: "admin" })));
-    expect(db.user.find((user) => user.email === "eve@example.com")?.role).toBe("standard");
+  it("never lets someone make themselves super admin", async () => {
+    await run(signup(form({ email: "eve@example.com", password: "some-password", superAdmin: "true" })));
+    expect(db.user.find((user) => user.email === "eve@example.com")?.superAdmin).toBe(false);
   });
 });
 

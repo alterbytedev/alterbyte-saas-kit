@@ -1,6 +1,8 @@
 /** Public routes for auth flows (safe for client or server imports). */
 export const VERIFY_EMAIL_PATH = "/verify-email" as const;
 export const RESET_PASSWORD_PATH = "/reset-password" as const;
+/** Where someone without a tenant makes or joins one. */
+export const WELCOME_PATH = "/welcome" as const;
 
 /**
  * Where to go after signing in. Anyone can put an address in the link to the

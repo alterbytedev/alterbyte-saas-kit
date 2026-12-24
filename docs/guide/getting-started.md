@@ -36,7 +36,7 @@ The app checks them when it starts and names any that are missing.
 | `DATABASE_URL` | Yes | Address of the PostgreSQL database |
 | `BETTER_AUTH_SECRET` | Yes | Secret that signs sessions and email links, at least 32 characters. The example text is refused. Changing it signs everyone out |
 | `APP_URL` | When deployed | Public address, without a slash at the end. Used in email links. On Vercel, a missing or `localhost` address becomes the production domain (on Preview, the address of the branch). Set it when the site has several domains |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | When deployed | First admin account, created by the first build |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | When deployed | First super admin, with a first tenant. Created by the first build |
 | `BETTER_AUTH_URL` | No | Only if sign-in runs on another address than `APP_URL` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | For email | While developing without them, emails are printed in the terminal. A deployed site needs them: people cannot verify their email or get a reset link otherwise. `SMTP_FROM` is the sender, on a domain that your mail service has verified |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` | For files | Cloudflare R2 storage |
@@ -54,7 +54,7 @@ The app checks them when it starts and names any that are missing.
 | `npm run audit:check` | Fails on a high or critical security problem in a package. Exceptions are in `scripts/audit.mjs`, with a reason and an end date |
 | `npm test`, `npm run test:e2e` | Tests, see [Testing](./testing.md) |
 | `npm run db:setup` | Creates tables and the local admin |
-| `npm run db:generate`, `npm run db:push`, `npm run db:seed` | The Prisma client, a quick try of a schema change without a migration, and only the roles and admin |
+| `npm run db:generate`, `npm run db:push`, `npm run db:seed` | The Prisma client, a quick try of a schema change without a migration, and only the admin |
 | `npm run db:deploy` | Applies new migrations, part of `npm run build` |
 | `npm run db:migrate` | Makes a migration after you change `prisma/schema.prisma` |
 | `npm run docs:sync` | Updates the list of AI rule files in `AGENTS.md` |
