@@ -6,7 +6,7 @@
  * injects that env for you.
  */
 import { test, expect } from "@playwright/test";
-import { joinTenant, markUserEmailVerified } from "./prepare-user";
+import { closeSignup, inviteToNewTenant, markUserEmailVerified } from "./prepare-user";
 import {
   expectLoggedInDashboard,
   expectLoggedInVerifyEmail,
@@ -22,9 +22,19 @@ const TEST_PASSWORD = "password123";
 test.describe.configure({ mode: "serial", timeout: 120_000 });
 
 test.describe("Auth and Authorization flows", () => {
+  test("nobody can sign up without an invitation while sign-up is closed", async ({ page }) => {
+    await closeSignup();
+    await page.goto("/signup");
+    await page.getByLabel("Email").fill(TEST_EMAIL);
+    await page.getByLabel("Password").fill(TEST_PASSWORD);
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByText(/sign-up is closed/i)).toBeVisible({ timeout: 25_000 });
+  });
+
   test("signup sets session and lands on verify-email; resend succeeds or is rate-limited", async ({
     page,
   }) => {
+    await inviteToNewTenant(TEST_EMAIL, "E2E Ltd");
     await submitSignup(page, TEST_EMAIL, TEST_PASSWORD);
     await expect(page.getByRole("heading", { name: /check your email/i })).toBeVisible();
     await expect(page.getByText(TEST_EMAIL)).toBeVisible();
@@ -73,15 +83,12 @@ test.describe("Auth and Authorization flows", () => {
     await expect(page).toHaveURL(/\/login/);
   });
 
-  test("a verified user waits for a tenant before the dashboard opens", async ({ page }) => {
+  test("a verified user accepts the invitation before the dashboard opens", async ({ page }) => {
     await markUserEmailVerified(TEST_EMAIL);
     await submitLogin(page, TEST_EMAIL, TEST_PASSWORD);
     await expect(page).toHaveURL(/\/welcome$/);
 
-    await expect(page.getByRole("heading", { name: "Waiting for an invitation" })).toBeVisible();
-
-    await joinTenant(TEST_EMAIL, "E2E Ltd");
-    await page.goto("/welcome");
+    await page.getByRole("button", { name: "Accept" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByRole("link", { name: "Tenant: E2E Ltd" })).toBeVisible();
   });
