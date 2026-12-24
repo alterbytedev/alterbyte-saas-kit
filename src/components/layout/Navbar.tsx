@@ -90,11 +90,11 @@ export function Navbar({ user, userPermissions, tenant, notifications }: NavbarP
                 <p className="text-sm font-medium wrap-anywhere">{user.email}</p>
                 {tenant && (
                   <p className="text-xs wrap-anywhere text-muted-foreground">
-                    {roles[tenant.role]}
+                    {roles[tenant.rank]}
                     {multiTenant && ` in ${tenant.name}`}
                   </p>
                 )}
-                {user.superAdmin && <p className="text-xs text-muted-foreground">Super admin</p>}
+                {!tenant && user.superAdmin && <p className="text-xs text-muted-foreground">Super admin</p>}
               </div>
               <DropdownMenuItem render={<Link href="/dashboard/settings" />}>
                 <UserRound className="mr-2 size-4" />

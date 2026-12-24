@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Badge, ServerTable, type DataTableColumn } from "@/components/ui";
+import { ServerTable, type DataTableColumn } from "@/components/ui";
 import { useTenantWords } from "@/components/providers/tenant-words-provider";
 import { useServerTable } from "@/hooks";
 import type { TenantWords } from "@/lib/tenant-words";
 import { formatDate } from "@/lib/utils";
-import { TENANT_ROLES } from "@/lib/rbac";
+import { RANKS } from "@/lib/rbac";
 import { UserDetails, UserStatus } from "./UserDetails";
 import { getRoleLabel, USERS, type UserRow } from "./users";
 
@@ -16,12 +16,7 @@ const getColumns = (words: TenantWords): DataTableColumn<UserRow>[] => [
     header: "Name",
     mobile: "title",
     sortable: true,
-    cell: (user) => (
-      <span className="inline-flex items-center gap-2">
-        {user.name}
-        {user.superAdmin && <Badge variant="outline">Super admin</Badge>}
-      </span>
-    ),
+    cell: (user) => user.name,
   },
   {
     key: "email",
@@ -67,9 +62,8 @@ const getFilters = (words: TenantWords) => [
     key: "role",
     label: "Role",
     options: [
-      ...TENANT_ROLES.map((role) => ({ value: role as string, label: words.roles[role] })),
+      ...RANKS.map((rank) => ({ value: rank as string, label: words.roles[rank] })),
       { value: "none", label: "No role yet" },
-      { value: "super-admin", label: "Super admin" },
     ],
   },
   {

@@ -8,7 +8,7 @@ import { daysFromNow } from "@/lib/utils";
 import { isDuplicate } from "@/lib/server/prisma-errors";
 import { changeWithRules, RuleError, type Tx } from "@/lib/server/rules";
 import { findSiteConfig } from "@/lib/server/site-config";
-import { canRemoveMember, getInviteRoles, isTenantAdmin, type TenantRole } from "@/lib/rbac";
+import { getRank, getRolesBelow, isTenantAdmin, type Rank, type TenantRole } from "@/lib/rbac";
 
 const INVITE_DAYS = 7;
 
@@ -18,9 +18,11 @@ const HAS_ONE = "You are in a tenant already. Leave it first.";
 export async function readTenantOf(userId: string): Promise<ActiveTenant | null> {
   const member = await prisma.tenantMember.findUnique({
     where: { userId },
-    select: { role: true, tenant: { select: { id: true, name: true } } },
+    select: { role: true, tenant: { select: { id: true, name: true } }, user: { select: { superAdmin: true } } },
   });
-  return member && { ...member.tenant, role: member.role as TenantRole };
+  if (!member) return null;
+  const role = member.role as TenantRole;
+  return { ...member.tenant, role, rank: getRank({ role, superAdmin: member.user.superAdmin }) };
 }
 
 /** With a single tenant, it stays the only one, and everyone stays in it. */
@@ -108,33 +110,51 @@ export async function listMembers(tenantId: string): Promise<TenantMemberRow[]> 
   const members = await prisma.tenantMember.findMany({
     where: { tenantId },
     orderBy: { createdAt: "asc" },
-    select: { role: true, user: { select: { id: true, name: true, email: true } } },
+    select: { role: true, user: { select: { id: true, name: true, email: true, superAdmin: true } } },
   });
-  return members.map(({ role, user }) => ({ ...user, role: role as TenantRole }));
+  return members.map(({ role: saved, user: { superAdmin, ...user } }) => {
+    const role = saved as TenantRole;
+    return { ...user, role, rank: getRank({ role, superAdmin }) };
+  });
 }
 
-async function findMember(tx: Tx, tenantId: string, userId: string): Promise<TenantRole> {
+/** Who does it. A super admin does not have to be in the tenant. */
+export interface Actor {
+  id: string;
+  superAdmin: boolean;
+}
+
+async function findRank(tx: Tx, tenantId: string, userId: string): Promise<Rank> {
   const member = await tx.tenantMember.findUnique({
     where: { tenantId_userId: { tenantId, userId } },
-    select: { role: true },
+    select: { role: true, user: { select: { superAdmin: true } } },
   });
   if (!member) throw new RuleError("This person is not a member any more.");
-  return member.role as TenantRole;
+  return getRank({ role: member.role as TenantRole, superAdmin: member.user.superAdmin });
+}
+
+/** Every change to people and invitations asks this, inside its own transaction. */
+async function assertBelow(tx: Tx, tenantId: string, actor: Actor, ranks: readonly Rank[]): Promise<void> {
+  const below: readonly Rank[] = getRolesBelow(actor.superAdmin ? "super-admin" : await findRank(tx, tenantId, actor.id));
+  if (!ranks.every((rank) => below.includes(rank))) {
+    throw new RuleError("You can only manage people and roles below your own.");
+  }
 }
 
 async function assertAdminLeft(tx: Tx, tenantId: string): Promise<void> {
   if ((await tx.tenantMember.count({ where: { tenantId, role: "admin" } })) === 0) {
-    throw new RuleError("There must be an admin. Make someone else admin first.");
+    throw new RuleError("There must be an admin. A super admin can choose another one first.");
   }
 }
 
 export async function changeMemberRole(
   tenantId: string,
+  actor: Actor,
   userId: string,
   role: TenantRole
 ): Promise<void> {
   await changeWithRules(async (tx) => {
-    await findMember(tx, tenantId, userId);
+    await assertBelow(tx, tenantId, actor, [await findRank(tx, tenantId, userId), role]);
     await tx.tenantMember.update({
       where: { tenantId_userId: { tenantId, userId } },
       data: { role },
@@ -143,14 +163,12 @@ export async function changeMemberRole(
   });
 }
 
-/** Removes someone, or lets a person leave when `actorId` and `userId` are the same. */
-export async function removeMember(tenantId: string, actorId: string, userId: string): Promise<void> {
+/** Removes someone, or lets a person leave when they do it to themselves. */
+export async function removeMember(tenantId: string, actor: Actor, userId: string): Promise<void> {
   await changeWithRules(async (tx) => {
-    const target = await findMember(tx, tenantId, userId);
-    if (actorId === userId) await assertMultiTenant(tx);
-    else if (!canRemoveMember(await findMember(tx, tenantId, actorId), target)) {
-      throw new RuleError("You can only remove people whose role is below yours.");
-    }
+    const target = await findRank(tx, tenantId, userId);
+    if (actor.id === userId) await assertMultiTenant(tx);
+    else await assertBelow(tx, tenantId, actor, [target]);
     await tx.tenantMember.deleteMany({ where: { tenantId, userId } });
     await assertAdminLeft(tx, tenantId);
   });
@@ -164,7 +182,7 @@ export async function leaveBeforeDeletion(tx: Tx, userId: string): Promise<void>
   await tx.tenantMember.delete({ where: { userId } });
   const left = await tx.tenantMember.findMany({ where: { tenantId }, select: { role: true } });
   if (left.length > 0 && !left.some(({ role }) => isTenantAdmin(role as TenantRole))) {
-    throw new RuleError("This person is the only admin. Someone else must become admin first.");
+    throw new RuleError("This person is the only admin. Make someone else admin first.");
   }
 }
 
@@ -190,35 +208,44 @@ export async function listInvitesFor(email: string): Promise<InviteForMe[]> {
   }));
 }
 
-/** Inviting the same address again renews the invitation. Returns its id. */
-export async function createInvite(
-  { id: tenantId, role: actor }: ActiveTenant,
-  email: string,
-  role: TenantRole
-): Promise<string> {
-  if (!getInviteRoles(actor).includes(role)) {
-    throw new RuleError("You can only invite people with your own role or one below it.");
-  }
-  const member = await prisma.tenantMember.findFirst({
-    where: { tenantId, user: { email } },
-    select: { id: true },
+async function assertInviteBelow(tx: Tx, tenantId: string, actor: Actor, which: { id: string } | { email: string }) {
+  const invite = await tx.tenantInvite.findFirst({
+    where: { ...which, tenantId, expiresAt: { gt: new Date() } },
+    select: { role: true },
   });
-  if (member) throw new RuleError("This person is a member already.");
-  // Expired addresses are personal data without a purpose.
-  await prisma.tenantInvite.deleteMany({ where: { expiresAt: { lt: new Date() } } });
-
-  const expiresAt = daysFromNow(INVITE_DAYS);
-  const { id } = await prisma.tenantInvite.upsert({
-    where: { tenantId_email: { tenantId, email } },
-    create: { tenantId, email, role, expiresAt },
-    update: { role, expiresAt },
-    select: { id: true },
-  });
-  return id;
+  if (invite) await assertBelow(tx, tenantId, actor, [invite.role as TenantRole]);
 }
 
-export async function deleteInvite(tenantId: string, id: string): Promise<void> {
-  await prisma.tenantInvite.deleteMany({ where: { id, tenantId } });
+/** Inviting the same address again renews the invitation. Returns its id. */
+export async function createInvite(tenantId: string, actor: Actor, email: string, role: TenantRole): Promise<string> {
+  return changeWithRules(async (tx) => {
+    await assertBelow(tx, tenantId, actor, [role]);
+    // An invitation from someone above stays as it is.
+    await assertInviteBelow(tx, tenantId, actor, { email });
+    const member = await tx.tenantMember.findFirst({
+      where: { tenantId, user: { email } },
+      select: { id: true },
+    });
+    if (member) throw new RuleError("This person is a member already.");
+    // Expired addresses are personal data without a purpose.
+    await tx.tenantInvite.deleteMany({ where: { expiresAt: { lt: new Date() } } });
+
+    const expiresAt = daysFromNow(INVITE_DAYS);
+    const { id } = await tx.tenantInvite.upsert({
+      where: { tenantId_email: { tenantId, email } },
+      create: { tenantId, email, role, expiresAt },
+      update: { role, expiresAt },
+      select: { id: true },
+    });
+    return id;
+  });
+}
+
+export async function deleteInvite(tenantId: string, actor: Actor, id: string): Promise<void> {
+  await changeWithRules(async (tx) => {
+    await assertInviteBelow(tx, tenantId, actor, { id });
+    await tx.tenantInvite.deleteMany({ where: { id, tenantId } });
+  });
 }
 
 /** Returns the tenant. The email must be the verified one of the session. */

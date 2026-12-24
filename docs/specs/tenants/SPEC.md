@@ -38,7 +38,7 @@ and everyone can read what that role can do.
 | Actor | Scenario |
 |-------|----------|
 | Super admin | Creates a tenant with the email of its first admin; changes what a role can do, for every tenant at once |
-| Tenant admin | Accepts, invites the team, gives someone another role after reading what each is for |
+| Tenant admin | Accepts, adds operators and viewers, gives one another role after reading what each is for |
 | Invited colleague | Signs up with the invited address, also when public sign-up is closed, and accepts |
 | Person without invitation | Reads that they need one, and whom to ask |
 | Viewer | Opens every list and has no button to change anything |
@@ -53,8 +53,8 @@ and everyone can read what that role can do.
 | FR-3 | A higher role always has every permission of a lower role |
 | FR-4 | Each permission has a lowest role in `src/config/nav.ts`; super admins can change it, and only differences are saved |
 | FR-5 | An action is never allowed to someone who cannot open its page |
-| FR-6 | Tenant admins always have everything in their tenant, and only they change roles |
-| FR-7 | Nobody invites above their own role, or removes someone at or above it, except tenant admins |
+| FR-6 | Tenant admins always have everything in their tenant. A super admin who is in a tenant does too |
+| FR-7 | Everyone adds, changes and removes only roles below their own, in the order super admin, tenant admin, operator, viewer. So only super admins choose tenant admins |
 | FR-8 | Platform pages are only for super admins, whatever is saved for a role. Only they create and delete tenants |
 | FR-9 | At least one verified super admin stays, and nobody changes this for themselves |
 | FR-10 | Public sign-up is closed at first. An invited address can sign up while it is |
@@ -103,4 +103,4 @@ and everyone can read what that role can do.
 
 Decided on 2026-12-23 and 2026-12-24: one tenant per person; the names Super admin,
 Tenant admin, Operator and Viewer; only a super admin creates tenants, so only a
-super admin deletes them; data of personal workspaces may be deleted.
+super admin deletes them; a tenant admin only manages operators and viewers; data of personal workspaces may be deleted.

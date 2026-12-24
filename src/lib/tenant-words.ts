@@ -1,4 +1,4 @@
-import type { TenantRole } from "@/lib/rbac";
+import type { Rank } from "@/lib/rbac";
 
 /**
  * The words that differ between many tenants and one. With one tenant nobody has
@@ -10,14 +10,19 @@ export interface TenantWords {
   multiTenant: boolean;
   /** Name of the page with the people and their roles. */
   page: string;
-  roles: Record<TenantRole, string>;
+  roles: Record<Rank, string>;
 }
 
 export function getTenantWords(multiTenant: boolean): TenantWords {
   return {
     multiTenant,
     page: multiTenant ? "Tenant" : "Team",
-    roles: { admin: multiTenant ? "Tenant admin" : "Admin", operator: "Operator", viewer: "Viewer" },
+    roles: {
+      "super-admin": "Super admin",
+      admin: multiTenant ? "Tenant admin" : "Admin",
+      operator: "Operator",
+      viewer: "Viewer",
+    },
   };
 }
 

@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { requirePageAccess } from "@/lib/server/auth";
 import { readRoleLevels } from "@/lib/server/services/role.service";
 import { readTenantWords } from "@/lib/server/site-config";
-import { TENANT_ROLE_DESCRIPTIONS, TENANT_ROLES } from "@/lib/rbac";
+import { RANK_DESCRIPTIONS, RANKS } from "@/lib/rbac";
 
 export const metadata: Metadata = { title: "Roles" };
 
@@ -18,11 +18,11 @@ export default async function RolesPage() {
         title="Roles"
         description="What each role can do. A higher role always has what a lower one has, so ticks follow each other."
       />
-      <dl className="grid gap-4 sm:grid-cols-3">
-        {TENANT_ROLES.map((role) => (
-          <div key={role}>
-            <dt className="font-medium">{roles[role]}</dt>
-            <dd className="text-pretty text-muted-foreground">{TENANT_ROLE_DESCRIPTIONS[role]}</dd>
+      <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {RANKS.map((rank) => (
+          <div key={rank}>
+            <dt className="font-medium">{roles[rank]}</dt>
+            <dd className="text-pretty text-muted-foreground">{RANK_DESCRIPTIONS[rank]}</dd>
           </div>
         ))}
       </dl>

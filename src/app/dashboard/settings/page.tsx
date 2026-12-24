@@ -29,7 +29,7 @@ export default async function SettingsPage() {
               value: <UserStatus verified={user.emailVerified} />,
             },
             ...(words.multiTenant ? [{ label: "Tenant", value: tenant?.name ?? "None" }] : []),
-            { label: "Role", value: tenant ? words.roles[tenant.role] : "Super admin" },
+            { label: "Role", value: words.roles[tenant?.rank ?? "super-admin"] },
           ]}
         />
       </ContentSection>

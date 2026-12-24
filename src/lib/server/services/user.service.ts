@@ -36,8 +36,9 @@ export async function listUserPage({ skip, take, sort, order, search, role, supe
   const contains = { contains: search, mode: "insensitive" as const };
   const where: Prisma.UserWhereInput = {
     ...(search && { OR: [{ name: contains }, { email: contains }] }),
+    // Super admins are above the roles, so they are only in the list of their own.
     ...(role && { membership: role === "none" ? null : { role } }),
-    superAdmin,
+    superAdmin: role ? false : superAdmin,
     emailVerified: verified,
   };
   const [items, total] = await Promise.all([
@@ -51,20 +52,21 @@ export async function listUserPage({ skip, take, sort, order, search, role, supe
 /** Figures and newest accounts for the dashboard overview. */
 export async function getUserOverview(newestCount = 8): Promise<UserOverview> {
   const since = daysFromNow(-30);
-  const [total, pending, recent, tenants, byRole, newest] = await Promise.all([
+  const [total, pending, recent, tenants, superAdmins, byRole, newest] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { emailVerified: false } }),
     prisma.user.count({ where: { createdAt: { gte: since } } }),
     prisma.tenant.count(),
-    prisma.tenantMember.groupBy({ by: ["role"], _count: true }),
+    prisma.user.count({ where: { superAdmin: true } }),
+    prisma.tenantMember.groupBy({ by: ["role"], where: { user: { superAdmin: false } }, _count: true }),
     prisma.user.findMany({
       orderBy: { createdAt: "desc" },
       take: newestCount,
       select: userSummarySelect,
     }),
   ]);
-  const roles = Object.fromEntries(byRole.map(({ role, _count }) => [role, _count]));
-  return { total, pending, recent, tenants, roles, newest };
+  const ranks = { ...Object.fromEntries(byRole.map(({ role, _count }) => [role, _count])), "super-admin": superAdmins };
+  return { total, pending, recent, tenants, ranks, newest };
 }
 
 /** Without a password: nobody can sign in until the person chose one with the emailed link. */

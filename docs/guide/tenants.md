@@ -9,16 +9,20 @@ can do without: see [One tenant or many](#one-tenant-or-many).
 
 | | Works in | Can |
 | --- | --- | --- |
-| **Super admin** | The platform | Create and delete tenants, see all users, decide what each role can do, change site settings, read the error log |
-| **Tenant admin** | One tenant | Invite and remove people, change their roles and the name of the tenant, and everything below |
+| **Super admin** | The platform | Create and delete tenants, choose tenant admins, manage all users, decide what each role can do, change site settings, read the error log |
+| **Tenant admin** | One tenant | Add, change and remove operators and viewers, change the name of the tenant, and everything below |
 | **Operator** | One tenant | Add, change and delete data, and everything below |
 | **Viewer** | One tenant | Look at the data |
 
-The Tenant page shows the last three under **What each role can do**, always as it
+**Everyone manages only who is below them.** A tenant admin cannot make, change or
+remove another tenant admin, and cannot add or delete a tenant: a super admin does.
+Nobody in a tenant can change a super admin.
+
+The Tenant page shows them under **What each role can do**, always as it
 is set now. See [Roles and permissions](./roles-and-permissions.md) to change it.
 
 A super admin sees the name of every tenant and who is in it, and **not** its data.
-They can also be in a tenant themselves, with a role there like anyone else.
+In the one tenant they can be a member of themselves, they can do everything.
 
 ## One tenant or many
 
@@ -49,20 +53,21 @@ the switch; change it in `src/config/home.ts`.
 
 ## Create a tenant
 
-Only a super admin can. A tenant admin manages a tenant, but cannot make or delete one.
+Only a super admin can.
 
 1. Open **Tenants** in the menu and choose **New tenant**.
 2. Enter its name and the email of the first tenant admin.
 3. That person gets an invitation. After accepting it, they invite the others.
 
 Did the admin never answer, or leave the company? Choose **Invite admin** behind
-the tenant. **Delete** removes a tenant with everything in it. The accounts of its
+the tenant. To make someone who is in it admin, open them on the **Users** page and
+choose **Change role**. **Delete** removes a tenant with everything in it. The accounts of its
 people stay.
 
-## Invite someone
+## Add a member
 
 1. Open **Tenant** in the menu.
-2. Choose **Invite**, enter the email and pick a role.
+2. Choose **Add member**, enter the email and pick a role below your own.
 3. They sign in, or sign up, with **that email address** and accept.
 
 - An invitation is valid for 7 days. Inviting the same address again renews it.
@@ -73,7 +78,7 @@ people stay.
 
 ## Leaving
 
-- A tenant with people in it always has at least one admin: the last one cannot leave, step down or be deleted before someone else is tenant admin.
+- A tenant with people in it always has at least one admin: the last one cannot leave, step down or be deleted before a super admin made someone else tenant admin.
 - Someone who is removed or leaves loses access at once. What they made stays.
 
 ## Activity

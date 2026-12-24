@@ -9,7 +9,7 @@ import { getPermissions } from "@/lib/server/permissions";
 import { getUserOverview } from "@/lib/server/services/user.service";
 import { getSiteConfig, readTenantWords } from "@/lib/server/site-config";
 import { getActiveTenant } from "@/lib/server/tenant";
-import { TENANT_ROLE_DESCRIPTIONS } from "@/lib/rbac";
+import { RANK_DESCRIPTIONS } from "@/lib/rbac";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -46,8 +46,8 @@ export default async function DashboardPage() {
           items={[
             { label: "Email", value: user.email },
             ...(words.multiTenant ? [{ label: "Tenant", value: tenant.name }] : []),
-            { label: "Role", value: words.roles[tenant.role] },
-            { label: "What it is for", value: TENANT_ROLE_DESCRIPTIONS[tenant.role] },
+            { label: "Role", value: words.roles[tenant.rank] },
+            { label: "What it is for", value: RANK_DESCRIPTIONS[tenant.rank] },
           ]}
         />
       </ContentSection>

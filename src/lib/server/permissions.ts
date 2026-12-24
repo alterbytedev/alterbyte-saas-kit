@@ -13,12 +13,13 @@ const SUPER_ADMIN: readonly Permission[] = [...PLATFORM_PERMISSIONS, "app:dashbo
  * platform pages for a super admin. Read fresh on every request, so a change
  * applies at once. Without a tenant there is no role, so nothing of it. With a
  * single tenant there are no tenants to manage, which also closes that page.
+ * A super admin who is in a tenant can do everything there, whatever their role.
  */
 export async function getPermissions(user: { id: string; superAdmin: boolean }): Promise<readonly Permission[]> {
   const [tenant, levels, multiTenant] = await Promise.all([findTenant(user.id), readRoleLevels(), isMultiTenant()]);
   return [
     ...new Set([
-      ...(tenant ? getRolePermissions(tenant.role, levels) : []),
+      ...(tenant ? getRolePermissions(user.superAdmin ? "admin" : tenant.role, levels) : []),
       ...(user.superAdmin ? SUPER_ADMIN : []),
     ]),
   ].filter((permission) => multiTenant || permission !== "platform:tenants");

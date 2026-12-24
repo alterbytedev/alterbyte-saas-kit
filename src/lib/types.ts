@@ -1,5 +1,5 @@
 import type { Prisma } from "@/generated/prisma";
-import type { TenantRole } from "@/lib/rbac";
+import type { Rank, TenantRole } from "@/lib/rbac";
 
 export type SiteConfig = Prisma.SiteConfigGetPayload<Record<string, never>>;
 export type UserSummary = Prisma.UserGetPayload<{
@@ -22,8 +22,8 @@ export interface UserOverview {
   /** Accounts created in the last 30 days. */
   recent: number;
   tenants: number;
-  /** How many people have each role in their tenant. A role nobody has is missing. */
-  roles: Partial<Record<string, number>>;
+  /** How many people there are of each. One that nobody has is missing or 0. */
+  ranks: Partial<Record<Rank, number>>;
   newest: UserSummary[];
 }
 
@@ -44,6 +44,8 @@ export interface ActiveTenant {
   id: string;
   name: string;
   role: TenantRole;
+  /** The role, or "super-admin". Show this one, and ask it who may be managed. */
+  rank: Rank;
 }
 
 export interface TenantMemberRow {
@@ -51,6 +53,7 @@ export interface TenantMemberRow {
   name: string;
   email: string;
   role: TenantRole;
+  rank: Rank;
 }
 
 /** An invitation as the invited person sees it. */

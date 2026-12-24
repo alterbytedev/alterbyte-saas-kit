@@ -58,7 +58,7 @@ describe("roles in a tenant", () => {
 });
 
 describe("getPermissions", () => {
-  const inside = (role: string) => db.tenantMember.findUnique.mockResolvedValue({ role, tenant: { id: "c", name: "Acme" } });
+  const inside = (role: string) => db.tenantMember.findUnique.mockResolvedValue({ role, tenant: { id: "c", name: "Acme" }, user: { superAdmin: false } });
 
   beforeEach(() => {
     vi.resetAllMocks();
@@ -66,13 +66,13 @@ describe("getPermissions", () => {
     db.siteConfig.findFirst.mockResolvedValue({ multiTenant: true });
   });
 
-  it("gives a tenant admin nothing of the platform, and a super admin nothing extra in the tenant", async () => {
+  it("gives a tenant admin nothing of the platform, and a super admin everything in a tenant they are in", async () => {
     inside("admin");
     expect(await getPermissions({ id: "a", superAdmin: false })).not.toContain("platform:users");
     inside("viewer");
     const superAdmin = await getPermissions({ id: "b", superAdmin: true });
     expect(superAdmin).toEqual(expect.arrayContaining([...PLATFORM_PERMISSIONS]));
-    expect(superAdmin).not.toContain("tenant:manage");
+    expect(superAdmin).toContain("tenant:manage");
   });
 
   it("gives nothing without a tenant, except the platform to a super admin", async () => {

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { fieldError, parseForm } from "@/lib/forms";
-import { isTenantAdmin, type Permission, type TenantRole } from "@/lib/rbac";
+import type { Permission, TenantRole } from "@/lib/rbac";
 import type { ActiveTenant } from "@/lib/types";
 import { inviteSchema, memberRoleSchema, tenantAdminSchema, tenantSchema, tenantNameSchema } from "@/lib/validation/tenant";
 import { showRules, withActionPermission, type ActionResult } from "./action-helpers";
@@ -56,12 +56,12 @@ async function announceInvite(id: string, tenant: { id: string; name: string }, 
   });
 }
 
-async function invite(tenant: ActiveTenant, user: AuthUser, email: string, role: TenantRole): Promise<ActionResult> {
+async function invite(tenant: Pick<ActiveTenant, "id" | "name">, user: AuthUser, email: string, role: TenantRole): Promise<ActionResult> {
   if (!(await checkRateLimit("tenant-invite", user.id)).allowed) {
     return { error: "Too many invitations. Try again in an hour." };
   }
   try {
-    const id = await tenants.createInvite(tenant, email, role);
+    const id = await tenants.createInvite(tenant.id, user, email, role);
     await announceInvite(id, tenant, user, email, role);
   } catch (error) {
     if (error instanceof RuleError) return fieldError("email", error.message);
@@ -91,7 +91,7 @@ export async function inviteTenantAdmin(tenantId: string, formData: FormData): P
       if (!parsed.success) return parsed;
       const tenant = await tenants.findTenantById(tenantId);
       if (!tenant) return { error: "Tenant not found." };
-      return invite({ ...tenant, role: "admin" }, user, parsed.data.email, "admin");
+      return invite(tenant, user, parsed.data.email, "admin");
     })
   );
 }
@@ -120,37 +120,47 @@ export async function inviteMember(formData: FormData): Promise<ActionResult> {
 export async function withdrawInvite(id: string): Promise<ActionResult> {
   return manage("tenant:manage", async (tenant, user) => {
     const email = await tenants.getInviteEmail(tenant.id, id);
-    await tenants.deleteInvite(tenant.id, id);
+    await tenants.deleteInvite(tenant.id, user, id);
     if (email) await removeNotifications(getInvitePage(id));
     if (email) await logActivity({ tenant, user }, "member.invite-withdrawn", `withdrew the invitation of ${email}`);
   });
 }
 
-export async function changeMemberRole(userId: string, formData: FormData): Promise<ActionResult> {
-  return manage("tenant:read", async (tenant, user) => {
-    // Fixed: no setting on the Roles page changes who decides about roles.
-    if (!isTenantAdmin(tenant.role)) return { error: "Only an admin can do this." };
-    const parsed = parseForm(memberRoleSchema, formData);
-    if (!parsed.success) return parsed;
-    const label = (await readTenantWords()).roles[parsed.data.role];
-    const email = await tenants.getMemberEmail(tenant.id, userId);
-    await tenants.changeMemberRole(tenant.id, userId, parsed.data.role);
-    await logActivity({ tenant, user }, "member.role-changed", `made ${email ?? "a member"} ${label}`);
-    if (userId !== user.id) {
-      await notify([userId], {
-        title: `You are now ${label} in ${tenant.name}`,
-        text: `Changed by ${user.email}.`,
-        href: TENANT_PAGE,
-        tenantId: tenant.id,
-      });
-    }
+async function changeRole(tenant: Pick<ActiveTenant, "id" | "name">, user: AuthUser, userId: string, formData: FormData): Promise<ActionResult> {
+  const parsed = parseForm(memberRoleSchema, formData);
+  if (!parsed.success) return parsed;
+  await tenants.changeMemberRole(tenant.id, user, userId, parsed.data.role);
+  const label = (await readTenantWords()).roles[parsed.data.role];
+  const email = await tenants.getMemberEmail(tenant.id, userId);
+  await logActivity({ tenant, user }, "member.role-changed", `made ${email ?? "a member"} ${label}`);
+  await notify([userId], {
+    title: `You are now ${label} in ${tenant.name}`,
+    text: `Changed by ${user.email}.`,
+    href: TENANT_PAGE,
+    tenantId: tenant.id,
   });
+}
+
+/** Someone below in the own tenant. */
+export async function changeMemberRole(userId: string, formData: FormData): Promise<ActionResult> {
+  return manage("tenant:manage", (tenant, user) => changeRole(tenant, user, userId, formData));
+}
+
+/** Anyone, in the tenant they are in. For super admins, who also choose the admins. */
+export async function changeUserRole(userId: string, formData: FormData): Promise<ActionResult> {
+  return withActionPermission(["platform:users"], (user) =>
+    run(async () => {
+      const tenant = await tenants.readTenantOf(userId);
+      if (!tenant) return { error: "This person was not added yet. Invite them first." };
+      return changeRole(tenant, user, userId, formData);
+    })
+  );
 }
 
 export async function removeMember(userId: string): Promise<ActionResult> {
   return manage("tenant:manage", async (tenant, user) => {
     const email = await tenants.getMemberEmail(tenant.id, userId);
-    await tenants.removeMember(tenant.id, user.id, userId);
+    await tenants.removeMember(tenant.id, user, userId);
     await logActivity({ tenant, user }, "member.removed", `removed ${email ?? "a member"}`);
     // Without the tenant: the person is not in it any more, and still has to know.
     if (userId !== user.id) await notify([userId], { title: `You were removed from ${tenant.name}`, text: "Your account stays." });
@@ -162,7 +172,7 @@ export async function leaveTenant(): Promise<ActionResult> {
   const user = await requireVerifiedAuth();
   return run(async () => {
     const tenant = await getActiveTenant(user);
-    await tenants.removeMember(tenant.id, user.id, user.id);
+    await tenants.removeMember(tenant.id, user, user.id);
     await logActivity({ tenant, user }, "member.left", "left");
     await notifyManagers(tenant.id, user.id, { title: `${user.email} left ${tenant.name}`, href: TENANT_PAGE });
   });

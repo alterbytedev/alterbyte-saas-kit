@@ -41,7 +41,7 @@ describe("one place for each rule", () => {
   it("roles are only compared in src/lib/rbac", () => {
     const outside = files.filter(({ path }) => !path.startsWith("src/lib/rbac/"));
     expect(
-      find(outside, /\brole\)?\s*[!=]==?\s*["'](admin|operator|viewer)["']/i),
+      find(outside, /\b(role|rank)\)?\s*[!=]==?\s*["'](admin|operator|viewer)["']/i),
       "Ask for a permission, or use a function of @/lib/rbac such as isTenantAdmin"
     ).toEqual([]);
   });

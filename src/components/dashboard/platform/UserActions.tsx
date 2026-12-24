@@ -3,9 +3,34 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button, ConfirmDialog } from "@/components/ui";
+import { ChangeRolePanel } from "@/components/dashboard/tenant/ChangeRolePanel";
 import { deleteUser, sendPasswordReset, setSuperAdmin } from "@/lib/server/platform-actions";
 import { useRefreshList } from "@/hooks";
+import { getRolesBelow, type TenantRole } from "@/lib/rbac";
+import { changeUserRole } from "@/lib/server/tenant-actions";
 import { USERS, type UserRow } from "./users";
+
+/** In the tenant they are in. */
+export function ChangeRoleButton({ user }: { user: UserRow }) {
+  const [open, setOpen] = useState(false);
+  const refresh = useRefreshList(USERS);
+
+  return (
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        Change role
+      </Button>
+      <ChangeRolePanel
+        open={open}
+        onOpenChange={setOpen}
+        person={{ name: user.name, email: user.email, role: (user.membership?.role ?? "viewer") as TenantRole }}
+        roles={getRolesBelow("super-admin")}
+        action={changeUserRole.bind(null, user.id)}
+        onSuccess={() => void refresh()}
+      />
+    </>
+  );
+}
 
 export function SendResetLinkButton({ user }: { user: UserRow }) {
   const [open, setOpen] = useState(false);
