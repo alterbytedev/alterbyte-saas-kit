@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Search } from "lucide-react";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import { Button, FormField, Input, InputGroup, InputGroupText, Kbd, PasswordInput } from "@/components/ui";
 import { requirePageAccess } from "@/lib/server/auth";
 import { Example } from "../Example";
@@ -8,17 +8,16 @@ import { ActiveFilters, Amounts, Choices, OneTimeCode } from "./InputDemos";
 
 export const metadata: Metadata = { title: "Inputs" };
 
-const stack = "max-w-md space-y-4";
+const stack = "space-y-4";
 
 export default async function InputsPage() {
   await requirePageAccess("/dashboard/samples/inputs");
 
   return (
-    <div className="max-w-5xl space-y-8">
-      <PageHeader
-        title="Inputs"
-        description="Fields beyond the basic ones. Text, dates, choices and files are on the Forms page."
-      />
+    <Page
+      title="Inputs"
+      description="Fields beyond the basic ones. Text, dates, choices and files are on the Forms page."
+    >
       <div className="grid gap-8 lg:grid-cols-2">
         <Example title="Field with text, icon or button" uses="InputGroup" className={stack}>
           <InputGroup>
@@ -69,6 +68,6 @@ export default async function InputsPage() {
           </FormField>
         </Example>
       </div>
-    </div>
+    </Page>
   );
 }

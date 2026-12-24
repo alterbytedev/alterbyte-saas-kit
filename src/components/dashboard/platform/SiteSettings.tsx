@@ -1,6 +1,7 @@
 "use client";
 
 import { useOptimistic } from "react";
+import { SettingsRow, SettingsSection } from "@/components/layout/SettingsSection";
 import { NativeSelect, NativeSelectOption, Status, Switch } from "@/components/ui";
 import { useServerAction } from "@/hooks";
 import { updateSiteConfig } from "@/lib/server/platform-actions";
@@ -48,17 +49,11 @@ export function SiteSettings({ siteConfig }: { siteConfig: SiteConfig }) {
   }
 
   return (
-    <div className="divide-y divide-border rounded-lg border border-border">
+    <SettingsSection title="Accounts" description="How people get in.">
       {getSettings(siteConfig).map(({ field, title, description, on, off }) => (
-        <div key={field} className="flex items-center gap-4 px-4 py-3">
-          <div className="min-w-0 flex-1">
-            <h2 className="text-sm font-medium">{title}</h2>
-            <p className="text-muted-foreground">{description}</p>
-          </div>
+        <SettingsRow key={field} title={title} description={description}>
           <span className="max-sm:hidden">
-            <Status tone={values[field] ? "success" : "neutral"}>
-              {values[field] ? on : off}
-            </Status>
+            <Status tone={values[field] ? "success" : "neutral"}>{values[field] ? on : off}</Status>
           </span>
           <Switch
             aria-label={title}
@@ -66,14 +61,10 @@ export function SiteSettings({ siteConfig }: { siteConfig: SiteConfig }) {
             onCheckedChange={(checked) => save({ [field]: checked })}
             disabled={pending}
           />
-        </div>
+        </SettingsRow>
       ))}
       {!multiTenant && (
-        <div className="flex items-center gap-4 px-4 py-3">
-          <div className="min-w-0 flex-1">
-            <h2 className="text-sm font-medium">Role of new people</h2>
-            <p className="text-muted-foreground">For whoever signs up. An invitation decides its own role.</p>
-          </div>
+        <SettingsRow title="Role of new people" description="For whoever signs up. An invitation decides its own role.">
           <NativeSelect
             aria-label="Role of new people"
             value={values.newUserRole}
@@ -86,8 +77,8 @@ export function SiteSettings({ siteConfig }: { siteConfig: SiteConfig }) {
               </NativeSelectOption>
             ))}
           </NativeSelect>
-        </div>
+        </SettingsRow>
       )}
-    </div>
+    </SettingsSection>
   );
 }

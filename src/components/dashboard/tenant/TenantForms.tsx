@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { ContentSection } from "@/components/layout/ContentSection";
+import { SettingsBody, SettingsRow, SettingsSection } from "@/components/layout/SettingsSection";
 import {
   Button,
   ConfirmDialog,
@@ -22,21 +22,26 @@ import { inviteSchema, tenantNameSchema } from "@/lib/validation/tenant";
 import type { TenantRole } from "@/lib/rbac";
 import { RoleChoices } from "./RoleChoices";
 
-export function RenameTenant({ name }: { name: string }) {
+export function TenantSettings({ name, canRename }: { name: string; canRename: boolean }) {
   return (
-    <ContentSection title="Settings">
-      <Form
-        schema={tenantNameSchema}
-        action={renameTenant}
-        onSuccess={() => toast.success("Name saved")}
-        className="max-w-sm space-y-4"
-      >
-        <FormField name="name" label="Name">
-          <Input defaultValue={name} />
-        </FormField>
-        <SubmitButton variant="outline">Save name</SubmitButton>
-      </Form>
-    </ContentSection>
+    <SettingsSection title="Settings" description={canRename ? "The name, and your own place here." : "Your own place here."}>
+      {canRename && (
+        <SettingsBody>
+          <Form
+            schema={tenantNameSchema}
+            action={renameTenant}
+            onSuccess={() => toast.success("Name saved")}
+            className="flex flex-wrap items-end gap-3"
+          >
+            <FormField name="name" label="Name" className="min-w-0 flex-1 basis-56">
+              <Input defaultValue={name} />
+            </FormField>
+            <SubmitButton variant="outline">Save name</SubmitButton>
+          </Form>
+        </SettingsBody>
+      )}
+      <LeaveTenant name={name} />
+    </SettingsSection>
   );
 }
 
@@ -81,11 +86,11 @@ export function AddMember({ below }: { below: readonly TenantRole[] }) {
   );
 }
 
-export function LeaveTenant({ name }: { name: string }) {
+function LeaveTenant({ name }: { name: string }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <ContentSection title="Leave" description="You lose access to everything in this tenant.">
+    <SettingsRow title="Leave" description="You lose access to everything in this tenant.">
       <Button variant="outline" onClick={() => setOpen(true)}>
         Leave tenant
       </Button>
@@ -98,6 +103,6 @@ export function LeaveTenant({ name }: { name: string }) {
         variant="destructive"
         onConfirm={leaveTenant}
       />
-    </ContentSection>
+    </SettingsRow>
   );
 }

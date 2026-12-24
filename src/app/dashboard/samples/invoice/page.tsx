@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import { PrintButton, QrCode, Status } from "@/components/ui";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { requirePageAccess } from "@/lib/server/auth";
@@ -32,14 +32,13 @@ export default async function InvoicePage() {
   const vat = Math.round((total * invoice.vat) / 100);
 
   return (
-    <div className="max-w-4xl space-y-4">
-      <div className="print:hidden">
-        <PageHeader
-          title={invoice.number}
-          description={<span className="flex flex-wrap gap-x-4">Acme Ltd<Status tone="warning">Waiting for payment</Status></span>}
-          actions={<PrintButton />}
-        />
-      </div>
+    <Page
+      width="narrow"
+      isTitlePrinted={false}
+      title={invoice.number}
+      description={<span className="flex flex-wrap gap-x-4">Acme Ltd<Status tone="warning">Waiting for payment</Status></span>}
+      actions={<PrintButton />}
+    >
       {/* The paper. On screen it has an edge, in print the page is the edge. */}
       <article className="space-y-8 rounded-lg border border-border p-5 sm:p-10 print:rounded-none print:border-0 print:p-0">
         <header className="flex flex-wrap justify-between gap-6">
@@ -94,11 +93,11 @@ export default async function InvoicePage() {
         </Table>
         <footer className="flex break-inside-avoid items-center gap-5">
           <QrCode value={`https://pay.northwind.example/${invoice.number}`} label={`Pay ${invoice.number} online`} className="size-28 shrink-0" />
-          <p className="max-w-sm text-pretty">
+          <p className="min-w-0 flex-1 text-pretty">
             Scan to pay, or transfer {format(total + vat)} to NL00 BANK 0123 4567 89 with <span className="font-medium">{invoice.number}</span> as reference.
           </p>
         </footer>
       </article>
-    </div>
+    </Page>
   );
 }

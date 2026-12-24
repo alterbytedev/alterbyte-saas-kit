@@ -21,7 +21,7 @@ function getAdded(rank: Rank, levels: RoleLevels, words: TenantWords): string[] 
 /** The roles from least to most, each with what it adds. Reads the same settings as the guards, so it is always true. */
 export function RoleGuide({ words, levels, current }: { words: TenantWords; levels: RoleLevels; current?: Rank }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {[...RANKS].reverse().map((rank, index, ranks) => {
         const added = getAdded(rank, levels, words);
         const below = ranks[index - 1];

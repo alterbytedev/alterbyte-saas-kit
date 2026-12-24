@@ -11,13 +11,14 @@ like it shipped with the first release.
 The product is a working tool for business users. Screens are dense, calm and
 predictable: people read tables, change records and leave. Nothing decorates.
 
-## The five rules
+## The six rules
 
 1. **Use what exists.** Look in `src/components/ui` and `src/components/layout` before writing markup. [components.md](./components.md) says which part does which job.
 2. **Use tokens only.** Colours, font sizes and corners come from `src/app/globals.css`. No hex values, no `bg-white`, no `text-blue-600`.
 3. **Blue means something.** `primary` is for the main action, the current item, links and data marks. It is never decoration.
 4. **Lines before boxes.** Separate content with a hairline border or a heading. Never put a card inside a card, or a card around a table.
 5. **One page, one main action.** One filled button per page header or form. Every other button is `outline` or `ghost`.
+6. **Same edges everywhere.** Every page is a `Page` with one of three widths, its parts end at the same right edge, and nothing leaves half the page empty. See [page-patterns.md](./page-patterns.md#every-page-is-tidy).
 
 ## Tokens
 
@@ -47,7 +48,7 @@ IBM Plex Sans, loaded in `src/app/layout.tsx`. IBM Plex Mono is for code, keys a
 
 | Text | Classes |
 | --- | --- |
-| Page title | `PageHeader` (20px, semibold) |
+| Page title | `Page` (20px, semibold) |
 | Section title | `ContentSection` (13px, semibold) |
 | Body, fields, table cells, buttons | `text-sm` (13px, the default) |
 | Table header, hint, small label | `text-xs` (12px) |
@@ -68,8 +69,8 @@ Numbers in tables and totals use `tabular-nums`; number columns align right.
 
 | Gap | Class |
 | --- | --- |
-| Header, toolbar and table on a page | `space-y-4` |
-| Sections on a page | `space-y-6` |
+| Title and parts of a page | `Page` does it (24px) |
+| Toolbar and table | `space-y-4` |
 | Heading and its content | `space-y-2` |
 | Fields in a form | `space-y-4` |
 | Buttons next to each other | `gap-2` |
@@ -95,12 +96,14 @@ The dashboard layout sets the page padding. Pages do not add their own.
 - Rows of icon cards, gradients, glows and large rounded boxes
 - Shadows on anything that does not float above the page
 - Centred text in the dashboard
+- A page, section or form with a width of its own
 - Coloured badges for every value in a table
 - A page that is only links to other pages
 
 ## Before you finish
 
 - [ ] No horizontal page scroll at 360px, 768px and 1280px
+- [ ] Looked at next to an existing page at 1600px: same edges, no large empty space
 - [ ] Only tokens, no hardcoded colours
 - [ ] One filled button per view
 - [ ] Empty, loading and error states exist

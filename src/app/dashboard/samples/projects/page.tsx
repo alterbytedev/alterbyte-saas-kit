@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import { requirePageAccess } from "@/lib/server/auth";
 import { getPermissions } from "@/lib/server/permissions";
 import { listMembers } from "@/lib/server/services/tenant.service";
@@ -22,13 +22,13 @@ export default async function ProjectsPage() {
     : [];
 
   return (
-    <div className="space-y-4">
-      <PageHeader
-        title="Projects"
-        description={`Projects of ${tenant.name}. Everyone there sees the same list.`}
-        actions={canEdit && <AddProject owners={owners} />}
-      />
+    <Page
+      width="full"
+      title="Projects"
+      description={`Projects of ${tenant.name}. Everyone there sees the same list.`}
+      actions={canEdit && <AddProject owners={owners} />}
+    >
       <ProjectTable canEdit={canEdit} owners={owners} />
-    </div>
+    </Page>
   );
 }

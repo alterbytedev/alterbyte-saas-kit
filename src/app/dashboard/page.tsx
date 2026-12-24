@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PlatformOverview } from "@/components/dashboard/platform/PlatformOverview";
 import { ContentSection } from "@/components/layout/ContentSection";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import { ButtonLink } from "@/components/ui/button-link";
 import { DescriptionList } from "@/components/ui/description-list";
 import { requirePageAccess } from "@/lib/server/auth";
@@ -19,28 +19,26 @@ export default async function DashboardPage() {
   if (user.superAdmin) {
     const [users, site] = await Promise.all([getUserOverview(), getSiteConfig()]);
     return (
-      <div className="space-y-4">
-        <PageHeader title="Overview" description="Who uses the platform and how the site is set up." />
+      <Page width="full" title="Overview" description="Who uses the platform and how the site is set up.">
         <PlatformOverview users={users} site={site} />
-      </div>
+      </Page>
     );
   }
 
   const [tenant, permissions, words] = await Promise.all([getActiveTenant(user), getPermissions(user), readTenantWords()]);
 
   return (
-    <div className="max-w-3xl space-y-4">
-      <PageHeader
-        title="Overview"
-        description={`You work in ${tenant.name}.`}
-        actions={
-          permissions.includes("tenant:read") && (
-            <ButtonLink href="/dashboard/tenant" variant="outline">
-              {permissions.includes("tenant:manage") ? "Invite and manage people" : "See who is in it"}
-            </ButtonLink>
-          )
-        }
-      />
+    <Page
+      title="Overview"
+      description={`You work in ${tenant.name}.`}
+      actions={
+        permissions.includes("tenant:read") && (
+          <ButtonLink href="/dashboard/tenant" variant="outline">
+            {permissions.includes("tenant:manage") ? "Invite and manage people" : "See who is in it"}
+          </ButtonLink>
+        )
+      }
+    >
       <ContentSection title="Your access">
         <DescriptionList
           items={[
@@ -51,6 +49,6 @@ export default async function DashboardPage() {
           ]}
         />
       </ContentSection>
-    </div>
+    </Page>
   );
 }

@@ -4,7 +4,7 @@ read_when: Choosing, changing or adding a component or a chart
 
 # Components
 
-Everything comes from `@/components/ui`, except `PageHeader` and `ContentSection`
+Everything comes from `@/components/ui`, except `Page`, `SettingsSection` and `ContentSection`
 from `@/components/layout`. How it should look is in
 [design-system.md](./design-system.md).
 
@@ -12,7 +12,8 @@ from `@/components/layout`. How it should look is in
 
 | Need | Use |
 | --- | --- |
-| Title and main action of a page | `PageHeader` |
+| A whole page: title, main action, width and spacing | `Page`, see [page-patterns.md](./page-patterns.md#every-page-is-tidy) |
+| Settings of one subject, with their explanation beside them | `SettingsSection` with `SettingsRow` or `SettingsBody` |
 | Titled block inside a page | `ContentSection` |
 | Any list of records | `DataTable` |
 | A list that grows to thousands of rows, searched and paged by the server | `ServerTable` with `useServerTable`: same columns as `DataTable`, with `sortable` instead of `sortValue`. Backend: [backend.md](./backend.md#route-handlers) |
@@ -21,7 +22,7 @@ from `@/components/layout`. How it should look is in
 | Export rows on screen | `downloadCsv` from `src/lib/csv.ts` |
 | A few headline figures | `StatGroup`, once per page at most; `change` and `trend` for movement |
 | Charts | see [Charts](#charts) |
-| Label and value pairs | `DescriptionList` |
+| Label and value pairs | `DescriptionList`, with `isFramed` inside a border |
 | State of a record | `Status` |
 | Short category tag | `Badge`; `Chip` when it can be removed |
 | A few things with a title and detail, links or one choice | `ListGroup` with `ListGroupItem` |

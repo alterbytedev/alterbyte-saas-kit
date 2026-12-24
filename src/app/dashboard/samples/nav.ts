@@ -50,7 +50,7 @@ export const sampleComponents = [
     label: "Headers and navigation",
     icon: PanelTop,
     about: "Page, section and website headers, footer, breadcrumb, page numbers, tabs, notifications, search",
-    uses: ["PageHeader", "Breadcrumbs", "PageNumbers", "Tabs", "NotificationMenu", "CommandPalette"],
+    uses: ["Page", "Breadcrumbs", "PageNumbers", "Tabs", "NotificationMenu", "CommandPalette"],
   },
   {
     href: "/dashboard/samples/cards",
@@ -194,7 +194,7 @@ export const samplePages = [
     label: "Record page",
     icon: FileText,
     about: "One purchase request in full: line items, approval steps, files and history",
-    uses: ["PageHeader", "DescriptionList", "Stepper", "Timeline", "Tabs"],
+    uses: ["Page", "DescriptionList", "Stepper", "Timeline", "Tabs"],
   },
   {
     href: "/dashboard/samples/forms",

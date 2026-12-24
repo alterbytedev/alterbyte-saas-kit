@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import {
   Button,
   DatePicker,
@@ -76,12 +76,12 @@ function Planning({ today }: { today: Day }) {
   const [adding, setAdding] = useState<Day>();
 
   return (
-    <div className="space-y-4">
-      <PageHeader
-        title="Calendar"
-        description="Select a day to add something, or an entry to see it."
-        actions={<Button onClick={() => setAdding(today)}><Plus /> Add</Button>}
-      />
+    <Page
+      width="full"
+      title="Calendar"
+      description="Select a day to add something, or an entry to see it."
+      actions={<Button onClick={() => setAdding(today)}><Plus /> Add</Button>}
+    >
       <MonthCalendar events={events} onSelectDay={setAdding} onSelectEvent={(event) => setOpened(events.find(({ id }) => id === event.id))} />
 
       <Modal open={opened !== undefined} onOpenChange={() => setOpened(undefined)} title={opened?.title ?? ""}>
@@ -137,6 +137,6 @@ function Planning({ today }: { today: Day }) {
           </ModalActions>
         </Form>
       </SidePanel>
-    </div>
+    </Page>
   );
 }

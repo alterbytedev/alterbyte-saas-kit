@@ -79,7 +79,7 @@ export function SupplierWizard() {
         current={step}
         status={isSubmitting ? "loading" : "active"}
       />
-      <div className="min-h-64 max-w-lg space-y-4">
+      <div className="min-h-64 space-y-4">
         <h2 className="text-[0.9375rem] font-semibold max-sm:sr-only">{steps[step].label}</h2>
         {isReview ? (
           <Review values={form.getValues()} />
@@ -87,7 +87,7 @@ export function SupplierWizard() {
           <WizardFields step={step} form={form} />
         )}
       </div>
-      <div className="flex max-w-lg justify-between border-t border-border pt-4">
+      <div className="flex justify-between border-t border-border pt-4">
         <Button
           variant="outline"
           disabled={step === 0 || isSubmitting}

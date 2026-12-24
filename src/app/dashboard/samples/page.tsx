@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import { Callout } from "@/components/ui/callout";
 import { InlineCode } from "@/components/ui/code";
 import { Link } from "@/components/ui/link";
@@ -34,11 +34,10 @@ export default async function SamplesPage() {
   await requirePageAccess("/dashboard/samples");
 
   return (
-    <div className="max-w-5xl space-y-6">
-      <PageHeader
-        title="Samples"
-        description="Look here before building something new. Copy what is closest to what you need. All data is made up."
-      />
+    <Page
+      title="Samples"
+      description="Look here before building something new. Copy what is closest to what you need. All data is made up."
+    >
       {groups.map(({ title, description, items }) => (
         <ContentSection key={title} title={title} description={description}>
           <ul className="divide-y divide-border rounded-lg border border-border">
@@ -70,6 +69,6 @@ export default async function SamplesPage() {
           their menu entries and their permissions. The components stay.
         </p>
       </Callout>
-    </div>
+    </Page>
   );
 }

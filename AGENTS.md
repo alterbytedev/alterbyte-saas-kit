@@ -17,7 +17,8 @@ The starting point for every AI agent (Codex, Cursor, Claude and others) in
 9. Never commit `.env` or print secrets.
 10. **Docs follow code.** In the same change, update every document the change makes untrue, and add the rule a future agent needs. Use the list in [documentation.md](./docs/ai/documentation.md#after-every-change).
 11. **Easy to maintain, for years.** One word for one thing, one place for each rule, nothing left behind. Follow [maintainability.md](./docs/ai/maintainability.md); `tests/unit/maintainability.test.ts` checks what a test can see.
-12. Run the checks in [quality.md](./docs/ai/quality.md) before you say a task is done.
+12. **Tidy screens.** Every dashboard page is a `Page` with one of its three widths, and its parts fill it. Follow [page-patterns.md](./docs/ai/page-patterns.md#every-page-is-tidy) and look at the result.
+13. Run the checks in [quality.md](./docs/ai/quality.md) before you say a task is done.
 
 ## Read before you work
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ContentSection } from "@/components/layout/ContentSection";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import { requirePageAccess } from "@/lib/server/auth";
 import { BudgetTable } from "./BudgetTable";
 import { InvoiceTable } from "./InvoiceTable";
@@ -14,11 +14,11 @@ export default async function TablesPage() {
   await requirePageAccess("/dashboard/samples/tables");
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Tables"
-        description="Start with the first one for any list of records. Use the others when the data asks for it."
-      />
+    <Page
+      width="full"
+      title="Tables"
+      description="Start with the first one for any list of records. Use the others when the data asks for it."
+    >
       <ContentSection
         title="List with bulk actions and export"
         description="Tick rows to act on several at once."
@@ -39,6 +39,6 @@ export default async function TablesPage() {
           <TableStates />
         </ContentSection>
       </div>
-    </div>
+    </Page>
   );
 }

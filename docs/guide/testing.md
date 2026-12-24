@@ -48,6 +48,7 @@ makes the tests fail.
 | Form, tables in the browser and from the server, a lost connection, homepage, steps, menu, buttons | `tests/component` |
 | Days, moving cards, CSV import, page search, QR codes | `tests/unit/dates.test.ts`, `tests/unit/qr.test.ts`, `tests/component/csv-import.test.tsx` |
 | Uploads: what is really in a file, limits, cancel and retry; reading CSV | `tests/unit/files.test.ts`, `tests/component/file-upload.test.tsx` |
+| Tidy pages: one of three widths, the same edges, no empty half, nothing scrolls sideways | `tests/unit/layout.test.ts`, `tests/e2e/layout.spec.ts` |
 | Code that is hard to maintain: two words for one thing, rules in two places, unused code, large files | `tests/unit/maintainability.test.ts` |
 | Documents: links, rule files, components, helpers and hooks that have no description | `tests/unit/docs.test.ts` |
 

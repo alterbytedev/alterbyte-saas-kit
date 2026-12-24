@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ErrorStatus } from "@/components/dashboard/platform/ErrorTable";
 import { ResolveErrorButton } from "@/components/dashboard/platform/ResolveErrorButton";
 import { ContentSection } from "@/components/layout/ContentSection";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Page } from "@/components/layout/Page";
 import { CodeBlock, CopyButton, DescriptionList, Disclosure, Link } from "@/components/ui";
 import { buildErrorReport } from "@/lib/error-report";
 import { requirePageAccess } from "@/lib/server/auth";
@@ -36,18 +36,17 @@ export default async function ErrorPage({
   const report = buildErrorReport({ issue, event, route: issue.route, source: issue.source, stack: builtWith });
 
   return (
-    <div className="max-w-5xl space-y-6">
-      <PageHeader
-        title={issue.message.slice(0, 160) || issue.name}
-        description={[issue.name, issue.location ?? issue.route].filter(Boolean).join(" in ")}
-        backHref="/dashboard/platform/errors"
-        actions={
-          <>
-            <ResolveErrorButton id={issue.id} resolved={issue.resolvedAt !== null} />
-            <CopyButton text={report}>Copy Error Context</CopyButton>
-          </>
-        }
-      />
+    <Page
+      title={issue.message.slice(0, 160) || issue.name}
+      description={[issue.name, issue.location ?? issue.route].filter(Boolean).join(" in ")}
+      backHref="/dashboard/platform/errors"
+      actions={
+        <>
+          <ResolveErrorButton id={issue.id} resolved={issue.resolvedAt !== null} />
+          <CopyButton text={report}>Copy Error Context</CopyButton>
+        </>
+      }
+    >
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="min-w-0 space-y-6">
           {event.snippet && <CodeBlock title="Our code">{event.snippet}</CodeBlock>}
@@ -107,6 +106,6 @@ export default async function ErrorPage({
           </ContentSection>
         </div>
       </div>
-    </div>
+    </Page>
   );
 }
