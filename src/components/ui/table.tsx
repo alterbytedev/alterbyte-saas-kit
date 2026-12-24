@@ -17,9 +17,24 @@ function Table({
   stacked = false,
   ...props
 }: React.ComponentProps<"table"> & { stacked?: boolean }) {
+  const container = React.useRef<HTMLDivElement>(null)
+  const [isScrollable, setIsScrollable] = React.useState(false)
+  React.useEffect(() => {
+    const element = container.current
+    if (!element || typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(() =>
+      setIsScrollable(element.scrollWidth > element.clientWidth)
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <div
+      ref={container}
       data-slot="table-container"
+      // Wider than the screen: the keyboard has to be able to scroll it.
+      tabIndex={isScrollable ? 0 : undefined}
       className="relative w-full overflow-x-auto"
     >
       <table

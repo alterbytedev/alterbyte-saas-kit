@@ -57,7 +57,7 @@ export function MonthCalendar({ events, onSelectEvent, onSelectDay, defaultDay }
       type="button"
       onClick={() => onSelectEvent?.(event)}
       className={cn(
-        "block w-full cursor-pointer truncate rounded-sm border-l-3 px-1.5 py-0.5 text-left text-xs outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-ring max-sm:py-2 max-sm:text-sm",
+        "block w-full cursor-pointer truncate rounded-sm border-l-3 px-1.5 py-1 text-left text-xs outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-ring max-sm:py-2 max-sm:text-sm",
         tones[event.tone ?? "primary"]
       )}
     >

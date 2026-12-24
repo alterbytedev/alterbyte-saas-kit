@@ -67,9 +67,9 @@ export function ChartFrame({
     >
       <figcaption className="flex items-start justify-between gap-4">
         <div>
-          <h3 id={titleId} className="font-semibold">
+          <h2 id={titleId} className="font-semibold">
             {title}
-          </h3>
+          </h2>
           {description && <p className="text-muted-foreground">{description}</p>}
         </div>
         <Button

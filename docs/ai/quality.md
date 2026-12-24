@@ -6,12 +6,27 @@ read_when: Fixing a bug, testing, finishing a task
 
 ## Done means
 
+All four, for every change. Skip a line only when it cannot apply, and say so.
+
+**It is right**
+
 - [ ] It does what was asked and nothing else.
 - [ ] `npm run check` passes. For documents only, run `npx vitest run tests/unit/docs.test.ts`.
 - [ ] Changed logic has a test.
 - [ ] It is easy to maintain: you did [Before you finish](./maintainability.md#before-you-finish).
-- [ ] Nothing got slow: `npm run check` measured it. "NOT measured" means start PostgreSQL and run `npm run speed`, see [speed.md](./speed.md).
-- [ ] Changed screens pass the list at the end of [design-system.md](./design-system.md).
+
+**It is fast**
+
+- [ ] `npm run check` measured it. "NOT measured" means start PostgreSQL and run `npm run speed`, see [speed.md](./speed.md).
+- [ ] A new function, list or table has its line in the tests of speed.
+
+**Everyone can use it**, when a screen changed
+
+- [ ] `npx playwright test usability layout` passes, see [usability.md](./usability.md).
+- [ ] You did its main task yourself, and went through [what only you can see](./usability.md#what-only-you-can-see) and the end of [design-system.md](./design-system.md).
+
+**Others can go on**
+
 - [ ] You went through every row of [After every change](./documentation.md#after-every-change). A green docs test is not enough: it cannot see that a guide is missing.
 - [ ] You report honestly: what you ran, what failed, what you skipped. For documents, name per row what you updated, or why nothing was needed. Do this before you offer to push.
 

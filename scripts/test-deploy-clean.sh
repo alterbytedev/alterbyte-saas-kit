@@ -122,6 +122,9 @@ if ! node -e '
     echo -e "${WARNING}! NOT measured: there is no PostgreSQL on this computer at DATABASE_URL. Start it with \`docker compose up -d\`, then run \`npm run speed\`.${NC}"
 elif npx vitest run --config vitest.speed.config.ts > /dev/null 2>&1; then
     echo -e "${GREEN}✓ Nothing is slow.${NC}"
+    if ! node -e 'process.exit(require("node:fs").existsSync(require("@playwright/test").chromium.executablePath()) ? 0 : 1)'; then
+        echo -e "${WARNING}! How fast the screen reacts was NOT measured: run \`npx playwright install chromium\` once.${NC}"
+    fi
 else
     echo -e "${RED}✗ Something is slow! Run 'npm run speed' to see what, and docs/ai/speed.md for how to fix it.${NC}"
     exit 1

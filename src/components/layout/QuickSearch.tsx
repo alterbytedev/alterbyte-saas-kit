@@ -51,9 +51,9 @@ export function QuickSearch({ userPermissions }: { userPermissions: readonly Per
   return (
     <>
       {pending && <LoadingBar />}
-      <Button variant="ghost" aria-label="Search pages" aria-keyshortcuts="Control+K Meta+K" className="text-muted-foreground max-lg:w-8 max-lg:px-0 pointer-coarse:max-lg:w-10" onClick={() => setOpen(true)}>
+      <Button variant="ghost" aria-keyshortcuts="Control+K Meta+K" className="text-muted-foreground max-lg:w-8 max-lg:px-0 pointer-coarse:max-lg:w-10" onClick={() => setOpen(true)}>
         <Search />
-        <span className="max-lg:hidden">Search</span>
+        <span className="max-lg:sr-only">Search</span>
         <span className="max-lg:hidden"><Kbd>{mac ? "⌘K" : "Ctrl K"}</Kbd></span>
       </Button>
       <CommandPalette open={open} onOpenChange={setOpen} title="Go to" placeholder="Search pages" items={items} />

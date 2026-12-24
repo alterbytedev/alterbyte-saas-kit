@@ -4,7 +4,7 @@ import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const boxClass =
-  "size-4 shrink-0 cursor-pointer accent-primary outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50";
+  "size-4 shrink-0 cursor-pointer pointer-coarse:size-6 accent-primary outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50";
 
 interface CheckboxProps extends Omit<ComponentProps<"input">, "type"> {
   /** Some, but not all, of the items it stands for are selected. */

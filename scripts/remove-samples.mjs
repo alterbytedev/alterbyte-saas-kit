@@ -18,6 +18,7 @@ const marked = [
   "docs/README.md",
   "docs/ai/components.md",
   "docs/guide/developer-guide.md",
+  "tests/e2e/usability.spec.ts",
   "tests/speed/fill.sql",
   "tests/speed/functions.speed.ts",
   "tests/speed/limits.ts",

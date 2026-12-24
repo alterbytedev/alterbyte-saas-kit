@@ -38,10 +38,12 @@ export async function startApp() {
 
   return {
     watch,
+    address,
+    cookie,
     open: (path: string) => fetch(address + path, { headers: { cookie }, redirect: "manual" }),
     stop() {
       app.kill();
-      watch.close();
+      return watch.close();
     },
   };
 }

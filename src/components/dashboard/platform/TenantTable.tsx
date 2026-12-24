@@ -75,7 +75,7 @@ export function TenantTable() {
         empty={<EmptyState icon={Building2} title="No tenants yet" description="Create one and invite its first admin." />}
         actions={(tenant) => (
           <>
-            <Button variant="ghost" size="sm" aria-label={`Invite an admin to ${tenant.name}`} onClick={() => show(tenant, "invite")}>
+            <Button variant="ghost" size="sm" aria-label={`Invite admin to ${tenant.name}`} onClick={() => show(tenant, "invite")}>
               Invite admin
             </Button>
             <Button variant="ghost" size="sm" aria-label={`Delete ${tenant.name}`} onClick={() => show(tenant, "delete")}>
