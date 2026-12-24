@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { FolderKanban } from "lucide-react";
-import { SwitchWorkspaceButton } from "@/components/dashboard/workspace/SwitchWorkspaceButton";
 import { Button, EmptyState, Link, ServerTable, Status, type DataTableColumn } from "@/components/ui";
 import { useServerTable } from "@/hooks";
 import { formatDate } from "@/lib/utils";
@@ -63,12 +62,9 @@ const filters = [
 export function ProjectTable({
   canEdit,
   owners,
-  elsewhere,
 }: {
   canEdit: boolean;
   owners: ProjectOwner[];
-  /** The other workspace, offered when this one has nothing. */
-  elsewhere?: { id: string; name: string };
 }) {
   const list = useServerTable<ProjectListItem>("samples/projects", { pageSize: 10 });
   // The row stays set while a panel closes, so its text does not go blank.
@@ -89,13 +85,10 @@ export function ProjectTable({
         empty={
           <EmptyState
             icon={FolderKanban}
-            title="No projects in this workspace yet"
+            title="No projects yet"
             description={
-              elsewhere
-                ? `You are in your personal workspace. Your projects may be in ${elsewhere.name}.`
-                : "Add the first one to see it here."
+              canEdit ? "Add the first one to see it here." : "They show up here when someone adds one."
             }
-            action={elsewhere && <SwitchWorkspaceButton {...elsewhere} />}
           />
         }
         actions={

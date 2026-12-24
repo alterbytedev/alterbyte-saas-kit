@@ -42,7 +42,7 @@ export function buildErrorReport({ issue, event, route, source, stack }: ReportI
     ["Request", event.path && [event.method, event.path].filter(Boolean).join(" ")],
     ["Time", event.createdAt.toISOString()],
     ["Seen", `${issue.count} times, first ${issue.firstSeenAt.toISOString()}, last ${issue.lastSeenAt.toISOString()}`],
-    ["Role of the user", event.userRole ?? "not signed in"],
+    ["Signed in as", event.userRole ?? "not signed in"],
     ["Browser", event.userAgent],
     ["Commit", event.release],
     ["Environment", event.environment],

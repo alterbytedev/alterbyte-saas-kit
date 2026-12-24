@@ -3,7 +3,7 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
 const SERVER_ONLY_IMPORT_MESSAGE =
-  "Do not import server-only modules from the client bundle. Use Server Actions from @/lib/server/auth-actions or @/lib/server/admin-actions, API routes, or pass data from a Server Component.";
+  "Do not import server-only modules from the client bundle. Use Server Actions from @/lib/server/auth-actions or @/lib/server/platform-actions, API routes, or pass data from a Server Component.";
 
 /** Explicit list: new modules under lib/server get `import \"server-only\"` so the build fails if pulled into a client bundle. */
 const forbiddenServerOnlyImports = [
@@ -20,12 +20,13 @@ const forbiddenServerOnlyImports = [
   "@/lib/server/stack-trace",
   "@/lib/server/services/access.service",
   "@/lib/server/services/role.service",
+  "@/lib/server/permissions",
   "@/lib/server/services/user.service",
   "@/lib/server/services/activity.service",
   "@/lib/server/services/error.service",
   "@/lib/server/services/notification.service",
-  "@/lib/server/services/workspace.service",
-  "@/lib/server/workspace",
+  "@/lib/server/services/tenant.service",
+  "@/lib/server/tenant",
   "@/lib/server/better-auth",
 ].map((name) => ({
   name,

@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma";
+import type { TenantRole } from "@/lib/rbac";
 
 export type SiteConfig = Prisma.SiteConfigGetPayload<Record<string, never>>;
 export type UserSummary = Prisma.UserGetPayload<{
@@ -6,21 +7,13 @@ export type UserSummary = Prisma.UserGetPayload<{
     id: true;
     name: true;
     email: true;
-    role: true;
+    superAdmin: true;
     emailVerified: true;
     createdAt: true;
     updatedAt: true;
+    membership: { select: { role: true; tenant: { select: { name: true } } } };
   };
 }>;
-
-export type RoleSummary = {
-  id: string;
-  name: string;
-  label: string;
-  isSystem: boolean;
-  permissions: string[];
-  userCount: number;
-};
 
 /** Figures and newest accounts shown on the dashboard overview. */
 export interface UserOverview {
@@ -28,6 +21,9 @@ export interface UserOverview {
   pending: number;
   /** Accounts created in the last 30 days. */
   recent: number;
+  tenants: number;
+  /** How many people have each role in their tenant. A role nobody has is missing. */
+  roles: Partial<Record<string, number>>;
   newest: UserSummary[];
 }
 
@@ -41,6 +37,38 @@ export interface ErrorIssueRow {
   count: number;
   lastSeenAt: Date;
   resolved: boolean;
+}
+
+/** The tenant that a request works in, with the role of the person in it. */
+export interface ActiveTenant {
+  id: string;
+  name: string;
+  role: TenantRole;
+}
+
+export interface TenantMemberRow {
+  id: string;
+  name: string;
+  email: string;
+  role: TenantRole;
+}
+
+/** An invitation as the invited person sees it. */
+export interface InviteForMe {
+  id: string;
+  role: TenantRole;
+  tenantName: string;
+}
+
+/** One tenant as a super admin sees it. */
+export interface TenantRow {
+  id: string;
+  name: string;
+  createdAt: Date;
+  memberCount: number;
+  admins: string[];
+  /** Open invitations for an admin. */
+  invitedAdmins: string[];
 }
 
 /** One line under the bell. */

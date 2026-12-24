@@ -25,11 +25,11 @@ the server action checks them again with the same one.
      return withActionPermission(["project:create"], async (user) => {
        const parsed = parseForm(projectSchema, formData);
        if (!parsed.success) return parsed;
-       const workspace = await getActiveWorkspace(user);
-       if (await nameExists(workspace.id, parsed.data.name)) {
+       const tenant = await getActiveTenant(user);
+       if (await nameExists(tenant.id, parsed.data.name)) {
          return fieldError("name", "You already have a project with this name");
        }
-       await createProject(workspace.id, parsed.data);
+       await createProject(tenant.id, parsed.data);
        revalidatePath("/dashboard/projects");
        return { success: true };
      });
@@ -51,7 +51,7 @@ the server action checks them again with the same one.
    ```
 
 `parseForm`, `fieldError` and `ActionResult` are in `src/lib/forms.ts`. Copy from
-`src/components/dashboard/AdminAddUser.tsx`.
+`src/components/dashboard/platform/AddUser.tsx`.
 
 ## What you get
 

@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { isSignupEnabled, checkAuthRateLimit } = vi.hoisted(() => ({
-  isSignupEnabled: vi.fn(),
+const { isSignupAllowed, checkAuthRateLimit } = vi.hoisted(() => ({
+  isSignupAllowed: vi.fn(),
   checkAuthRateLimit: vi.fn(),
 }));
 
@@ -10,7 +10,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/server/rate-limit", () => ({ checkAuthRateLimit }));
 vi.mock("@/lib/server/site-config", async (original) => ({
   ...(await original<object>()),
-  isSignupEnabled,
+  isSignupAllowed,
 }));
 
 import { auth } from "@/lib/server/better-auth";
@@ -27,14 +27,15 @@ function call(path: string, extra: object = {}) {
 }
 
 beforeEach(() => {
-  isSignupEnabled.mockResolvedValue(true);
+  isSignupAllowed.mockResolvedValue(true);
   checkAuthRateLimit.mockResolvedValue({});
 });
 
 describe("direct calls to /api/auth", () => {
   it("refuses sign-up when it is turned off", async () => {
-    isSignupEnabled.mockResolvedValue(false);
+    isSignupAllowed.mockResolvedValue(false);
     expect((await call("/sign-up/email")).status).toBe(403);
+    expect(isSignupAllowed).toHaveBeenLastCalledWith("a@example.com");
   });
 
   it("checks sign-up as usual when it is on", async () => {

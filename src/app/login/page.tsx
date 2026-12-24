@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; reset?: string; callbackUrl?: string }>;
+  searchParams: Promise<{ reset?: string; callbackUrl?: string }>;
 }) {
   const signupEnabled = await isSignupEnabled();
   const forgotPasswordEnabled = await isForgotPasswordEnabled();
@@ -32,16 +32,13 @@ export default async function LoginPage({
               <AuthLink href="/signup">Sign up</AuthLink>
             </>
           ) : (
-            "Contact an administrator to create an account."
+            <>
+              Invited by a colleague? <AuthLink href="/signup">Create your account</AuthLink>
+            </>
           )}
         </p>
       }
     >
-      {params.error === "signup_disabled" && (
-        <p className="mb-4 text-center text-sm text-muted-foreground">
-          Signup is currently disabled. Contact an administrator for access.
-        </p>
-      )}
       {params.reset === "success" && (
         <p className="mb-4 text-center text-sm text-muted-foreground">
           Your password was updated. You can sign in below.

@@ -1,9 +1,11 @@
 import "server-only";
 
-import { type Permission } from "@/lib/rbac";
+import type { ActionResult } from "@/lib/forms";
+import type { Permission } from "@/lib/rbac";
 import { requireAnyPermission, requireVerifiedAllPermissions, type AuthUser } from "./auth";
+import { RuleError } from "./rules";
 
-export type { ActionResult } from "@/lib/forms";
+export type { ActionResult };
 
 /**
  * Wraps a Server Action body to enforce permission checks before execution.
@@ -20,4 +22,14 @@ export async function withActionPermission<T>(
       ? await requireAnyPermission(...permissions)
       : await requireVerifiedAllPermissions(...permissions);
   return fn(user);
+}
+
+/** Runs a change in an action. When a rule forbids it, its message is the answer; other errors go on to the log. */
+export async function showRules(change: () => Promise<ActionResult>): Promise<ActionResult> {
+  try {
+    return (await change()) ?? { success: true };
+  } catch (error) {
+    if (error instanceof RuleError) return { error: error.message };
+    throw error;
+  }
 }

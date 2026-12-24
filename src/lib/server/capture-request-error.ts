@@ -8,7 +8,7 @@ async function findUser(cookie: string | undefined) {
   if (!cookie) return null;
   try {
     const session = await auth.api.getSession({ headers: new Headers({ cookie }) });
-    return session && { id: session.user.id, role: session.user.role ?? "standard" };
+    return session && { id: session.user.id, superAdmin: session.user.superAdmin === true };
   } catch {
     return null;
   }

@@ -1,7 +1,7 @@
 # Finding out what went wrong
 
 The app saves every error it runs into, with the person, the page and the line
-of code. Admins see them under **Errors** in the dashboard.
+of code. Super admins see them under **Errors** in the dashboard.
 
 ## Someone reports a problem
 
@@ -30,7 +30,7 @@ Errors stay for 90 days after the last time, and at most 500 different ones.
 
 ## Who can see them
 
-Only admins, until you tick **Errors** for another role under **Roles**. The page
+Only super admins. The page
 shows email addresses and small parts of the source code, so give it to people
 who may see both.
 

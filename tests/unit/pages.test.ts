@@ -2,7 +2,7 @@ import { globSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { describe, expect, it } from "vitest";
 import { dashboardNav } from "@/config/nav";
-import { PERMISSION_GROUPS, PERMISSIONS } from "@/lib/rbac";
+import { PERMISSION_GROUPS, PERMISSIONS, PLATFORM_PERMISSIONS } from "@/lib/rbac";
 
 const items = dashboardNav.flatMap((section) => section.items);
 const menuPages = items.filter((item) => item.href.startsWith("/dashboard"));
@@ -31,6 +31,13 @@ describe("dashboard pages", () => {
       expect(pages.map(({ route }) => route)).toContain(href);
     }
   });
+
+  it("belong to the platform when they are under /dashboard/platform, and else say who can open them", () => {
+    for (const { href, platform, from } of menuPages) {
+      expect(platform ?? false, href).toBe(href.startsWith("/dashboard/platform/"));
+      expect(from !== undefined, `${href} needs "from" or "platform"`).toBe(!platform);
+    }
+  });
 });
 
 describe("permissions", () => {
@@ -44,11 +51,12 @@ describe("permissions", () => {
   });
 
   it("are grouped when pages share one", () => {
-    const site = PERMISSION_GROUPS.find(({ permission }) => permission === "admin:site");
+    const site = PERMISSION_GROUPS.find(({ permission }) => permission === "platform:site");
+    expect(PLATFORM_PERMISSIONS).toEqual(["platform:tenants", "platform:users", "platform:site", "platform:errors"]);
     expect(site?.label).toBe("Roles and Site settings");
     expect(site?.pages.map(({ href }) => href)).toEqual([
-      "/dashboard/admin/roles",
-      "/dashboard/admin/site",
+      "/dashboard/platform/roles",
+      "/dashboard/platform/site",
     ]);
   });
 });

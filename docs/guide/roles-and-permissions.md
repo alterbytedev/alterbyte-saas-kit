@@ -1,41 +1,48 @@
 # Roles and permissions
 
 A **permission** opens a page or allows one action on it, such as adding an
-invoice. Developers list the pages and actions in the code. A **role**, such as
-Manager, is a choice from that list, and admins make it in the app. A user has one role.
+invoice. Developers list them in the code, each with the lowest **role** that has
+it. Everyone has one role in their [tenant](./tenants.md):
 
-| Built-in role | Can |
+| Role | Meant for |
 | --- | --- |
-| `admin` | Everything, also pages added later. This cannot be changed |
-| `manager` | Use the dashboard, manage everyone except admins |
-| `standard` | Use the dashboard, manage their own account |
-| `viewer` | Open the dashboard |
+| Tenant admin | Manages the tenant: its people, their roles and its name. Can do everything in it |
+| Operator | Works with the data: adds, changes and deletes |
+| Viewer | Looks at the data and changes nothing |
 
-## Who can change whom
+**A higher role always has what a lower role has.** So for every page and action
+there is one question: from which role on? The roles are the same in every tenant,
+and there are no others.
 
-- You can only change people, and give out roles, with the same access as yours or less. So a manager cannot make anyone an admin, or change an admin.
-- `admin:site` stands above this rule, because it decides what every role allows. Treat it as full control and give it to as few people as possible.
-- Nobody can change their own role or remove themselves.
-- At least one person always keeps `admin:users` and `admin:site`. The app refuses the change that would take it from the last one.
-- Nobody can set or see someone else's password. **Add user** emails the person a link to choose one, valid for 7 days. **Send reset link** emails the person a link to choose a new one, which also signs them out everywhere. Both need `SMTP_*`.
-- A new role applies at once.
-- A role without permissions allows nothing. Someone who has not verified their email cannot use the dashboard or its actions.
+A **super admin** runs the platform and opens Tenants, Users, Roles, Site settings
+and Errors. It is not a role in a tenant, and it gives no access to the data of one.
 
-Give each role only what the job needs. It is easier to add a permission later
-than to find out who should not have had it.
+| | Decides | Set by |
+| --- | --- | --- |
+| Role | What someone can do in their own tenant | Tenant admins, on the **Tenant** page |
+| What a role can do | The same for every tenant | Super admins, on the **Roles** page |
+| Super admin | Who runs the platform | Super admins, on the **Users** page |
 
-## Decide what a role can open
+## Change what a role can do
 
-1. Open **Roles** in the menu (`/dashboard/admin/roles`).
-2. Select a role, or choose **New role** and give it a key such as `accountant`.
-3. Every dashboard page is listed with its address. Search, then tick the pages and the actions on them.
-4. Save. It applies at once, without a deploy.
-5. For a new role: open **Users**, select a person and choose the role.
+1. Open **Roles** in the menu (`/dashboard/platform/roles`).
+2. Search the page or action, then tick the roles that need it. Ticks follow each other: a tick for Viewer also ticks Operator, and an action ticks its page.
+3. Save. It applies at once in every tenant, without a deploy.
 
-Ticking an action also ticks its page. Pages that share a permission are one
-choice. **Pages by role**, below the list, shows all roles side by side.
+**Changed** marks what differs from the code. **Reset to default** brings the
+defaults back, once you save. Tenant admins always have everything, and only they
+can change roles.
 
-The built-in roles can be changed too, except `admin`. Later deploys leave your changes alone.
+Give a role only what it needs. It is easier to open something later than to find
+out who should not have had it.
+
+## Super admins and users
+
+- The first super admin is the account from `ADMIN_EMAIL`. Make another one on the Users page: open the person and choose **Make super admin**. Give it to as few people as possible.
+- Nobody can change this for themselves or remove their own account, and at least one super admin always stays.
+- **Add user** makes an account without a tenant, for example for another super admin. It emails a link to choose a password, valid for 7 days. Everyone else is better invited to a tenant.
+- Nobody can set or see someone else's password. **Send reset link** emails the person a link to choose a new one, which also signs them out everywhere. Both need `SMTP_*`.
+- Someone who has not verified their email cannot use the dashboard or its actions.
 
 ## Add a page with permissions
 
@@ -49,11 +56,17 @@ This example protects an invoices area.
      label: "Invoices",
      icon: Receipt,
      permission: "invoice:read",
-     actions: { "invoice:create": "Add", "invoice:delete": "Delete" },
+     from: "viewer",
+     actions: {
+       "invoice:create": { label: "Add invoices", from: "operator" },
+       "invoice:delete": { label: "Delete invoices", from: "admin" },
+     },
    },
    ```
 
-   `permission` opens the page. `actions` are the other things people can do there; leave it out if there are none.
+   `permission` opens the page. `actions` are the other things people can do there; leave it out if there are none. `from` is the lowest role that starts with it. People read the labels without the page next to them, so write "Add invoices", not "Add".
+
+   A page for super admins gets `platform: true` instead of `from`, and an address below `/dashboard/platform`.
 
 2. Start the page with a check on the same address:
 
@@ -65,15 +78,14 @@ This example protects an invoices area.
    ```
 
 3. Protect the actions and the API routes, as shown below.
-4. Should a built-in role other than `admin` start with it? Add it to the role in `src/lib/rbac/role-permissions.ts`. They get it once, on the next deploy.
-5. Deploy. The page is in the menu and on the Roles page, closed for everyone but admins until a role gets it.
+4. Deploy. The page is in the menu, on the Roles page and in the explanation of the roles on the Tenant page.
 
 People without the permission do not see the link, and the address leads them to
 `/forbidden`. A page below it, such as `/dashboard/invoices/[id]`, uses the same
 line with `"/dashboard/invoices"`. `npm test` fails when a dashboard page is not
 in the list or does not start with the check.
 
-Do not rename a permission later: roles that use it would lose the access.
+Do not rename a permission later: what was changed for it on the Roles page would be lost.
 
 ## Protect an action
 
@@ -99,15 +111,15 @@ enough.
 ## Protect each row
 
 A permission says what someone may do, not to whose data. `invoice:read` alone
-lets a person open every invoice by changing the id in the address. If rows
-belong to a person or a company, also ask for the workspace in the query:
+lets a person open every invoice by changing the id in the address. Rows belong to
+a tenant, so name it in the query. In the code it is called a tenant:
 
 ```ts
-const workspace = await getActiveWorkspace(user);
-prisma.invoice.findFirst({ where: { id, workspaceId: workspace.id } });
+const tenant = await getActiveTenant(user);
+prisma.invoice.findFirst({ where: { id, tenantId: tenant.id } });
 ```
 
-[Workspaces](./workspaces.md) explains who is in a workspace and what they can do there.
+[Tenants](./tenants.md) explains who is in one and what they can do there.
 
 ## Show a button only to some people
 
@@ -115,7 +127,7 @@ Check on the server and pass the answer to the component:
 
 ```tsx
 const user = await requirePageAccess("/dashboard/invoices");
-const permissions = await getPermissionsForRoleAsync(user.role);
+const permissions = await getPermissions(user); // @/lib/server/permissions
 
 return <InvoiceTable canCreate={permissions.includes("invoice:create")} />;
 ```
@@ -134,7 +146,8 @@ the API must answer 403.
 | Problem | Check |
 | --- | --- |
 | A page is missing on the Roles page | It is in `src/config/nav.ts` with a `permission`, and the app was restarted |
-| A role has the permission but is refused | The key in `withActionPermission` is the one in `src/config/nav.ts` |
+| A role has the tick but is refused | The key in `withActionPermission` is the one in `src/config/nav.ts` |
 | Ticking one page also opens another | They share a permission. Give one its own in `src/config/nav.ts` |
-| A role or button on the Users page is locked | That person has more access than you |
+| Everything leads to `/welcome` | The person is not in a tenant yet |
+| A tenant admin cannot open Users or Roles | Those are for super admins, on purpose |
 | TypeScript refuses the key | It is missing in `src/config/nav.ts` |

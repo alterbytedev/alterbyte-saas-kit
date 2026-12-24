@@ -21,7 +21,7 @@ Follow this order so types exist before they are used.
 
 | Step | Where | Notes |
 | --- | --- | --- |
-| 1. Model | `prisma/schema.prisma` | `workspaceId`, see [backend.md](./backend.md). `npm run db:migrate` |
+| 1. Model | `prisma/schema.prisma` | `tenantId`, see [backend.md](./backend.md). `npm run db:migrate` |
 | 2. Validation | `src/lib/validation/<resource>.ts` | Zod schema, inferred types |
 | 3. Service | `src/lib/server/services/<resource>.service.ts` | All queries |
 | 4. Menu and permissions | `src/config/nav.ts` | Menu and Roles page follow. See [backend.md](./backend.md) |

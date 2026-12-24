@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Bug,
+  Building,
   Building2,
   Globe,
   KeyRound,
@@ -9,6 +10,7 @@ import {
   UserRound,
   Users,
 } from "lucide-react";
+import type { TenantRole } from "@/lib/rbac/roles";
 // samples:start
 import { samplesNav } from "@/app/dashboard/samples/nav";
 // samples:end
@@ -19,9 +21,13 @@ export interface NavItem {
   icon: LucideIcon;
   /** Opens the page, as `resource:action`. Every page under /dashboard needs one. */
   permission?: string;
-  /** What people can do on the page besides opening it: permission and its name on the Roles page. */
-  actions?: Readonly<Record<string, string>>;
-  /** Shown next to the permission when an admin gives it to a role. */
+  /** Lowest role in a tenant that can open it. Higher roles can too. Left out: only tenant admins. */
+  from?: TenantRole;
+  /** Only for super admins, the people who run the platform. No role in a tenant opens it. */
+  platform?: boolean;
+  /** What people can do on the page besides opening it: permission, its name on the Roles page, and the lowest role. */
+  actions?: Readonly<Record<string, { label: string; from: TenantRole }>>;
+  /** Shown next to the permission on the Roles page. */
   note?: string;
 }
 
@@ -33,8 +39,9 @@ export interface NavSection {
 
 /**
  * Every dashboard page, in menu order. Add a page here and the menu, the
- * breadcrumb, its permissions and the Roles page follow. Saved roles point to
- * the permissions, so never rename one that is in use.
+ * breadcrumb, its permissions and the Roles page follow. `from` is the start:
+ * super admins can change it on the Roles page. What they save points to the
+ * permissions, so never rename one that is in use.
  */
 const sections = [
   {
@@ -44,37 +51,47 @@ const sections = [
         label: "Overview",
         icon: LayoutDashboard,
         permission: "app:dashboard",
+        from: "viewer",
       },
     ],
   },
   {
-    label: "Administration",
+    label: "Platform",
     items: [
       {
-        href: "/dashboard/admin",
+        href: "/dashboard/platform/tenants",
+        label: "Tenants",
+        icon: Building2,
+        permission: "platform:tenants",
+        platform: true,
+      },
+      {
+        href: "/dashboard/platform/users",
         label: "Users",
         icon: Users,
-        permission: "admin:users",
+        permission: "platform:users",
+        platform: true,
       },
       {
-        href: "/dashboard/admin/roles",
+        href: "/dashboard/platform/roles",
         label: "Roles",
         icon: KeyRound,
-        permission: "admin:site",
-        note: "Full control: decides what every role can do.",
+        permission: "platform:site",
+        platform: true,
       },
       {
-        href: "/dashboard/admin/site",
+        href: "/dashboard/platform/site",
         label: "Site settings",
         icon: SlidersHorizontal,
-        permission: "admin:site",
+        permission: "platform:site",
+        platform: true,
       },
       {
-        href: "/dashboard/admin/errors",
+        href: "/dashboard/platform/errors",
         label: "Errors",
         icon: Bug,
-        permission: "admin:errors",
-        note: "Shows who had an error and parts of the source code.",
+        permission: "platform:errors",
+        platform: true,
       },
     ],
   },
@@ -82,17 +99,23 @@ const sections = [
     label: "Account",
     items: [
       {
-        href: "/dashboard/workspace",
-        label: "Workspace",
-        icon: Building2,
-        permission: "workspace:read",
-        actions: { "workspace:manage": "Create a company and manage its members" },
+        href: "/dashboard/tenant",
+        label: "Tenant",
+        icon: Building,
+        permission: "tenant:read",
+        from: "viewer",
+        actions: {
+          "tenant:manage": { label: "Invite and remove people, change the name", from: "admin" },
+          "tenant:activity": { label: "See who changed what", from: "admin" },
+        },
       },
       {
         href: "/dashboard/settings",
         label: "Account settings",
         icon: UserRound,
         permission: "app:account",
+        from: "viewer",
+        note: "Without it, people cannot change their password while signed in.",
       },
       { href: "/home", label: "Public site", icon: Globe },
     ],
@@ -131,7 +154,7 @@ export function getVisibleNav(
 
 /**
  * The current page: the item with the longest matching href, so "Overview"
- * is not the current page on "/dashboard/admin".
+ * is not the current page on "/dashboard/platform/users".
  */
 export function getCurrentNav(
   sections: readonly NavSection[],

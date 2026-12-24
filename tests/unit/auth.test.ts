@@ -28,22 +28,6 @@ describe("Auth (Better Auth)", () => {
     expect(user).toBeNull();
   });
 
-  it("getAuthUser passes through unknown role names for dynamic RBAC", async () => {
-    vi.mocked(auth.api.getSession).mockResolvedValue({
-      session: { id: "sess-1" },
-      user: {
-        id: "u1",
-        email: "a@b.com",
-        emailVerified: true,
-        role: "legacy-unknown-role",
-      },
-    } as never);
-
-    const user = await getAuthUser();
-    // Dynamic RBAC: unknown roles pass through; permission checks will return empty (safe)
-    expect(user?.role).toBe("legacy-unknown-role");
-  });
-
   it("getAuthUser maps session user fields", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue({
       session: { id: "sess-1" },
@@ -51,7 +35,7 @@ describe("Auth (Better Auth)", () => {
         id: "u1",
         email: "a@b.com",
         emailVerified: true,
-        role: "admin",
+        superAdmin: true,
       },
     } as never);
 
@@ -60,9 +44,17 @@ describe("Auth (Better Auth)", () => {
       id: "u1",
       email: "a@b.com",
       emailVerified: true,
-      role: "admin",
+      superAdmin: true,
       sessionId: "sess-1",
     });
+  });
+
+  it("makes nobody super admin unless the session says exactly so", async () => {
+    const user = { id: "u1", email: "a@b.com", emailVerified: true };
+    for (const superAdmin of [undefined, null, "true", 1]) {
+      vi.mocked(auth.api.getSession).mockResolvedValue({ session: { id: "s" }, user: { ...user, superAdmin } } as never);
+      expect((await getAuthUser())?.superAdmin).toBe(false);
+    }
   });
 
   it("getAuthUser signs out and returns null when getSession throws", async () => {

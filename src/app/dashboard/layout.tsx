@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
-import { cookies } from "next/headers";
-import { SIGNED_IN_COOKIE } from "@/lib/workspace-roles";
+import { redirect } from "next/navigation";
+import { WELCOME_PATH } from "@/config/auth-paths";
 import { requireVerifiedAuth } from "@/lib/server/auth";
-import { getPermissionsForRoleAsync } from "@/lib/rbac/role-cache";
+import { getPermissions } from "@/lib/server/permissions";
 import { Sidebar, Navbar } from "@/components/layout";
 import { QueryProvider } from "@/components/providers/query-provider";
-import { InvitesForMe } from "@/components/dashboard/workspace/InvitesForMe";
+import { InvitesForMe } from "@/components/dashboard/tenant/InvitesForMe";
 import { listNotifications } from "@/lib/server/services/notification.service";
-import { listInvitesFor } from "@/lib/server/services/workspace.service";
-import { getActiveWorkspace, getMyWorkspaces } from "@/lib/server/workspace";
+import { listInvitesFor } from "@/lib/server/services/tenant.service";
+import { findTenant } from "@/lib/server/tenant";
 import { DashboardToasts } from "@/components/dashboard/DashboardToasts";
 import { Suspense } from "react";
 
@@ -18,15 +18,13 @@ export default async function DashboardLayout({
   children: ReactNode;
 }) {
   const user = await requireVerifiedAuth();
-  const [userPermissions, workspaces, activeWorkspace, invites, notifications] = await Promise.all([
-    getPermissionsForRoleAsync(user.role),
-    getMyWorkspaces(user.id),
-    getActiveWorkspace(user),
+  const tenant = await findTenant(user.id);
+  if (!tenant && !user.superAdmin) redirect(WELCOME_PATH);
+  const [userPermissions, invites, notifications] = await Promise.all([
+    getPermissions(user),
     listInvitesFor(user.email),
     listNotifications(user.id),
   ]);
-
-  const justSignedIn = (await cookies()).has(SIGNED_IN_COOKIE);
 
   return (
     <div className="flex min-h-screen">
@@ -38,16 +36,14 @@ export default async function DashboardLayout({
         <Navbar
           user={user}
           userPermissions={userPermissions}
-          workspaces={workspaces}
-          activeWorkspace={activeWorkspace}
-          justSignedIn={justSignedIn}
+          tenant={tenant}
           // Dates as text, the same as from the API.
           notifications={notifications.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() }))}
         />
         <main className="w-full max-w-400 flex-1 p-4 md:px-5 print:p-0">
-          <InvitesForMe invites={invites} />
-          {/* A new workspace starts the page again: nothing fetched or typed for the old one stays. */}
-          <QueryProvider key={activeWorkspace.id}>{children}</QueryProvider>
+          <InvitesForMe invites={invites} current={tenant?.name} />
+          {/* Another tenant starts the page again: nothing fetched or typed for the old one stays. */}
+          <QueryProvider key={tenant?.id ?? "none"}>{children}</QueryProvider>
         </main>
       </div>
     </div>

@@ -3,11 +3,10 @@ import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type Row = Record<string, unknown>;
-const { db, email, actor, canManage, prisma, allowed } = vi.hoisted(() => ({
+const { db, email, actor, prisma, allowed } = vi.hoisted(() => ({
   db: { user: [], session: [], account: [], verification: [] } as Record<string, Row[]>,
   email: { isEmailReady: true, verify: vi.fn(), reset: vi.fn(), welcome: vi.fn() },
-  actor: { id: "manager", role: "manager", email: "m@example.com" },
-  canManage: vi.fn(),
+  actor: { id: "super", superAdmin: true, email: "m@example.com" },
   allowed: { reset: true, rate: true },
   prisma: { user: { findUnique: vi.fn(), create: vi.fn() }, verification: { deleteMany: vi.fn() } },
 }));
@@ -36,21 +35,15 @@ vi.mock("@/lib/server/rate-limit", () => ({
 const { notify } = vi.hoisted(() => ({ notify: vi.fn() }));
 vi.mock("@/lib/server/services/notification.service", () => ({ notify, PASSWORD_CHANGED: "changed" }));
 vi.mock("@/lib/server/site-config", () => ({
-  isSignupEnabled: async () => true,
+  isSignupAllowed: async () => true,
   isForgotPasswordEnabled: async () => allowed.reset,
 }));
-vi.mock("@/lib/server/action-helpers", () => ({
+vi.mock("@/lib/server/action-helpers", async (original) => ({
+  ...(await original<object>()),
   withActionPermission: (_permissions: string[], run: (user: typeof actor) => unknown) => run(actor),
 }));
-vi.mock("@/lib/server/services/access.service", async (original) => ({
-  ...(await original<object>()),
-  assertCanManageUser: canManage,
-  assertCanGive: async () => {},
-  changeAccess: (change: (tx: unknown) => unknown) => change(prisma),
-}));
 
-import { AccessError } from "@/lib/server/services/access.service";
-import { addUser, sendPasswordReset } from "@/lib/server/admin-actions";
+import { addUser, sendPasswordReset } from "@/lib/server/platform-actions";
 import { auth } from "@/lib/server/better-auth";
 
 const person = { id: "", email: "ana@example.com" };
@@ -67,7 +60,6 @@ beforeEach(async () => {
   email.verify.mockResolvedValue(true);
   email.reset.mockResolvedValue(true);
   email.welcome.mockResolvedValue(true);
-  canManage.mockResolvedValue(undefined);
   await auth.api.signUpEmail({ body: { name: "Ana", email: person.email, password: "first-password" } });
   person.id = String(db.user[0].id);
   prisma.user.findUnique.mockResolvedValue({ ...person });
@@ -109,13 +101,6 @@ describe("reset link from an admin", () => {
     expect(email.reset).toHaveBeenCalledTimes(1);
   });
 
-  it("is refused for someone with more access, and never sent", async () => {
-    canManage.mockRejectedValue(new AccessError("You cannot change someone who has more access than you."));
-    expect(await sendPasswordReset(person.id)).toEqual({ error: expect.stringContaining("more access") });
-    expect(email.reset).not.toHaveBeenCalled();
-    expect(db.verification).toHaveLength(0);
-  });
-
   it("says so when the email cannot go out", async () => {
     email.reset.mockResolvedValue(false);
     expect(await sendPasswordReset(person.id)).toEqual({ error: expect.stringContaining("could not be sent") });
@@ -130,7 +115,7 @@ describe("account made by an admin", () => {
   const form = () => {
     const data = new FormData();
     data.set("email", "new@example.com");
-    data.set("role", "standard");
+    data.set("superAdmin", "true");
     return data;
   };
 
@@ -146,6 +131,7 @@ describe("account made by an admin", () => {
     expect(await addUser(form())).toMatchObject({ success: true });
     const user = db.user.find((row) => row.email === "new@example.com")!;
     expect(db.account.filter((row) => row.userId === user.id)).toHaveLength(0);
+    expect(user).not.toHaveProperty("superAdmin");
 
     const [to, link] = email.welcome.mock.calls[0];
     expect(to).toBe("new@example.com");

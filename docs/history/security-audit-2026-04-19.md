@@ -79,7 +79,7 @@ This audit identified **1 Critical vulnerability, 5 High-severity issues, 3 Medi
 ### Authentication Boundaries
 - Server Actions: `signup`, `login`, `changePassword`, `resendVerificationEmail`, `forgotPassword`, `resetPassword`
 - Protected Routes: `/dashboard/*` requires `requireVerifiedAuth()`
-- Admin Routes: `/dashboard/admin` requires `requireAllPermissions("admin:users")` or `requireAllPermissions("admin:site")`
+- Admin Routes: `/dashboard/platform/users` requires `requireAllPermissions("platform:users")` or `requireAllPermissions("platform:site")`
 
 ### Public Entry Points
 - `/login`, `/signup`, `/forgot-password`, `/reset-password` – Public auth flows

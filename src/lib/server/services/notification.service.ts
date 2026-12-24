@@ -15,7 +15,7 @@ export interface NewNotification {
   /** Page in the dashboard it is about. */
   href?: string;
   /** Set it when only members may know. Someone who leaves no longer sees it. */
-  workspaceId?: string;
+  tenantId?: string;
 }
 
 /** The same after a change on the settings page and after a link from an email. */
@@ -41,14 +41,14 @@ export async function notify(userIds: string[], notification: NewNotification): 
   }
 }
 
-/** The owners and admins of a company, except the person it is about. */
-export async function notifyManagers(workspaceId: string, exceptUserId: string, notification: Omit<NewNotification, "workspaceId">): Promise<void> {
+/** The admins of a tenant, except the person it is about. */
+export async function notifyManagers(tenantId: string, exceptUserId: string, notification: Omit<NewNotification, "tenantId">): Promise<void> {
   try {
-    const managers = await prisma.workspaceMember.findMany({
-      where: { workspaceId, role: { in: ["owner", "admin"] }, userId: { not: exceptUserId } },
+    const managers = await prisma.tenantMember.findMany({
+      where: { tenantId, role: "admin", userId: { not: exceptUserId } },
       select: { userId: true },
     });
-    await notify(managers.map(({ userId }) => userId), { ...notification, workspaceId });
+    await notify(managers.map(({ userId }) => userId), { ...notification, tenantId });
   } catch (error) {
     await reportError(error, "notification");
   }
@@ -76,7 +76,7 @@ export async function removeNotifications(href: string): Promise<void> {
 /** Newest first. The person comes from the session, never from the request. */
 export async function listNotifications(userId: string): Promise<NotificationRow[]> {
   const rows = await prisma.notification.findMany({
-    where: { userId, OR: [{ workspaceId: null }, { workspace: { members: { some: { userId } } } }] },
+    where: { userId, OR: [{ tenantId: null }, { tenant: { members: { some: { userId } } } }] },
     orderBy: { createdAt: "desc" },
     take: MAX_SHOWN,
     select: { id: true, title: true, text: true, href: true, readAt: true, createdAt: true },

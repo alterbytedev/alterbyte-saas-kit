@@ -4,6 +4,8 @@ import { randomUUID } from "node:crypto";
 import type { Prisma } from "@/generated/prisma";
 import type { ListQuery } from "@/lib/server/api-helpers";
 import { prisma } from "@/lib/server/prisma";
+import { changeWithRules, RuleError, type Tx } from "@/lib/server/rules";
+import { leaveBeforeDeletion } from "./tenant.service";
 import { MAX_NAME } from "@/lib/validation/user";
 import { daysFromNow } from "@/lib/utils";
 import type { UserOverview, UserSummary } from "@/lib/types";
@@ -12,27 +14,29 @@ const userSummarySelect = {
   id: true,
   name: true,
   email: true,
-  role: true,
+  superAdmin: true,
   emailVerified: true,
   createdAt: true,
   updatedAt: true,
+  // The name and the role, never what is in the tenant.
+  membership: { select: { role: true, tenant: { select: { name: true } } } },
 } satisfies Prisma.UserSelect;
 
-/** The plain client, or the transaction the caller is in. */
-type Db = Prisma.TransactionClient;
-
-export const USER_SORT_FIELDS = ["createdAt", "name", "email", "role"] as const;
+export const USER_SORT_FIELDS = ["createdAt", "name", "email"] as const;
 
 export interface UserQuery extends ListQuery<(typeof USER_SORT_FIELDS)[number]> {
+  /** A role in a tenant, or "none" for people without one. */
   role?: string;
+  superAdmin?: boolean;
   verified?: boolean;
 }
 
-export async function listUserPage({ skip, take, sort, order, search, role, verified }: UserQuery) {
+export async function listUserPage({ skip, take, sort, order, search, role, superAdmin, verified }: UserQuery) {
   const contains = { contains: search, mode: "insensitive" as const };
   const where: Prisma.UserWhereInput = {
     ...(search && { OR: [{ name: contains }, { email: contains }] }),
-    role,
+    ...(role && { membership: role === "none" ? null : { role } }),
+    superAdmin,
     emailVerified: verified,
   };
   const [items, total] = await Promise.all([
@@ -46,51 +50,60 @@ export async function listUserPage({ skip, take, sort, order, search, role, veri
 /** Figures and newest accounts for the dashboard overview. */
 export async function getUserOverview(newestCount = 8): Promise<UserOverview> {
   const since = daysFromNow(-30);
-  const [total, pending, recent, newest] = await Promise.all([
+  const [total, pending, recent, tenants, byRole, newest] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { emailVerified: false } }),
     prisma.user.count({ where: { createdAt: { gte: since } } }),
+    prisma.tenant.count(),
+    prisma.tenantMember.groupBy({ by: ["role"], _count: true }),
     prisma.user.findMany({
       orderBy: { createdAt: "desc" },
       take: newestCount,
       select: userSummarySelect,
     }),
   ]);
-  return { total, pending, recent, newest };
+  const roles = Object.fromEntries(byRole.map(({ role, _count }) => [role, _count]));
+  return { total, pending, recent, tenants, roles, newest };
 }
 
 /** Without a password: nobody can sign in until the person chose one with the emailed link. */
-export async function addUser(data: {
-  email: string;
-  role: string;
-}, db: Db = prisma): Promise<UserSummary> {
-  const id = randomUUID();
-  const name = data.email.split("@")[0].slice(0, MAX_NAME) || "User";
-  return db.user.create({
-    data: {
-      id,
-      name,
-      email: data.email,
-      role: data.role,
-      emailVerified: false,
-    },
+export async function addUser(email: string): Promise<UserSummary> {
+  const name = email.split("@")[0].slice(0, MAX_NAME) || "User";
+  return prisma.user.create({
+    data: { id: randomUUID(), name, email, emailVerified: false },
     select: userSummarySelect,
   });
 }
 
-export async function updateUserRole(
-  userId: string,
-  role: string,
-  db: Db = prisma
-): Promise<void> {
-  await db.user.update({
-    where: { id: userId },
-    data: { role },
+export function findUser(id: string) {
+  return prisma.user.findUnique({ where: { id }, select: { id: true, email: true } });
+}
+
+/**
+ * Runs a change and undoes it when it would leave no super admin. Someone who
+ * did not verify their email cannot get in, so they do not count.
+ */
+function keepSuperAdmin(change: (tx: Tx) => Promise<void>): Promise<void> {
+  return changeWithRules(async (tx) => {
+    const count = () => tx.user.count({ where: { superAdmin: true, emailVerified: true } });
+    const before = await count();
+    await change(tx);
+    if (before > 0 && (await count()) === 0) {
+      throw new RuleError("The platform needs a super admin. Make someone else super admin first.");
+    }
   });
 }
 
-export async function deleteUser(userId: string, db: Db = prisma): Promise<void> {
-  await db.user.delete({
-    where: { id: userId },
+export function setSuperAdmin(userId: string, superAdmin: boolean): Promise<void> {
+  return keepSuperAdmin(async (tx) => {
+    await tx.user.update({ where: { id: userId }, data: { superAdmin } });
+  });
+}
+
+/** Refused for the only admin of a tenant with other people in it. */
+export function deleteUser(userId: string): Promise<void> {
+  return keepSuperAdmin(async (tx) => {
+    await leaveBeforeDeletion(tx, userId);
+    await tx.user.delete({ where: { id: userId } });
   });
 }

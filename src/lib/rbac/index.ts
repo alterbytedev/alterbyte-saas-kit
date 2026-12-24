@@ -1,16 +1,30 @@
 /**
- * Roles and permissions, safe to use in client code.
+ * Who may do what. Import from here; it is safe in client code.
  *
- * Roles live in the database and admins can add more, so what a user may do is
- * only known on the server: `getPermissionsForRoleAsync` in `./role-cache`.
- * Guards are in `@/lib/server/auth`, `action-helpers` and `api-helpers`.
+ *   permissions.ts  what exists, read from src/config/nav.ts
+ *   roles.ts        the roles in a tenant, and who may act on whom
+ *   role-levels.ts  which role has which permission
+ *
+ * What the signed-in person may do is only known on the server: `getPermissions`
+ * in `@/lib/server/permissions`. Every guard asks it.
  */
 export {
-  PERMISSIONS,
+  isAllowed,
   PERMISSION_GROUPS,
-  PERMISSION_LABELS,
+  PERMISSIONS,
+  PLATFORM_PERMISSIONS,
+  ROLE_GROUPS,
   type Permission,
   type PermissionGroup,
 } from "./permissions";
-export { FULL_ACCESS_ROLE, ROLES, ROLE_LABELS, ROLE_PERMISSIONS, type Role } from "./role-permissions";
-export { canManage } from "./can-manage";
+export { getRoleLevels, getRolePermissions, setRoleLevel, type RoleLevels } from "./role-levels";
+export {
+  canRemoveMember,
+  getInviteRoles,
+  hasTenantRole,
+  isTenantAdmin,
+  TENANT_ROLE_DESCRIPTIONS,
+  TENANT_ROLE_LABELS,
+  TENANT_ROLES,
+  type TenantRole,
+} from "./roles";

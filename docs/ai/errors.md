@@ -5,7 +5,7 @@ read_when: Catching or logging an error, reading the error log, a report from "C
 # Errors
 
 Errors nobody catches are saved in the database by themselves and shown at
-`/dashboard/admin/errors`. Your code only has to let them happen.
+`/dashboard/platform/errors`. Your code only has to let them happen.
 
 | Where it fails | Saved by |
 | --- | --- |

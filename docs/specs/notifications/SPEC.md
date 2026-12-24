@@ -21,7 +21,7 @@ these within a minute, on every device, and what someone has read stays read.
 
 - A table `Notification` and one function `notify` that an action calls after a change worked.
 - The bell in the dashboard: the newest 30, how many are new, open one, mark all as read.
-- Workspace: you are invited, someone joined or left (to owners and admins), your role changed, you were removed.
+- Tenant: you are invited, someone joined or left (to owners and admins), your role changed, you were removed.
 - Account: an admin changed your role in the app, your password changed.
 
 **Non-goals**
@@ -34,21 +34,21 @@ these within a minute, on every device, and what someone has read stays read.
 
 | Actor | Scenario |
 | --- | --- |
-| Member | Sees "You are now Admin in Acme" and opens the Workspace page |
+| Member | Sees "You are now Admin in Acme" and opens the Tenant page |
 | Owner or admin | Sees that an invited colleague joined |
-| Invited person with an account | Sees the invitation while working in another workspace |
+| Invited person with an account | Sees the invitation while working in another tenant |
 | Developer | Adds one line to an action, and the right people know |
 
 ## Functional requirements
 
 | ID | Requirement |
 | --- | --- |
-| FR-1 | `notify(userIds, { title, text, href, workspaceId })` writes one row per person, once per person |
+| FR-1 | `notify(userIds, { title, text, href, tenantId })` writes one row per person, once per person |
 | FR-2 | It runs after the change worked and never throws: a failure is reported with `reportError` |
 | FR-3 | The person who did it is not told |
-| FR-4 | A row about the inside of a workspace carries its `workspaceId`, and is only shown while the person is a member |
+| FR-4 | A row about the inside of a tenant carries its `tenantId`, and is only shown while the person is a member |
 | FR-5 | Reading and marking name the signed-in person in every query |
-| FR-6 | A new row deletes rows of the same people older than 90 days. Deleting the person or the workspace deletes its rows |
+| FR-6 | A new row deletes rows of the same people older than 90 days. Deleting the person or the tenant deletes its rows |
 | FR-7 | Inviting an address does not tell the inviter whether it has an account |
 | FR-8 | An invitation leaves the bell when it is answered or withdrawn, and a second one to the same person replaces the first |
 
@@ -58,7 +58,7 @@ these within a minute, on every device, and what someone has read stays read.
 | --- | --- |
 | AC-1 | Given an owner makes someone admin, then that person has "You are now Admin in <company>", and the owner has nothing |
 | AC-2 | Given someone accepts, then owners and admins are told, and members and the new person are not |
-| AC-3 | Given someone is removed, then they are told, and no longer see earlier rows of that workspace |
+| AC-3 | Given someone is removed, then they are told, and no longer see earlier rows of that tenant |
 | AC-4 | Given the id of someone else's row, when it is marked as read, then nothing changes |
 | AC-5 | Given the write fails, then the change still succeeded and the error is reported |
 | AC-6 | Given two people use one browser after each other, then the second never sees rows of the first |
@@ -66,7 +66,7 @@ these within a minute, on every device, and what someone has read stays read.
 
 ## Technical approach (this repo)
 
-- **Data:** `Notification` (userId and workspaceId with cascade, `title`, `text`, `href`, `readAt`, `createdAt`), index on person and time. One migration that only adds.
+- **Data:** `Notification` (userId and tenantId with cascade, `title`, `text`, `href`, `readAt`, `createdAt`), index on person and time. One migration that only adds.
 - **Service:** `src/lib/server/services/notification.service.ts`: `notify`, `notifyManagers`, `notifyAddress`, `removeNotifications`, `listNotifications`, `markRead`.
 - **API:** `GET /api/notifications` for the bell; a server action to mark as read.
 - **UI:** `src/components/layout/Notifications.tsx` puts the data in `NotificationMenu`. The layout gives the first list, so the number is there at once. The query key holds the person.
@@ -92,5 +92,5 @@ these within a minute, on every device, and what someone has read stays read.
 
 ## Open questions
 
-Decided on 2026-12-23: workspace, account and security events; not projects and
+Decided on 2026-12-23: tenant, account and security events; not projects and
 not new errors.

@@ -10,7 +10,7 @@ vi.mock("@/lib/server/report-error", () => ({ reportError }));
 import { ACTIVITY_PAGE_SIZE, ACTIVITY_RETENTION_DAYS, listActivity, logActivity } from "@/lib/server/services/activity.service";
 
 const user = { id: "u1", email: "ana@example.com" };
-const company = { workspace: { id: "c", kind: "company" as const }, user };
+const company = { tenant: { id: "c" }, user };
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -19,22 +19,17 @@ beforeEach(() => {
 });
 
 describe("logActivity", () => {
-  it("writes who, what and where for a company workspace", async () => {
+  it("writes who, what and where", async () => {
     await logActivity(company, "member.removed", "removed bo@example.com");
     expect(db.activityLog.create).toHaveBeenCalledWith({
-      data: { workspaceId: "c", actor: "ana@example.com", actorId: "u1", action: "member.removed", summary: "removed bo@example.com" },
+      data: { tenantId: "c", actor: "ana@example.com", actorId: "u1", action: "member.removed", summary: "removed bo@example.com" },
     });
   });
 
-  it("keeps nothing for a personal workspace", async () => {
-    await logActivity({ ...company, workspace: { id: "p", kind: "personal" } }, "project.created", "x");
-    expect(db.activityLog.create).not.toHaveBeenCalled();
-  });
-
-  it("deletes old entries of that workspace only, older than the retention time", async () => {
+  it("deletes old entries of that tenant only, older than the retention time", async () => {
     await logActivity(company, "a.b", "x");
     const { where } = db.activityLog.deleteMany.mock.calls[0][0];
-    expect(where.workspaceId).toBe("c");
+    expect(where.tenantId).toBe("c");
     const age = Date.now() - where.createdAt.lt.getTime();
     expect(Math.abs(age - ACTIVITY_RETENTION_DAYS * 86_400_000)).toBeLessThan(5_000);
   });
@@ -57,10 +52,10 @@ describe("listActivity", () => {
   const first = () => db.activityLog.findMany.mock.calls.at(-1)![0];
   const sql = () => db.$queryRaw.mock.calls.at(-1)![0] as { sql: string; values: unknown[] };
 
-  it("reads the first page of the workspace, one row more than shown, and never counts", async () => {
+  it("reads the first page of the tenant, one row more than shown, and never counts", async () => {
     db.activityLog.findMany.mockResolvedValue(entries(ACTIVITY_PAGE_SIZE + 1));
     const result = await listActivity("c");
-    expect(first().where).toEqual({ workspaceId: "c" });
+    expect(first().where).toEqual({ tenantId: "c" });
     expect(first().take).toBe(ACTIVITY_PAGE_SIZE + 1);
     expect(first().orderBy).toEqual([{ createdAt: "desc" }, { id: "desc" }]);
     expect(result.items).toHaveLength(ACTIVITY_PAGE_SIZE);
@@ -102,7 +97,7 @@ describe("listActivity", () => {
     db.activityLog.findMany.mockResolvedValue(entries(2));
     await listActivity("c", { before: "'; drop table", after: "2026-13-99T00:00:00Z_x" });
     expect(db.$queryRaw).not.toHaveBeenCalled();
-    expect(first().where).toEqual({ workspaceId: "c" });
+    expect(first().where).toEqual({ tenantId: "c" });
 
     db.$queryRaw.mockResolvedValueOnce([]);
     expect((await listActivity("c", { before: cursor(99) })).items).toHaveLength(2);

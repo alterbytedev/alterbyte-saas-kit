@@ -2,7 +2,7 @@
 export const siteConfig = {
   name: "Alterbyte",
   description:
-    "Accounts, roles, company workspaces and an admin console, ready for your product on day one.",
+    "Accounts, roles, tenants and an admin console, ready for your product on day one.",
   githubUrl: "https://github.com/alterbytedev/alterbyte-saas-kit",
 } as const;
 

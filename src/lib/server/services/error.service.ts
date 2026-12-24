@@ -28,7 +28,7 @@ export interface ErrorContext {
   method?: string;
   /** Route file, such as `/dashboard/admin/[id]`. */
   route?: string;
-  user?: { id: string; role: string } | null;
+  user?: { id: string; superAdmin: boolean } | null;
   userAgent?: string | null;
   breadcrumbs?: Breadcrumb[];
 }
@@ -92,7 +92,7 @@ async function save(error: unknown, context: ErrorContext): Promise<void> {
       stack: redact(stack).slice(0, 8000),
       snippet: snippet?.slice(0, 6000),
       userId: context.user?.id,
-      userRole: context.user?.role,
+      userRole: context.user && (context.user.superAdmin ? "super admin" : "user"),
       userAgent: context.userAgent?.slice(0, 300),
       breadcrumbs: context.breadcrumbs?.map(({ at, text }) => ({ at, text: redact(text) })),
       release: env.VERCEL_GIT_COMMIT_SHA,
@@ -220,5 +220,3 @@ export async function setErrorResolved(id: string, resolved: boolean): Promise<b
   });
   return count > 0;
 }
-
-export type ErrorIssueDetails = NonNullable<Awaited<ReturnType<typeof getErrorIssue>>>;

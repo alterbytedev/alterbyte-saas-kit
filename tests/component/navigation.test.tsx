@@ -57,9 +57,9 @@ describe("nav helpers", () => {
   it("finds the most specific current page", () => {
     const current = (path: string) => getCurrentNav(dashboardNav, path);
     expect(current("/dashboard")?.item.label).toBe("Overview");
-    expect(current("/dashboard/admin")?.item.label).toBe("Users");
-    expect(current("/dashboard/admin/roles/x")).toMatchObject({
-      section: "Administration",
+    expect(current("/dashboard/platform/users")?.item.label).toBe("Users");
+    expect(current("/dashboard/platform/roles/x")).toMatchObject({
+      section: "Platform",
       item: { label: "Roles" },
     });
   });
@@ -72,15 +72,15 @@ describe("nav helpers", () => {
       ]);
 
     expect(labels([])).toEqual(["Account", "Public site"]);
-    expect(labels(["admin:users"])).toContain("Users");
-    expect(labels(["admin:users"])).not.toContain("Roles");
+    expect(labels(["platform:users"])).toContain("Users");
+    expect(labels(["platform:users"])).not.toContain("Roles");
     expect(labels(PERMISSIONS)).toContain("Roles");
   });
 });
 
 describe("SidebarNav", () => {
   it("marks one page as current and keeps labels when collapsed", () => {
-    state.pathname = "/dashboard/admin";
+    state.pathname = "/dashboard/platform/users";
     render(<SidebarNav userPermissions={PERMISSIONS} collapsed />);
     const current = container.querySelectorAll('[aria-current="page"]');
     expect(current).toHaveLength(1);

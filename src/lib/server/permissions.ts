@@ -1,0 +1,23 @@
+import "server-only";
+
+import { getRolePermissions, PLATFORM_PERMISSIONS, type Permission } from "@/lib/rbac";
+import { readRoleLevels } from "./services/role.service";
+import { findTenant } from "./tenant";
+
+/** What a super admin can open without being in a tenant. Neither page shows data of one. */
+const SUPER_ADMIN: readonly Permission[] = [...PLATFORM_PERMISSIONS, "app:dashboard", "app:account"];
+
+/**
+ * Everything someone may do: what their role in the tenant allows, and the
+ * platform pages for a super admin. Read fresh on every request, so a change
+ * applies at once. Without a tenant there is no role, so nothing of it.
+ */
+export async function getPermissions(user: { id: string; superAdmin: boolean }): Promise<readonly Permission[]> {
+  const [tenant, levels] = await Promise.all([findTenant(user.id), readRoleLevels()]);
+  return [
+    ...new Set([
+      ...(tenant ? getRolePermissions(tenant.role, levels) : []),
+      ...(user.superAdmin ? SUPER_ADMIN : []),
+    ]),
+  ];
+}

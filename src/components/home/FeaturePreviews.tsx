@@ -6,9 +6,9 @@ import { Timeline } from "@/components/ui/timeline";
 import type { PreviewName } from "@/config/home";
 
 const members = [
-  { initials: "AO", name: "Amara Okafor", role: "Owner" },
-  { initials: "DR", name: "Daniel Reyes", role: "Admin" },
-  { initials: "IS", name: "Ingrid Solberg", role: "Member" },
+  { initials: "AO", name: "Amara Okafor", role: "Tenant admin" },
+  { initials: "DR", name: "Daniel Reyes", role: "Operator" },
+  { initials: "IS", name: "Ingrid Solberg", role: "Viewer" },
 ];
 
 function Members() {
@@ -32,10 +32,10 @@ function Members() {
 }
 
 const access = [
-  { page: "Projects", manager: true, viewer: true },
-  { page: "Change projects", manager: true, viewer: false },
-  { page: "Users", manager: true, viewer: false },
-  { page: "Site settings", manager: false, viewer: false },
+  { page: "Projects", operator: true, viewer: true },
+  { page: "Change projects", operator: true, viewer: false },
+  { page: "Tenant", operator: true, viewer: true },
+  { page: "Invite people", operator: false, viewer: false },
 ];
 
 function Mark({ on }: { on: boolean }) {
@@ -48,13 +48,13 @@ function Roles() {
     <div className="divide-y divide-border">
       <div className={`${row} bg-muted text-xs font-medium text-muted-foreground`}>
         <span>Page</span>
-        <span className="text-center">Manager</span>
+        <span className="text-center">Operator</span>
         <span className="text-center">Viewer</span>
       </div>
-      {access.map(({ page, manager, viewer }) => (
+      {access.map(({ page, operator, viewer }) => (
         <div key={page} className={row}>
           <span className="truncate">{page}</span>
-          <Mark on={manager} />
+          <Mark on={operator} />
           <Mark on={viewer} />
         </div>
       ))}
@@ -95,9 +95,9 @@ function ErrorId() {
 }
 
 const previews: Record<PreviewName, { label: string; screen: () => ReactNode }> = {
-  members: { label: "Members of a company with their roles, and an open invitation", screen: Members },
-  roles: { label: "Pages that a manager and a viewer may open", screen: Roles },
-  activity: { label: "A list of recent changes in a company", screen: Activity },
+  members: { label: "Members of a tenant with their roles, and an open invitation", screen: Members },
+  roles: { label: "Pages that a operator and a viewer may open", screen: Roles },
+  activity: { label: "A list of recent changes in a tenant", screen: Activity },
   error: { label: "An error found by its ID, with the file and line", screen: ErrorId },
 };
 

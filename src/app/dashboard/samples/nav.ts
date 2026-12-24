@@ -211,7 +211,8 @@ export const projectsSample = {
   label: "Projects",
   icon: FolderKanban,
   permission: "samples:projects",
-  actions: { "samples:projects-edit": "Add, change and delete projects" },
+  from: "viewer",
+  actions: { "samples:projects-edit": { label: "Add, change and delete projects", from: "operator" } },
 } as const;
 
 /** Has its own permissions, so it is easy to see what a role changes. */
@@ -220,23 +221,26 @@ export const protectedSample = {
   label: "Protected page",
   icon: Lock,
   permission: "samples:protected",
-  actions: { "samples:run": "Use the button" },
+  from: "operator",
+  actions: { "samples:run": { label: "Use the button on the protected page", from: "admin" } },
 } as const;
 
 const permission = "samples:view" as const;
+const from = "viewer" as const;
 
 const toItem = <Href extends string>({ href, label, icon }: Pick<NavItem, "label" | "icon"> & { href: Href }) => ({
   href,
   label,
   icon,
   permission,
+  from,
 });
 
 export const samplesNav = [
   {
     label: "Sample components",
     items: [
-      { href: "/dashboard/samples", label: "All samples", icon: Layers, permission },
+      { href: "/dashboard/samples", label: "All samples", icon: Layers, permission, from },
       ...sampleComponents.map(toItem),
     ],
   },

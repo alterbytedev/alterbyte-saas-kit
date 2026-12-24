@@ -7,16 +7,6 @@ export async function register() {
     process.on("unhandledRejection", (error) => {
       void recordError(error, { source: "server", kind: "background" });
     });
-
-    // A deploy does this in its build. Doing it here would make every cold start wait.
-    if (process.env.NODE_ENV === "production") return;
-    const { syncAccess } = await import("@/lib/server/sync-access");
-    try {
-      await syncAccess();
-    } catch (error) {
-      console.error("[sync-access] failed:", error);
-      await recordError(error, { source: "server", kind: "start" });
-    }
   }
 }
 

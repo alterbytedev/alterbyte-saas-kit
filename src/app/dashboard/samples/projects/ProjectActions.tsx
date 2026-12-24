@@ -24,7 +24,7 @@ import {
   type ProjectListItem,
 } from "./schema";
 
-/** The people who can own a project: the members of the workspace. */
+/** The people who can own a project: the members of the tenant. */
 export interface ProjectOwner {
   id: string;
   name: string;
@@ -41,7 +41,7 @@ interface ProjectPanelProps {
 /** Add and edit are the same form. A list mounts one panel for all its rows, not one per row. */
 export function ProjectPanel({ open, onOpenChange, owners, project }: ProjectPanelProps) {
   const refresh = useRefreshList("samples/projects");
-  // Someone who left the workspace is still shown, so saving does not clear them by accident.
+  // Someone who left the tenant is still shown, so saving does not clear them by accident.
   const options =
     project?.owner && !owners.some(({ id }) => id === project.owner?.id)
       ? [...owners, { id: project.owner.id, name: `${project.owner.name} (left)` }]
@@ -75,7 +75,7 @@ export function ProjectPanel({ open, onOpenChange, owners, project }: ProjectPan
         <FormField name="dueDate" label="Due date" hint="Optional">
           <Input type="date" defaultValue={project?.dueDate?.slice(0, 10)} />
         </FormField>
-        <FormField name="ownerId" label="Owner" hint="Optional. Members of this workspace">
+        <FormField name="ownerId" label="Owner" hint="Optional. Someone in your tenant">
           <NativeSelect defaultValue={project?.owner?.id ?? ""} className="w-full">
             <NativeSelectOption value="">No owner</NativeSelectOption>
             {options.map(({ id, name }) => (

@@ -31,21 +31,23 @@ makes the tests fail.
 | Area | Where |
 | --- | --- |
 | Signing up, in and out, changing and forgetting a password | `tests/unit/auth-actions.test.ts` |
-| Verification email, accounts and reset links from an admin, the example secret | `tests/unit/account-emails.test.ts` |
-| Sign-up, sign-in, email check, forbidden pages, sign-out | `tests/e2e/auth.spec.ts` |
+| Verification email, accounts and reset links from a super admin, the example secret | `tests/unit/account-emails.test.ts` |
+| Sign-up, sign-in, email check, waiting for a tenant, forbidden pages, sign-out | `tests/e2e/auth.spec.ts` |
 | Access checks on pages and API routes | `tests/unit/auth.test.ts`, `api-helpers-*.test.ts`, `rbac.test.ts` |
-| Who can change whom, the last admin, sign-up turned off | `tests/unit/access.service.test.ts`, `auth-hooks.test.ts` |
-| Who can do what in a workspace, invitations, the last owner | `tests/unit/workspace.test.ts` |
-| Notifications: who is told, who may read them | `tests/unit/notification.test.ts`, `workspace.test.ts` |
-| The activity log: who, what, 90 days, personal workspaces | `tests/unit/activity.test.ts` |
-| Every dashboard page is protected and listed, roles after a deploy | `tests/unit/pages.test.ts`, `sync-access.test.ts` |
+| The last super admin, sign-up turned off | `tests/unit/rules.test.ts`, `auth-hooks.test.ts` |
+| Who can do what in a tenant, invitations, the last admin | `tests/unit/tenant.test.ts` |
+| Notifications: who is told, who may read them | `tests/unit/notification.test.ts`, `tenant.test.ts` |
+| The activity log: who, what, 90 days | `tests/unit/activity.test.ts` |
+| Every dashboard page is protected and listed | `tests/unit/pages.test.ts` |
+| What each role can do, super admins, the Roles page | `tests/unit/rbac.test.ts`, `tests/component/role-matrix.test.tsx` |
 | Limits on attempts, security headers, who may read the API | `tests/unit/rate-limit.test.ts`, `security-headers.test.ts`, `middleware.test.ts` |
-| Where people go after signing in, two admins at once, links to files | `tests/unit/path-after-login.test.ts`, `admin-races.test.ts`, `r2.test.ts` |
+| Where people go after signing in, two super admins at once, links to files | `tests/unit/path-after-login.test.ts`, `platform-actions.test.ts`, `r2.test.ts` |
 | Reading and checking forms, the error log | `tests/unit/forms.test.ts`, `error-log.test.ts`, `errors-route.test.ts`, `browser-errors.test.ts` |
 | Users, roles, shared list logic | other files in `tests/unit` |
-| Form, tables in the browser and from the server, a lost connection, homepage, steps, menu, buttons, choosing permissions | `tests/component` |
+| Form, tables in the browser and from the server, a lost connection, homepage, steps, menu, buttons | `tests/component` |
 | Days, moving cards, CSV import, page search, QR codes | `tests/unit/dates.test.ts`, `tests/unit/qr.test.ts`, `tests/component/csv-import.test.tsx` |
 | Uploads: what is really in a file, limits, cancel and retry; reading CSV | `tests/unit/files.test.ts`, `tests/component/file-upload.test.tsx` |
+| Code that is hard to maintain: two words for one thing, rules in two places, unused code, large files | `tests/unit/maintainability.test.ts` |
 | Documents: links, rule files, components, helpers and hooks that have no description | `tests/unit/docs.test.ts` |
 
 Not covered yet: uploading and deleting files (`src/lib/server/r2.ts`). Add tests
