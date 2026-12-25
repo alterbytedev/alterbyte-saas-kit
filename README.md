@@ -233,7 +233,7 @@ See [all commands](./docs/guide/getting-started.md#commands).
 <!-- samples:start -->
 ## Samples
 
-After signing in, open **All samples** in the menu for every component and
+After signing in you see a finished sample dashboard. Open **All samples** in the menu for every component and
 finished example pages. When your product is ready, remove them all with
 `npm run samples:remove`. [More about samples](./docs/guide/samples.md)
 <!-- samples:end -->

@@ -121,6 +121,7 @@ Parts and finished screens to copy from, at `/dashboard/samples` in the running 
 
 | Need | Folder in `src/app/dashboard/samples` |
 | --- | --- |
+| A whole dashboard: figures, charts, orders, approvals, board, calendar. The app shows it on `/dashboard` | `overview` |
 | Button variants, icons, loading, groups, menus | `buttons` |
 | Headings, paragraphs, lists, quotes, code | `text` |
 | Page, section and website headers, footer, breadcrumb, tabs, notifications | `headers` |

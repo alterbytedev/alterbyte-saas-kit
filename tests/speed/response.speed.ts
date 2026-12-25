@@ -34,7 +34,7 @@ const ACTIONS: { name: string; path: string; prepare?: (page: Page) => Promise<v
     path: "/dashboard",
     prepare: async (page) => {
       await page.keyboard.press("Control+k");
-      await page.getByRole("combobox").waitFor();
+      await page.getByRole("combobox", { name: "Search pages" }).waitFor();
     },
     act: (page) => page.keyboard.type("sett", { delay: 40 }),
   },

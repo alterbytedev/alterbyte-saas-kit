@@ -17,6 +17,11 @@ const MENU = dashboardNav.flatMap(({ items }) => items.map(({ href }) => href)).
 /** Where the keyboard is followed from stop to stop: a list, a form, settings. */
 const KEYBOARD = ["/dashboard/platform/users", "/dashboard/tenant", "/dashboard/settings"];
 
+// samples:start
+// The sample dashboard stands in front of the real one.
+MENU.push("/dashboard?view=real");
+// samples:end
+
 const only = process.env.PAGES?.split(",");
 const chosen = (paths: string[]) => paths.filter((path) => !only || only.includes(path));
 

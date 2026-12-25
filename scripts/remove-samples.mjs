@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const marked = [
   "prisma/schema.prisma",
+  "src/app/dashboard/page.tsx",
   "src/config/background-tasks.ts",
   "src/config/nav.ts",
   "src/config/webhooks.ts",

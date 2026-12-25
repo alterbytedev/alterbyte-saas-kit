@@ -20,6 +20,10 @@ const EXAMPLES: Record<string, string> = {
 
 const toRoute = (file: string) => file.replaceAll("\\", "/").replace(/^src\/app/, "").replace(/\/(page\.tsx|route\.ts)$/, "") || "/";
 const pages = globSync("src/app/**/page.tsx").map(toRoute).sort();
+// samples:start
+// The sample dashboard stands in front of the real one.
+pages.push("/dashboard?view=real");
+// samples:end
 const lists = globSync("src/app/api/**/route.ts")
   .filter((file) => /export (const|async function) GET\b/.test(readFileSync(file, "utf8")))
   .map(toRoute)
@@ -62,7 +66,7 @@ describe("pages", () => {
     });
     const page = { ...found, html: html.length / 1000, js: getScriptSize(html) };
     report(route, page.steps, page.queries, page.slowest, page.html, page.js, page.scans.join(" "));
-    expectWithin(route, page, { ...PAGE, ...PAGE_EXCEPTIONS[route] });
+    expectWithin(route, page, { ...PAGE, ...PAGE_EXCEPTIONS[route.split("?")[0]] });
   });
 });
 
