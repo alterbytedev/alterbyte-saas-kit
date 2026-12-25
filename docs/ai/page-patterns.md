@@ -123,6 +123,12 @@ Used by the dashboard home. One `StatGroup`, then a wide table beside narrower
 summaries (`lg:grid-cols-[3fr_2fr]`). Show only figures someone acts on, and
 link each block to the page where they do it.
 
+A longer dashboard goes from the whole to the details: figures and charts of one
+period, the list people work on, short summaries side by side, and plans last.
+Blocks in one row are about as tall. A period chosen at the top changes only what
+stands right below it; every other block names its own period. Use the blocks of
+`src/components/ui`, and make no new ones for one dashboard.
+
 ## Homepage
 
 Text lives in `src/config/home.ts` only, never in the components of

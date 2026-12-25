@@ -44,7 +44,8 @@ export function Board<T>({ label, columns, items, getId, getColumn, getName, onM
   });
 
   return (
-    <div ref={root} role="group" aria-label={label} className="overflow-x-auto pb-2">
+    // `relative` keeps the hidden texts inside. Without it a full column makes the page scroll sideways.
+    <div ref={root} role="group" aria-label={label} className="relative overflow-x-auto pb-2">
       <div className="flex w-max min-w-full items-start gap-3">
         {columns.map((column) => {
           const cards = inColumn(column.id);

@@ -7,6 +7,24 @@ The menu has two groups with sample data. `/dashboard/samples` lists them all.
 | Sample components | **Buttons**, **Text**, **Headers and navigation**, **Cards, lists and carousel**, **Dialogs and panels**, **Inputs**, **Writing**, **Dates**, **Files**, **Messages**, **Tables**, **Charts**, **Steps and progress** |
 | Sample pages | **Projects** (a complete feature with real rows, per tenant), **Multi-step form**, **Article** (write, paste text with pictures, preview), **Background tasks**, **Other systems** (a question, long work and news, with Python), **Tickets**, **Calendar**, **Board**, **Import**, **File manager**, **Invoice**, **Signing**, **Inbox**, **Pricing**, **Record page**, **Forms**, **Protected page** |
 
+## The dashboard
+
+`/dashboard` opens with a sample too: a finished dashboard of a made-up company,
+built only from the components in `src/components/ui`. The button at the top right
+leads to the real page behind it: the platform figures for super admins, and "Your
+access" for everyone else. **Overview** in the menu leads back.
+
+To make it yours:
+
+1. Move the folder `src/app/dashboard/samples/overview` into `src/components/dashboard`, rename `SampleOverview`, and take the "Sample data" badge out.
+2. In `src/app/dashboard/page.tsx`, import it from there and take away the lines with `samples:start` and `samples:end`, so `npm run samples:remove` leaves it alone.
+3. Take out the blocks you do not need. Each is a file of its own.
+4. Replace `data.ts` one part at a time with a service in `src/lib/server/services` that returns the same shape, and pass that to the block as a prop.
+
+With an AI agent: "Make the sample dashboard ours, with the orders and invoices we have."
+
+Not moved? Then `npm run samples:remove` takes it away, and `/dashboard` shows the real page.
+
 ## Use a sample
 
 1. Open the sample that is closest to what you need.
