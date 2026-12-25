@@ -1,7 +1,7 @@
 # Developer guide
 
-How to add things to this app, with code you can copy. To install and deploy it,
-see [Getting started](./getting-started.md).
+How to add things to this app, with code you can copy. To install it, see the
+[README](../../README.md#start-on-your-computer). To put it online: [Deployment](./deployment.md).
 
 ## How the app is built
 

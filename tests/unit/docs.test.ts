@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -131,6 +132,12 @@ describe("documentation", () => {
       return [...commands, ...paths].map((name) => `${path}: ${name}`);
     });
     expect(wrong).toEqual([]);
+  });
+
+  it("has install scripts that Bash can read", () => {
+    for (const name of ["install-dev.sh", "install-production.sh"]) {
+      expect(() => execFileSync("bash", ["-n", join(root, "scripts", name)], { stdio: "pipe" }), name).not.toThrow();
+    }
   });
 
   it("documents every npm script", () => {

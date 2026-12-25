@@ -41,6 +41,7 @@ who signs up is in it. It is the same code with one row: never write a second pa
 | `prisma/` | `schema.prisma`, migrations, seed |
 | `src/instrumentation.ts`, `src/instrumentation-client.ts` | Catch errors for the error log |
 | `scripts/build-app.ts` | Builds, and packs source maps for the error log |
+| `scripts/install-dev.sh`, `scripts/install-production.sh` | Set up a computer for development, or a server and every new version on it |
 | `src/middleware.ts` | Has to stand next to `app`, or it does not run while developing. Sign-in redirect for `/dashboard`, CORS for `/api` |
 | `next.config.ts` | Security headers for every page |
 | `services/automation/` | Our Python service, a program of its own. Never imported here, see [other-systems.md](./other-systems.md) |

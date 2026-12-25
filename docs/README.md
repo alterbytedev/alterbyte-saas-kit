@@ -4,7 +4,8 @@
 
 | Guide | Read it to |
 | --- | --- |
-| [Getting started](./guide/getting-started.md) | Run the app, set it up, deploy it, solve setup problems |
+| [Getting started](./guide/getting-started.md) | Look up a setting or a command, solve problems |
+| [Deployment](./guide/deployment.md) | Put the app online on your own server or on Vercel, update it, go back, restore a backup |
 | [Developer guide](./guide/developer-guide.md) | Add pages, data and forms, with code you can copy |
 | [Roles and permissions](./guide/roles-and-permissions.md) | Decide what each role can see and do, and who runs the platform |
 | [Tenants](./guide/tenants.md) | Understand whose data is whose, invite people, and who does what |

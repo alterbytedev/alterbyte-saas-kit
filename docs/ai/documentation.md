@@ -56,6 +56,8 @@ made untrue, and add what is new. One fact in one place.
 | The order of work, or what has to be asked first | The skill in `.agents/skills`, then `npm run docs:sync` |
 | A feature with a spec | `status`, the criteria and the technical approach of its `SPEC.md` |
 | A permission, a setting, a script, a table | `src/config/nav.ts` (permission); `env.ts`, `.env.example` and Getting started (setting); `package.json` and Getting started (script); the guide that names the table |
+| How the app is installed, built or started, or a setting it cannot start without | `scripts/install-dev.sh`, `scripts/install-production.sh`, "Step by step" in `README.md` and `docs/guide/deployment.md`. Run the script you changed on an empty Ubuntu or Debian, and again on top of itself |
+| Speed, in a way people notice | The results at the top of `README.md`, only from a run of `npm run speed` |
 | Something removed or renamed | Search for its name in `docs`, `README.md` and `AGENTS.md` and fix every hit |
 
 Then ask: **would an agent know how to do this next time from AGENTS.md and the
