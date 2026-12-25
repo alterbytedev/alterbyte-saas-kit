@@ -7,7 +7,8 @@ read_when: Reading data, a loop over a list, a pattern, a new page, service func
 `npm run speed` builds the app, fills a database of its own with years of use
 (20,000 people, 200,000 log entries) and measures **every page, every list of the
 API and every function of a service**. It finds them in the code, so a new one is measured by
-itself. `npm run check` runs it too.
+itself. It takes two minutes, so it runs [on demand](../../README.md#on-demand); only
+`tests/unit/growth.test.tsx` runs with every change.
 
 Something above its limit? **Fix the cause.** Raising a limit or adding an exception
 needs a reason that stays true, written next to it, and a word to the user.

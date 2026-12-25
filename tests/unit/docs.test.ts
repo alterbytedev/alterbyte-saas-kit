@@ -134,8 +134,8 @@ describe("documentation", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("has install scripts that Bash can read", () => {
-    for (const name of ["install-dev.sh", "install-production.sh"]) {
+  it("has scripts that Bash can read", () => {
+    for (const name of ["check.sh", "install-dev.sh", "install-production.sh"]) {
       expect(() => execFileSync("bash", ["-n", join(root, "scripts", name)], { stdio: "pipe" }), name).not.toThrow();
     }
   });
@@ -150,6 +150,19 @@ describe("documentation", () => {
     const silent = ["postinstall"];
     const missing = scripts.filter((name) => !silent.includes(name) && !text.includes(`npm run ${name}`));
     expect(missing, "Add the script to the table in docs/guide/getting-started.md").toEqual([]);
+  });
+
+  it("lists every long test in the README, so people know what runs only when they ask", () => {
+    const section = read("README.md").split("\n## Tests\n")[1].split("\n## ")[0];
+    const browser = readdirSync(join(root, "tests/e2e"))
+      .filter((name) => name.endsWith(".spec.ts"))
+      .map((name) => `npx playwright test ${name.replace(".spec.ts", "")}\``);
+    const scripts = Object.keys(JSON.parse(read("package.json")).scripts)
+      // Python takes a second and is part of the check.
+      .filter((name) => /^(test:|speed|check)/.test(name) && name !== "test:automation")
+      .map((name) => `npm run ${name}\``);
+    const missing = [...browser, ...scripts].filter((command) => !section.includes(command));
+    expect(missing, "Add a row to Tests in README.md, see docs/ai/quality.md").toEqual([]);
   });
 
   it("lists every setting from env.ts in .env.example and in a guide", () => {

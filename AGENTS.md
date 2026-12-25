@@ -17,9 +17,9 @@ template for business apps. People start at [README.md](./README.md) and [docs/R
 10. **Docs follow code.** In the same change, update every document the change makes untrue, and add the rule a future agent needs. Use the list in [documentation.md](./docs/ai/documentation.md#after-every-change).
 11. **Easy to maintain, for years.** One word for one thing, one place for each rule, nothing left behind. Follow [maintainability.md](./docs/ai/maintainability.md); `tests/unit/maintainability.test.ts` checks what a test can see.
 12. **Tidy screens.** Every dashboard page is a `Page` with one of its three widths, and its parts fill it. Follow [page-patterns.md](./docs/ai/page-patterns.md#every-page-is-tidy) and look at the result.
-13. **Fast, also with thousands of rows.** Every page, list and service function is measured by `npm run speed`, and `tests/unit/growth.test.tsx` finds work that explodes with the number of items. Something is slow? Find the cause and fix it, never raise the limit. Two ways to do it? Compare them with `npm run compare`, do not guess. Follow [speed.md](./docs/ai/speed.md).
+13. **Fast, also with thousands of rows.** `npm run speed` measures every page, list and service function, on demand, and `tests/unit/growth.test.tsx` finds work that explodes with the number of items. Something is slow? Find the cause and fix it, never raise the limit. Two ways to do it? Compare them with `npm run compare`, do not guess. Follow [speed.md](./docs/ai/speed.md).
 14. **Everyone can use it**, with a keyboard, a screen reader or a thumb. Do the main task of a new screen yourself. Follow [usability.md](./docs/ai/usability.md).
-15. Run the checks in [quality.md](./docs/ai/quality.md) before you say a task is done.
+15. Run the automatic checks in [quality.md](./docs/ai/quality.md#how-much-to-run) before you say a task is done. The long ones run **on demand**: name those that suit the change, and run them only when the user says so.
 
 ## Start with a skill
 
@@ -69,7 +69,7 @@ Copy the closest one instead of starting from zero. Never import from that folde
 npm run dev                                 # start the app
 npx vitest run tests/unit/x.test.ts         # one test file
 npm run typecheck && npm test -- --run      # quick check
-npm run check                               # full check before finishing
+npm run check                               # automatic checks, before finishing
 npm run db:migrate                          # after a change to prisma/schema.prisma
 npm run generate:spec <slug>                # new spec from the template
 npm run docs:sync                           # after a change in .agents/skills or a new file in docs/ai

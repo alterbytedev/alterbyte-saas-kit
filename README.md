@@ -32,7 +32,8 @@ and a dashboard with ready-made tables, charts and forms.
 3. [Features](#features) and [security](#security)
 4. [Working with AI](#working-with-ai)
 5. [Tech stack](#tech-stack), [project structure](#project-structure) and [everyday commands](#everyday-commands)
-6. [Documentation](#documentation), and [when something goes wrong](./docs/guide/getting-started.md#problems)
+6. [Tests](#tests): automatic, and on demand
+7. [Documentation](#documentation), and [when something goes wrong](./docs/guide/getting-started.md#problems)
 
 ## Start on your computer
 
@@ -224,11 +225,42 @@ docs             Guides, AI rules and feature specs
 | Command | Does |
 | --- | --- |
 | `npm run dev` | Starts the app for development |
-| `npm run check` | Lint, types, tests, production build and speed. Run it before you push |
-| `npm run test:e2e` | End-to-end tests in a browser |
+| `npm run check` | The automatic tests, in one and a half minutes. Run it before you push |
 | `npm run db:migrate` | Makes a migration after you change the database schema |
 
 See [all commands](./docs/guide/getting-started.md#commands).
+
+## Tests
+
+Short tests run with every change. Long ones run **on demand**: only when you ask for them.
+
+### Automatic
+
+AI agents run these by themselves, and so do you before a push. Nothing runs on GitHub.
+
+| When | Command | Checks | Takes about |
+| --- | --- | --- | --- |
+| Every change | `npm run check` | Signing in, who may see and do what, data of tenants that stays apart, forms, code style, types, tidy layout, rules for maintenance, documents, known security problems in packages | 1.5 minutes |
+| A screen changed | `PAGES=/the/page npx playwright test pages` | Only that page: contrast, keyboard, size of buttons, nothing scrolls sideways | 40 seconds |
+| Sign-in, access or tenants changed | `npx playwright test auth` | Signing up, in and out in a real browser, and pages that stay closed | 1 minute |
+
+### On demand
+
+An agent says in its report which of these suit the change, and runs them when you say so.
+
+| Command | Checks | Ask for it | Takes about |
+| --- | --- | --- | --- |
+| `npm run check:full` | **Everything on this page**, and the production build | Before a new version for your customers | 11 minutes |
+| `npm run speed` | Every page and function with 20,000 people in the database | After a new page, list, table or query | 2 minutes |
+| `npx playwright test pages` | Every page, large and on a phone | After a change to a shared component, colours or the layout | 4.5 minutes |
+| `npm run test:e2e` | All browser tests | After an update of Next.js or another large package | 8 minutes |
+| `npx playwright test sso` | Single sign-on with another website | After a change to it | 35 seconds |
+| `npx playwright test example` | The homepage opens | To see whether browser tests work on your computer | 15 seconds |
+| `npm run test:coverage` | Which server code has no test | When you wonder what to test next | 1.5 minutes |
+| `npx playwright test editor`, `npx playwright test tasks`, `npx playwright test systems` <!-- samples:start --> | The samples for writing, background tasks and the Python service | After a change to one of these | 30 seconds, 2 minutes, 50 seconds <!-- samples:end --> |
+
+Times are from a small server with one processor core. Browser tests and speed need PostgreSQL on this
+computer. How to set them up, and what each test covers: [Testing](./docs/guide/testing.md).
 
 <!-- samples:start -->
 ## Samples

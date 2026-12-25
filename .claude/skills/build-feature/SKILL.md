@@ -52,6 +52,6 @@ Follow [the order in features.md](../../../docs/ai/features.md#2-order). Read th
 ## 5. Finish
 
 1. Go through every `AC-*` row of the spec: which test or which look proves it?
-2. A main journey, sign-in or access changed? Add or extend a test in `tests/e2e`.
+2. A main journey, sign-in or access changed? Add or extend a test in `tests/e2e`, and run that file once.
 3. Do [Done means](../../../docs/ai/quality.md#done-means), all four parts.
-4. Report: what people can do now, what you ran and what came out, the documents row by row as in [After every change](../../../docs/ai/documentation.md#after-every-change), and what you did not test. Say when the database changes. Commit or push only when the user asked.
+4. Report: what people can do now, what you ran and what came out, which tests [on demand](../../../README.md#on-demand) suit it, the documents row by row as in [After every change](../../../docs/ai/documentation.md#after-every-change), and what you did not test. Say when the database changes. Commit or push only when the user asked.

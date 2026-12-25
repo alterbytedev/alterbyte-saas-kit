@@ -1,5 +1,8 @@
 # Testing
 
+Which tests are automatic, which are on demand, and how long they take: [Tests](../../README.md#tests)
+in the README. This page says how to run them and what they cover.
+
 | Command | Runs |
 | --- | --- |
 | `npm test` | Unit and component tests, again on every change |
@@ -7,14 +10,14 @@
 | `npx vitest run tests/unit/auth.test.ts` | One file |
 | `npm run test:coverage` | Once, with a report in `coverage/` |
 | `npm run test:e2e` | Whole journeys in a real browser |
-| `npm run test:automation` | The tests of the [Python service](./other-systems.md#start-the-python-service). Part of the check when Python is set up |
+| `npm run test:automation` | The tests of the [Python service](./other-systems.md#start-the-python-service). Part of `npm run check` when Python is set up |
 | `npm run speed` | How much every page and function costs, with a full database |
 | `npm run compare <file>` | Which of two ways to write something is faster, and from how many items on. See [speed.md](../ai/speed.md#choose-between-two-ways) |
-| `npm run check` | Everything needed before a deploy, except the browser tests |
+| `npm run check` | The automatic tests |
+| `npm run check:full` | Everything: the automatic tests, a production build, speed and the browser tests |
 
-`npm run check` also looks at dependencies, the database schema, code style and
-types, makes a production build and measures its speed. No automatic checks run on GitHub, so run
-it yourself before you push.
+`npm run check` also looks at packages, the database schema, code style and types. It stops at
+the first problem and shows it. Nothing runs on GitHub, so run it yourself before you push.
 
 ## Browser tests
 

@@ -14,10 +14,12 @@ export default defineConfig({
         "01234567890123456789012345678901",
       APP_URL: process.env.APP_URL ?? "http://localhost:3000",
     },
+    // vmThreads loads the packages once instead of once per file: about 10 seconds less.
+    // Not for components: there it mixes up mocks of different files.
     // A pretended browser costs half a second per file, so only where there is a screen.
     // One unit test that needs it starts with `// @vitest-environment jsdom`.
     projects: [
-      { extends: true, test: { name: "unit", environment: "node", include: ["tests/unit/**/*.test.{ts,tsx}"] } },
+      { extends: true, test: { name: "unit", pool: "vmThreads", environment: "node", include: ["tests/unit/**/*.test.{ts,tsx}"] } },
       { extends: true, test: { name: "component", environment: "jsdom", include: ["tests/component/**/*.test.tsx"] } },
     ],
     exclude: [
