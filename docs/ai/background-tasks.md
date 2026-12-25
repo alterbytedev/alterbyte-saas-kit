@@ -30,9 +30,12 @@ How to make one, with code to copy: [the guide](../guide/background-tasks.md). T
 - **Doing a step twice does no harm.** It happens when the server stops between the work and saving it. Use `upsert`, or a key made of the id of the task and the step.
 - **A message for people** is a `RuleError`. Any other error is logged and shown as "Something went wrong".
 - **Input is small**: ids, not files or rows. It is read again with the schema before every step, and rights are only checked at the start. So check in the step what may have changed.
+- **`start` checks the answer** of the other system and throws a `RuleError` when it is refused, with a time limit on the `fetch`. Otherwise the task waits an hour for nothing.
+- **Work of an hour or more** needs news every few minutes, or a higher `patience`. What the other system must do is in the guide; give that list to whoever builds it.
 - **News only at done, failed and paused.** Do not call `notify` in a step.
 - **Never put the callback token in an address or a log.** It goes in the `Authorization` header.
 - Only the person who started a task sees it. Work for a whole team saves its result where the team can see it.
 - The name of a kind is in the database. Renaming it hides older tasks.
 
 `/api/tasks/[id]/callback` is open to the internet. It believes only the token of the newest start of that task.
+A task that failed by silence (`SILENT`) wakes up when news comes after all. Any other end is final.

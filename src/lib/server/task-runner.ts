@@ -36,7 +36,7 @@ export function runInBackground(run: Run): void {
       await work(run);
     } catch (error) {
       if (!(error instanceof RuleError)) await reportError(error, "background-task");
-      await failRun(run, error instanceof RuleError ? error.message : "Something went wrong. Try again goes on where it was.");
+      await failRun(run, error instanceof RuleError ? error.message : "Something went wrong. You can try again.");
     }
   });
 }

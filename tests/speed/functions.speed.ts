@@ -51,6 +51,7 @@ const CALLS: Record<string, ReturnType<typeof read>> = {
   "background-task.getTaskKind": read(() => ["nothing"]),
   "background-task.startTask": change((n) => [{ tenantId: "t0", userId: `u${n + 1000}` }, "nothing", {}]),
   "background-task.listTasks": read(() => [{ tenantId: "t0", userId: "u1" }]),
+  "background-task.failSilentTasks": read(() => ["u1"]),
   "background-task.pauseTask": change((n) => [ownerOf(10 * n + 1), `b${10 * n + 1}`]),
   "background-task.resumeTask": change((n) => [ownerOf(10 * n + 10), `b${10 * n + 10}`]),
   "background-task.cancelTask": change((n) => [ownerOf(10 * n + 501), `b${10 * n + 501}`]),

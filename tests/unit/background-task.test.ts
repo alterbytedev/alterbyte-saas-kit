@@ -63,6 +63,7 @@ vi.mock("@/config/background-tasks", () => {
 import { RuleError } from "@/lib/server/rules";
 import * as service from "@/lib/server/services/background-task.service";
 import { runInBackground } from "@/lib/server/task-runner";
+import { getPace } from "@/hooks/use-background-tasks";
 
 const me = { tenantId: "t", userId: "me" };
 const someoneElse = { tenantId: "t", userId: "other" };
@@ -126,7 +127,7 @@ describe("own work", () => {
     steps.mockRejectedValue(new Error("password=hunter2"));
     await start();
     await finishWork();
-    expect(rows[0].error).toBe("Something went wrong. Try again goes on where it was.");
+    expect(rows[0].error).toBe("Something went wrong. You can try again.");
   });
 
   it("stops when it is cancelled, without news", async () => {
@@ -206,7 +207,54 @@ describe("work of another system", () => {
     const token = service.getCallbackToken(run);
     await service.receiveCallback("task0", token, { status: "failed", error: "Disk full" });
     expect(rows[0].error).toBe("Disk full");
+    // It said so itself, so it is over.
+    expect(await service.receiveCallback("task0", token, { status: "succeeded" })).toBe(false);
+    rows[0].done = 60;
     await service.resumeTask(me, "task0");
+    // It starts again, and so does the bar.
+    expect(rows[0]).toMatchObject({ status: "running", done: 0, attempt: 2 });
     expect(await service.receiveCallback("task0", token, { status: "succeeded" })).toBe(false);
   });
+
+  it("fails after a long silence, also for the bell, but a late result still counts", async () => {
+    const token = service.getCallbackToken(await start("outside", {}));
+    rows[0].aliveUntil = new Date(Date.now() - 1000);
+    await service.failSilentTasks("other");
+    expect(rows[0].status).toBe("running");
+    await service.failSilentTasks("me");
+    await service.failSilentTasks("me");
+    expect(rows[0]).toMatchObject({ status: "failed", error: service.SILENT });
+    expect(news()).toEqual(["Export did not work"]);
+
+    expect(await service.receiveCallback("task0", "wrong", { status: "succeeded" })).toBe(false);
+    expect(await service.receiveCallback("task0", token, { status: "running", done: 90 })).toBe(true);
+    expect(rows[0]).toMatchObject({ status: "running", done: 90, error: null });
+    expect(removeNotifications).toHaveBeenLastCalledWith("/dashboard/here?task=task0");
+    expect(await service.receiveCallback("task0", token, { status: "succeeded" })).toBe(true);
+    expect(news()).toEqual(["Export did not work", "Export is done"]);
+  });
+
+  it("does not count a late result after Cancel or Try again", async () => {
+    const token = service.getCallbackToken(await start("outside", {}));
+    rows[0].aliveUntil = new Date(Date.now() - 1000);
+    await service.failSilentTasks("me");
+    await service.resumeTask(me, "task0");
+    expect(await service.receiveCallback("task0", token, { status: "succeeded" })).toBe(false);
+    await service.cancelTask(me, "task0");
+    expect(await service.receiveCallback("task0", token, { status: "succeeded" })).toBe(false);
+  });
+
+  it("any news keeps it alive, also without progress", async () => {
+    const token = service.getCallbackToken(await start("outside", {}));
+    rows[0].aliveUntil = new Date(Date.now() + 1000);
+    await service.receiveCallback("task0", token, { status: "running" });
+    expect(Number(rows[0].aliveUntil)).toBeGreaterThan(Date.now() + 50 * 60_000);
+  });
+});
+
+it("an hour of waiting takes a few hundred requests, not thousands", () => {
+  let requests = 0;
+  for (let waited = 0; waited < 3_600_000; waited += getPace(waited)) requests++;
+  expect(requests).toBeLessThan(350);
+  expect(getPace(10_000)).toBe(1000);
 });

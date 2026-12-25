@@ -26,7 +26,7 @@ the server stops. Afterwards they start it, go on with something else, and hear 
 **Non-goals (explicit)**
 
 - Tasks at a set time, tasks that start other tasks, a page with the tasks of everyone.
-- Trying again without a person, and work of hours by the app itself. The guide names Workflow SDK for that.
+- Trying again without a person, and work of hours by the app itself (another system can). The guide names Workflow SDK for that.
 
 ## Users & scenarios
 
@@ -47,6 +47,7 @@ the server stops. Afterwards they start it, go on with something else, and hear 
 | FR-4 | One notification at done, failed and paused, which replaces the older one of the same task |
 | FR-5 | A task that nobody works on any more is found and counts as failed |
 | FR-6 | Another system can report progress, success and failure of one task only |
+| FR-7 | Work of another system can take hours. A late result counts, unless the task was cancelled or started again |
 
 ## Acceptance criteria
 
@@ -58,6 +59,8 @@ the server stops. Afterwards they start it, go on with something else, and hear 
 | AC-4 | A wrong, old or other token changes nothing |
 | AC-5 | The bell shows the news on another page within seconds |
 | AC-6 | An unexpected error is in the error log, and its details are not on the screen |
+| AC-7 | Waiting an hour with the page open takes less than 350 requests |
+| AC-8 | A silent task is reported by the bell, also when nobody opens the page with tasks |
 
 ## Technical approach (this repo)
 
