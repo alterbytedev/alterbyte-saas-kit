@@ -10,29 +10,18 @@
 A starting point for business web apps: sign-in, roles and permissions, tenants with an activity log,
 and a dashboard with ready-made tables, charts and forms.
 
-> ### ⚡ Passed its speed test: 140 of 140
->
-> Every page and function, with **20,000 people, 200,000 log entries and 50,000 projects** in the
-> database, on **one** processor core.
->
-> | Measured | Result | Limit |
-> | --- | --- | --- |
-> | Slowest database question of a page | **13 ms** (overview of the whole platform: 43 ms) | 100 ms |
-> | One page of a list with 50,000 rows | **8 ms** | 100 ms |
-> | Search in all 20,000 people | **69 ms** | 100 ms |
-> | Screen reacts to typing and clicking, on a 4× slower device | **88 to 176 ms** | 300 ms |
->
-> Measured in December 2026. `npm run speed` does it again on your computer, and
-> [Testing](./docs/guide/testing.md#speed) explains it.
+> **⚡ Fast, also when it is full.** With 20,000 people and 50,000 projects in the database, a page of a list
+> takes 8 ms and a search in all people 69 ms. All 140 speed tests pass:
+> [what was measured](./docs/guide/testing.md#speed).
 
 ## Contents
 
-1. [Start on your computer](#start-on-your-computer): [with one script](#with-one-script), [step by step](#step-by-step), [in the background](#keep-it-running-in-the-background)
-2. [Go online](#go-online): your own server, or Vercel
-3. [Features](#features) and [security](#security)
-4. [Working with AI](#working-with-ai)
+1. [Start on your computer](#start-on-your-computer)
+2. [Working with AI](#working-with-ai): three prompts from idea to feature
+3. [Go online](#go-online): your own server, or Vercel
+4. [Features](#features) and [security](#security)
 5. [Tech stack](#tech-stack), [project structure](#project-structure) and [everyday commands](#everyday-commands)
-6. [Tests](#tests): automatic, and on demand
+6. [Tests](#tests)
 7. [Documentation](#documentation), and [when something goes wrong](./docs/guide/getting-started.md#problems)
 
 ## Start on your computer
@@ -56,7 +45,12 @@ This account is for your computer only.
 
 ### Step by step
 
-The same by hand. On a Mac, install [Node.js 24](https://nodejs.org) and
+The same by hand, also for a Mac.
+
+<details>
+<summary><b>Show the five steps</b></summary>
+
+On a Mac, install [Node.js 24](https://nodejs.org) and
 [Docker Desktop](https://www.docker.com/products/docker-desktop/), and begin at step 2.
 
 **1. Install Git, Node.js 24, Docker and screen**
@@ -111,6 +105,8 @@ others out, because everyone can read that password here.
 **Emails** need no settings here: a link to verify an address or reset a password is printed in the
 terminal of `npm run dev`. All settings: [Getting started](./docs/guide/getting-started.md#settings).
 
+</details>
+
 ### Keep it running in the background
 
 With `screen` the app goes on after you close the terminal. The script does this for you.
@@ -126,6 +122,76 @@ The app runs on a server? Run this on your own computer, then open http://localh
 ```bash
 ssh -L 3000:localhost:3000 user@your-server
 ```
+
+## Working with AI
+
+Build a feature with three prompts. They work in Claude Code, Cursor and Codex. This example makes a page for
+invoices; change the words to yours. No Opus or Sonnet? Take a strong model where it says Opus, and a cheaper one
+for Sonnet.
+
+### 1. Make the spec
+
+**Opus, medium effort**
+
+```text
+Make a spec for invoices.
+
+Input: number, customer, amount, due date.
+Output: a list with search. A button marks an invoice as paid.
+Who: viewers look, operators add and change, admins delete.
+```
+
+The AI proposes a spec, asks at most three questions, and waits. Read it and change what you want. Then, in the
+same session:
+
+```text
+OK, split it into tasks.
+```
+
+### 2. Build it
+
+**Sonnet, medium effort, in a new session**
+
+```text
+Next task of invoices.
+```
+
+It builds one task, tests it and stops. Look at the result, then send the same prompt in a **new session** until
+all tasks are done. A new session has less to read, so it costs less.
+
+A task marked "strong model"? Use Opus for that one.
+
+### 3. Review it
+
+**Sonnet, in a new session.** Opus when it is about sign-in, permissions, data of customers or the database.
+
+```text
+Review this branch.
+```
+
+You get a list of mistakes. Then say which to repair:
+
+```text
+Fix 1 and 2.
+```
+
+All good? `Commit and push it.`
+
+### Other work
+
+Each needs one prompt:
+
+| You want | Model | Prompt |
+| --- | --- | --- |
+| A small change | Sonnet | `On the invoices page, show the due date in red when it is late.` |
+| A bug fixed | Sonnet | `Saving an invoice shows "Server error", only for operators. Error: <paste it>` |
+| Python or another tool | Opus | `When an invoice is late, our Python script makes a letter. That takes ten minutes.` |
+| Only a simple list | None | `npm run generate:feature invoice number:text amount:money`, in the terminal. [All options](./docs/guide/developer-guide.md#add-a-list-people-can-edit) |
+
+Stuck after two tries? Start a new session with Opus.
+
+The AI picks the right skill by itself: `build-feature`, `next-task`, `review-change`, `fix-bug` or
+`connect-system`. How they work, and how to add a rule of your own: [Working with AI agents](./docs/guide/ai-agents.md).
 
 ## Go online
 
@@ -146,68 +212,30 @@ sudo ./scripts/install-production.sh
 
 | Area | Included |
 | --- | --- |
-| **Accounts** | Sign-up by invitation or open to everyone, sign-in, email verification, password reset, account settings |
-| **Single sign-on** | People who are signed in on another website of yours come in with one click, and are signed out with it. With OpenID Connect (Keycloak, Auth0, Entra) or a small page in Laravel, WordPress, Next.js or Firebase |
-| **Access control** | Tenant admin, Operator and Viewer, and a page to change what each one can do |
-| **Tenants** | Multi-tenant or single tenant, with one switch in the app. Every customer has their own people and data, with email invitations |
-| **Background tasks** | Work of many minutes that goes on when people leave the page, with progress, pause, try again and news in the bell. Also for work of another system |
-| **Activity log** | Who did what in each tenant, kept for 90 days |
+| **Accounts** | Sign-up, by invitation or open to everyone. Email verification, password reset, settings |
+| **Single sign-on** | One click from another website of yours: Keycloak, Auth0, Entra, Laravel, WordPress, Next.js or Firebase |
+| **Roles** | Tenant admin, Operator and Viewer. You choose what each one can do |
+| **Tenants** | Every customer has their own people and data. Or one tenant only, with one switch |
+| **Background tasks** | Long work with progress, pause and try again. It goes on when people leave the page |
+| **Activity log** | Who did what, kept for 90 days |
 | **Notifications** | A bell for invitations, changed roles and a changed password |
 | **Platform pages** | For super admins: tenants, users, site settings, error log |
-| **Error tracking** | An error ID for users, the failing line of code for super admins, and a report to paste into an AI |
-| **Interface** | Tables, charts, forms, dialogs, step flows, calendars, boards to drag cards on, file upload with a PDF viewer, CSV import, signatures and more, for desktop and phone |
-| **Writing** | A field with light formatting, and a page to write articles on that saves by itself. Paste text with its pictures from a website, Google Docs or Notepad |
-| **Other systems** | One safe way to call other systems and to receive their messages, and a Python service to start your automation from |
-| **Integrations** | Optional email (SMTP) and file storage (Cloudflare R2) |
+| **Error tracking** | An error ID for users, the failing line of code for you, and a report to paste into an AI |
+| **Interface** | Tables, charts, forms, calendars, boards, file upload, PDF viewer, CSV import, signatures. For desktop and phone |
+| **Writing** | An editor that saves by itself. Paste text with pictures from a website or Google Docs |
+| **Other systems** | Call other systems and receive their messages safely. With a Python service to start from |
+| **Optional** | Email (SMTP) and file storage (Cloudflare R2) |
 
 Not included: billing, SAML, and more than one other website for single sign-on.
 
 ## Security
 
 - Passwords are hashed with Argon2id.
-- Every page, API route and server action checks access on the server. Open are only `/api/health`, the error reports of browsers, news about a background task, which needs the token of that one task, and messages of other systems, which need a signature.
-- Sign-in, sign-up, password reset and the API are rate limited, with counts shared by all servers.
-- Pages are sent with security headers, including a Content Security Policy.
-- Input is validated with Zod on the server, and forms use the same rules in the browser.
-- The error log removes passwords, tokens and email addresses written in common forms.
-
-## Working with AI
-
-Codex, Cursor and Claude Code read the rules of this project by themselves, in
-[AGENTS.md](./AGENTS.md). Five **skills** take them through the work, from the first question to the
-last test. Say what you want in your own words, and the agent picks the skill:
-
-| You want | Skill | Say, for example |
-| --- | --- | --- |
-| A new feature, or a change | `build-feature` | "Operators need a page to keep track of invoices: number, customer, amount, due date. Viewers can only look." |
-| The next piece of a large feature | `next-task` | "Next task of invoices." |
-| To connect Python or another tool | `connect-system` | "When an invoice is overdue, let our Python script make a letter. That takes ten minutes." |
-| Something repaired | `fix-bug` | "Saving an invoice shows Server error, only for operators. Here is the error context: ..." |
-| A second look before you push | `review-change` | "Review this branch." |
-
-To choose one yourself, start with `/build-feature` in Claude Code and Cursor, or `$build-feature` in Codex.
-
-**For the best result**
-
-1. **One feature at a time.** Three small requests go better than one large one.
-2. **Say who uses it and what for**, not how to build it. The rules know how.
-3. **Read the spec before you say yes.** The agent stops there. It is the cheapest moment to change your mind.
-4. **Look at the screen yourself**, also on your phone.
-5. **Ask for the report** when it is missing: what was tested, what was not, and which documents changed.
-
-**To save tokens**, let a strong model think and a cheaper one build. Each row is a new session, so the
-agent has little to read:
-
-| Step | Model | You say |
-| --- | --- | --- |
-| 1. Write the spec and split it into small tasks | Strong, such as Opus | "Operators need a page for invoices: ..." |
-| 2. Build, one task per session | Cheaper, such as Sonnet | "Next task of invoices." |
-| 3. Review | Cheaper. Strong when it touches sign-in, permissions, tenants or the database | "Review this branch." |
-
-A list of records needs less still: `npm run generate:feature` writes the table, page, forms, access and
-tests in a second, [without any AI](./docs/guide/developer-guide.md#add-a-list-people-can-edit).
-
-More examples, and how to change a skill or a rule: [Working with AI agents](./docs/guide/ai-agents.md).
+- Every page, API route and server action checks access on the server. The few open ones need a signature or a token, or only take error reports and health checks.
+- Sign-in, sign-up, password reset and the API are rate limited.
+- Pages have security headers, with a Content Security Policy.
+- Input is checked in the browser and again on the server.
+- The error log removes passwords, tokens and email addresses.
 
 ## Tech stack
 
@@ -239,7 +267,7 @@ docs             Guides, AI rules and feature specs
 | Command | Does |
 | --- | --- |
 | `npm run dev` | Starts the app for development |
-| `npm run check` | The automatic tests, in one and a half minutes. Run it before you push |
+| `npm run check` | The automatic tests. Run it before you push |
 | `npm run generate:feature` | Writes a new list with its table, page, forms, access and tests |
 | `npm run db:migrate` | Makes a migration after you change the database schema |
 
@@ -247,21 +275,21 @@ See [all commands](./docs/guide/getting-started.md#commands).
 
 ## Tests
 
-Short tests run with every change. Long ones run **on demand**: only when you ask for them.
+Short tests run with every change. Long ones only when you ask.
 
 ### Automatic
 
-AI agents run these by themselves, and so do you before a push. Nothing runs on GitHub.
+The AI runs these by itself. Run them yourself before a push: nothing runs on GitHub.
 
 | When | Command | Checks | Takes about |
 | --- | --- | --- | --- |
-| Every change | `npm run check` | Signing in, who may see and do what, data of tenants that stays apart, forms, code style, types, tidy layout, rules for maintenance, documents, known security problems in packages | 1.5 minutes |
-| A screen changed | `PAGES=/the/page npx playwright test pages` | Only that page: contrast, keyboard, size of buttons, nothing scrolls sideways. Makes pictures of it in `test-results/pages` | 40 seconds |
-| Sign-in, access or tenants changed | `npx playwright test auth` | Signing up, in and out in a real browser, and pages that stay closed | 1 minute |
+| Every change | `npm run check` | Sign-in, permissions, data of tenants, forms, layout, code style, types, documents, safe packages | 1.5 minutes |
+| A screen changed | `PAGES=/the/page npx playwright test pages` | That page is easy to use and fits a phone. Saves pictures in `test-results/pages` | 40 seconds |
+| Sign-in, access or tenants changed | `npx playwright test auth` | Signing up, in and out in a real browser | 1 minute |
 
 ### On demand
 
-An agent says in its report which of these suit the change, and runs them when you say so.
+The AI tells you which of these suit the change. Say "run it", or run it yourself.
 
 | Command | Checks | Ask for it | Takes about |
 | --- | --- | --- | --- |
