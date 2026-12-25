@@ -85,7 +85,7 @@ export const homeContent: HomeContent = {
       { title: "Quick search", text: "Ctrl+K opens any page by typing a part of its name." },
       { title: "Forms", text: "One set of rules checks each field in the browser and again on the server." },
       { title: "File storage", text: "Optional uploads to Cloudflare R2." },
-      { title: "Ready for AI agents", text: "Short rule files teach Codex, Cursor and Claude how this project works." },
+      { title: "Ready for AI agents", text: "Short rules and three skills take Codex, Cursor and Claude from your idea to a tested feature." },
     ],
   },
 

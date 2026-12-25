@@ -14,6 +14,7 @@ and forms.
 **[Deploy to Vercel](#deploy-to-vercel)** ·
 **[Features](#features)** ·
 **[Security](#security)** ·
+**[Working with AI](#working-with-ai)** ·
 **[Documentation](#documentation)** ·
 **[Troubleshooting](./docs/guide/getting-started.md#problems)**
 
@@ -125,6 +126,30 @@ Not included: billing, SAML, and more than one other website for single sign-on.
 - Input is validated with Zod on the server, and forms use the same rules in the browser.
 - The error log removes passwords, tokens and email addresses written in common forms.
 
+## Working with AI
+
+Codex, Cursor and Claude Code read the rules of this project by themselves, in
+[AGENTS.md](./AGENTS.md). Three **skills** take them through the work, from the first question to the
+last test. Say what you want in your own words, and the agent picks the skill:
+
+| You want | Skill | Say, for example |
+| --- | --- | --- |
+| A new feature, or a change | `build-feature` | "Operators need a page to keep track of invoices: number, customer, amount, due date. Viewers can only look." |
+| To connect Python or another tool | `connect-system` | "When an invoice is overdue, let our Python script make a letter. That takes ten minutes." |
+| Something repaired | `fix-bug` | "Saving an invoice shows Server error, only for operators. Here is the error context: ..." |
+
+To choose one yourself, start with `/build-feature` in Claude Code and Cursor, or `$build-feature` in Codex.
+
+**For the best result**
+
+1. **One feature at a time.** Three small requests go better than one large one.
+2. **Say who uses it and what for**, not how to build it. The rules know how.
+3. **Read the spec before you say yes.** The agent stops there. It is the cheapest moment to change your mind.
+4. **Look at the screen yourself**, also on your phone.
+5. **Ask for the report** when it is missing: what was tested, what was not, and which documents changed.
+
+More examples, and how to change a skill or a rule: [Working with AI agents](./docs/guide/ai-agents.md).
+
 ## Tech stack
 
 | Layer | Technology |
@@ -146,6 +171,7 @@ prisma           Database schema, migrations and seed
 services         Your Python service, a program of its own
 tests            Unit and end-to-end tests
 docs             Guides, AI rules and feature specs
+.agents/skills   The steps AI agents follow. .claude/skills is a copy
 ```
 
 ## Everyday commands

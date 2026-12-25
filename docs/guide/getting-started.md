@@ -62,7 +62,7 @@ The app checks them when it starts and names any that are missing.
 | `npm run db:generate`, `npm run db:push`, `npm run db:seed` | The Prisma client, a quick try of a schema change without a migration, and only the admin |
 | `npm run db:deploy` | Applies new migrations, part of `npm run build` |
 | `npm run db:migrate` | Makes a migration after you change `prisma/schema.prisma` |
-| `npm run docs:sync` | Updates the list of AI rule files in `AGENTS.md` |
+| `npm run docs:sync` | Updates the list of AI rule files in `AGENTS.md`, and the copy of the [skills](./ai-agents.md#skills) for Claude |
 | `npm run generate:spec <name>` | New [feature spec](../specs/README.md) |
 
 ## Deploy to Vercel

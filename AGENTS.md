@@ -1,8 +1,7 @@
 # AGENTS.md
 
-The starting point for every AI agent (Codex, Cursor, Claude and others) in
-**alterbyte-saas-kit**, a Next.js template for business apps. People start at
-[README.md](./README.md) and [docs/README.md](./docs/README.md).
+The starting point for every AI agent (Codex, Cursor, Claude and others) in **alterbyte-saas-kit**, a Next.js
+template for business apps. People start at [README.md](./README.md) and [docs/README.md](./docs/README.md).
 
 ## Always
 
@@ -21,6 +20,16 @@ The starting point for every AI agent (Codex, Cursor, Claude and others) in
 13. **Fast, also with thousands of rows.** Every page, list and service function is measured by `npm run speed`, and `tests/unit/growth.test.tsx` finds work that explodes with the number of items. Something is slow? Find the cause and fix it, never raise the limit. Two ways to do it? Compare them with `npm run compare`, do not guess. Follow [speed.md](./docs/ai/speed.md).
 14. **Everyone can use it**, with a keyboard, a screen reader or a thumb. Do the main task of a new screen yourself. Follow [usability.md](./docs/ai/usability.md).
 15. Run the checks in [quality.md](./docs/ai/quality.md) before you say a task is done.
+
+## Start with a skill
+
+A skill is the steps from the first question to the last check. Choose one yourself, also when nobody names it, and follow it to the end.
+
+| Work | Skill |
+| --- | --- |
+| Add or change something people see or use | [build-feature](./.agents/skills/build-feature/SKILL.md) |
+| Python, an API or tool of others, a webhook | [connect-system](./.agents/skills/connect-system/SKILL.md) |
+| Something is broken, slow or looks wrong | [fix-bug](./.agents/skills/fix-bug/SKILL.md) |
 
 ## Read before you work
 
@@ -50,9 +59,8 @@ Read only the files that match the task.
 A feature with a spec: also read `docs/specs/<slug>/SPEC.md`.
 
 <!-- samples:start -->
-Working examples of every component and of whole screens are in
-`src/app/dashboard/samples`. Copy the closest one instead of starting from zero.
-App code must never import from that folder: it gets deleted.
+Working examples of every component and of whole screens are in `src/app/dashboard/samples`.
+Copy the closest one instead of starting from zero. Never import from that folder: it gets deleted.
 <!-- samples:end -->
 
 ## Commands
@@ -62,18 +70,15 @@ npm run dev                                 # start the app
 npx vitest run tests/unit/x.test.ts         # one test file
 npm run typecheck && npm test -- --run      # quick check
 npm run check                               # full check before finishing
-npm run speed                               # measures every page and function
 npm run db:migrate                          # after a change to prisma/schema.prisma
 npm run generate:spec <slug>                # new spec from the template
-npm run docs:sync                           # after adding a file to docs/ai
+npm run docs:sync                           # after a change in .agents/skills or a new file in docs/ai
 ```
 
 ## New rules
 
-Asked to add a rule? Put it in the matching file in `docs/ai`. No file fits:
-create one, start it with `read_when`, and run `npm run docs:sync` to list it
-above. Never write rules here or in a tool's own rule file. Details are in
-[documentation.md](./docs/ai/documentation.md).
+Asked to add a rule? Put it in the matching file in `docs/ai`, never here, in a skill or in a tool's own
+rule file. How, and when to make a new file: [documentation.md](./docs/ai/documentation.md).
 
 <!-- BEGIN:nextjs-agent-rules -->
 
