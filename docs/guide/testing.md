@@ -98,6 +98,7 @@ processor core:
 | How fast the screen reacts on a slow device | `tests/speed/response.speed.ts` |
 | Tidy pages: one of three widths, the same edges, no empty half, nothing scrolls sideways | `tests/unit/layout.test.ts`, `tests/e2e/pages.spec.ts` |
 | Code that is hard to maintain: two words for one thing, rules in two places, unused code, large files | `tests/unit/maintainability.test.ts` |
+| A clean repository: nothing made by a tool, no secrets, unused files or packages, and a `.gitignore` that is right | `tests/unit/repository.test.ts` |
 | Documents: links, rule files, skills, components, helpers and hooks that have no description | `tests/unit/docs.test.ts` |
 
 Not covered yet: uploading and deleting files (`src/lib/server/r2.ts`). Add tests

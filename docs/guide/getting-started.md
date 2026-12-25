@@ -36,7 +36,7 @@ The app checks them when it starts and names any that are missing.
 | `npm run dev` | Starts the app for development |
 | `npm run build` | Updates the database, creates the admin, builds for production |
 | `npm run start` | Starts the built app |
-| `npm run check` | The automatic tests, before a push (`npm run ci:check` is the same) |
+| `npm run check` | The automatic tests, before a push |
 | `npm run check:full` | All tests and a production build, before a new version goes online. Takes about 11 minutes |
 | `npm run lint`, `npm run typecheck` | Code style, types |
 | `npm run audit:check` | Fails on a high or critical security problem in a package. Exceptions are in `scripts/audit.mjs`, with a reason and an end date |

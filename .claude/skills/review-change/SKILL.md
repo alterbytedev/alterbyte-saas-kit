@@ -25,6 +25,7 @@ You look with fresh eyes. The one who wrote it already believes that it works. C
 | Would the test fail if the code was wrong? | A test that repeats the code proves nothing |
 | Is something said twice, named two ways or left behind? | [maintainability.md](../../../docs/ai/maintainability.md) |
 | Does the screen say what to do when it is empty, and when it fails? | The texts in the component |
+| Is there a file that does not belong in git? | [Keep the repository clean](../../../docs/ai/maintainability.md#keep-the-repository-clean) |
 | Is a document untrue now? | [After every change](../../../docs/ai/documentation.md#after-every-change) |
 
 Types, style, speed of lists and links are checked by `npm run check`. Run it once; do not look for those by hand.

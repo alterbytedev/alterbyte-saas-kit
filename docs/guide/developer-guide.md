@@ -310,7 +310,8 @@ It is not switched on. To add it:
 1. In Google Cloud, create a web client with the redirect address `{APP_URL}/api/auth/callback/google`.
 2. Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to `.env` and to `src/config/env.ts`.
 3. Add the provider in `src/lib/server/better-auth.ts`, as in the [Better Auth guide](https://www.better-auth.com/docs/authentication/google).
-4. Add a button to the sign-in form that calls `authClient.signIn.social({ provider: "google" })`.
+4. In a client component, make `const authClient = createAuthClient()` with `createAuthClient` from `better-auth/client`.
+5. Add a button to the sign-in form that calls `authClient.signIn.social({ provider: "google" })`.
 
 ## Change the homepage
 

@@ -124,7 +124,7 @@ describe("no clutter", () => {
       ...globSync(["tests/**/*.{ts,tsx}", "scripts/**/*.{ts,mjs}", "prisma/seed.ts"]).map((path) => ({ path, source: readFileSync(path, "utf8") })),
     ];
     /** Offered for the next feature, and described in docs. */
-    const offered = ["authClient", "putObject", "deleteObject", "defineTask", "defineEvent", "callSystem"];
+    const offered = ["putObject", "deleteObject", "defineTask", "defineEvent", "callSystem"];
     const unused = under("src/lib/", "src/hooks/").flatMap(({ path, source }) =>
       [...source.matchAll(/^export (?:async )?(?:function|const|class|type|interface) (\w+)/gm)]
         .map((match) => match[1])
