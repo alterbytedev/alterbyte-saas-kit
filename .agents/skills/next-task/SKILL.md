@@ -28,7 +28,7 @@ Do not explore the rest of the app. Missing something? Search for that one name.
 1. Change what the task names, in the way of the file under **Copy from**. A better idea for something else goes in the notes, not in the code.
 2. Write the test for the behaviour that changed.
 3. Run the command under **Check** until it passes. The same problem still there after two tries? Follow [When it fails twice](../../../docs/ai/quality.md#when-it-fails-twice).
-4. A screen changed? Do [step 4 of build-feature](../build-feature/SKILL.md#4-make-the-screen), from "Run".
+4. A screen changed? Do items 4 to 6 of [Make the screen](../build-feature/SKILL.md#4-make-the-screen).
 
 ## 4. Finish
 

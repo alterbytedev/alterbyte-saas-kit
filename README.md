@@ -256,7 +256,7 @@ AI agents run these by themselves, and so do you before a push. Nothing runs on 
 | When | Command | Checks | Takes about |
 | --- | --- | --- | --- |
 | Every change | `npm run check` | Signing in, who may see and do what, data of tenants that stays apart, forms, code style, types, tidy layout, rules for maintenance, documents, known security problems in packages | 1.5 minutes |
-| A screen changed | `PAGES=/the/page npx playwright test pages` | Only that page: contrast, keyboard, size of buttons, nothing scrolls sideways | 40 seconds |
+| A screen changed | `PAGES=/the/page npx playwright test pages` | Only that page: contrast, keyboard, size of buttons, nothing scrolls sideways. Makes pictures of it in `test-results/pages` | 40 seconds |
 | Sign-in, access or tenants changed | `npx playwright test auth` | Signing up, in and out in a real browser, and pages that stay closed | 1 minute |
 
 ### On demand

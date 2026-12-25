@@ -24,7 +24,7 @@ read, also by a smaller model.
 - **Size:** one thing that works when it is done, and at most five files changed by hand. What the generator writes does not count.
 - **Order:** the table with its list first, by the generator. Then one task for each thing the spec wants differently. The last task looks at the whole and finishes the documents.
 - **Decide everything here:** names, texts, permissions, what happens when it fails. "Handle errors well" is not a task; "a number that exists shows `This number is used already.` at the field" is.
-- **Point, do not copy:** the path of the closest example, and a link to one heading of `docs/ai`. Open both, to be sure that they fit.
+- **Point, do not copy:** the path of the closest example, and a link to one heading of `docs/ai`. Open both first: a task that says "in the menu of the row" where the example has buttons costs more than it saves.
 - **Check:** one command that takes seconds and fails before the task is done.
 - Does a task touch sign-in, permissions or another system? Write "strong model" next to its title.
 
@@ -57,7 +57,7 @@ Do not read or rewrite what it made. Change only what the spec says differently:
 | --- | --- |
 | Other roles, or a permission of its own for deleting | `actions` in `src/config/nav.ts`, then the same name in the actions file and the page. See [backend.md](./backend.md#add-a-permission) |
 | A rule about a value | The schema in `src/lib/validation`. Browser and server both follow |
-| No two with the same number | `@@unique([tenantId, number])` in the schema. Around the call in both actions, `add` and `update`: catch it, and `isDuplicate(error)` becomes a `fieldError`, as in `src/lib/server/platform-actions.ts`. Throw every other error again |
+| No two with the same number | `@@unique([tenantId, number])` in the schema, and [a migration](./backend.md#change-the-database). Around the call in both actions, `add` and `update`: catch it, and `isDuplicate(error)` becomes a `fieldError`, as in `src/lib/server/platform-actions.ts`. Throw every other error again |
 | Another table, such as the customer of an invoice | A relation in the schema. Check in the service that the chosen row is of the same tenant |
 | Another text, order of columns, a filter | The `...Table.tsx` in `src/components/dashboard` |
 | A button that does more than save | A function in the service, an action, a button. Several changes at once go in one transaction |
@@ -72,7 +72,7 @@ What the generator cannot make goes in this order, so types exist before they ar
 
 | Step | Where | Notes |
 | --- | --- | --- |
-| 1. Model | `prisma/schema.prisma` | `tenantId`, see [backend.md](./backend.md). `npm run db:migrate` |
+| 1. Model | `prisma/schema.prisma` | `tenantId`, see [backend.md](./backend.md). [Change the database](./backend.md#change-the-database) |
 | 2. Validation | `src/lib/validation/<resource>.ts` | Zod schema, inferred types |
 | 3. Service | `src/lib/server/services/<resource>.service.ts` | All queries. List it in `forbiddenServerOnlyImports` in `eslint.config.mjs` |
 | 4. Menu and permissions | `src/config/nav.ts` | Menu and Roles page follow. See [backend.md](./backend.md) |

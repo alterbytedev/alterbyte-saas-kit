@@ -98,8 +98,24 @@ await prisma.project.updateMany({ where: { id, tenantId: tenant.id }, data });
 - Change members and invitations only through `tenant.service.ts`: it keeps an admin.
 - Tell people what others changed for them with `notify` from `src/lib/server/services/notification.service.ts`, after it worked: `notify([ownerId], { title: "You are now owner of Hull", href: "/dashboard/projects", tenantId: tenant.id })`. Leave out the person who did it. `tenantId` hides it from someone who left; leave it away only for the news that they left. `notifyManagers` tells the tenant admins, `notifyAddress` someone by email without saying whether they have an account. A question that can be answered elsewhere gets an `href` of its own, and `removeNotifications(href)` takes it back. Never put a link that signs in, or a secret, in it. The bell reads them through `/api/notifications` and `markNotificationsRead`.
 - Only for things a person has to know or do. What everyone may look up later belongs in the activity log.
-- Do not check first whether a value is taken: two requests at once both pass. Let the database refuse it and catch `isDuplicate` from `src/lib/server/prisma-errors.ts`.
+- Do not check first whether a value is taken: two requests at once both pass. Let the database refuse it and catch `isDuplicate` from `src/lib/server/prisma-errors.ts`. The action answers `fieldError("number", "...")`, which is `{ error, fieldErrors: { number: "..." } }`.
 - Answer 404, not 403, when the row belongs to someone else. Test that a foreign id finds nothing.
+
+### Change the database
+
+After a change to `prisma/schema.prisma`: `npm run db:migrate -- --name what_changed`, then `npx prisma generate`.
+
+It answers "the environment is non-interactive"? It wants to ask something, mostly because the change can
+lose data or fail on rows that are there, and an agent has no terminal to answer in. Think about the warning above that
+line first. Then write the migration without the question, and read the SQL before you apply it:
+
+```bash
+folder=prisma/migrations/$(date -u +%Y%m%d%H%M%S)_what_changed && mkdir "$folder"
+npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script -o "$folder/migration.sql"
+npx prisma migrate deploy && npx prisma generate
+```
+
+Never edit a migration that ran already, and never `migrate reset` a database without asking.
 
 ## Sign-in and secrets
 

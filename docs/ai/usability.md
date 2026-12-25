@@ -10,7 +10,7 @@ public ones, large and at the width of a phone, and checks what a test can see. 
 `nav.ts` is checked by itself.
 
 ```bash
-PAGES=/dashboard/tenant,/login npx playwright test pages   # the pages you changed: automatic, half a minute
+PAGES=/dashboard/tenant,/login npx playwright test pages   # the pages you changed: automatic, half a minute, with pictures in test-results/pages
 npx playwright test pages                                  # all: on demand, after a change to ui, layout or globals.css
 ```
 

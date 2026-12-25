@@ -99,4 +99,5 @@ An error with a code or a report from the error log: see [errors.md](./errors.md
 | Page is slow, or `npm run speed` fails | [speed.md](./speed.md) |
 | Page scrolls sideways | A child wider than the screen. Add `min-w-0` to the flex or grid child |
 | Type errors in `.next/types` after deleting a page | Delete `.next` and build again |
+| "the environment is non-interactive" from Prisma | [Change the database](./backend.md#change-the-database) |
 | `ERESOLVE` on install | Align versions, or use `overrides` in `package.json` |

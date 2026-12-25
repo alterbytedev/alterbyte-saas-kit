@@ -92,7 +92,7 @@ Halving the time of a page doubles how many people the same database can serve.
 | You added | Do |
 | --- | --- |
 | A page or a `GET` route | Nothing. With `[id]` in the address: a row for `EXAMPLES` in `tests/speed/pages.speed.ts` |
-| A function in a `*.service.ts` | A line in `CALLS` in `tests/speed/functions.speed.ts`: `read(...)` or `change(...)` with arguments |
+| A function in a `*.service.ts` | A line in `CALLS` in `tests/speed/functions.speed.ts`: `read(...)` or `change(...)` with arguments. It runs several times, so make another name or row from `n`: `change((n) => ...)`. Tenant `t0` has every fifth row of `fill.sql` |
 | A function in `src/lib`, or a component in `ui` that takes a list | A line in `FUNCTIONS` or `COMPONENTS` in `tests/unit/growth.test.tsx` |
 | A table | Thousands of rows in `tests/speed/fill.sql`, with different values in the columns you search |
 

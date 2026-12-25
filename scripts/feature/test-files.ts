@@ -7,7 +7,7 @@ const example = ({ name, type, choices }: Field) => ({
 /** The same as a browser sends it. */
 const sent = (field: Field) => (field.type === "yesno" ? '"on"' : /^"/.test(example(field)) ? example(field) : `"${example(field)}"`);
 
-export function unitTest({ pascal, pascals, camel, slug, one }: Names, fields: Field[]) {
+export function unitTest({ pascal, pascals, camel, slug }: Names, fields: Field[]) {
   const title = fields[0].name;
   const object = (value: (field: Field) => string) => `{ ${fields.map((field) => `${field.name}: ${value(field)}`).join(", ")} }`;
   return `import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -62,7 +62,7 @@ describe("${pascal}: every query names the tenant", () => {
     expect(logActivity).toHaveBeenCalledWith(ctx, "${slug}.created", expect.stringContaining(input.${title}));
   });
 
-  it("does not change or delete a ${one} of another tenant, and logs nothing", async () => {
+  it("does not change or delete one of another tenant, and logs nothing", async () => {
     db.${camel}.updateMany.mockResolvedValue({ count: 0 });
     db.${camel}.findFirst.mockResolvedValue(null);
     expect(await service.update${pascal}(ctx, "other", input)).toBe(false);
@@ -107,10 +107,11 @@ FROM generate_series(1, 50000) n;
 }
 
 export function speedCalls({ pascal, pascals, slug, one }: Names, fields: Field[]) {
-  const input = `{ ${fields.map((field) => `${field.name}: ${example(field)}`).join(", ")} }`;
+  // Another name each time, so it still works when the table gets "no two with the same".
+  const input = (word: string) => `{ ${fields.map((field, index) => `${field.name}: ${index === 0 ? `\`${word} \${n}\`` : example(field)}`).join(", ")} }`;
   return `  "${slug}.list${pascals}": read(() => ["t0", { ...list, sort: "createdAt", search: "${one} 1" }]),
-  "${slug}.create${pascal}": change(() => [context, ${input}]),
-  "${slug}.update${pascal}": change(() => [context, "${slug}5", ${input}]),
+  "${slug}.create${pascal}": change((n) => [context, ${input("new")}]),
+  "${slug}.update${pascal}": change((n) => [context, "${slug}5", ${input("changed")}]),
   "${slug}.delete${pascal}": change((n) => [context, \`${slug}\${5 * (n + 10)}\`]),
 `;
 }

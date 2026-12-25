@@ -4,6 +4,7 @@
  * A page that is added to src/config/nav.ts is checked by itself.
  *
  * While working on some pages: `PAGES=/dashboard/tenant,/login npx playwright test pages`.
+ * That also makes pictures of them in test-results/pages, on a phone and large, light and dark.
  */
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
@@ -51,6 +52,19 @@ async function expectNoSidewaysScroll(page: Page, path: string, width: number) {
   expect.soft(tooWide, `${path}: scrolls sideways at ${width}px`).toBeLessThanOrEqual(0);
 }
 
+async function takePictures(page: Page, path: string) {
+  const name = path.replace(/\W+/g, "-").replace(/^-/, "");
+  for (const dark of [false, true]) {
+    await page.evaluate((on) => document.documentElement.classList.toggle("dark", on), dark);
+    for (const width of [360, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      // Colours change slowly, and charts measure themselves again.
+      await page.waitForTimeout(1000);
+      await page.screenshot({ path: `test-results/pages/${name}-${width}-${dark ? "dark" : "light"}.png` });
+    }
+  }
+}
+
 /** Opens a page on a large screen, and makes that smaller without loading it again. */
 async function checkPage(page: Page, path: string, checkLarge?: () => Promise<void>) {
   await page.setViewportSize({ width: 1600, height: 1000 });
@@ -70,6 +84,7 @@ async function checkPage(page: Page, path: string, checkLarge?: () => Promise<vo
     await expectNoSidewaysScroll(page, path, width);
   }
   await expectUsable(page, path, 360);
+  if (only) await takePictures(page, path);
 }
 
 /** Every page starts at the same place, has one of three widths, and its parts fill it. */
