@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { loadEnvConfig } from "@next/env";
 import { defineConfig, devices } from "@playwright/test";
 
@@ -9,6 +10,11 @@ const sso: Record<string, string> =
   process.env.SSO_WAY === "oidc"
     ? { SSO_NAME: "Other website", SSO_ISSUER: "http://localhost:3999", SSO_CLIENT_ID: "app", SSO_CLIENT_SECRET: "only-for-this-test" }
     : { SSO_NAME: "Other website", SSO_LOGIN_URL: "http://localhost:3999/sso", SSO_JWKS_URL: "http://localhost:3999/jwks" };
+
+/** The Python service, for systems.spec.ts. Without its packages that test is skipped. */
+const PYTHON = "services/automation/.venv/bin/python";
+const AUTOMATION_SECRET = "whsec_b25seSBmb3IgdGhlIGJyb3dzZXIgdGVzdHMgb2YgdGhpcw==";
+const automation: Record<string, string> = existsSync(PYTHON) ? { AUTOMATION_URL: "http://localhost:3998", AUTOMATION_SECRET } : {};
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -30,6 +36,16 @@ export default defineConfig({
       url: "http://localhost:3999/jwks",
       reuseExistingServer: false,
     },
+    ...(automation.AUTOMATION_URL
+      ? [
+          {
+            command: `${PYTHON} -m uvicorn main:app --app-dir services/automation --port 3998`,
+            url: "http://localhost:3998/health",
+            reuseExistingServer: false,
+            env: { AUTOMATION_SECRET, APP_URL: "http://localhost:3000" },
+          },
+        ]
+      : []),
     {
       command: "npm run dev",
       url: "http://localhost:3000",
@@ -38,7 +54,7 @@ export default defineConfig({
       // When Playwright starts the server itself (nothing on :3000), `env` below always applies.
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
-      env: { ...(process.env as Record<string, string>), E2E_SKIP_AUTH_RATE_LIMIT: "1", ...sso },
+      env: { ...(process.env as Record<string, string>), E2E_SKIP_AUTH_RATE_LIMIT: "1", ...sso, ...automation },
     },
   ],
 });

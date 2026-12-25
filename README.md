@@ -80,6 +80,7 @@ because a running site keeps the old values.
 | `BETTER_AUTH_URL` | Optional | Leave it out | Only if sign-in runs on another address than `APP_URL` |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL` | Optional | Production and Preview | File storage with Cloudflare R2 |
 | `SSO_NAME` with `SSO_ISSUER`, `SSO_CLIENT_ID`, `SSO_CLIENT_SECRET`, or with `SSO_LOGIN_URL`, `SSO_PUBLIC_KEY` (or `SSO_JWKS_URL`) | Optional | Production | People of another website of yours come in without signing in again, see [Single sign-on](./docs/guide/single-sign-on.md) |
+| `AUTOMATION_URL`, `AUTOMATION_SECRET` | Optional | Production, and another service for Preview | Your own Python service, see [Other systems](./docs/guide/other-systems.md) |
 
 The SMTP values are for [Resend](https://resend.com); any SMTP service works.
 Without email the site runs, but new users cannot verify their address and
@@ -110,6 +111,7 @@ More about each setting is in
 | **Error tracking** | An error ID for users, the failing line of code for super admins, and a report to paste into an AI |
 | **Interface** | Tables, charts, forms, dialogs, step flows, calendars, boards to drag cards on, file upload with a PDF viewer, CSV import, signatures and more, for desktop and phone |
 | **Writing** | A field with light formatting, and a page to write articles on that saves by itself. Paste text with its pictures from a website, Google Docs or Notepad |
+| **Other systems** | One safe way to call other systems and to receive their messages, and a Python service to start your automation from |
 | **Integrations** | Optional email (SMTP) and file storage (Cloudflare R2) |
 
 Not included: billing, SAML, and more than one other website for single sign-on.
@@ -117,7 +119,7 @@ Not included: billing, SAML, and more than one other website for single sign-on.
 ## Security
 
 - Passwords are hashed with Argon2id.
-- Every page, API route and server action checks access on the server. Open are only `/api/health`, the error reports of browsers, and news about a background task, which needs the token of that one task.
+- Every page, API route and server action checks access on the server. Open are only `/api/health`, the error reports of browsers, news about a background task, which needs the token of that one task, and messages of other systems, which need a signature.
 - Sign-in, sign-up, password reset and the API are rate limited, with counts shared by all servers.
 - Pages are sent with security headers, including a Content Security Policy.
 - Input is validated with Zod on the server, and forms use the same rules in the browser.
@@ -141,6 +143,7 @@ src/components   Shared UI and layout
 src/lib/server   Server-only code: auth, services, actions
 src/config       Settings, navigation and site details
 prisma           Database schema, migrations and seed
+services         Your Python service, a program of its own
 tests            Unit and end-to-end tests
 docs             Guides, AI rules and feature specs
 ```

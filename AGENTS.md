@@ -39,6 +39,7 @@ Read only the files that match the task.
 | A new feature, with or without its own table | [docs/ai/features.md](./docs/ai/features.md) |
 | Any form, field or input check | [docs/ai/forms.md](./docs/ai/forms.md) |
 | Writing or changing any code | [docs/ai/maintainability.md](./docs/ai/maintainability.md) |
+| Calling another system or API, receiving a webhook, work in Python or another language, connecting a tool of others | [docs/ai/other-systems.md](./docs/ai/other-systems.md) |
 | Building or rearranging a whole page, adding it to the menu | [docs/ai/page-patterns.md](./docs/ai/page-patterns.md) |
 | Fixing a bug, testing, finishing a task | [docs/ai/quality.md](./docs/ai/quality.md) |
 | Text with formatting, an editor, an article, pasting, pictures from other websites | [docs/ai/rich-text.md](./docs/ai/rich-text.md) |

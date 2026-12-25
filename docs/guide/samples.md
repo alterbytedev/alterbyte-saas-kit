@@ -5,7 +5,7 @@ The menu has two groups with sample data. `/dashboard/samples` lists them all.
 | Group | Pages |
 | --- | --- |
 | Sample components | **Buttons**, **Text**, **Headers and navigation**, **Cards, lists and carousel**, **Dialogs and panels**, **Inputs**, **Writing**, **Dates**, **Files**, **Messages**, **Tables**, **Charts**, **Steps and progress** |
-| Sample pages | **Projects** (a complete feature with real rows, per tenant), **Multi-step form**, **Article** (write, paste text with pictures, preview), **Background tasks**, **Tickets**, **Calendar**, **Board**, **Import**, **File manager**, **Invoice**, **Signing**, **Inbox**, **Pricing**, **Record page**, **Forms**, **Protected page** |
+| Sample pages | **Projects** (a complete feature with real rows, per tenant), **Multi-step form**, **Article** (write, paste text with pictures, preview), **Background tasks**, **Other systems** (a question, long work and news, with Python), **Tickets**, **Calendar**, **Board**, **Import**, **File manager**, **Invoice**, **Signing**, **Inbox**, **Pricing**, **Record page**, **Forms**, **Protected page** |
 
 ## Use a sample
 
@@ -53,4 +53,4 @@ Delete its folder in `src/app/dashboard/samples/` and its entry in
 `src/app/dashboard/samples/nav.ts`, and its name in the table above and in
 `docs/ai/components.md`. For Projects also delete the `Project` model
 and the `ownedProjects` line of `User` in `prisma/schema.prisma`, `src/app/api/samples` and `tests/unit/samples-projects.test.ts`,
-then run `npm run db:migrate`. For Background tasks also delete its lines in `src/config/background-tasks.ts` and `tests/e2e/tasks.spec.ts`. For Writing or Article also delete `tests/e2e/editor.spec.ts`, which writes on both.
+then run `npm run db:migrate`. For Background tasks also delete its lines in `src/config/background-tasks.ts` and `tests/e2e/tasks.spec.ts`. For Other systems also delete its lines there and in `src/config/webhooks.ts`, and `tests/e2e/systems.spec.ts`. For Writing or Article also delete `tests/e2e/editor.spec.ts`, which writes on both.

@@ -224,8 +224,9 @@ Two working components to copy from:
 
 ## Add an API route
 
-Pages and forms in this app do not need one. Add a route for a webhook, a
-download, or another app. `src/app/api/projects/route.ts`:
+Pages and forms in this app do not need one. Add a route for a
+download or another app. For messages of other systems there is already one, see
+[Other systems](./other-systems.md). `src/app/api/projects/route.ts`:
 
 ```ts
 import { NextResponse } from "next/server";

@@ -50,3 +50,8 @@ src/generated
 .cache
 .turbo
 .aider*
+
+# Python
+.venv
+__pycache__
+.pytest_cache

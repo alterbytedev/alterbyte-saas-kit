@@ -53,18 +53,17 @@ number of steps can depend on the input: `steps: (input) => Math.ceil(input.rows
 Use `start` instead of `run`, and give it the address and the token:
 
 ```ts
-start: async ({ input, callback }) => {
-  const response = await fetch("https://render.example.com/jobs", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ video: input.videoId, callback }),
-    signal: AbortSignal.timeout(30_000),
+start: async ({ id, attempt, input, callback }) => {
+  await callSystem(videoService, "/jobs", {
+    answer: z.object({ accepted: z.literal(true) }),
+    body: { video: input.videoId, callback },
+    key: `task-${id}-${attempt}`,
   });
-  if (!response.ok) throw new RuleError("The video service did not accept this. Try again later.");
 },
 ```
 
-Keep the check of the answer. Without it, a refused request looks like work that is still going on.
+When it refuses or does not answer, the task fails at once and the person can try again.
+[Other systems](./other-systems.md) explains `callSystem`, and has a Python service that does the other side.
 
 It calls back whenever there is news:
 

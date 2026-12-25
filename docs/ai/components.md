@@ -132,6 +132,7 @@ Parts and finished screens to copy from, at `/dashboard/samples` in the running 
 | Steps, live progress, bars | `progress` |
 | Form in steps | `wizard` |
 | Work in the background: progress, pause, try again | `tasks` |
+| Ask another system, let it work, hear its news | `systems` |
 | List, board and details side by side | `tickets` |
 | Record page with approval | `record` |
 | Every field type, save bar | `forms` |

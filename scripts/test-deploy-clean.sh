@@ -91,6 +91,18 @@ else
     exit 1
 fi
 
+# The Python service has its own packages. Nobody has to install them to work on the app.
+if [[ -x services/automation/.venv/bin/pytest ]]; then
+    if npm run --silent test:automation > /dev/null 2>&1; then
+        echo -e "${GREEN}✓ Tests of services/automation passed.${NC}"
+    else
+        echo -e "${RED}✗ Tests of services/automation failed! Run 'npm run test:automation' for details.${NC}"
+        exit 1
+    fi
+else
+    echo -e "${WARNING}! services/automation was NOT tested: its packages are not installed, see docs/guide/other-systems.md.${NC}"
+fi
+
 # Step 7: Prisma Schema Validation
 echo -e "${BLUE}[7/10] Validating Prisma schema syntax...${NC}"
 if npx prisma validate > /dev/null 2>&1; then

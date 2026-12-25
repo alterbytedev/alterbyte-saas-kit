@@ -3,6 +3,7 @@ import {
   CalendarDays,
   CalendarRange,
   BadgeEuro,
+  Cable,
   ChartColumn,
   FileStack,
   FileText,
@@ -149,6 +150,13 @@ export const samplePages = [
     icon: Hourglass,
     about: "Work that goes on when you leave the page: progress, pause, try again, and news in the bell",
     uses: ["TaskList", "useBackgroundTasks", "defineTask", "Progress"],
+  },
+  {
+    href: "/dashboard/samples/systems",
+    label: "Other systems",
+    icon: Cable,
+    about: "Python works for this app: a quick answer, long work with progress, and news in the bell",
+    uses: ["callSystem", "defineEvent", "defineTask", "TaskList"],
   },
   {
     href: "/dashboard/samples/tickets",

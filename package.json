@@ -28,6 +28,7 @@
     "test": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "test:automation": "services/automation/.venv/bin/python -m pytest -q services/automation",
     "compare": "tsx scripts/compare.ts",
     "speed": "npm run build:app && vitest run --config vitest.speed.config.ts",
     "generate:spec": "tsx scripts/generate-spec.ts",

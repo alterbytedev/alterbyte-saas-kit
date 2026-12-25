@@ -1,11 +1,12 @@
 import "server-only";
 
-import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import { taskKinds } from "@/config/background-tasks";
 import { env } from "@/config/env";
 import type { Prisma } from "@/generated/prisma";
 import { prisma } from "@/lib/server/prisma";
 import { changeWithRules, RuleError } from "@/lib/server/rules";
+import { isSameSecret } from "@/lib/server/signature";
 import type { TaskKind } from "@/lib/server/task-kind";
 import type { BackgroundTaskRow, BackgroundTaskStatus } from "@/lib/types";
 import { daysFromNow } from "@/lib/utils";
@@ -206,9 +207,7 @@ async function wakeUp({ id, runId }: Run, kind: TaskKind): Promise<boolean> {
 /** News from another system. False when the token is wrong or the task is over: it does not say which. */
 export async function receiveCallback(id: string, token: string, { status, done, error }: TaskCallback): Promise<boolean> {
   const task = await prisma.backgroundTask.findFirst({ where: { id, status: { in: ["running", "failed"] } } });
-  const expected = Buffer.from(getCallbackToken({ id, runId: task?.runId ?? "" }));
-  const given = Buffer.from(token);
-  if (!task || given.length !== expected.length || !timingSafeEqual(given, expected)) return false;
+  if (!task || !isSameSecret(token, getCallbackToken(task))) return false;
   const kind = getTaskKind(task.kind);
   if (task.status === "failed" && !(await wakeUp(task, kind))) return false;
   if (status === "succeeded") return finishRun(task);

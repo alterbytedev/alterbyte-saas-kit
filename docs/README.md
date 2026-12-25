@@ -11,6 +11,7 @@
 | [Single sign-on](./guide/single-sign-on.md) | Let people of another website of yours in without a password, and out again |
 | [Single sign-on: examples](./guide/single-sign-on-examples.md) | Copy the code for Keycloak, Laravel, WordPress, Next.js or Firebase, or a prompt for all others |
 | [Background tasks](./guide/background-tasks.md) | Let long work go on in the background, step by step, with code you can copy |
+| [Other systems](./guide/other-systems.md) | Work with your own Python service or with tools of others: which way to use, security, going online |
 | [Errors](./guide/errors.md) | Find out what went wrong for a user, and let an AI fix it |
 | [Testing](./guide/testing.md) | Run the tests and see what they cover |
 | [Working with AI agents](./guide/ai-agents.md) | Get good results from Cursor, Codex or Claude |

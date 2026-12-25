@@ -7,6 +7,7 @@
 | `npx vitest run tests/unit/auth.test.ts` | One file |
 | `npm run test:coverage` | Once, with a report in `coverage/` |
 | `npm run test:e2e` | Whole journeys in a real browser |
+| `npm run test:automation` | The tests of the [Python service](./other-systems.md#start-the-python-service). Part of the check when Python is set up |
 | `npm run speed` | How much every page and function costs, with a full database |
 | `npm run compare <file>` | Which of two ways to write something is faster, and from how many items on. See [speed.md](../ai/speed.md#choose-between-two-ways) |
 | `npm run check` | Everything needed before a deploy, except the browser tests |
@@ -63,6 +64,7 @@ what usually helps. Each column is explained in [speed.md](../ai/speed.md#what-i
 | One tenant or many: switching, who joins, what is refused | `tests/unit/tenancy.test.ts` |
 | Single sign-on: tokens that are wrong, old, stolen or for another website, who may come in, signing out there | `tests/unit/sso.test.ts`, `tests/e2e/sso.spec.ts` |
 | Background tasks: pause, go on after a failure, whose they are, news of another system | `tests/unit/background-task.test.ts` |
+| Other systems: signatures, trying again, messages that come twice | `tests/unit/systems.test.ts`, `services/automation/test_automation.py` |
 | Notifications: who is told, who may read them | `tests/unit/notification.test.ts`, `tenant.test.ts` |
 | The activity log: who, what, 90 days | `tests/unit/activity.test.ts` |
 | Every dashboard page is protected and listed | `tests/unit/pages.test.ts` |

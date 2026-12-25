@@ -16,6 +16,11 @@ vi.mock("@/config/background-tasks", () => ({
   taskKinds: { nothing: { title: "Nothing", href: "/dashboard", permission: "app:dashboard", steps: 10, input: z.any(), run: async () => {} } },
 }));
 
+/** The same for who may send messages. */
+vi.mock("@/config/webhooks", () => ({
+  webhooks: { other: { read: (_: Headers, id: string) => ({ id, type: "news", data: {} }), events: { news: { data: z.any(), handle: async () => {} } } } },
+}));
+
 // Before the services are loaded: they connect to this address.
 const watch = await watchDatabase(getSpeedDatabase());
 process.env.DATABASE_URL = watch.url;
@@ -106,6 +111,7 @@ const CALLS: Record<string, ReturnType<typeof read>> = {
   "user.findUser": read(() => ["u1"]),
   "user.setSuperAdmin": change((n) => [`u${n + 1}`, true], { scans: ["User"] }),
   "user.deleteUser": change((n) => [`u${16_000 + n}`], { scans: ["User"] }),
+  "webhook.receiveMessage": change((n) => ["other", new Headers(), `new${n}`]),
   // samples:start
   "project.listProjectPage": read(() => ["t0", { ...list, sort: "createdAt", search: "project 1" }]),
   "project.getProject": read(() => ["t0", "p5"]),
