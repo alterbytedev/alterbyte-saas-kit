@@ -32,26 +32,29 @@ export default async function DashboardLayout({
 
   return (
     <TenantWordsProvider multiTenant={multiTenant}>
-      <div className="flex min-h-screen">
-        <Suspense>
-          <DashboardToasts />
-        </Suspense>
-        <Sidebar userPermissions={userPermissions} />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <Navbar
-            user={user}
-            userPermissions={userPermissions}
-            tenant={tenant}
-            // Dates as text, the same as from the API.
-            notifications={notifications.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() }))}
-          />
-          <main className="w-full max-w-400 flex-1 p-4 md:px-5 print:p-0">
-            <InvitesForMe invites={invites} current={tenant?.name} />
-            {/* Another tenant starts the page again: nothing fetched or typed for the old one stays. */}
-            <QueryProvider key={tenant?.id ?? "none"}>{children}</QueryProvider>
-          </main>
+      {/* Another tenant starts all of it again: nothing fetched or typed for the old one stays.
+          Around the bell too, so a page can tell it that there is news. */}
+      <QueryProvider key={tenant?.id ?? "none"}>
+        <div className="flex min-h-screen">
+          <Suspense>
+            <DashboardToasts />
+          </Suspense>
+          <Sidebar userPermissions={userPermissions} />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <Navbar
+              user={user}
+              userPermissions={userPermissions}
+              tenant={tenant}
+              // Dates as text, the same as from the API.
+              notifications={notifications.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() }))}
+            />
+            <main className="w-full max-w-400 flex-1 p-4 md:px-5 print:p-0">
+              <InvitesForMe invites={invites} current={tenant?.name} />
+              {children}
+            </main>
+          </div>
         </div>
-      </div>
+      </QueryProvider>
     </TenantWordsProvider>
   );
 }

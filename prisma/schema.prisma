@@ -24,6 +24,7 @@ model User {
   accounts      Account[]
   membership    TenantMember?
   notifications Notification[]
+  tasks         BackgroundTask[]
   // samples:start
   ownedProjects Project[]         @relation("ProjectOwner")
   // samples:end
@@ -41,10 +42,13 @@ model Session {
   ipAddress String?
   userAgent String?
   userId    String
+  /// Signed in through another website: its session there, or the person. Signing out there ends these. See sso.service.ts
+  ssoSession String?
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([token])
   @@index([userId])
+  @@index([ssoSession])
   @@map("Session")
 }
 
@@ -66,6 +70,8 @@ model Account {
   updatedAt             DateTime  @updatedAt
 
   @@index([userId])
+  /// Every sign-in through another website looks for the person this way
+  @@index([providerId, accountId])
   @@map("Account")
 }
 
@@ -164,6 +170,7 @@ model Tenant {
   invites       TenantInvite[]
   activity      ActivityLog[]
   notifications Notification[]
+  tasks         BackgroundTask[]
   // samples:start
   projects      Project[]
   // samples:end
@@ -223,6 +230,38 @@ model Notification {
   @@index([tenantId])
   /// To take a question back that was answered, see removeNotifications
   @@index([href])
+}
+
+/// Work that goes on after the answer, one small step at a time. See background-task.service.ts
+model BackgroundTask {
+  id         String   @id @default(cuid())
+  tenantId   String
+  /// Who started it. Only this person sees it
+  userId     String
+  /// Its name in src/config/background-tasks.ts
+  kind       String
+  input      Json
+  /// "running", "paused", "succeeded", "failed" or "cancelled"
+  status     String   @default("running")
+  /// Steps that are finished. A task goes on from here
+  done       Int      @default(0)
+  total      Int
+  /// For the person: what went wrong
+  error      String?
+  /// How often it was started. Above 1 after "Try again"
+  attempt    Int      @default(1)
+  /// The one that may work on it. Another one after every start, so two never do
+  runId      String
+  /// Nothing heard until then: whoever worked on it is gone
+  aliveUntil DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, tenantId, createdAt(sort: Desc)])
+  @@index([tenantId])
 }
 
 model TenantInvite {

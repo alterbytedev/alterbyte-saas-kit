@@ -10,6 +10,7 @@ import {
   FolderKanban,
   FolderOpen,
   GalleryHorizontal,
+  Hourglass,
   Kanban,
   Layers,
   MessagesSquare,
@@ -141,6 +142,13 @@ export const samplePages = [
     icon: Newspaper,
     about: "An empty page to write on, that saves by itself. Paste text with pictures from a website",
     uses: ["ArticleEditor", "RichText", "useAutoSave", "fetchPicture"],
+  },
+  {
+    href: "/dashboard/samples/tasks",
+    label: "Background tasks",
+    icon: Hourglass,
+    about: "Work that goes on when you leave the page: progress, pause, try again, and news in the bell",
+    uses: ["TaskList", "useBackgroundTasks", "defineTask", "Progress"],
   },
   {
     href: "/dashboard/samples/tickets",

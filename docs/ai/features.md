@@ -39,5 +39,5 @@ Skip the steps a feature does not need.
 | Export | Service builds the data; route returns a `Response` with `Content-Disposition`. Rows already in the browser: `downloadCsv` in `src/lib/csv.ts` |
 | Webhook | Route checks the signature, then Zod, then a service that is safe to run twice |
 | Form in steps | One form, `trigger` per step, one action at the end that checks everything again. Save drafts only if the spec asks |
-| Long job | Store its state; the page shows it with `Stepper` or `Progress` |
+| Work that takes longer than a few seconds | A background task, see [background-tasks.md](./background-tasks.md) |
 | Action on many rows | Check permission, run in one transaction, report how many changed |

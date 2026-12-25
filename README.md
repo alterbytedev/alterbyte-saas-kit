@@ -79,6 +79,7 @@ because a running site keeps the old values.
 | `SMTP_PORT` | Optional | Production and Preview | `587` when left out. `465` also works |
 | `BETTER_AUTH_URL` | Optional | Leave it out | Only if sign-in runs on another address than `APP_URL` |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL` | Optional | Production and Preview | File storage with Cloudflare R2 |
+| `SSO_NAME` with `SSO_ISSUER`, `SSO_CLIENT_ID`, `SSO_CLIENT_SECRET`, or with `SSO_LOGIN_URL`, `SSO_PUBLIC_KEY` (or `SSO_JWKS_URL`) | Optional | Production | People of another website of yours come in without signing in again, see [Single sign-on](./docs/guide/single-sign-on.md) |
 
 The SMTP values are for [Resend](https://resend.com); any SMTP service works.
 Without email the site runs, but new users cannot verify their address and
@@ -99,8 +100,10 @@ More about each setting is in
 | Area | Included |
 | --- | --- |
 | **Accounts** | Sign-up by invitation or open to everyone, sign-in, email verification, password reset, account settings |
+| **Single sign-on** | People who are signed in on another website of yours come in with one click, and are signed out with it. With OpenID Connect (Keycloak, Auth0, Entra) or a small page in Laravel, WordPress, Next.js or Firebase |
 | **Access control** | Tenant admin, Operator and Viewer, and a page to change what each one can do |
 | **Tenants** | Multi-tenant or single tenant, with one switch in the app. Every customer has their own people and data, with email invitations |
+| **Background tasks** | Work of many minutes that goes on when people leave the page, with progress, pause, try again and news in the bell. Also for work of another system |
 | **Activity log** | Who did what in each tenant, kept for 90 days |
 | **Notifications** | A bell for invitations, changed roles and a changed password |
 | **Platform pages** | For super admins: tenants, users, site settings, error log |
@@ -109,12 +112,12 @@ More about each setting is in
 | **Writing** | A field with light formatting, and a page to write articles on that saves by itself. Paste text with its pictures from a website, Google Docs or Notepad |
 | **Integrations** | Optional email (SMTP) and file storage (Cloudflare R2) |
 
-Not included: billing and single sign-on.
+Not included: billing, SAML, and more than one other website for single sign-on.
 
 ## Security
 
 - Passwords are hashed with Argon2id.
-- Every page, API route and server action checks access on the server. Only `/api/health` and the error reports of browsers are open.
+- Every page, API route and server action checks access on the server. Open are only `/api/health`, the error reports of browsers, and news about a background task, which needs the token of that one task.
 - Sign-in, sign-up, password reset and the API are rate limited, with counts shared by all servers.
 - Pages are sent with security headers, including a Content Security Policy.
 - Input is validated with Zod on the server, and forms use the same rules in the browser.

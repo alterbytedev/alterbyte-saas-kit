@@ -79,6 +79,8 @@ export const homeContent: HomeContent = {
       { title: "Components", text: "Tables, forms, charts, calendars, boards, a PDF viewer and CSV import, on phone and desktop." },
       { title: "Writing", text: "An empty page for articles that saves by itself. Paste text from a website and its pictures come along." },
       { title: "Notifications", text: "A bell tells people about invitations, another role or a changed password." },
+      { title: "Single sign-on", text: "People from another website of yours come in with one click, and are signed out with it." },
+      { title: "Background tasks", text: "Long work goes on when people leave the page. They see how far it is, pause it, and hear when it is done." },
       { title: "Quick search", text: "Ctrl+K opens any page by typing a part of its name." },
       { title: "Forms", text: "One set of rules checks each field in the browser and again on the server." },
       { title: "File storage", text: "Optional uploads to Cloudflare R2." },
@@ -113,7 +115,7 @@ npm run dev`,
     items: [
       {
         question: "What is not included?",
-        answer: "Billing and single sign-on. Both depend on your product and your customers, so they are left for you to choose.",
+        answer: "Billing. It depends on your product and your customers, so it is left for you to choose.",
       },
       {
         question: "Where can I run it?",
