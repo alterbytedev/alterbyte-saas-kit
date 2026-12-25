@@ -1,6 +1,6 @@
 ---
 name: build-feature
-description: Builds or changes a feature of this app, from the spec to the last test, including its screen, data, access and background work. Use it when someone asks to add, make, extend, redesign or change something people see or use, also when they do not name this skill. Not for something that is broken (fix-bug) or for talking to another system (connect-system).
+description: Builds or changes a feature of this app, from the spec to the last test, including its screen, data, access and background work. Use it when someone asks for a spec, to split one into tasks, or to add, make, extend, redesign or change something people see or use, also when they do not name this skill. Not for something that is broken (fix-bug) or for talking to another system (connect-system).
 ---
 
 # Build a feature

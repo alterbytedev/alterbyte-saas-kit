@@ -40,29 +40,23 @@ live in `.agents/skills`. After a change by hand, run `npm run docs:sync`, which
 
 ## Save tokens
 
-An agent reads everything again with every step: the rules, the files it opened, the whole
-conversation. A long session costs much more than several short ones, and a smaller model loses the
-thread in it. So a strong model does the thinking once, and a cheaper one builds from notes.
-
-| Step | Session | Model | Say |
-| --- | --- | --- | --- |
-| 1. Spec and tasks | One | Strong, such as Opus | What you need. Read the spec, say yes, and let it write the tasks |
-| 2. Build | A new one for **each** task | Cheaper, such as Sonnet | "Next task of invoices" |
-| 3. Review | A new one | See below | "Review this branch" |
+[The README](../../README.md#working-with-ai) has the three prompts: spec, build, review. This is why it goes in steps.
+An agent reads the whole conversation again with every step. So several short sessions cost less than a
+long one, and a strong model only has to think once.
 
 **Which model for what**
 
 | Work | Model |
 | --- | --- |
-| Spec, splitting into tasks, connecting another system for the first time | Strong |
-| Tasks marked "strong model": sign-in, permissions, data of tenants | Strong |
-| All other tasks, texts, small changes to a screen, fixing a bug that has a clear error | Cheaper |
-| Review of sign-in, permissions, tenants or a change of the database | Strong |
-| Any other review | Cheaper |
-| A cheaper model that failed twice on the same problem | Strong, in a new session. It finds the notes |
+| Spec, splitting into tasks, connecting another system for the first time | Opus |
+| Tasks marked "strong model": sign-in, permissions, data of tenants | Opus |
+| All other tasks, texts, small changes to a screen, fixing a bug that has a clear error | Sonnet |
+| Review of sign-in, permissions, tenants or a change of the database | Opus |
+| Any other review | Sonnet |
+| Sonnet failed twice on the same problem | Opus, in a new session. It finds the notes |
 
-In Claude Code, `/model` changes the model and `/clear` starts a new session. In Cursor and Codex, choose the
-model when you start a new chat.
+In Claude Code, `/model` changes the model, `/effort` how long it thinks, and `/clear` starts a new session. Start with
+medium effort. In Cursor and Codex, choose the model when you start a new chat.
 
 **What else helps**
 
@@ -92,27 +86,16 @@ has grown past 200 lines, or a tool has created its own rule file such as `.curs
 
 ## Prompts that work
 
-Name the outcome, the place and what must not change. Small tasks give better
-results than large ones.
+Copy one from [the README](../../README.md#working-with-ai). For a new feature, say three things:
 
-```text
-Build docs/specs/project-tags/SPEC.md. Build only what it says. If something is
-unclear, change the spec first and tell me.
-```
+| Say | For example |
+| --- | --- |
+| **Input:** what people fill in | number, customer, amount, due date |
+| **Output:** what they see and can do | a list with search, a button "Mark as paid" |
+| **Who:** what each role may do | viewers look, operators change, admins delete |
 
-```text
-Review docs/specs/project-tags/SPEC.md. List gaps and security risks. No code.
-```
-
-```text
-Add a page for projects: list, add, edit, delete. Fields: name, owner, due date.
-Only people with project:manage may open it.
-```
-
-```text
-Saving a project shows "Server error". Log: <paste>. It started
-yesterday, only for operators.
-```
+Leave out how to build it: the rules know. Something must stay as it is? Say that too. One feature
+at a time goes better than three at once.
 
 ## Database access for agents
 

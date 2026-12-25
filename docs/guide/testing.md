@@ -54,6 +54,16 @@ page                 steps  queries  slowest ms  html kB  js kB  reads whole tab
 Above a limit it stops and says what is slow, which questions went to the database, and
 what usually helps. Each column is explained in [speed.md](../ai/speed.md#what-it-measures).
 
+The last results, of December 2026, with 20,000 people, 200,000 log entries and 50,000 projects on one
+processor core:
+
+| Measured | Result | Limit |
+| --- | --- | --- |
+| Slowest database question of a page | 13 ms (overview of the whole platform: 43 ms) | 100 ms |
+| One page of a list with 50,000 rows | 8 ms | 100 ms |
+| Search in all 20,000 people | 69 ms | 100 ms |
+| Screen reacts to typing and clicking, on a 4× slower device | 88 to 176 ms | 300 ms |
+
 ## What is covered
 
 | Area | Where |
