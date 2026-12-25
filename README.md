@@ -32,7 +32,8 @@ and a dashboard with ready-made tables, charts and forms.
 3. [Features](#features) and [security](#security)
 4. [Working with AI](#working-with-ai)
 5. [Tech stack](#tech-stack), [project structure](#project-structure) and [everyday commands](#everyday-commands)
-6. [Documentation](#documentation), and [when something goes wrong](./docs/guide/getting-started.md#problems)
+6. [Tests](#tests): automatic, and on demand
+7. [Documentation](#documentation), and [when something goes wrong](./docs/guide/getting-started.md#problems)
 
 ## Start on your computer
 
@@ -173,14 +174,16 @@ Not included: billing, SAML, and more than one other website for single sign-on.
 ## Working with AI
 
 Codex, Cursor and Claude Code read the rules of this project by themselves, in
-[AGENTS.md](./AGENTS.md). Three **skills** take them through the work, from the first question to the
+[AGENTS.md](./AGENTS.md). Five **skills** take them through the work, from the first question to the
 last test. Say what you want in your own words, and the agent picks the skill:
 
 | You want | Skill | Say, for example |
 | --- | --- | --- |
 | A new feature, or a change | `build-feature` | "Operators need a page to keep track of invoices: number, customer, amount, due date. Viewers can only look." |
+| The next piece of a large feature | `next-task` | "Next task of invoices." |
 | To connect Python or another tool | `connect-system` | "When an invoice is overdue, let our Python script make a letter. That takes ten minutes." |
 | Something repaired | `fix-bug` | "Saving an invoice shows Server error, only for operators. Here is the error context: ..." |
+| A second look before you push | `review-change` | "Review this branch." |
 
 To choose one yourself, start with `/build-feature` in Claude Code and Cursor, or `$build-feature` in Codex.
 
@@ -191,6 +194,18 @@ To choose one yourself, start with `/build-feature` in Claude Code and Cursor, o
 3. **Read the spec before you say yes.** The agent stops there. It is the cheapest moment to change your mind.
 4. **Look at the screen yourself**, also on your phone.
 5. **Ask for the report** when it is missing: what was tested, what was not, and which documents changed.
+
+**To save tokens**, let a strong model think and a cheaper one build. Each row is a new session, so the
+agent has little to read:
+
+| Step | Model | You say |
+| --- | --- | --- |
+| 1. Write the spec and split it into small tasks | Strong, such as Opus | "Operators need a page for invoices: ..." |
+| 2. Build, one task per session | Cheaper, such as Sonnet | "Next task of invoices." |
+| 3. Review | Cheaper. Strong when it touches sign-in, permissions, tenants or the database | "Review this branch." |
+
+A list of records needs less still: `npm run generate:feature` writes the table, page, forms, access and
+tests in a second, [without any AI](./docs/guide/developer-guide.md#add-a-list-people-can-edit).
 
 More examples, and how to change a skill or a rule: [Working with AI agents](./docs/guide/ai-agents.md).
 
@@ -224,11 +239,43 @@ docs             Guides, AI rules and feature specs
 | Command | Does |
 | --- | --- |
 | `npm run dev` | Starts the app for development |
-| `npm run check` | Lint, types, tests, production build and speed. Run it before you push |
-| `npm run test:e2e` | End-to-end tests in a browser |
+| `npm run check` | The automatic tests, in one and a half minutes. Run it before you push |
+| `npm run generate:feature` | Writes a new list with its table, page, forms, access and tests |
 | `npm run db:migrate` | Makes a migration after you change the database schema |
 
 See [all commands](./docs/guide/getting-started.md#commands).
+
+## Tests
+
+Short tests run with every change. Long ones run **on demand**: only when you ask for them.
+
+### Automatic
+
+AI agents run these by themselves, and so do you before a push. Nothing runs on GitHub.
+
+| When | Command | Checks | Takes about |
+| --- | --- | --- | --- |
+| Every change | `npm run check` | Signing in, who may see and do what, data of tenants that stays apart, forms, code style, types, tidy layout, rules for maintenance, documents, known security problems in packages | 1.5 minutes |
+| A screen changed | `PAGES=/the/page npx playwright test pages` | Only that page: contrast, keyboard, size of buttons, nothing scrolls sideways. Makes pictures of it in `test-results/pages` | 40 seconds |
+| Sign-in, access or tenants changed | `npx playwright test auth` | Signing up, in and out in a real browser, and pages that stay closed | 1 minute |
+
+### On demand
+
+An agent says in its report which of these suit the change, and runs them when you say so.
+
+| Command | Checks | Ask for it | Takes about |
+| --- | --- | --- | --- |
+| `npm run check:full` | **Everything on this page**, and the production build | Before a new version for your customers | 11 minutes |
+| `npm run speed` | Every page and function with 20,000 people in the database | After a new page, list, table or query | 2 minutes |
+| `npx playwright test pages` | Every page, large and on a phone | After a change to a shared component, colours or the layout | 4.5 minutes |
+| `npm run test:e2e` | All browser tests | After an update of Next.js or another large package | 8 minutes |
+| `npx playwright test sso` | Single sign-on with another website | After a change to it | 35 seconds |
+| `npx playwright test example` | The homepage opens | To see whether browser tests work on your computer | 15 seconds |
+| `npm run test:coverage` | Which server code has no test | When you wonder what to test next | 1.5 minutes |
+| `npx playwright test editor`, `npx playwright test tasks`, `npx playwright test systems` <!-- samples:start --> | The samples for writing, background tasks and the Python service | After a change to one of these | 30 seconds, 2 minutes, 50 seconds <!-- samples:end --> |
+
+Times are from a small server with one processor core. Browser tests and speed need PostgreSQL on this
+computer. How to set them up, and what each test covers: [Testing](./docs/guide/testing.md).
 
 <!-- samples:start -->
 ## Samples

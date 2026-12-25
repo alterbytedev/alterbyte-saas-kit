@@ -36,7 +36,8 @@ The app checks them when it starts and names any that are missing.
 | `npm run dev` | Starts the app for development |
 | `npm run build` | Updates the database, creates the admin, builds for production |
 | `npm run start` | Starts the built app |
-| `npm run check` | Full check before a push or deploy (`npm run ci:check` is the same) |
+| `npm run check` | The automatic tests, before a push (`npm run ci:check` is the same) |
+| `npm run check:full` | All tests and a production build, before a new version goes online. Takes about 11 minutes |
 | `npm run lint`, `npm run typecheck` | Code style, types |
 | `npm run audit:check` | Fails on a high or critical security problem in a package. Exceptions are in `scripts/audit.mjs`, with a reason and an end date |
 | `npm test`, `npm run test:e2e` | Tests, see [Testing](./testing.md) |
@@ -48,7 +49,8 @@ The app checks them when it starts and names any that are missing.
 | `npm run db:deploy` | Applies new migrations, part of `npm run build` |
 | `npm run db:migrate` | Makes a migration after you change `prisma/schema.prisma` |
 | `npm run docs:sync` | Updates the list of AI rule files in `AGENTS.md`, and the copy of the [skills](./ai-agents.md#skills) for Claude |
-| `npm run generate:spec <name>` | New [feature spec](../specs/README.md) |
+| `npm run generate:feature <name> <fields>` | A new list of records with its table, page, forms, permissions and tests, see [the developer guide](./developer-guide.md#add-a-list-people-can-edit) |
+| `npm run generate:spec <name>` | New [feature spec](../specs/README.md), with a file for its tasks |
 
 ## Go online
 

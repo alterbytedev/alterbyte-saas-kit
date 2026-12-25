@@ -17,35 +17,56 @@ All four, for every change. Skip a line only when it cannot apply, and say so.
 
 **It is fast**
 
-- [ ] `npm run check` measured it. "NOT measured" means start PostgreSQL and run `npm run speed`, see [speed.md](./speed.md).
-- [ ] A new function, list or table has its line in the tests of speed.
+- [ ] No query in a loop, every list has a largest number, every `where` and `orderBy` has an index. See [speed.md](./speed.md).
+- [ ] A new function, list or table has its line in the tests of speed, and your report asks whether to run `npm run speed`.
 
 **Everyone can use it**, when a screen changed
 
-- [ ] `PAGES=/the/page npx playwright test pages` passes for the pages you changed; without `PAGES` after a change to a shared component. See [usability.md](./usability.md).
+- [ ] `PAGES=/the/page npx playwright test pages` passes for the pages you changed. A shared component changed? Test two pages that use it, and name the test of all pages in your report. See [usability.md](./usability.md).
 - [ ] You did its main task yourself, and went through [what only you can see](./usability.md#what-only-you-can-see) and the end of [design-system.md](./design-system.md).
 
 **Others can go on**
 
 - [ ] You went through every row of [After every change](./documentation.md#after-every-change). A green docs test is not enough: it cannot see that a guide is missing.
-- [ ] You report honestly: what you ran, what failed, what you skipped. For documents, name per row what you updated, or why nothing was needed. Do this before you offer to push.
+- [ ] You report honestly: what you ran, what failed, what you skipped, and which tests on demand suit this change. For documents, name per row what you updated, or why nothing was needed. Do this before you offer to push.
 
-`npm run check` runs a dependency check, Prisma generate and validate, ESLint,
-TypeScript, Vitest, a production build, the speed of every page and function, and an audit. If it stops, run that step
-alone and fix the cause. A failure that was there before your change: say so, do
-not hide it.
+`npm run check` stops at the first problem and shows its error. Fix the cause and run only that
+command again, then the check once more. A failure that was there before your change: say so, do not hide it.
+
+### When it fails twice
+
+The same problem is still there after two different tries? **Stop trying.** A third guess costs more
+than it brings, and mostly makes a mess.
+
+1. Take back what did not help.
+2. Write down: the command, the real error, what you tried, and why you think each try failed. In the notes of `TASKS.md` when there is one, else in your answer.
+3. Tell the user, and suggest a new session with a stronger model, which starts from these notes.
+
+Never make it pass another way: no skipped test, no higher limit, no `any`, no caught error.
 
 ## How much to run
 
 | When | Run | Takes about |
 | --- | --- | --- |
 | While you write | `npx vitest run tests/unit/x.test.ts` | seconds |
-| A change is done | `npm run typecheck && npm test -- --run` | a minute |
-| Before a push | `npm run check`, and `PAGES=… npx playwright test pages` for a changed screen | four minutes |
-| Sign-in, tenants, roles or a shared component changed | `npm run test:e2e` | five minutes |
+| A change is done | The [automatic tests](../../README.md#automatic): `npm run check`, and the rows for a changed screen or sign-in when they apply | one and a half minutes, or three |
+| The user says so | The tests [on demand](../../README.md#on-demand) | 15 seconds to 11 minutes |
 
-Do not run more than the change can break, and nothing twice: `npm run check` includes the
-two rows above it.
+- Do not run a test on demand by yourself, and nothing twice. Say which one suits the change and why, in one line, and let the user choose. A user who asks for a feature has not asked for these.
+- One exception: a test you wrote or changed runs once, alone. `npx playwright test tasks`, or `npm run build:app && npx vitest run --config vitest.speed.config.ts -t "listTasks"`.
+- `npm run check` makes no production build. Vercel does with every push, on your own server the install script does.
+
+### A new test: automatic or on demand
+
+| It | Goes |
+| --- | --- |
+| Needs no browser, build or database, and takes less than 5 seconds | Automatic: `tests/unit` or `tests/component` |
+| Needs one of these, or takes longer | On demand: `tests/e2e` or `tests/speed` |
+
+`npm run check` stays under two minutes. A test on demand gets **a row in the table of `README.md`** in
+the same change: the command, what it checks, when to ask for it, and the time you measured.
+`tests/unit/docs.test.ts` fails without it. Something people cannot do without, such as signing in or who may see which data,
+also gets a short unit test, so that part stays automatic.
 
 ## Tests
 
@@ -78,4 +99,5 @@ An error with a code or a report from the error log: see [errors.md](./errors.md
 | Page is slow, or `npm run speed` fails | [speed.md](./speed.md) |
 | Page scrolls sideways | A child wider than the screen. Add `min-w-0` to the flex or grid child |
 | Type errors in `.next/types` after deleting a page | Delete `.next` and build again |
+| "the environment is non-interactive" from Prisma | [Change the database](./backend.md#change-the-database) |
 | `ERESOLVE` on install | Align versions, or use `overrides` in `package.json` |

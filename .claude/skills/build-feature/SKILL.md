@@ -27,9 +27,16 @@ These are the steps. The rules are in `docs/ai`, and win when something here dif
 
 Already a spec with `status: ready`? The user agreed. Go on.
 
+**After the yes: split it.** Fill in `TASKS.md` next to the spec, as [Tasks](../../../docs/ai/features.md#2-tasks) says, and
+**stop** again. Tell the user: each task goes in a new session with the words "next task of <slug>", and a
+smaller model can do it. Only one task, or the user wants it all now? Then go on here.
+
 ## 3. Build it, in this order
 
-Follow [the order in features.md](../../../docs/ai/features.md#2-order). Read the file before the step, and do not go on before the check is true.
+A list of a tenant, with add, change and delete? `npm run generate:feature` makes all of it, tested. Then
+read only [After the generator](../../../docs/ai/features.md#after-the-generator), change what the spec says differently, and go to item 4 of step 4.
+
+Everything else follows [the order in features.md](../../../docs/ai/features.md#4-by-hand). Read the file before the step, and do not go on before the check is true.
 
 | Step | Read | Check |
 | --- | --- | --- |
@@ -45,13 +52,15 @@ Follow [the order in features.md](../../../docs/ai/features.md#2-order). Read th
 1. Read [page-patterns.md](../../../docs/ai/page-patterns.md), [design-system.md](../../../docs/ai/design-system.md) and [components.md](../../../docs/ai/components.md). With fields also [forms.md](../../../docs/ai/forms.md).
 2. Open the code of the closest screen that exists: a sample (`AGENTS.md` says where), else a page of the menu. Start from its structure, not from an empty file: which part is the page and which the component, and where each button is.
 3. Use the components that are there. A new one only when no row in components.md fits; say so in the report.
-4. Run `PAGES=/the/page npx playwright test pages`. Fix the cause, never the test.
-5. **Look at it.** Make screenshots at 360 and 1280 pixels, light and dark (put the class `dark` on `html`, then wait a second), with rows, without rows and with an error. Put one next to the screen of step 2: same edges, same spacing, no empty half.
-6. Do the main task once yourself, and go through [what only you can see](../../../docs/ai/usability.md#what-only-you-can-see).
+4. Run `PAGES=/the/page npx playwright test pages`. Fix the cause, never the test. It also makes four pictures in `test-results/pages`: phone and large, light and dark, without rows.
+5. **Look at it.** Open those pictures. Then do the main task once yourself in the browser, with a small Playwright script outside the repository (`npm run dev`, the local admin of the README), and make a picture with rows and one with an error. Next to the screen of step 2: same edges, same spacing, no empty half.
+6. Delete the rows you made, and go through [what only you can see](../../../docs/ai/usability.md#what-only-you-can-see).
 
 ## 5. Finish
 
+The same problem still there after two tries? Follow [When it fails twice](../../../docs/ai/quality.md#when-it-fails-twice).
+
 1. Go through every `AC-*` row of the spec: which test or which look proves it?
-2. A main journey, sign-in or access changed? Add or extend a test in `tests/e2e`.
+2. A main journey, sign-in or access changed? Add or extend a test in `tests/e2e`, and run that file once.
 3. Do [Done means](../../../docs/ai/quality.md#done-means), all four parts.
-4. Report: what people can do now, what you ran and what came out, the documents row by row as in [After every change](../../../docs/ai/documentation.md#after-every-change), and what you did not test. Say when the database changes. Commit or push only when the user asked.
+4. Report: what people can do now, what you ran and what came out, which tests [on demand](../../../README.md#on-demand) suit it, the documents row by row as in [After every change](../../../docs/ai/documentation.md#after-every-change), and what you did not test. Say when the database changes. Commit or push only when the user asked.

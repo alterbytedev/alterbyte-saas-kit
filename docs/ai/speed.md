@@ -7,7 +7,8 @@ read_when: Reading data, a loop over a list, a pattern, a new page, service func
 `npm run speed` builds the app, fills a database of its own with years of use
 (20,000 people, 200,000 log entries) and measures **every page, every list of the
 API and every function of a service**. It finds them in the code, so a new one is measured by
-itself. `npm run check` runs it too.
+itself. It takes two minutes, so it runs [on demand](../../README.md#on-demand); only
+`tests/unit/growth.test.tsx` runs with every change.
 
 Something above its limit? **Fix the cause.** Raising a limit or adding an exception
 needs a reason that stays true, written next to it, and a word to the user.
@@ -86,10 +87,12 @@ Halving the time of a page doubles how many people the same database can serve.
 
 ## Add something new
 
+`npm run generate:feature` writes these lines itself. By hand:
+
 | You added | Do |
 | --- | --- |
 | A page or a `GET` route | Nothing. With `[id]` in the address: a row for `EXAMPLES` in `tests/speed/pages.speed.ts` |
-| A function in a `*.service.ts` | A line in `CALLS` in `tests/speed/functions.speed.ts`: `read(...)` or `change(...)` with arguments |
+| A function in a `*.service.ts` | A line in `CALLS` in `tests/speed/functions.speed.ts`: `read(...)` or `change(...)` with arguments. It runs several times, so make another name or row from `n`: `change((n) => ...)`. Tenant `t0` has every fifth row of `fill.sql` |
 | A function in `src/lib`, or a component in `ui` that takes a list | A line in `FUNCTIONS` or `COMPONENTS` in `tests/unit/growth.test.tsx` |
 | A table | Thousands of rows in `tests/speed/fill.sql`, with different values in the columns you search |
 

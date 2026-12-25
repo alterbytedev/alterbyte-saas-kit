@@ -129,5 +129,5 @@ if (ownerId !== user.id) {
 }
 ```
 
-The [developer guide](./developer-guide.md#add-a-list-people-can-edit) has the
-whole example.
+The [developer guide](./developer-guide.md#add-a-list-people-can-edit) says how to
+make such a list.
