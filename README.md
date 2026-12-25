@@ -5,95 +5,141 @@
 ![Node 24](https://img.shields.io/badge/node-24-339933?logo=nodedotjs&logoColor=white)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Speed test passed](https://img.shields.io/badge/speed_test-passed-brightgreen)
 
-A starting point for business web apps: sign-in, roles and permissions, tenants
-with an activity log, and a dashboard with ready-made tables, charts
-and forms.
+A starting point for business web apps: sign-in, roles and permissions, tenants with an activity log,
+and a dashboard with ready-made tables, charts and forms.
 
-**[Set up locally](#set-up-locally)** ·
-**[Deploy to Vercel](#deploy-to-vercel)** ·
-**[Features](#features)** ·
-**[Security](#security)** ·
-**[Documentation](#documentation)** ·
-**[Troubleshooting](./docs/guide/getting-started.md#problems)**
+> ### ⚡ Passed its speed test: 140 of 140
+>
+> Every page and function, with **20,000 people, 200,000 log entries and 50,000 projects** in the
+> database, on **one** processor core.
+>
+> | Measured | Result | Limit |
+> | --- | --- | --- |
+> | Slowest database question of a page | **13 ms** (overview of the whole platform: 43 ms) | 100 ms |
+> | One page of a list with 50,000 rows | **8 ms** | 100 ms |
+> | Search in all 20,000 people | **69 ms** | 100 ms |
+> | Screen reacts to typing and clicking, on a 4× slower device | **88 to 176 ms** | 300 ms |
+>
+> Measured in December 2026. `npm run speed` does it again on your computer, and
+> [Testing](./docs/guide/testing.md#speed) explains it.
 
-## Set up locally
+## Contents
 
-**You need** [Node.js](https://nodejs.org) 24, Git, and PostgreSQL (or Docker).
+1. [Start on your computer](#start-on-your-computer): [with one script](#with-one-script), [step by step](#step-by-step), [in the background](#keep-it-running-in-the-background)
+2. [Go online](#go-online): your own server, or Vercel
+3. [Features](#features) and [security](#security)
+4. [Working with AI](#working-with-ai)
+5. [Tech stack](#tech-stack), [project structure](#project-structure) and [everyday commands](#everyday-commands)
+6. [Documentation](#documentation), and [when something goes wrong](./docs/guide/getting-started.md#problems)
+
+## Start on your computer
+
+For a new **Ubuntu** or **Debian**, also on a server or in WSL on Windows.
+
+### With one script
+
+```bash
+sudo apt-get update && sudo apt-get install -y git
+git clone https://github.com/alterbytedev/alterbyte-saas-kit.git
+cd alterbyte-saas-kit
+./scripts/install-dev.sh
+```
+
+It installs what is missing (Node.js 24, Docker with PostgreSQL, screen), makes your `.env`, fills the
+database and starts the app in the background. That takes a few minutes.
+
+**Ready:** open http://localhost:3000 and sign in with `admin@admin.com` / `admin123`.
+This account is for your computer only.
+
+### Step by step
+
+The same by hand. On a Mac, install [Node.js 24](https://nodejs.org) and
+[Docker Desktop](https://www.docker.com/products/docker-desktop/), and begin at step 2.
+
+**1. Install Git, Node.js 24, Docker and screen**
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git curl openssl screen build-essential
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo bash -
+sudo apt-get install -y nodejs
+curl -fsSL https://get.docker.com | sudo sh
+```
+
+**2. Get the code**
 
 ```bash
 git clone https://github.com/alterbytedev/alterbyte-saas-kit.git
 cd alterbyte-saas-kit
-docker compose up -d db        # skip if you already have PostgreSQL
-cp .env.example .env           # before npm install, which reads it
 ```
 
-In `.env`, set two values:
+**3. Start PostgreSQL**
 
-| Variable | Value |
-| --- | --- |
-| `DATABASE_URL` | With the Docker database, keep the value from `.env.example` |
-| `BETTER_AUTH_SECRET` | The output of `openssl rand -base64 32` (at least 32 characters) |
+```bash
+sudo docker compose up -d --wait db
+```
 
-Then install, create the tables and start the app:
+**4. Make your settings.** Copy the example, and put a secret of your own in it:
+
+```bash
+cp .env.example .env
+sed -i.bak "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=\"$(openssl rand -base64 32)\"|" .env && rm .env.bak
+```
+
+These three are enough to start. The first and the last are right already:
+
+```bash
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/nextjs_saas"
+BETTER_AUTH_SECRET="k3J9...a secret of your own...x8Q="
+APP_URL="http://localhost:3000"
+```
+
+**5. Install the packages, make the tables and start**
 
 ```bash
 npm install
 npm run db:setup
-npm run dev
+npm run dev -- --hostname 127.0.0.1
 ```
 
-Open http://localhost:3000 and sign in with `admin@admin.com` / `admin123`.
-This account is for your computer only.
+Open http://localhost:3000 and sign in with `admin@admin.com` / `admin123`. The address `127.0.0.1` keeps
+others out, because everyone can read that password here.
 
-**Emails while developing:** leave `SMTP_*` empty and every email, such as a
-verification or password reset link, is printed in the terminal that runs
-`npm run dev`. Open the link from there.
+**Emails** need no settings here: a link to verify an address or reset a password is printed in the
+terminal of `npm run dev`. All settings: [Getting started](./docs/guide/getting-started.md#settings).
 
-## Deploy to Vercel
+### Keep it running in the background
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Falterbytedev%2Falterbyte-saas-kit&env=DATABASE_URL,BETTER_AUTH_SECRET,APP_URL,ADMIN_EMAIL,ADMIN_PASSWORD,SMTP_HOST,SMTP_PORT,SMTP_USER,SMTP_PASS,SMTP_FROM)
+With `screen` the app goes on after you close the terminal. The script does this for you.
 
-1. **Create a PostgreSQL database**, for example at [Neon](https://neon.tech), and copy its connection string.
-2. **Import the repository** with the button above (it makes your own copy), or at [vercel.com/new](https://vercel.com/new).
-3. **Add the [environment variables](#environment-variables)** below.
-4. **Deploy.** The build applies database migrations and creates the first super admin.
-5. **Sign in** at `/login` with that email and password.
+```bash
+screen -dmS alterbyte npm run dev -- --hostname 127.0.0.1   # start
+screen -r alterbyte                                         # look at it, leave with Ctrl+A, then D
+screen -S alterbyte -X quit                                 # stop
+```
 
-### Environment variables
+The app runs on a server? Run this on your own computer, then open http://localhost:3000 there:
 
-In Vercel: **Settings > Environment Variables**. Redeploy after every change,
-because a running site keeps the old values.
+```bash
+ssh -L 3000:localhost:3000 user@your-server
+```
 
-| Name | | Vercel environment | Value |
-| --- | --- | --- | --- |
-| `DATABASE_URL` | **Required** | Production, and another database for Preview | `postgresql://user:pass@host/db?sslmode=require` |
-| `BETTER_AUTH_SECRET` | **Required** | Production, and another one for Preview | Output of `openssl rand -base64 32` |
-| `APP_URL` | **Required** | Production only | `https://app.yourdomain.com`, without a slash at the end. Links in emails start with it |
-| `ADMIN_EMAIL` | **Required** | Production and Preview | Email of the first super admin, who runs the platform |
-| `ADMIN_PASSWORD` | **Required** | Production and Preview | Strong and unique. Only used to create the account |
-| `SMTP_HOST` | **Required** | Production and Preview | `smtp.resend.com` |
-| `SMTP_USER` | **Required** | Production and Preview | `resend` |
-| `SMTP_PASS` | **Required** | Production and Preview | Your Resend API key |
-| `SMTP_FROM` | **Required** | Production and Preview | `noreply@yourdomain.com`, on a domain that is verified at Resend |
-| `SMTP_PORT` | Optional | Production and Preview | `587` when left out. `465` also works |
-| `BETTER_AUTH_URL` | Optional | Leave it out | Only if sign-in runs on another address than `APP_URL` |
-| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL` | Optional | Production and Preview | File storage with Cloudflare R2 |
-| `SSO_NAME` with `SSO_ISSUER`, `SSO_CLIENT_ID`, `SSO_CLIENT_SECRET`, or with `SSO_LOGIN_URL`, `SSO_PUBLIC_KEY` (or `SSO_JWKS_URL`) | Optional | Production | People of another website of yours come in without signing in again, see [Single sign-on](./docs/guide/single-sign-on.md) |
+## Go online
 
-The SMTP values are for [Resend](https://resend.com); any SMTP service works.
-Without email the site runs, but new users cannot verify their address and
-nobody can get a password reset link.
+| | Your own server (Ubuntu, Debian) | Vercel |
+| --- | --- | --- |
+| **How** | One script asks a few questions and does the rest: PostgreSQL, Nginx, https, a backup every night | Import the repository, paste one block of settings |
+| **You need** | A server with 2 GB of memory, a domain | An account, a PostgreSQL database |
+| **New version** | `git pull` and the same script | `git push` |
+| **Steps** | **[On your own server](./docs/guide/deployment.md#on-your-own-server)** | **[On Vercel](./docs/guide/deployment.md#on-vercel)** |
 
-Before you invite real users:
+On a server it is this, and the script tells you what is left to do:
 
-- [ ] Sign up with another address and open the link in the email. If nothing arrives, the reason is under **Errors** in the dashboard.
-- [ ] Check that Preview has its own `DATABASE_URL`. With a shared one, every test branch changes production data.
-- [ ] Run the Vercel functions close to the database (**Settings > Functions**).
-- [ ] After you add your own domain, update `APP_URL` and redeploy.
-
-More about each setting is in
-[Getting started](./docs/guide/getting-started.md#settings).
+```bash
+sudo ./scripts/install-production.sh
+```
 
 ## Features
 
@@ -110,6 +156,7 @@ More about each setting is in
 | **Error tracking** | An error ID for users, the failing line of code for super admins, and a report to paste into an AI |
 | **Interface** | Tables, charts, forms, dialogs, step flows, calendars, boards to drag cards on, file upload with a PDF viewer, CSV import, signatures and more, for desktop and phone |
 | **Writing** | A field with light formatting, and a page to write articles on that saves by itself. Paste text with its pictures from a website, Google Docs or Notepad |
+| **Other systems** | One safe way to call other systems and to receive their messages, and a Python service to start your automation from |
 | **Integrations** | Optional email (SMTP) and file storage (Cloudflare R2) |
 
 Not included: billing, SAML, and more than one other website for single sign-on.
@@ -117,11 +164,35 @@ Not included: billing, SAML, and more than one other website for single sign-on.
 ## Security
 
 - Passwords are hashed with Argon2id.
-- Every page, API route and server action checks access on the server. Open are only `/api/health`, the error reports of browsers, and news about a background task, which needs the token of that one task.
+- Every page, API route and server action checks access on the server. Open are only `/api/health`, the error reports of browsers, news about a background task, which needs the token of that one task, and messages of other systems, which need a signature.
 - Sign-in, sign-up, password reset and the API are rate limited, with counts shared by all servers.
 - Pages are sent with security headers, including a Content Security Policy.
 - Input is validated with Zod on the server, and forms use the same rules in the browser.
 - The error log removes passwords, tokens and email addresses written in common forms.
+
+## Working with AI
+
+Codex, Cursor and Claude Code read the rules of this project by themselves, in
+[AGENTS.md](./AGENTS.md). Three **skills** take them through the work, from the first question to the
+last test. Say what you want in your own words, and the agent picks the skill:
+
+| You want | Skill | Say, for example |
+| --- | --- | --- |
+| A new feature, or a change | `build-feature` | "Operators need a page to keep track of invoices: number, customer, amount, due date. Viewers can only look." |
+| To connect Python or another tool | `connect-system` | "When an invoice is overdue, let our Python script make a letter. That takes ten minutes." |
+| Something repaired | `fix-bug` | "Saving an invoice shows Server error, only for operators. Here is the error context: ..." |
+
+To choose one yourself, start with `/build-feature` in Claude Code and Cursor, or `$build-feature` in Codex.
+
+**For the best result**
+
+1. **One feature at a time.** Three small requests go better than one large one.
+2. **Say who uses it and what for**, not how to build it. The rules know how.
+3. **Read the spec before you say yes.** The agent stops there. It is the cheapest moment to change your mind.
+4. **Look at the screen yourself**, also on your phone.
+5. **Ask for the report** when it is missing: what was tested, what was not, and which documents changed.
+
+More examples, and how to change a skill or a rule: [Working with AI agents](./docs/guide/ai-agents.md).
 
 ## Tech stack
 
@@ -141,8 +212,11 @@ src/components   Shared UI and layout
 src/lib/server   Server-only code: auth, services, actions
 src/config       Settings, navigation and site details
 prisma           Database schema, migrations and seed
+services         Your Python service, a program of its own
 tests            Unit and end-to-end tests
+scripts          Set up a computer or a server, build, checks
 docs             Guides, AI rules and feature specs
+.agents/skills   The steps AI agents follow. .claude/skills is a copy
 ```
 
 ## Everyday commands
@@ -152,7 +226,6 @@ docs             Guides, AI rules and feature specs
 | `npm run dev` | Starts the app for development |
 | `npm run check` | Lint, types, tests, production build and speed. Run it before you push |
 | `npm run test:e2e` | End-to-end tests in a browser |
-| `npm run speed` | Measures every page and function with thousands of rows. Part of the check |
 | `npm run db:migrate` | Makes a migration after you change the database schema |
 
 See [all commands](./docs/guide/getting-started.md#commands).
@@ -170,6 +243,7 @@ finished example pages. When your product is ready, remove them all with
 | For | Start at |
 | --- | --- |
 | People | [docs/README.md](./docs/README.md) |
+| Going online | [docs/guide/deployment.md](./docs/guide/deployment.md) |
 | AI agents | [AGENTS.md](./AGENTS.md) |
 | Contributors | [CONTRIBUTING.md](./CONTRIBUTING.md) |
 

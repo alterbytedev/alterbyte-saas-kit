@@ -10,7 +10,8 @@ read_when: API route, server action, sign-in, single sign-on, permissions, uploa
 | --- | --- |
 | Show data on a page | Server component calling a service |
 | A form or button in this app | Server action |
-| Webhook, download, outside client, client-side paging | Route handler |
+| Download, outside client, client-side paging | Route handler |
+| Calling another system, or a message from one (webhook) | `callSystem` or `defineEvent`, see [other-systems.md](./other-systems.md) |
 
 ## Guards
 

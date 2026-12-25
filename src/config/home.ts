@@ -81,10 +81,11 @@ export const homeContent: HomeContent = {
       { title: "Notifications", text: "A bell tells people about invitations, another role or a changed password." },
       { title: "Single sign-on", text: "People from another website of yours come in with one click, and are signed out with it." },
       { title: "Background tasks", text: "Long work goes on when people leave the page. They see how far it is, pause it, and hear when it is done." },
+      { title: "Other systems", text: "Call your own Python service or a tool of others, and receive their news, signed and handled once." },
       { title: "Quick search", text: "Ctrl+K opens any page by typing a part of its name." },
       { title: "Forms", text: "One set of rules checks each field in the browser and again on the server." },
       { title: "File storage", text: "Optional uploads to Cloudflare R2." },
-      { title: "Ready for AI agents", text: "Short rule files teach Codex, Cursor and Claude how this project works." },
+      { title: "Ready for AI agents", text: "Short rules and three skills take Codex, Cursor and Claude from your idea to a tested feature." },
     ],
   },
 

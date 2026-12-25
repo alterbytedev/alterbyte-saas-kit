@@ -22,11 +22,11 @@ who signs up is in it. It is the same code with one row: never write a second pa
 | --- | --- |
 | `src/app/` | Pages, layouts, route handlers |
 | `src/app/dashboard/<feature>/` | One signed-in feature per folder |
-| `src/app/api/` | Route handlers: `health`, `auth/[...all]`, `errors`, `tasks`, `sso/logout`, yours |
+| `src/app/api/` | Route handlers: `health`, `auth/[...all]`, `errors`, `tasks`, `webhooks/[sender]`, `sso/logout`, yours |
 | `src/components/ui/` | Generic parts, exported from `index.ts`; charts in `ui/charts`, text editors in `ui/editor` |
 | `src/components/layout/` | Page frame: `Page`, `ContentSection`, `SettingsSection`, sidebar, navbar, `QuickSearch` (Ctrl+K), `Notifications` (the bell) |
 | `src/components/dashboard/` | Parts of one feature: `platform/` for super admins, `tenant/` for the people of a tenant |
-| `src/config/` | `env.ts` (checked settings), `background-tasks.ts` (all work that can go on in the background), `nav.ts` (every dashboard page with its permissions), `site.ts`, `auth-paths.ts`, `sso.ts` (the other website people can come from) |
+| `src/config/` | `env.ts` (checked settings), `background-tasks.ts` (all work that can go on in the background), `nav.ts` (every dashboard page with its permissions), `site.ts`, `auth-paths.ts`, `sso.ts` (the other website people can come from), `systems.ts` (other systems this app calls), `webhooks.ts` (messages it accepts) |
 | `src/hooks/` | `useServerAction`, `useAutoSave`, `useServerTable`, `useBackgroundTasks`, `useRefreshList`, `useCrudList`, `useToday`, and for layout `useMediaQuery` and `useElementWidth` |
 | `src/lib/server/` | Server-only code |
 | `src/lib/server/services/` | Business logic and database queries |
@@ -41,8 +41,10 @@ who signs up is in it. It is the same code with one row: never write a second pa
 | `prisma/` | `schema.prisma`, migrations, seed |
 | `src/instrumentation.ts`, `src/instrumentation-client.ts` | Catch errors for the error log |
 | `scripts/build-app.ts` | Builds, and packs source maps for the error log |
+| `scripts/install-dev.sh`, `scripts/install-production.sh` | Set up a computer for development, or a server and every new version on it |
 | `src/middleware.ts` | Has to stand next to `app`, or it does not run while developing. Sign-in redirect for `/dashboard`, CORS for `/api` |
 | `next.config.ts` | Security headers for every page |
+| `services/automation/` | Our Python service, a program of its own. Never imported here, see [other-systems.md](./other-systems.md) |
 | `tests/unit`, `tests/component`, `tests/e2e` | Tests |
 
 ## Flow

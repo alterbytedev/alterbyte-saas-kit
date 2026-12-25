@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -15,7 +16,7 @@ function findFiles(folder = root): string[] {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
     const path = join(folder, entry.name);
     if (!entry.isDirectory()) return [relative(root, path)];
-    const isHidden = entry.name.startsWith(".") && ![".cursor", ".github"].includes(entry.name);
+    const isHidden = entry.name.startsWith(".") && ![".agents", ".cursor", ".github"].includes(entry.name);
     return isHidden || skipped.has(entry.name) ? [] : findFiles(path);
   });
 }
@@ -60,8 +61,8 @@ describe("documentation", () => {
       "button-variants", "qr", "use-drag-sort", "use-file", "use-table-view",
       // Only for the error log, the build or the database connection.
       "capture-request-error", "database-url", "error-report", "source-map-pack", "stack-trace",
-      // Actions and hooks of one screen that is there already.
-      "error-actions", "use-sign-out", "tenant-actions",
+      // A hook of one screen that is there already.
+      "use-sign-out",
       // Not used yet, see "Add Google sign-in" in the developer guide.
       "auth-client",
     ];
@@ -69,7 +70,8 @@ describe("documentation", () => {
     const known = (word: string) => new RegExp(`(?<![\\w-])${word}(?![\\w-])`).test(guides);
     const missing = ["src/lib", "src/lib/server", "src/hooks"]
       .flatMap((folder) => readdirSync(join(root, folder)).map((name) => `${folder}/${name}`))
-      .filter((path) => /\.ts$/.test(path) && !path.endsWith("/index.ts"))
+      // Server actions belong to one feature, and features.md says where they are.
+      .filter((path) => /\.ts$/.test(path) && !path.endsWith("/index.ts") && !path.endsWith("-actions.ts"))
       .filter((path) => {
         const name = path.split("/").pop()!;
         if (internal.includes(name.replace(".ts", ""))) return false;
@@ -91,7 +93,7 @@ describe("documentation", () => {
 
   it("keeps documents and rules in their places", () => {
     const allowed =
-      /^(AGENTS|CLAUDE|README|CONTRIBUTING)\.md$|^docs\/README\.md$|^docs\/(ai|guide|history)\/[^/]+\.md$|^docs\/specs\/(README|[^/]+\/SPEC)\.md$|^\.github\/(pull_request_template|ISSUE_TEMPLATE\/[^/]+)\.md$/i;
+      /^(AGENTS|CLAUDE|README|CONTRIBUTING)\.md$|^docs\/README\.md$|^docs\/(ai|guide|history)\/[^/]+\.md$|^docs\/specs\/(README|[^/]+\/SPEC)\.md$|^\.agents\/skills\/[^/]+\/SKILL\.md$|^\.github\/(pull_request_template|ISSUE_TEMPLATE\/[^/]+)\.md$/i;
     const otherRules = /(^|\/)(\.cursorrules|\.windsurfrules|\.clinerules)$|^\.cursor\/rules\//;
     const misplaced = files.filter(
       (path) => (path.endsWith(".md") && !allowed.test(path)) || otherRules.test(path)
@@ -117,19 +119,25 @@ describe("documentation", () => {
 
   it("names only files and commands that exist", () => {
     const scripts = Object.keys(JSON.parse(read("package.json")).scripts);
-    const current = documents.filter((path) => /^(AGENTS|README|CONTRIBUTING)|^docs\/(ai|guide|README)/.test(path));
+    const current = documents.filter((path) => /^(AGENTS|README|CONTRIBUTING|\.agents)|^docs\/(ai|guide|README)/.test(path));
     const wrong = current.flatMap((path) => {
       const text = read(path);
       const commands = [...text.matchAll(/npm run ([\w:]+)/g)]
         .map((match) => match[1])
         .filter((name) => !scripts.includes(name));
       // Paths in prose only: code blocks show files the reader will create.
-      const paths = [...text.replace(/```[\s\S]*?```/g, "").matchAll(/`((?:src|tests|prisma|docs|scripts)\/[\w./@[\]-]+)`/g)]
+      const paths = [...text.replace(/```[\s\S]*?```/g, "").matchAll(/`((?:src|tests|prisma|docs|scripts|services)\/[\w./@[\]-]+)`/g)]
         .map((match) => match[1])
         .filter((name) => !existsSync(join(root, name)) && !/project|reports|x\.test/.test(name));
       return [...commands, ...paths].map((name) => `${path}: ${name}`);
     });
     expect(wrong).toEqual([]);
+  });
+
+  it("has install scripts that Bash can read", () => {
+    for (const name of ["install-dev.sh", "install-production.sh"]) {
+      expect(() => execFileSync("bash", ["-n", join(root, "scripts", name)], { stdio: "pipe" }), name).not.toThrow();
+    }
   });
 
   it("documents every npm script", () => {
@@ -165,6 +173,42 @@ describe("documentation", () => {
       .map((name) => `@/lib/server/services/${name.replace(/\.tsx?$/, "")}`)
       .filter((path) => !lint.includes(`"${path}"`));
     expect(missing, "Add it to forbiddenServerOnlyImports in eslint.config.mjs").toEqual([]);
+  });
+
+  it("lists every skill, with a description and a copy for Claude", () => {
+    const skills = readdirSync(join(root, ".agents/skills"));
+    const problems = skills.flatMap((name) => {
+      const path = `.agents/skills/${name}/SKILL.md`;
+      const text = read(path);
+      const copy = `.claude/skills/${name}/SKILL.md`;
+      return [
+        // An agent only sees these lines when it chooses.
+        !new RegExp(`^---\\nname: ${name}\\ndescription: .{100,1024}\\n---\\n`).test(text) && `${path} must start with its name and a description of 100 to 1024 letters`,
+        text.split("\n").length > 120 && `${path} is longer than 120 lines`,
+        !read("AGENTS.md").includes(`(./${path})`) && `AGENTS.md does not link ${name}`,
+        !read("README.md").includes(`\`${name}\``) && `README.md does not name ${name}`,
+        !read("docs/guide/ai-agents.md").includes(`\`${name}\``) && `docs/guide/ai-agents.md does not name ${name}`,
+        (!existsSync(join(root, copy)) || read(copy) !== text) && `${copy} is not the same: npm run docs:sync`,
+      ].filter(Boolean);
+    });
+    const stray = readdirSync(join(root, ".claude/skills")).filter((name) => !skills.includes(name));
+    expect([...problems, ...stray.map((name) => `.claude/skills/${name} has no original in .agents/skills`)], "See docs/ai/documentation.md").toEqual([]);
+  });
+
+  it("links only to headings that exist", () => {
+    const toAnchor = (heading: string) => heading.toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/\s/g, "-");
+    const broken = documents
+      .filter((path) => !path.startsWith("docs/history/"))
+      .flatMap((path) =>
+        [...read(path).matchAll(/\]\((\.[^)#\s]*\.md)?#([^)\s]+)\)/g)]
+          .filter(([, file, anchor]) => {
+            const target = file ? join(dirname(path), file) : path;
+            if (!existsSync(join(root, target))) return false;
+            return ![...read(target).matchAll(/^#+ (.+)$/gm)].some(([, heading]) => toAnchor(heading) === anchor);
+          })
+          .map(([, file = "", anchor]) => `${path} -> ${file}#${anchor}`)
+      );
+    expect(broken).toEqual([]);
   });
 
   it("gives every spec a known status", () => {

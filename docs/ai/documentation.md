@@ -9,6 +9,7 @@ One fact lives in one place. Link to it; do not repeat it.
 | Content | Place | Listed in |
 | --- | --- | --- |
 | Rules an agent must follow | `docs/ai/*.md` | table in `AGENTS.md`, by `npm run docs:sync` |
+| The steps of one kind of work, for an agent | `.agents/skills/<name>/SKILL.md` | `AGENTS.md` and `README.md`, by hand |
 | Explanations and how-to for people | `docs/guide/*.md` | `docs/README.md` |
 | What one feature must do | `docs/specs/<slug>/SPEC.md` | nothing |
 | Old reports, kept as a record | `docs/history/*.md` | `docs/README.md` |
@@ -32,6 +33,17 @@ Rules that are only true for the product built on this template go in their own
 file, `product.md` in `docs/ai`, so the other files can be updated from the
 template or copied to another project.
 
+## Change or add a skill
+
+A skill says **what to do in which order**, and when to stop and ask. What is right or wrong stays in
+`docs/ai`; the skill links to it. So a rule changes in one place.
+
+1. Edit it in `.agents/skills`, which Codex and Cursor read. Claude reads `.claude/skills`: that is a copy, written by `npm run docs:sync`. Never edit the copy.
+2. `description` decides when an agent picks it. Name the work in the words people use, and what it is **not** for.
+3. Keep it under 120 lines, with a check after each step that can be answered with yes or no.
+4. A new one only for work with an order of its own that comes back often. Else add a step to one that exists: with many skills the wrong one is chosen.
+5. Try it on a small real task, and fix the step where the agent went wrong.
+
 ## After every change
 
 Before you say a task is done, go through this. Change the text that the change
@@ -41,8 +53,11 @@ made untrue, and add what is new. One fact in one place.
 | --- | --- |
 | What a screen or feature does, a setting, a command | The guide in `docs/guide`; the feature list in `README.md` and the homepage text in `src/config/home.ts` when people can see it |
 | A rule, a helper, a component, a pattern | The matching file in `docs/ai`. Replace the old rule, do not add a second one. Code examples there too |
+| The order of work, or what has to be asked first | The skill in `.agents/skills`, then `npm run docs:sync` |
 | A feature with a spec | `status`, the criteria and the technical approach of its `SPEC.md` |
 | A permission, a setting, a script, a table | `src/config/nav.ts` (permission); `env.ts`, `.env.example` and Getting started (setting); `package.json` and Getting started (script); the guide that names the table |
+| How the app is installed, built or started, or a setting it cannot start without | `scripts/install-dev.sh`, `scripts/install-production.sh`, "Step by step" in `README.md` and `docs/guide/deployment.md`. Run the script you changed on an empty Ubuntu or Debian, and again on top of itself |
+| Speed, in a way people notice | The results at the top of `README.md`, only from a run of `npm run speed` |
 | Something removed or renamed | Search for its name in `docs`, `README.md` and `AGENTS.md` and fix every hit |
 
 Then ask: **would an agent know how to do this next time from AGENTS.md and the

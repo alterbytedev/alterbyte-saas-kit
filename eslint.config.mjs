@@ -29,6 +29,7 @@ const forbiddenServerOnlyImports = [
   "@/lib/server/services/tenant.service",
   "@/lib/server/services/tenancy.service",
   "@/lib/server/services/sso.service",
+  "@/lib/server/services/webhook.service",
   "@/lib/server/sso-provider",
   "@/lib/server/sso-tokens",
   "@/lib/server/tenant",
@@ -90,6 +91,7 @@ const noWaitingInLoops = {
   ignores: [
     // Each step needs the answer of the one before, or stops at the first that is enough.
     "src/hooks/use-auto-save.ts",
+    "src/lib/server/call-system.ts",
     "src/lib/server/fetch-picture.ts",
     "src/lib/server/rate-limit.ts",
     "src/lib/server/task-runner.ts",
@@ -115,6 +117,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "playwright-report/**",
     "test-results/**",
+    // Python, with packages of its own.
+    "services/**",
     // Prisma generated client (build artifact)
     "src/generated/prisma/**",
   ]),

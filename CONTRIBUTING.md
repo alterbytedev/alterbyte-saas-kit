@@ -1,6 +1,6 @@
 # Contributing
 
-1. Set up the app with [Getting started](./docs/guide/getting-started.md).
+1. Set up the app with the [README](./README.md#start-on-your-computer).
 2. Make a branch. For a larger feature, write a [spec](./docs/specs/README.md) first.
 3. Follow the project rules. They are in [docs/ai](./AGENTS.md#read-before-you-work) and apply to people and AI agents alike.
 4. Run `npm run check`, and `npm run test:e2e` if you changed sign-in or access. Nothing runs on GitHub for you.

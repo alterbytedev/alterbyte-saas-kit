@@ -2,6 +2,7 @@ import "server-only";
 
 import { createPublicKey, type KeyObject } from "node:crypto";
 import { env } from "./env";
+import { readUrl } from "./read-url";
 
 /** The other website, when it can be a provider of sign-ins (OpenID Connect). */
 interface OidcSso {
@@ -22,15 +23,6 @@ interface TokenSso {
 }
 
 type Settings = Pick<typeof env, "SSO_NAME" | "SSO_ISSUER" | "SSO_CLIENT_ID" | "SSO_CLIENT_SECRET" | "SSO_LOGIN_URL" | "SSO_PUBLIC_KEY" | "SSO_JWKS_URL">;
-
-function readUrl(name: string, value: string): URL {
-  const url = URL.canParse(value) ? new URL(value) : undefined;
-  // Without https, someone on the same network can change what is on its way.
-  if (!url || (url.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(url.hostname))) {
-    throw new Error(`${name} has to be an https address`);
-  }
-  return url;
-}
 
 function readKey(text: string): KeyObject {
   // Many hosts keep a setting on one line.

@@ -52,6 +52,9 @@ const envSchema = z.object({
   SSO_LOGIN_URL: emptyToUndefined,
   SSO_PUBLIC_KEY: emptyToUndefined,
   SSO_JWKS_URL: emptyToUndefined,
+  /** The Python service in services/automation, see docs/guide/other-systems.md. Read by src/config/systems.ts */
+  AUTOMATION_URL: emptyToUndefined,
+  AUTOMATION_SECRET: emptyToUndefined,
   /** Set by Vercel. The error log keeps them, to know which version failed. */
   VERCEL_GIT_COMMIT_SHA: emptyToUndefined,
   VERCEL_ENV: emptyToUndefined,
@@ -97,6 +100,8 @@ function loadEnv() {
     SSO_LOGIN_URL: process.env.SSO_LOGIN_URL,
     SSO_PUBLIC_KEY: process.env.SSO_PUBLIC_KEY,
     SSO_JWKS_URL: process.env.SSO_JWKS_URL,
+    AUTOMATION_URL: process.env.AUTOMATION_URL,
+    AUTOMATION_SECRET: process.env.AUTOMATION_SECRET,
     VERCEL_GIT_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA,
     VERCEL_ENV: process.env.VERCEL_ENV,
   });

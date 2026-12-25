@@ -43,6 +43,9 @@ INSERT INTO "BackgroundTask" (id, "tenantId", "userId", kind, input, status, don
 SELECT 'b' || n, 't0', 'u' || (n % 300 + 1), 'nothing', '{}', COALESCE((ARRAY['failed', 'running'])[n % 10 + 1], 'succeeded'), 5, 10, 'r' || n, now() + interval '1 day', now() - n * interval '1 minute', now()
 FROM generate_series(1, 30000) n;
 
+INSERT INTO "WebhookMessage" (sender, id, "receivedAt")
+SELECT 'other', 'w' || n, now() - n * interval '1 minute' FROM generate_series(1, 40000) n;
+
 INSERT INTO "ErrorIssue" (id, fingerprint, source, name, message, location, count, "firstSeenAt", "lastSeenAt")
 SELECT 'e' || n, 'f' || n, CASE WHEN n % 2 = 0 THEN 'server' ELSE 'browser' END, 'TypeError', 'Cannot read ' || n, 'src/app/page.tsx:' || n, 50,
        now() - interval '20 days', now() - n * interval '10 minutes'

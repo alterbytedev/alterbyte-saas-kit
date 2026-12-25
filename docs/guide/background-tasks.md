@@ -11,7 +11,7 @@ saved in the database. After a stop, it goes on from there.
 ```text
 Start ──► the API saves the task and answers at once
           the server does step 1, 2, 3 … and saves each one
-Page  ──► asks how far it is, every second while something runs
+Page  ──► asks how far it is: every second at first, every 15 seconds in the end
 End   ──► one notification: done, failed or paused
 ```
 
@@ -53,14 +53,17 @@ number of steps can depend on the input: `steps: (input) => Math.ceil(input.rows
 Use `start` instead of `run`, and give it the address and the token:
 
 ```ts
-start: async ({ input, callback }) => {
-  await fetch("https://render.example.com/jobs", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ video: input.videoId, callback }),
+start: async ({ id, attempt, input, callback }) => {
+  await callSystem(videoService, "/jobs", {
+    answer: z.object({ accepted: z.literal(true) }),
+    body: { video: input.videoId, callback },
+    key: `task-${id}-${attempt}`,
   });
 },
 ```
+
+When it refuses or does not answer, the task fails at once and the person can try again.
+[Other systems](./other-systems.md) explains `callSystem`, and has a Python service that does the other side.
 
 It calls back whenever there is news:
 
@@ -78,8 +81,23 @@ curl https://your-app.com/api/tasks/<id>/callback \
 | `failed` | `error`: one sentence for people | Failed with that sentence, and a notification |
 
 The answer 409 means that the task is over, was cancelled or was started again: stop working on it.
-Such a task cannot be paused, and counts as failed after an hour without news (`patience` changes that).
+Such a task cannot be paused, and **Try again** starts it from the beginning.
 For work on your own computer, the other system has to reach `APP_URL`.
+
+### Work of an hour or more
+
+This app does not wait for it, so the time does not matter and the token stays good until the task is
+over. What the other system has to do:
+
+- **Send news every few minutes**, also when there is no progress: `{ "status": "running" }`. A task
+  counts as failed after an hour *without news*, however long it takes in all.
+- **If it cannot do that**, set `patience` in `defineTask` well above the longest it can take: `patience: 180` is three hours.
+- **Send the news again** when this app does not answer, or answers with 429 or 500 and up. Above all the last one.
+- **Stop at 409.**
+- **Run where an hour is allowed:** a server, a container or a workflow engine. Not a Vercel function.
+
+A result that comes after the task counted as failed is still accepted, unless the person
+cancelled it or tried again.
 
 ## How long can it take?
 
@@ -95,7 +113,7 @@ itself and survives new versions. The table, the screen and the notifications st
 ## Good to know
 
 - Three tasks per person at the same time. Finished ones are deleted after 30 days, when the person starts something new.
-- When the server stops halfway, the task counts as failed after two minutes without news, as soon as the person looks.
+- When the server stops halfway, the task counts as failed after two minutes without news. The bell finds that out within a minute or so, on any page.
 - Pause finishes the step that is busy.
 
 <!-- samples:start -->
