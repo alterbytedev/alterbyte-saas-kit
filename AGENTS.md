@@ -15,7 +15,7 @@ template for business apps. People start at [README.md](./README.md) and [docs/R
 8. Do **not** add dependencies, frameworks or root folders without asking.
 9. Never commit `.env` or print secrets.
 10. **Docs follow code.** In the same change, update every document the change makes untrue, and add the rule a future agent needs. Use the list in [documentation.md](./docs/ai/documentation.md#after-every-change).
-11. **Easy to maintain, for years.** One word for one thing, one place for each rule, nothing left behind. Follow [maintainability.md](./docs/ai/maintainability.md); `tests/unit/maintainability.test.ts` checks what a test can see.
+11. **Easy to maintain, for years.** One word for one thing, one place for each rule, nothing left behind. Follow [maintainability.md](./docs/ai/maintainability.md); `tests/unit/maintainability.test.ts` checks what a test can see. What a tool makes goes in `.gitignore`, see [Keep the repository clean](./docs/ai/maintainability.md#keep-the-repository-clean).
 12. **Tidy screens.** Every dashboard page is a `Page` with one of its three widths, and its parts fill it. Follow [page-patterns.md](./docs/ai/page-patterns.md#every-page-is-tidy) and look at the result.
 13. **Fast, also with thousands of rows.** `npm run speed` measures every page, list and service function, on demand, and `tests/unit/growth.test.tsx` finds work that explodes with the number of items. Something is slow? Find the cause and fix it, never raise the limit. Two ways to do it? Compare them with `npm run compare`, do not guess. Follow [speed.md](./docs/ai/speed.md).
 14. **Everyone can use it**, with a keyboard, a screen reader or a thumb. Do the main task of a new screen yourself. Follow [usability.md](./docs/ai/usability.md).

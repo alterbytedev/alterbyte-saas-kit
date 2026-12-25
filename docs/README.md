@@ -30,13 +30,6 @@ Agents start at [AGENTS.md](../AGENTS.md), which links the rule files in
 reading for people too, most of all the
 [design system](./ai/design-system.md).
 
-## Records
-
-Old reports, kept as they were written. They do not describe the code today.
-
-- [Security audit, April 2026](./history/security-audit-2026-04-19.md)
-- [Dependency audit, December 2026](./history/security-audit-2026-12-20.md)
-
 ## Adding a document
 
 Guides go in `docs/guide` and get a row above. AI rules go in `docs/ai`, and

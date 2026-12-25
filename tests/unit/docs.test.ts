@@ -63,8 +63,6 @@ describe("documentation", () => {
       "capture-request-error", "database-url", "error-report", "source-map-pack", "stack-trace",
       // A hook of one screen that is there already.
       "use-sign-out",
-      // Not used yet, see "Add Google sign-in" in the developer guide.
-      "auth-client",
     ];
     const guides = ["AGENTS.md", ...inFolder("docs/ai").map((name) => `docs/ai/${name}`)].map(read).join("\n");
     const known = (word: string) => new RegExp(`(?<![\\w-])${word}(?![\\w-])`).test(guides);
@@ -81,19 +79,17 @@ describe("documentation", () => {
     expect(missing, "Say in the matching file of docs/ai when to use it, or add it to `internal` with a reason").toEqual([]);
   });
 
-  it("lists every guide and report in docs/README.md", () => {
+  it("lists every guide in docs/README.md", () => {
     const index = read("docs/README.md");
-    const missing = ["guide", "history"].flatMap((folder) =>
-      inFolder(`docs/${folder}`)
-        .map((name) => `./${folder}/${name}`)
-        .filter((path) => !index.includes(`(${path})`))
-    );
+    const missing = inFolder("docs/guide")
+      .map((name) => `./guide/${name}`)
+      .filter((path) => !index.includes(`(${path})`));
     expect(missing, "Add a link in docs/README.md").toEqual([]);
   });
 
   it("keeps documents and rules in their places", () => {
     const allowed =
-      /^(AGENTS|CLAUDE|README|CONTRIBUTING)\.md$|^docs\/README\.md$|^docs\/(ai|guide|history)\/[^/]+\.md$|^docs\/specs\/(README|[^/]+\/(SPEC|TASKS))\.md$|^\.agents\/skills\/[^/]+\/SKILL\.md$|^\.github\/(pull_request_template|ISSUE_TEMPLATE\/[^/]+)\.md$/i;
+      /^(AGENTS|CLAUDE|README|CONTRIBUTING)\.md$|^docs\/README\.md$|^docs\/(ai|guide)\/[^/]+\.md$|^docs\/specs\/(README|[^/]+\/(SPEC|TASKS))\.md$|^\.agents\/skills\/[^/]+\/SKILL\.md$|^\.github\/(pull_request_template|ISSUE_TEMPLATE\/[^/]+)\.md$/i;
     const otherRules = /(^|\/)(\.cursorrules|\.windsurfrules|\.clinerules)$|^\.cursor\/rules\//;
     const misplaced = files.filter(
       (path) => (path.endsWith(".md") && !allowed.test(path)) || otherRules.test(path)
@@ -106,14 +102,12 @@ describe("documentation", () => {
   });
 
   it("has no broken links between files", () => {
-    const broken = documents
-      .filter((path) => !path.startsWith("docs/history/"))
-      .flatMap((path) =>
-        [...read(path).matchAll(/\]\((\.[^)#\s]*)(?:#[^)]*)?\)/g)]
-          .map((match) => match[1])
-          .filter((link) => !existsSync(join(root, dirname(path), link)))
-          .map((link) => `${path} -> ${link}`)
-      );
+    const broken = documents.flatMap((path) =>
+      [...read(path).matchAll(/\]\((\.[^)#\s]*)(?:#[^)]*)?\)/g)]
+        .map((match) => match[1])
+        .filter((link) => !existsSync(join(root, dirname(path), link)))
+        .map((link) => `${path} -> ${link}`)
+    );
     expect(broken).toEqual([]);
   });
 
@@ -210,17 +204,15 @@ describe("documentation", () => {
 
   it("links only to headings that exist", () => {
     const toAnchor = (heading: string) => heading.toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/\s/g, "-");
-    const broken = documents
-      .filter((path) => !path.startsWith("docs/history/"))
-      .flatMap((path) =>
-        [...read(path).matchAll(/\]\((\.[^)#\s]*\.md)?#([^)\s]+)\)/g)]
-          .filter(([, file, anchor]) => {
-            const target = file ? join(dirname(path), file) : path;
-            if (!existsSync(join(root, target))) return false;
-            return ![...read(target).matchAll(/^#+ (.+)$/gm)].some(([, heading]) => toAnchor(heading) === anchor);
-          })
-          .map(([, file = "", anchor]) => `${path} -> ${file}#${anchor}`)
-      );
+    const broken = documents.flatMap((path) =>
+      [...read(path).matchAll(/\]\((\.[^)#\s]*\.md)?#([^)\s]+)\)/g)]
+        .filter(([, file, anchor]) => {
+          const target = file ? join(dirname(path), file) : path;
+          if (!existsSync(join(root, target))) return false;
+          return ![...read(target).matchAll(/^#+ (.+)$/gm)].some(([, heading]) => toAnchor(heading) === anchor);
+        })
+        .map(([, file = "", anchor]) => `${path} -> ${file}#${anchor}`)
+    );
     expect(broken).toEqual([]);
   });
 

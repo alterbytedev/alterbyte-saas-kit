@@ -99,10 +99,14 @@ at a time goes better than three at once.
 
 ## Database access for agents
 
-`.mcp.json` (Claude Code) and `.codex/config.toml` (Codex) start a small server,
-[dbhub](https://github.com/bytebase/dbhub), that lets the agent look at your
-local database. Change the address there if yours differs.
+An agent can look at your local database through [dbhub](https://github.com/bytebase/dbhub). Add it once
+on your computer. It is saved in your own settings, not in the repository:
+
+```bash
+claude mcp add postgres -- npx -y @bytebase/dbhub --dsn "postgres://postgres:postgres@localhost:5432/nextjs_saas?sslmode=disable"
+```
+
+In Codex it is the same with `codex mcp add`.
 
 Point it only at a local or test database. The account in the address decides
-what the agent can do, so use a read-only one if the data matters, and never
-commit a real password.
+what the agent can do, so use a read-only one if the data matters.

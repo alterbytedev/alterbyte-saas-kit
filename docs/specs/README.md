@@ -18,7 +18,8 @@ need one.
 5. Build them one by one, or [ask an AI agent to](../guide/ai-agents.md#save-tokens). If the scope changes, change the spec first.
 6. Check every `AC-*` row, run `npm run check`, set `status: done`.
 
-See [example-widget](./example-widget/SPEC.md) for a filled-in spec.
+See [notifications](./notifications/SPEC.md) for a filled-in spec. A spec that another one replaces is
+deleted: git remembers it.
 
 ## Words used
 

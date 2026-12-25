@@ -26,6 +26,26 @@ Write it for them. Working is not enough.
 2. Is something now said twice, named two ways, or left behind? Fix it in this change.
 3. Did the same mistake have room to happen? Add a check for it to `tests/unit/maintainability.test.ts`.
 
+## Keep the repository clean
+
+Only what people wrote and need goes into git. Before you finish, look at `git status --short`: do you
+know why each new file is there?
+
+| New file | Do |
+| --- | --- |
+| Made by a tool, build or test, and it can make it again | A line in `.gitignore`, under the heading that fits |
+| Only for you: settings of an editor or AI tool, notes, pictures to look at, scripts to try | Keep it outside the repository. A tool insists? `.gitignore` |
+| A secret, or data of people | `.gitignore` first, then make the file. In git already? Tell the user: it has to be replaced |
+| Belongs to the app | In a folder of [architecture.md](./architecture.md#where-things-live). The root is only for files that a tool looks for there |
+
+- Put `/` in front of a folder in `.gitignore`: `/build` is the one in the root, `build` also hides a page or component folder with that name.
+- A feature or package makes files of its own? Add the line **in the same change**, and an example to `made` in `tests/unit/repository.test.ts`.
+- Removed the last use of a file, package or setting? Remove it too.
+
+`tests/unit/repository.test.ts` fails on a file in the root without a reason, build output, copies, archives, secrets,
+empty or large files, a file in `src` or a package that nothing uses, and a `.gitignore` that misses
+something or hides our own work.
+
 ## What the test checks
 
 `tests/unit/maintainability.test.ts` runs with `npm test` and `npm run check`. It

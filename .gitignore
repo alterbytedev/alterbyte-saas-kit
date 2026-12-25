@@ -1,57 +1,59 @@
-# Dependencies
+# What a tool makes again, what belongs to one person, and secrets.
+# `/` in front: only in the root folder. Without it a folder with that name in src disappears too.
+# tests/unit/repository.test.ts checks this file. The rules: docs/ai/maintainability.md
+
+# Packages
 node_modules
-.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
-
-# Build & output
-.next
-source-maps.json.gz
-out
-build
-dist
-
-# Testing
-coverage
-test-results
-playwright-report
-blob-report
-
-# Environment & secrets
-.env*
-!.env.example
-
-# IDE & OS
-.DS_Store
-*.pem
-
-# Logs & debug
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# TypeScript
-*.tsbuildinfo
-next-env.d.ts
-
-# Prisma (regenerated on build)
-src/generated
-
-# Vercel
-.vercel
-
-# Cache
-.cache
-.turbo
-.aider*
-
-# Python
 .venv
+
+# Made by Next.js, Prisma and TypeScript
+/.next
+/out
+/build
+/dist
+/source-maps.json.gz
+/src/generated
+next-env.d.ts
+*.tsbuildinfo
+
+# Made by tests
+/coverage
+/test-results
+/playwright-report
+/blob-report
 __pycache__
 .pytest_cache
+
+# Secrets. Never commit one, also not for a moment
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Copies of data, logs, things to try
+*.log
+*.dump
+*.sqlite
+*.db
+*.bak
+*.orig
+*.rej
+/tmp
+/backups
+/uploads
+
+# Your computer, editor and AI tools
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea
+.vscode
+.vercel
+.cursor
+.codex
+.mcp.json
+CLAUDE.local.md
+/.claude/*
+!/.claude/skills

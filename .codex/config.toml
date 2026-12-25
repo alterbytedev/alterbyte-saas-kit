@@ -1,8 +1,0 @@
-[mcp_servers.postgres]
-args = [
-    "-y",
-    "@bytebase/dbhub",
-    "--dsn",
-    "postgres://postgres:postgres@localhost:5432/nextjs_saas?sslmode=disable",
-]
-command = "npx"
