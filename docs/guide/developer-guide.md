@@ -66,7 +66,30 @@ is the lowest role that can open it; super admins can change that under **Roles*
 
 ## Add a list people can edit
 
-This example adds projects. Everyone sees the projects of their tenant.
+One command writes it all: the table, a page with search, forms to add and change, permissions, the
+activity log and tests. Everyone sees the rows of their own tenant.
+
+```bash
+npm run generate:feature project name:text "status:planned|active|done" "dueDate:day?" "budget:money?" icon=FolderKanban
+```
+
+Give the name of **one** of them, then each field with its type:
+
+| Type | Is |
+| --- | --- |
+| `text`, `long` | One line, several lines |
+| `whole`, `money` | A number, an amount with two decimals |
+| `day`, `yesno` | A date, a tick |
+| `planned\|active\|done` | One of these. Needs quotes around it |
+
+A `?` after the type means that people may leave it empty. The first field is a `text`: what people call it by.
+
+Then make the table in the database, and look at it under `/dashboard/projects`:
+
+```bash
+npx prisma format && npm run db:migrate -- --name add_project
+npm run dev
+```
 
 <!-- samples:start -->
 A complete version is in `src/app/dashboard/samples/projects`, with status, due
@@ -75,144 +98,22 @@ at `src/app/api/samples/projects`. Its table is also called `Project`, so use
 another name or remove the samples first.
 <!-- samples:end -->
 
-### 1. Table
+### What it wrote
 
-In `prisma/schema.prisma`, then run `npm run db:migrate`:
+| File | Does |
+| --- | --- |
+| `prisma/schema.prisma` | The table, with `tenantId`: whose row it is |
+| `src/lib/validation/project.ts` | What may be filled in. The form and the server both use it |
+| `src/lib/server/services/project.service.ts` | All questions to the database. Each names the tenant, so nobody reaches a row of another one by guessing its id |
+| `src/lib/server/project-actions.ts` | What the buttons call. Checks the permission first |
+| `src/app/api/projects/route.ts` | The list, page by page |
+| `src/app/dashboard/projects/page.tsx` | The page |
+| `src/components/dashboard/projects` | The table and the forms |
+| `src/config/nav.ts` | The menu, and from which role on people may see and change it |
+| `tests/unit/project.test.ts`, `tests/speed` | The tests |
 
-```prisma
-model Project {
-  id          String    @id @default(cuid())
-  name        String
-  tenantId String
-  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-
-  @@index([tenantId])
-}
-```
-
-Add `projects Project[]` to the `Tenant` model.
-
-### 2. Checks
-
-`src/lib/validation/project.ts`:
-
-```ts
-import { z } from "zod";
-
-export const projectSchema = z.object({
-  name: z.string().trim().min(2, "Use at least 2 characters.").max(80),
-});
-
-export type ProjectInput = z.infer<typeof projectSchema>;
-```
-
-### 3. Database functions
-
-`src/lib/server/services/project.service.ts`. Every query names the tenant, so
-nobody can reach another tenant's project by guessing its id:
-
-```ts
-import "server-only";
-
-import { prisma } from "@/lib/server/prisma";
-import type { ProjectInput } from "@/lib/validation/project";
-
-export function listProjects(tenantId: string) {
-  return prisma.project.findMany({ where: { tenantId }, orderBy: { createdAt: "desc" } });
-}
-
-export function createProject(tenantId: string, data: ProjectInput) {
-  return prisma.project.create({ data: { ...data, tenantId } });
-}
-
-/** False when the project does not exist or belongs to another tenant. */
-export async function deleteProject(tenantId: string, id: string): Promise<boolean> {
-  const { count } = await prisma.project.deleteMany({ where: { id, tenantId } });
-  return count > 0;
-}
-```
-
-### 4. Actions
-
-`src/lib/server/project-actions.ts`:
-
-```ts
-"use server";
-
-import { revalidatePath } from "next/cache";
-import { parseForm } from "@/lib/forms";
-import { withActionPermission, type ActionResult } from "@/lib/server/action-helpers";
-import * as projects from "@/lib/server/services/project.service";
-import { getActiveTenant } from "@/lib/server/tenant";
-import { projectSchema } from "@/lib/validation/project";
-
-export async function addProject(formData: FormData): Promise<ActionResult> {
-  return withActionPermission(["project:create"], async (user) => {
-    const parsed = parseForm(projectSchema, formData);
-    if (!parsed.success) return parsed;
-    const tenant = await getActiveTenant(user);
-    await projects.createProject(tenant.id, parsed.data);
-    revalidatePath("/dashboard/projects");
-    return { success: true };
-  });
-}
-
-export async function removeProject(id: string): Promise<ActionResult> {
-  return withActionPermission(["project:delete"], async (user) => {
-    const tenant = await getActiveTenant(user);
-    if (!(await projects.deleteProject(tenant.id, id))) {
-      return { error: "Project not found." };
-    }
-    revalidatePath("/dashboard/projects");
-    return { success: true };
-  });
-}
-```
-
-### 5. Page and components
-
-Add the page to `src/config/nav.ts`:
-
-```ts
-permission: "project:read",
-from: "viewer",
-actions: {
-  "project:create": { label: "Add projects", from: "operator" },
-  "project:delete": { label: "Delete projects", from: "admin" },
-},
-```
-
-The page loads the projects and passes them on:
-
-```tsx
-export default async function ProjectsPage() {
-  const user = await requirePageAccess("/dashboard/projects");
-  const tenant = await getActiveTenant(user);
-  const projects = await listProjects(tenant.id);
-
-  return (
-    <Page width="full" title="Projects" actions={<AddProject />}>
-      <ProjectTable projects={projects} />
-    </Page>
-  );
-}
-```
-
-The form uses the same checks as the action, so people see what is wrong at the
-field before anything is sent:
-
-```tsx
-<Form schema={projectSchema} action={addProject} onSuccess={onClose} className="space-y-4">
-  <FormField name="name" label="Name">
-    <Input />
-  </FormField>
-  <SubmitButton>Add project</SubmitButton>
-</Form>
-```
-
-[Forms](../ai/forms.md) explains numbers, checkboxes and errors from the server.
+It is your code from here on: change what you like. Changed your mind about the fields right away? Undo it
+with git and run the command again. [Which file to change for what](../ai/features.md#after-the-generator).
 
 Two working components to copy from:
 

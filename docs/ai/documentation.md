@@ -11,7 +11,7 @@ One fact lives in one place. Link to it; do not repeat it.
 | Rules an agent must follow | `docs/ai/*.md` | table in `AGENTS.md`, by `npm run docs:sync` |
 | The steps of one kind of work, for an agent | `.agents/skills/<name>/SKILL.md` | `AGENTS.md` and `README.md`, by hand |
 | Explanations and how-to for people | `docs/guide/*.md` | `docs/README.md` |
-| What one feature must do | `docs/specs/<slug>/SPEC.md` | nothing |
+| What one feature must do, and the tasks to build it | `SPEC.md` and `TASKS.md` in `docs/specs/<slug>` | nothing |
 | Old reports, kept as a record | `docs/history/*.md` | `docs/README.md` |
 
 ## Add or change a rule
@@ -55,6 +55,7 @@ made untrue, and add what is new. One fact in one place.
 | A rule, a helper, a component, a pattern | The matching file in `docs/ai`. Replace the old rule, do not add a second one. Code examples there too |
 | The order of work, or what has to be asked first | The skill in `.agents/skills`, then `npm run docs:sync` |
 | A feature with a spec | `status`, the criteria and the technical approach of its `SPEC.md` |
+| The way a list, form, service or test is written | The templates in `scripts/feature`, so new features get it too. Then generate one with every type of field, run `npm run check`, look at it, and throw it away |
 | A permission, a setting, a script, a table | `src/config/nav.ts` (permission); `env.ts`, `.env.example` and Getting started (setting); `package.json` and Getting started (script); the guide that names the table |
 | How the app is installed, built or started, or a setting it cannot start without | `scripts/install-dev.sh`, `scripts/install-production.sh`, "Step by step" in `README.md` and `docs/guide/deployment.md`. Run the script you changed on an empty Ubuntu or Debian, and again on top of itself |
 | A test that is new, gone, or takes much longer or shorter | The tables under "Tests" in `README.md`, see [quality.md](./quality.md#a-new-test-automatic-or-on-demand); "What is covered" in `docs/guide/testing.md` |

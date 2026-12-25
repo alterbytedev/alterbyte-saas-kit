@@ -1,7 +1,6 @@
 #!/usr/bin/env npx tsx
 /**
- * Copy the feature spec template into docs/specs/<slug>/SPEC.md.
- * Specs assume a single-app deployment (no tenant/org tables in the boilerplate) unless the feature adds them.
+ * Copies the templates of a spec and its tasks into docs/specs/<slug>.
  *
  * Usage: npm run generate:spec <kebab-slug>
  * Example: npm run generate:spec billing-credits
@@ -22,7 +21,7 @@ if (!slug || !/^[a-z][a-z0-9-]*$/.test(slug)) {
 }
 
 const root = join(__dirname, "..");
-const templatePath = join(root, "docs", "specs", "_template", "SPEC.md");
+const templates = join(root, "docs", "specs", "_template");
 const outDir = join(root, "docs", "specs", slug);
 const outPath = join(outDir, "SPEC.md");
 
@@ -38,15 +37,16 @@ const title = slug
 
 const date = new Date().toISOString().slice(0, 10);
 
-let body = readFileSync(templatePath, "utf-8");
-body = body.replace(/\{\{TITLE\}\}/g, title);
-body = body.replace(/\{\{SLUG\}\}/g, slug);
-body = body.replace(/\{\{DATE\}\}/g, date);
-
 ensureDir(outDir);
-writeFileSync(outPath, body, "utf-8");
-console.log(`✓ Created ${outPath}`);
-console.log(`  Edit the spec, set status to ready when aligned, then implement.`);
+for (const name of ["SPEC.md", "TASKS.md"]) {
+  const body = readFileSync(join(templates, name), "utf-8")
+    .replaceAll("{{TITLE}}", title)
+    .replaceAll("{{SLUG}}", slug)
+    .replaceAll("{{DATE}}", date);
+  writeFileSync(join(outDir, name), body, "utf-8");
+  console.log(`✓ Created docs/specs/${slug}/${name}`);
+}
+console.log("  Fill in the spec and set its status to ready when it is agreed. Then split it into tasks.");
 
 function ensureDir(path: string) {
   if (!existsSync(path)) mkdirSync(path, { recursive: true });

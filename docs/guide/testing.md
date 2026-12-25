@@ -71,6 +71,8 @@ what usually helps. Each column is explained in [speed.md](../ai/speed.md#what-i
 | Notifications: who is told, who may read them | `tests/unit/notification.test.ts`, `tenant.test.ts` |
 | The activity log: who, what, 90 days | `tests/unit/activity.test.ts` |
 | Every dashboard page is protected and listed | `tests/unit/pages.test.ts` |
+| Every action and API route asks who it is, every query of a table with tenants names the tenant | `tests/unit/access.test.ts` |
+| What `npm run generate:feature` writes still fits the app | `tests/unit/generate-feature.test.ts` |
 | What each role can do, super admins, the Roles page | `tests/unit/rbac.test.ts`, `tests/component/role-matrix.test.tsx` |
 | Limits on attempts, security headers, who may read the API | `tests/unit/rate-limit.test.ts`, `security-headers.test.ts`, `middleware.test.ts` |
 | Where people go after signing in, two super admins at once, links to files | `tests/unit/path-after-login.test.ts`, `platform-actions.test.ts`, `r2.test.ts` |

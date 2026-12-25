@@ -33,6 +33,17 @@ All four, for every change. Skip a line only when it cannot apply, and say so.
 `npm run check` stops at the first problem and shows its error. Fix the cause and run only that
 command again, then the check once more. A failure that was there before your change: say so, do not hide it.
 
+### When it fails twice
+
+The same problem is still there after two different tries? **Stop trying.** A third guess costs more
+than it brings, and mostly makes a mess.
+
+1. Take back what did not help.
+2. Write down: the command, the real error, what you tried, and why you think each try failed. In the notes of `TASKS.md` when there is one, else in your answer.
+3. Tell the user, and suggest a new session with a stronger model, which starts from these notes.
+
+Never make it pass another way: no skipped test, no higher limit, no `any`, no caught error.
+
 ## How much to run
 
 | When | Run | Takes about |

@@ -12,10 +12,11 @@ need one.
    npm run generate:spec project-tags
    ```
 
-2. Fill in `docs/specs/project-tags/SPEC.md`: the problem, what is in and out of scope, requirements, how to check them, and who may access what.
+2. Fill in the `SPEC.md` in `docs/specs/project-tags`: the problem, what is in and out of scope, requirements, how to check them, and who may access what.
 3. Set `status: ready` when you agree with it.
-4. Build it, or [ask an AI agent to](../guide/ai-agents.md#prompts-that-work). If the scope changes, change the spec first.
-5. Check every `AC-*` row, run `npm run check`, set `status: done`.
+4. Split it into tasks in `TASKS.md`, next to it. Each is one thing that works when it is done, small enough for one session of an AI agent. Only one task? Delete the file.
+5. Build them one by one, or [ask an AI agent to](../guide/ai-agents.md#save-tokens). If the scope changes, change the spec first.
+6. Check every `AC-*` row, run `npm run check`, set `status: done`.
 
 See [example-widget](./example-widget/SPEC.md) for a filled-in spec.
 

@@ -16,13 +16,15 @@ task.
 ## Skills
 
 A skill takes the agent through one kind of work, from the first question to the last check.
-There are three, and the agent picks one by itself:
+There are five, and the agent picks one by itself:
 
 | You want | Skill | It stops for you |
 | --- | --- | --- |
-| Something new, or something that works differently | `build-feature` | After the spec, before any code. Not for small changes |
+| Something new, or something that works differently | `build-feature` | After the spec, before any code, and after splitting it into tasks. Not for small changes |
+| The next piece of a feature with tasks | `next-task` | After every task |
 | Work together with Python or a tool of others | `connect-system` | After it chose the way, for a new system, a new package or personal data |
 | Something repaired | `fix-bug` | Only when it cannot make the problem happen |
+| A second look at a change | `review-change` | At the end. It reports and changes nothing |
 
 Did it pick none, or the wrong one? Name it: `/build-feature` in Claude Code and Cursor,
 `$build-feature` in Codex, or "use the build-feature skill" anywhere.
@@ -35,6 +37,39 @@ Did it pick none, or the wrong one? Name it: `/build-feature` in Claude Code and
 
 To change how the agent works, say: "Change the build-feature skill: always ask me about ...". Skills
 live in `.agents/skills`. After a change by hand, run `npm run docs:sync`, which copies them for Claude.
+
+## Save tokens
+
+An agent reads everything again with every step: the rules, the files it opened, the whole
+conversation. A long session costs much more than several short ones, and a smaller model loses the
+thread in it. So a strong model does the thinking once, and a cheaper one builds from notes.
+
+| Step | Session | Model | Say |
+| --- | --- | --- | --- |
+| 1. Spec and tasks | One | Strong, such as Opus | What you need. Read the spec, say yes, and let it write the tasks |
+| 2. Build | A new one for **each** task | Cheaper, such as Sonnet | "Next task of invoices" |
+| 3. Review | A new one | See below | "Review this branch" |
+
+**Which model for what**
+
+| Work | Model |
+| --- | --- |
+| Spec, splitting into tasks, connecting another system for the first time | Strong |
+| Tasks marked "strong model": sign-in, permissions, data of tenants | Strong |
+| All other tasks, texts, small changes to a screen, fixing a bug that has a clear error | Cheaper |
+| Review of sign-in, permissions, tenants or a change of the database | Strong |
+| Any other review | Cheaper |
+| A cheaper model that failed twice on the same problem | Strong, in a new session. It finds the notes |
+
+In Claude Code, `/model` changes the model and `/clear` starts a new session. In Cursor and Codex, choose the
+model when you start a new chat.
+
+**What else helps**
+
+- A list of records: `npm run generate:feature` writes it without any AI, see the [developer guide](./developer-guide.md#add-a-list-people-can-edit).
+- Name the file or page you mean. Searching is what an agent spends most on.
+- Going in circles? Do not explain again. Ask for the notes, and start a new session.
+- Long tests run only [when you ask](../../README.md#on-demand).
 
 ## Add a rule
 

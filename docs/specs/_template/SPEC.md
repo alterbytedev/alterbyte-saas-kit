@@ -54,7 +54,7 @@ Each AC should be testable (manual, unit, or e2e). Map tests in the PR or in `te
 - **Services:** `src/lib/server/services/` — <!-- service module(s) -->
 - **API:** `src/app/api/` — <!-- routes -->
 - **UI:** `src/app/dashboard/` + `src/components/dashboard/` — <!-- pages/components -->
-- **Scaffold:** <!-- CRUD (manual) or non-CRUD -->
+- **Start:** <!-- the whole `npm run generate:feature` command for a list of a tenant, or: by hand, because ... -->
 
 ## Security & access
 

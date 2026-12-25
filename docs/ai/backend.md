@@ -33,7 +33,7 @@ Permissions are written `resource:action` and come from the pages in `src/config
 ### Add a permission
 
 1. Add it to the page in `src/config/nav.ts`: `permission` opens the page, `from` is the lowest role that has it, `actions` lists the rest, each with a `label` that makes sense on its own and a `from`. The type, the menu, the Roles page and `RoleGuide` on the Tenant page follow. A page for super admins gets `platform: true` and an address below `/dashboard/platform`.
-2. Guard the page, every action and every route. `tests/unit/pages.test.ts` checks the pages, nothing checks the actions.
+2. Guard the page, every action and every route. `tests/unit/pages.test.ts` checks the pages, and `tests/unit/access.test.ts` that every action and route asks and every query of a tenant table names the tenant. Neither knows whether it is the right permission.
 3. Reading is usually `from: "viewer"`, changing `"operator"`, settings and people `"admin"`. A viewer gets no action by default.
 4. Never rename a key in use: what super admins changed points to it. Only differences from `nav.ts` are saved, in `RoleAccess`.
 

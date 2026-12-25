@@ -19,7 +19,7 @@ template for business apps. People start at [README.md](./README.md) and [docs/R
 12. **Tidy screens.** Every dashboard page is a `Page` with one of its three widths, and its parts fill it. Follow [page-patterns.md](./docs/ai/page-patterns.md#every-page-is-tidy) and look at the result.
 13. **Fast, also with thousands of rows.** `npm run speed` measures every page, list and service function, on demand, and `tests/unit/growth.test.tsx` finds work that explodes with the number of items. Something is slow? Find the cause and fix it, never raise the limit. Two ways to do it? Compare them with `npm run compare`, do not guess. Follow [speed.md](./docs/ai/speed.md).
 14. **Everyone can use it**, with a keyboard, a screen reader or a thumb. Do the main task of a new screen yourself. Follow [usability.md](./docs/ai/usability.md).
-15. Run the automatic checks in [quality.md](./docs/ai/quality.md#how-much-to-run) before you say a task is done. The long ones run **on demand**: name those that suit the change, and run them only when the user says so.
+15. Run the automatic checks in [quality.md](./docs/ai/quality.md#how-much-to-run) before you say a task is done. The long ones run **on demand**: name those that suit the change, and run them only when the user says so. The same problem after two tries? [Stop](./docs/ai/quality.md#when-it-fails-twice).
 
 ## Start with a skill
 
@@ -28,8 +28,10 @@ A skill is the steps from the first question to the last check. Choose one yours
 | Work | Skill |
 | --- | --- |
 | Add or change something people see or use | [build-feature](./.agents/skills/build-feature/SKILL.md) |
+| The next task of a feature that has a `TASKS.md` | [next-task](./.agents/skills/next-task/SKILL.md) |
 | Python, an API or tool of others, a webhook | [connect-system](./.agents/skills/connect-system/SKILL.md) |
 | Something is broken, slow or looks wrong | [fix-bug](./.agents/skills/fix-bug/SKILL.md) |
+| Look over a change before it is pushed | [review-change](./.agents/skills/review-change/SKILL.md) |
 
 ## Read before you work
 
@@ -56,8 +58,6 @@ Read only the files that match the task.
 | A new screen, form, button or flow, or a test of usability that fails | [docs/ai/usability.md](./docs/ai/usability.md) |
 <!-- rules:end -->
 
-A feature with a spec: also read `docs/specs/<slug>/SPEC.md`.
-
 <!-- samples:start -->
 Working examples of every component and of whole screens are in `src/app/dashboard/samples`.
 Copy the closest one instead of starting from zero. Never import from that folder: it gets deleted.
@@ -68,10 +68,10 @@ Copy the closest one instead of starting from zero. Never import from that folde
 ```bash
 npm run dev                                 # start the app
 npx vitest run tests/unit/x.test.ts         # one test file
-npm run typecheck && npm test -- --run      # quick check
 npm run check                               # automatic checks, before finishing
 npm run db:migrate                          # after a change to prisma/schema.prisma
-npm run generate:spec <slug>                # new spec from the template
+npm run generate:feature <name> <fields>    # a list with table, page, forms, access and tests
+npm run generate:spec <slug>                # new spec and tasks from the template
 npm run docs:sync                           # after a change in .agents/skills or a new file in docs/ai
 ```
 

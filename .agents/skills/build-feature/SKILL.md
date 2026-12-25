@@ -27,9 +27,16 @@ These are the steps. The rules are in `docs/ai`, and win when something here dif
 
 Already a spec with `status: ready`? The user agreed. Go on.
 
+**After the yes: split it.** Fill in `TASKS.md` next to the spec, as [Tasks](../../../docs/ai/features.md#2-tasks) says, and
+**stop** again. Tell the user: each task goes in a new session with the words "next task of <slug>", and a
+smaller model can do it. Only one task, or the user wants it all now? Then go on here.
+
 ## 3. Build it, in this order
 
-Follow [the order in features.md](../../../docs/ai/features.md#2-order). Read the file before the step, and do not go on before the check is true.
+A list of a tenant, with add, change and delete? `npm run generate:feature` makes all of it, tested. Then
+read only [After the generator](../../../docs/ai/features.md#after-the-generator), change what the spec says differently, and go to "Run" in step 4.
+
+Everything else follows [the order in features.md](../../../docs/ai/features.md#4-by-hand). Read the file before the step, and do not go on before the check is true.
 
 | Step | Read | Check |
 | --- | --- | --- |
@@ -50,6 +57,8 @@ Follow [the order in features.md](../../../docs/ai/features.md#2-order). Read th
 6. Do the main task once yourself, and go through [what only you can see](../../../docs/ai/usability.md#what-only-you-can-see).
 
 ## 5. Finish
+
+The same problem still there after two tries? Follow [When it fails twice](../../../docs/ai/quality.md#when-it-fails-twice).
 
 1. Go through every `AC-*` row of the spec: which test or which look proves it?
 2. A main journey, sign-in or access changed? Add or extend a test in `tests/e2e`, and run that file once.

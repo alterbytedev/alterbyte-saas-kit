@@ -87,6 +87,8 @@ Halving the time of a page doubles how many people the same database can serve.
 
 ## Add something new
 
+`npm run generate:feature` writes these lines itself. By hand:
+
 | You added | Do |
 | --- | --- |
 | A page or a `GET` route | Nothing. With `[id]` in the address: a row for `EXAMPLES` in `tests/speed/pages.speed.ts` |

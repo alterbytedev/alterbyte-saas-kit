@@ -11,22 +11,22 @@ datasource db {
 }
 
 model User {
-  id            String            @id
+  id            String           @id
   name          String
   email         String
-  emailVerified Boolean           @default(false) @map("email_verified")
+  emailVerified Boolean          @default(false) @map("email_verified")
   image         String?
-  createdAt     DateTime          @default(now())
-  updatedAt     DateTime          @updatedAt
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
   /// Runs the platform: tenants, users, roles, site settings, errors. Gives no access to the data of tenants
-  superAdmin    Boolean           @default(false)
+  superAdmin    Boolean          @default(false)
   sessions      Session[]
   accounts      Account[]
   membership    TenantMember?
   notifications Notification[]
   tasks         BackgroundTask[]
   // samples:start
-  ownedProjects Project[]         @relation("ProjectOwner")
+  ownedProjects Project[]        @relation("ProjectOwner")
   // samples:end
 
   @@unique([email])
@@ -34,17 +34,17 @@ model User {
 }
 
 model Session {
-  id        String   @id
-  expiresAt DateTime
-  token     String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  ipAddress String?
-  userAgent String?
-  userId    String
+  id         String   @id
+  expiresAt  DateTime
+  token      String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  ipAddress  String?
+  userAgent  String?
+  userId     String
   /// Signed in through another website: its session there, or the person. Signing out there ends these. See sso.service.ts
   ssoSession String?
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([token])
   @@index([userId])
@@ -188,32 +188,32 @@ model Tenant {
 }
 
 model TenantMember {
-  id          String   @id @default(cuid())
-  tenantId String
+  id        String   @id @default(cuid())
+  tenantId  String
   /// Unique, so a person is in one tenant, also after two clicks at once
-  userId      String   @unique
+  userId    String   @unique
   /// "admin", "operator" or "viewer"
-  role        String
-  createdAt   DateTime @default(now())
+  role      String
+  createdAt DateTime @default(now())
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([tenantId, userId])
 }
 
 /// What happened in a tenant. Entries older than 90 days go, see activity.service.ts
 model ActivityLog {
-  id          String   @id @default(cuid())
-  tenantId String
+  id        String   @id @default(cuid())
+  tenantId  String
   /// Email at the time. No relation, so the entry stays when the account is deleted
-  actor       String
-  actorId     String?
+  actor     String
+  actorId   String?
   /// "member.removed", "invoice.deleted": area and verb, for filtering later
-  action      String
+  action    String
   /// The sentence after the actor: "removed ana@example.com"
-  summary     String
-  createdAt   DateTime @default(now())
+  summary   String
+  createdAt DateTime @default(now())
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
@@ -223,18 +223,18 @@ model ActivityLog {
 
 /// Something a person has to know, shown under the bell. See notification.service.ts
 model Notification {
-  id          String    @id @default(cuid())
-  userId      String
+  id        String    @id @default(cuid())
+  userId    String
   /// Set when it is about the inside of a tenant: only shown while the person is a member
-  tenantId String?
-  title       String
-  text        String?
+  tenantId  String?
+  title     String
+  text      String?
   /// Page in the dashboard it is about
-  href        String?
-  readAt      DateTime?
-  createdAt   DateTime  @default(now())
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
 
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt(sort: Desc)])
@@ -276,12 +276,12 @@ model BackgroundTask {
 }
 
 model TenantInvite {
-  id          String   @id @default(cuid())
-  tenantId String
-  email       String
-  role        String
-  expiresAt   DateTime
-  createdAt   DateTime @default(now())
+  id        String   @id @default(cuid())
+  tenantId  String
+  email     String
+  role      String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
@@ -294,19 +294,19 @@ model TenantInvite {
 // samples:start
 /// Example of data that belongs to a tenant.
 model Project {
-  id          String    @id @default(cuid())
-  tenantId String
-  name        String
+  id        String    @id @default(cuid())
+  tenantId  String
+  name      String
   /// "planned", "active" or "done"
-  status      String    @default("planned")
-  dueDate     DateTime? @db.Date
+  status    String    @default("planned")
+  dueDate   DateTime? @db.Date
   /// Should be a member of the tenant; the service checks it on every write
-  ownerId     String?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  ownerId   String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  owner     User?     @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  owner  User?  @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: SetNull)
 
   @@index([tenantId, createdAt])
   @@index([ownerId])

@@ -121,7 +121,7 @@ describe("no clutter", () => {
   it("nothing in src/lib is exported and never used", () => {
     const all = [
       ...files,
-      ...globSync(["tests/**/*.{ts,tsx}", "scripts/*", "prisma/seed.ts"]).map((path) => ({ path, source: readFileSync(path, "utf8") })),
+      ...globSync(["tests/**/*.{ts,tsx}", "scripts/**/*.{ts,mjs}", "prisma/seed.ts"]).map((path) => ({ path, source: readFileSync(path, "utf8") })),
     ];
     /** Offered for the next feature, and described in docs. */
     const offered = ["authClient", "putObject", "deleteObject", "defineTask", "defineEvent", "callSystem"];

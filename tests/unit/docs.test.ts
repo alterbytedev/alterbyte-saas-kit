@@ -93,7 +93,7 @@ describe("documentation", () => {
 
   it("keeps documents and rules in their places", () => {
     const allowed =
-      /^(AGENTS|CLAUDE|README|CONTRIBUTING)\.md$|^docs\/README\.md$|^docs\/(ai|guide|history)\/[^/]+\.md$|^docs\/specs\/(README|[^/]+\/SPEC)\.md$|^\.agents\/skills\/[^/]+\/SKILL\.md$|^\.github\/(pull_request_template|ISSUE_TEMPLATE\/[^/]+)\.md$/i;
+      /^(AGENTS|CLAUDE|README|CONTRIBUTING)\.md$|^docs\/README\.md$|^docs\/(ai|guide|history)\/[^/]+\.md$|^docs\/specs\/(README|[^/]+\/(SPEC|TASKS))\.md$|^\.agents\/skills\/[^/]+\/SKILL\.md$|^\.github\/(pull_request_template|ISSUE_TEMPLATE\/[^/]+)\.md$/i;
     const otherRules = /(^|\/)(\.cursorrules|\.windsurfrules|\.clinerules)$|^\.cursor\/rules\//;
     const misplaced = files.filter(
       (path) => (path.endsWith(".md") && !allowed.test(path)) || otherRules.test(path)

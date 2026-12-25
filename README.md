@@ -174,14 +174,16 @@ Not included: billing, SAML, and more than one other website for single sign-on.
 ## Working with AI
 
 Codex, Cursor and Claude Code read the rules of this project by themselves, in
-[AGENTS.md](./AGENTS.md). Three **skills** take them through the work, from the first question to the
+[AGENTS.md](./AGENTS.md). Five **skills** take them through the work, from the first question to the
 last test. Say what you want in your own words, and the agent picks the skill:
 
 | You want | Skill | Say, for example |
 | --- | --- | --- |
 | A new feature, or a change | `build-feature` | "Operators need a page to keep track of invoices: number, customer, amount, due date. Viewers can only look." |
+| The next piece of a large feature | `next-task` | "Next task of invoices." |
 | To connect Python or another tool | `connect-system` | "When an invoice is overdue, let our Python script make a letter. That takes ten minutes." |
 | Something repaired | `fix-bug` | "Saving an invoice shows Server error, only for operators. Here is the error context: ..." |
+| A second look before you push | `review-change` | "Review this branch." |
 
 To choose one yourself, start with `/build-feature` in Claude Code and Cursor, or `$build-feature` in Codex.
 
@@ -192,6 +194,18 @@ To choose one yourself, start with `/build-feature` in Claude Code and Cursor, o
 3. **Read the spec before you say yes.** The agent stops there. It is the cheapest moment to change your mind.
 4. **Look at the screen yourself**, also on your phone.
 5. **Ask for the report** when it is missing: what was tested, what was not, and which documents changed.
+
+**To save tokens**, let a strong model think and a cheaper one build. Each row is a new session, so the
+agent has little to read:
+
+| Step | Model | You say |
+| --- | --- | --- |
+| 1. Write the spec and split it into small tasks | Strong, such as Opus | "Operators need a page for invoices: ..." |
+| 2. Build, one task per session | Cheaper, such as Sonnet | "Next task of invoices." |
+| 3. Review | Cheaper. Strong when it touches sign-in, permissions, tenants or the database | "Review this branch." |
+
+A list of records needs less still: `npm run generate:feature` writes the table, page, forms, access and
+tests in a second, [without any AI](./docs/guide/developer-guide.md#add-a-list-people-can-edit).
 
 More examples, and how to change a skill or a rule: [Working with AI agents](./docs/guide/ai-agents.md).
 
@@ -226,6 +240,7 @@ docs             Guides, AI rules and feature specs
 | --- | --- |
 | `npm run dev` | Starts the app for development |
 | `npm run check` | The automatic tests, in one and a half minutes. Run it before you push |
+| `npm run generate:feature` | Writes a new list with its table, page, forms, access and tests |
 | `npm run db:migrate` | Makes a migration after you change the database schema |
 
 See [all commands](./docs/guide/getting-started.md#commands).
