@@ -18,13 +18,14 @@ charts and forms.
 ## Contents
 
 1. [Start on your computer](#start-on-your-computer)
-2. [Connect your Python service](#connect-your-python-service-fastapi): one secret for both sides
-3. [Working with AI](#working-with-ai): three prompts from idea to feature
-4. [Go online](#go-online): your own server, Vercel or Docker
-5. [Features](#features) and [security](#security)
-6. [Tech stack](#tech-stack), [project structure](#project-structure) and [everyday commands](#everyday-commands)
-7. [Tests](#tests)
-8. [Documentation](#documentation), and [when something goes wrong](./docs/guide/getting-started.md#problems)
+2. [Settings](#settings-env): every value in `.env`, and which are required
+3. [Connect your Python service](#connect-your-python-service-fastapi): one secret for both sides
+4. [Working with AI](#working-with-ai): three prompts from idea to feature
+5. [Go online](#go-online): your own server, Vercel or Docker
+6. [Features](#features) and [security](#security)
+7. [Tech stack](#tech-stack), [project structure](#project-structure) and [everyday commands](#everyday-commands)
+8. [Tests](#tests)
+9. [Documentation](#documentation), and [when something goes wrong](./docs/guide/getting-started.md#problems)
 
 ## Start on your computer
 
@@ -124,6 +125,32 @@ The app runs on a server? Run this on your own computer, then open http://localh
 ```bash
 ssh -L 3000:localhost:3000 user@your-server
 ```
+
+## Settings (.env)
+
+Copy [.env.example](./.env.example) to `.env`. It has an example for every setting.
+
+**Yes** = the app does not work without it. **Online** = needed on a live site, not on your computer.
+
+| Setting | Required | For |
+| --- | --- | --- |
+| `DATABASE_URL` | **Yes** | PostgreSQL address |
+| `BETTER_AUTH_SECRET` | **Yes** | Signs sign-ins. Make one: `openssl rand -base64 32` |
+| `APP_URL` | Online | Address of your site, such as `https://app.example.com` |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Online | First super admin |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Online | Sending email |
+| `AUTOMATION_URL`, `AUTOMATION_SECRET` | No | [Python service](#connect-your-python-service-fastapi) |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | No | [Payments](./docs/guide/payments.md) with Stripe |
+| `XENDIT_SECRET_KEY`, `XENDIT_CALLBACK_TOKEN` | No | Payments with Xendit |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL` | No | File uploads (Cloudflare R2) |
+| `SSO_*` | No | [Single sign-on](./docs/guide/single-sign-on.md) |
+| `CRON_SECRET` | No | Vercel only: lets Vercel start timed jobs |
+| `CRON_ENABLED` | No | `false` turns timed jobs off in this server |
+| `DB_PORT` | No | Another database port on your computer |
+| `BETTER_AUTH_URL` | No | Sign-in on another address than the app |
+
+Online, set them on Vercel under **Settings > Environment Variables** and deploy again, or in
+`/opt/alterbyte/.env` on your own server and run `sudo systemctl restart alterbyte`.
 
 ## Connect your Python service (FastAPI)
 
