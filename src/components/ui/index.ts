@@ -67,6 +67,7 @@ export { Form } from "./form";
 export { FormField, FormError } from "./form-field";
 export type { FormFieldProps } from "./form-field";
 export { Pagination } from "./pagination";
+export { InfiniteList } from "./infinite-list";
 export { Skeleton, CardSkeleton, TableSkeleton } from "./skeleton";
 export type { PaginationProps } from "./pagination";
 export {
@@ -133,3 +134,7 @@ export { PrintButton } from "./print-button";
 export { SignaturePad } from "./signature-pad";
 export { Chat, type ChatMessage } from "./chat";
 export { Comments, type Comment } from "./comments";
+export { BackToTop } from "./back-to-top";
+export { Banner } from "./banner";
+export { Accordion, type AccordionItem } from "./accordion";
+export { StarRating } from "./star-rating";

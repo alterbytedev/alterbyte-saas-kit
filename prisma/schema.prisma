@@ -22,6 +22,10 @@ model User {
   superAdmin    Boolean          @default(false)
   sessions      Session[]
   accounts      Account[]
+  /// Second step at sign-in, see the security section of account settings. Only when the site allows it.
+  twoFactorEnabled Boolean @default(false) @map("two_factor_enabled")
+  twoFactors    TwoFactor[]
+  passkeys      Passkey[]
   membership    TenantMember?
   notifications Notification[]
   tasks         BackgroundTask[]
@@ -104,6 +108,12 @@ model SiteConfig {
   /// "viewer" or "operator", for people who join the only tenant by themselves
   newUserRole           String   @default("viewer") @map("new_user_role")
   forgotPasswordEnabled Boolean  @default(true) @map("forgot_password_enabled")
+  /// Off at first: people may add a second step at sign-in only when an admin turns it on
+  twoFactorEnabled      Boolean  @default(false) @map("two_factor_enabled_site")
+  /// Off at first: people may add a passkey, and sign in with it, only when an admin turns it on
+  passkeyEnabled        Boolean  @default(false) @map("passkey_enabled")
+  /// "none", "stripe" or "xendit". The keys of each stay in the environment, see src/config/payments.ts
+  paymentProvider       String   @default("none") @map("payment_provider")
   updatedAt             DateTime @updatedAt
 }
 
@@ -186,6 +196,7 @@ model Tenant {
   projects        Project[]
   surveyResponses SurveyResponse[]
   // samples:end
+  payments        Payment[]
 }
 
 model TenantMember {
@@ -336,3 +347,67 @@ model SurveyResponse {
 }
 
 // samples:end
+
+/// The second step at sign-in: the secret of an authenticator app, and the backup codes. See better-auth two-factor.
+model TwoFactor {
+  id                     String    @id
+  secret                 String
+  backupCodes            String
+  userId                 String
+  verified               Boolean   @default(true)
+  failedVerificationCount Int      @default(0)
+  lockedUntil            DateTime?
+  user                   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([secret])
+  @@index([userId])
+  @@map("TwoFactor")
+}
+
+/// A key to sign in without a password. See better-auth passkey.
+model Passkey {
+  id           String    @id
+  name         String?
+  publicKey    String
+  userId       String
+  credentialID String
+  counter      Int
+  deviceType   String
+  backedUp     Boolean
+  transports   String?
+  createdAt    DateTime?
+  aaguid       String?
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([credentialID])
+  @@index([userId])
+  @@map("Passkey")
+}
+
+/// A payment or a subscription of a tenant, made with the provider chosen in the site settings. See payment.service.ts
+model Payment {
+  id             String   @id @default(cuid())
+  tenantId       String
+  /// "stripe" or "xendit"
+  provider       String
+  /// The plan of src/config/payments.ts
+  planId         String
+  /// "payment" (once) or "subscription" (repeats, Stripe only)
+  mode           String
+  /// "pending", "paid", "active", "ending" (runs until the month is over), "past_due", "canceled" or "failed"
+  status         String   @default("pending")
+  /// In the smallest unit of the currency: cents, or whole rupiah
+  amount         Int
+  currency       String
+  /// Our own reference, given to the provider, so a message from the provider finds its row
+  externalId     String   @unique
+  /// Stripe only: the subscription, once it exists
+  subscriptionId String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+  @@index([subscriptionId])
+}

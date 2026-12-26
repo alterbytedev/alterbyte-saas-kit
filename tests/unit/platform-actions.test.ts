@@ -36,10 +36,10 @@ describe("two admins at the same moment", () => {
   it("save the settings in the one row, also when another request just made it", async () => {
     prisma.siteConfig.findFirst.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: "site" });
     prisma.siteConfig.create.mockRejectedValue(refuse("P2002"));
-    expect(await updateSiteConfig(form({ signupEnabled: "false", forgotPasswordEnabled: "true", newUserRole: "viewer" }))).toEqual({ success: true });
+    expect(await updateSiteConfig(form({ signupEnabled: "false", forgotPasswordEnabled: "true", newUserRole: "viewer", twoFactorEnabled: "false", passkeyEnabled: "false", paymentProvider: "none" }))).toEqual({ success: true });
     expect(prisma.siteConfig.update).toHaveBeenCalledWith({
       where: { id: "site" },
-      data: { signupEnabled: false, forgotPasswordEnabled: true, newUserRole: "viewer" },
+      data: { signupEnabled: false, forgotPasswordEnabled: true, newUserRole: "viewer", twoFactorEnabled: false, passkeyEnabled: false, paymentProvider: "none" },
     });
   });
 

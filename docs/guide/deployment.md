@@ -3,6 +3,23 @@
 Put the app online, on [your own server](#on-your-own-server) or on [Vercel](#on-vercel).
 What each setting means is in [Getting started](./getting-started.md#settings).
 
+## With Docker
+
+The `Dockerfile` in the root builds one image. Use it on any server that runs Docker.
+
+```bash
+docker build -t saas-kit .
+docker run -d --name saas-kit --restart unless-stopped -v "$PWD/.env:/app/.env:ro" -p 3000:3000 saas-kit
+docker logs -f saas-kit
+```
+
+- **`.env`** is mounted as a file. `--env-file` would keep the quotes around a value as part of it. The app runs as user 1000, who must be able to read the file.
+- **The database** is not in the image: set `DATABASE_URL` to a PostgreSQL you run or buy. Inside a container `localhost` is the container itself. A database on the same server is `host.docker.internal`, with `--add-host=host.docker.internal:host-gateway` in the command.
+- **Set `APP_URL`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`** before the first start, as in the table of [settings](./getting-started.md#settings).
+- Every start first updates the database, and makes the first super admin when there is none.
+- https: put a web server such as Caddy or Nginx in front of port 3000.
+- A new version: `git pull`, build again, `docker rm -f saas-kit`, and the same `docker run`.
+
 ## On your own server
 
 **You need**
@@ -164,6 +181,8 @@ sudo rm -rf /opt/alterbyte && sudo userdel alterbyte
    SMTP_USER=resend
    SMTP_PASS=re_AbCd1234_example
    SMTP_FROM=noreply@example.com
+   # For the timed jobs. The output of: openssl rand -hex 32
+   CRON_SECRET=replace-with-the-output-of-openssl-too
    ```
 
 3. **Import the repository** at [vercel.com/new](https://vercel.com/new).
@@ -188,3 +207,10 @@ Files, single sign-on and a Python service have [settings of their own](./gettin
 - The build makes the admin once. After that the account is yours: change the password in the app. Another `ADMIN_PASSWORD` does nothing any more.
 - The build updates the database, so the database has to be reachable from where you build.
 - Something does not work? See [Problems](./getting-started.md#problems).
+
+## Monitoring
+
+- **Speed of the pages as visitors feel it**: each page sends its measurements to the server log, one line each.
+  Search the log for `web-vital` to find the slow pages.
+- **Errors**: they are in the error log of the app (see [Errors](./errors.md)).
+- **Timed jobs**: they write to the log when they fail (see [Background tasks](./background-tasks.md#timed-jobs)).

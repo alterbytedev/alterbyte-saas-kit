@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { WELCOME_PATH } from "@/config/auth-paths";
-import { requireVerifiedAuth } from "@/lib/server/auth";
+import { isImpersonated, requireVerifiedAuth } from "@/lib/server/auth";
 import { getPermissions } from "@/lib/server/permissions";
 import { Sidebar, Navbar } from "@/components/layout";
 import { QueryProvider } from "@/components/providers/query-provider";
@@ -13,6 +13,7 @@ import { isMultiTenant } from "@/lib/server/site-config";
 import { findTenant } from "@/lib/server/tenant";
 import { DashboardToasts } from "@/components/dashboard/DashboardToasts";
 import { Suspense } from "react";
+import { ImpersonationBanner } from "@/components/dashboard/ImpersonationBanner";
 
 export default async function DashboardLayout({
   children,
@@ -21,12 +22,13 @@ export default async function DashboardLayout({
 }) {
   const user = await requireVerifiedAuth();
   // At the same time: every page of the dashboard waits for this.
-  const [tenant, userPermissions, invites, notifications, multiTenant] = await Promise.all([
+  const [tenant, userPermissions, invites, notifications, multiTenant, impersonated] = await Promise.all([
     findTenant(user.id),
     getPermissions(user),
     listInvitesFor(user.email),
     listNotifications(user.id),
     isMultiTenant(),
+    isImpersonated(),
   ]);
   if (!tenant && !user.superAdmin) redirect(WELCOME_PATH);
 
@@ -49,6 +51,7 @@ export default async function DashboardLayout({
               notifications={notifications.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() }))}
             />
             <main className="w-full max-w-400 flex-1 p-4 md:px-5 print:p-0">
+              {impersonated && <ImpersonationBanner email={user.email} />}
               <InvitesForMe invites={invites} current={tenant?.name} />
               {children}
             </main>

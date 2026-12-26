@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import { Button, ConfirmDialog } from "@/components/ui";
 import { ChangeRolePanel } from "@/components/dashboard/tenant/ChangeRolePanel";
 import { deleteUser, sendPasswordReset, setSuperAdmin } from "@/lib/server/platform-actions";
-import { useRefreshList } from "@/hooks";
+import { useRefreshList, useServerAction } from "@/hooks";
+import { startImpersonating } from "@/lib/server/impersonation-actions";
 import { getRolesBelow, type TenantRole } from "@/lib/rbac";
 import { changeUserRole } from "@/lib/server/tenant-actions";
 import { USERS, type UserRow } from "./users";
@@ -121,5 +122,19 @@ export function DeleteUserButton({
         onConfirm={handleConfirm}
       />
     </>
+  );
+}
+
+/** Looks at the site as this person. Shown only for people who are not super admins; see impersonation.ts */
+export function LookAsButton({ user }: { user: UserRow }) {
+  const { run, pending } = useServerAction();
+  return (
+    <Button
+      variant="outline"
+      disabled={pending}
+      onClick={() => run(() => startImpersonating(user.id))}
+    >
+      Look as {user.name}
+    </Button>
   );
 }

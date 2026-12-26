@@ -120,3 +120,15 @@ itself and survives new versions. The table, the screen and the notifications st
 Try it at `/dashboard/samples/tasks`: one that works, one that fails halfway, and one that another
 system does.
 <!-- samples:end -->
+
+## Timed jobs
+
+Work on a timer (cron pattern) is in `src/config/cron.ts`, by name. Each one runs in the
+server process, once per process, and never twice at once. The cleanup of old rate-limit counts runs every ten minutes.
+
+- Make every job safe to repeat: it can run again after a restart.
+- Errors go to the error log and the next run tries again.
+- With several servers, each runs the jobs: turn `CRON_ENABLED` off on all but one.
+- Vercel keeps no process alive, so the timers are off there. `vercel.json` has one line per job, which Vercel asks for at
+  `/api/cron/<name>`. Set `CRON_SECRET` there, or it is refused. The free plan of Vercel runs a job once a day at most.
+- Another host without a running server: let its scheduler ask for the same address, with `Authorization: Bearer <CRON_SECRET>`.

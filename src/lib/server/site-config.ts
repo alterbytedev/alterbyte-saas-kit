@@ -28,7 +28,7 @@ async function readSiteConfig(): Promise<SiteConfig> {
 export const getSiteConfig = cache(readSiteConfig);
 
 export async function saveSiteConfig(
-  data: Pick<SiteConfig, "signupEnabled" | "forgotPasswordEnabled" | "newUserRole">
+  data: Pick<SiteConfig, "signupEnabled" | "forgotPasswordEnabled" | "newUserRole" | "twoFactorEnabled" | "passkeyEnabled" | "paymentProvider">
 ): Promise<void> {
   const { id } = await readSiteConfig();
   await prisma.siteConfig.update({ where: { id }, data });
@@ -50,4 +50,14 @@ export async function readTenantWords(): Promise<TenantWords> {
 export async function isForgotPasswordEnabled(): Promise<boolean> {
   const config = await getSiteConfig();
   return config.forgotPasswordEnabled;
+}
+
+/** Off unless an admin allowed it: a new second step at sign-in can only be added when this is on. */
+export async function isTwoFactorAllowed(): Promise<boolean> {
+  return (await getSiteConfig()).twoFactorEnabled;
+}
+
+/** Off unless an admin allowed it: passkeys can be added and used only when this is on. */
+export async function isPasskeyAllowed(): Promise<boolean> {
+  return (await getSiteConfig()).passkeyEnabled;
 }

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { ExternalLink } from "lucide-react";
+import { Download, ExternalLink } from "lucide-react";
 import { ButtonLink, StatGroup, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui";
 import { Page } from "@/components/layout/Page";
 import { ContentSection } from "@/components/layout/ContentSection";
 import { requirePageAccess } from "@/lib/server/auth";
 import { getActiveTenant } from "@/lib/server/tenant";
 import { FAVORITES, RECOMMEND } from "./schema";
+import { LiveRefresh } from "./LiveRefresh";
 import { getSurveySummary, listSurveyResponses } from "./survey.service";
 
 export const metadata: Metadata = { title: "Customer feedback" };
@@ -23,11 +24,16 @@ export default async function SurveyPage() {
     <Page
       width="narrow"
       title="Customer feedback"
-      description="Answers from the public survey. Anyone can send one, without signing in."
+      description="Answers from the public survey. New ones appear here as they arrive."
       actions={
-        <ButtonLink href={`/survey/${tenant.id}`} variant="outline" target="_blank" rel="noopener">
-          Open the form <ExternalLink />
-        </ButtonLink>
+        <>
+          <ButtonLink href="/api/samples/survey/export" variant="outline" download>
+            Download CSV <Download />
+          </ButtonLink>
+          <ButtonLink href={`/survey/${tenant.id}`} variant="outline" target="_blank" rel="noopener">
+            Open the form <ExternalLink />
+          </ButtonLink>
+        </>
       }
     >
       <StatGroup
@@ -38,6 +44,7 @@ export default async function SurveyPage() {
           { label: "Last 7 days", value: String(summary.thisWeek) },
         ]}
       />
+      <LiveRefresh url="/api/samples/survey/live" />
       <ContentSection title="Latest answers" description="The newest 50.">
         {responses.length === 0 ? (
           <p className="rounded-lg border p-6 text-center text-muted-foreground">No answers yet. Open the form and send one to see it here.</p>

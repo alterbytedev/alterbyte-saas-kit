@@ -29,3 +29,6 @@ export function getPathAfterLogin(callbackUrl: string | undefined): string {
   }
   return "/dashboard";
 }
+
+/** The second step at sign-in, for accounts that added one. */
+export const TWO_FACTOR_PATH = "/login/two-factor" as const;

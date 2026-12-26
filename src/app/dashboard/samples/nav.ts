@@ -4,6 +4,7 @@ import {
   CalendarRange,
   BadgeEuro,
   Cable,
+  ArrowDownToLine,
   ChartColumn,
   ClipboardList,
   FileStack,
@@ -31,6 +32,10 @@ import {
   Ticket,
   Type,
   Waypoints,
+  // samples:start
+  CreditCard,
+  Shapes,
+  // samples:end
 } from "lucide-react";
 import type { NavItem, NavSection } from "@/config/nav";
 
@@ -131,6 +136,13 @@ export const sampleComponents = [
 
 /** Finished screens made from them. */
 export const samplePages = [
+  {
+    href: "/dashboard/samples/infinite",
+    label: "Infinite scroll",
+    icon: ArrowDownToLine,
+    about: "A list that loads the next page as you scroll, with a button for the keyboard",
+    uses: ["InfiniteList", "useInfiniteList"],
+  },
   {
     href: "/dashboard/samples/wizard",
     label: "Multi-step form",
@@ -258,6 +270,28 @@ export const protectedSample = {
   actions: { "samples:run": { label: "Use the button on the protected page", from: "admin" } },
 } as const;
 
+// samples:start
+/** Small pieces: accordion, stars, banner */
+export const componentsSample = {
+  href: "/dashboard/samples/components",
+  label: "Components",
+  icon: Shapes,
+  permission: "samples:view",
+  from: "viewer",
+} as const;
+// samples:end
+
+// samples:start
+/** Pays for a plan, with the provider chosen in the site settings. See src/config/payments.ts */
+export const billingSample = {
+  href: "/dashboard/samples/billing",
+  label: "Payments",
+  icon: CreditCard,
+  permission: "samples:billing",
+  from: "operator",
+} as const;
+// samples:end
+
 /** A public page: anyone can open the form without signing in. This page shows its answers to the team. */
 export const surveySample = {
   href: "/dashboard/samples/survey",
@@ -286,6 +320,17 @@ export const samplesNav = [
       ...sampleComponents.map(toItem),
     ],
   },
-  { label: "Sample pages", items: [projectsSample, ...samplePages.map(toItem), protectedSample] },
+  {
+    label: "Sample pages",
+    items: [
+      projectsSample,
+      // samples:start
+      billingSample,
+      componentsSample,
+      // samples:end
+      ...samplePages.map(toItem),
+      protectedSample,
+    ],
+  },
   { label: "Public pages", items: [surveySample] },
 ] as const satisfies readonly NavSection[];

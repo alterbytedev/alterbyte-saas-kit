@@ -6,7 +6,7 @@ The menu has two groups with sample data. `/dashboard/samples` lists them all.
 | --- | --- |
 | Sample components | **Buttons**, **Text**, **Headers and navigation**, **Cards, lists and carousel**, **Dialogs and panels**, **Inputs**, **Writing**, **Dates**, **Files**, **Messages**, **Tables**, **Charts**, **Steps and progress** |
 | Public pages | **Customer survey** (a public form without sign-in, its answers for the team) |
-| Sample pages | **Projects** (a complete feature with real rows, per tenant), **Multi-step form**, **Article** (write, paste text with pictures, preview), **Background tasks**, **Other systems** (a question, long work and news, with Python), **Tickets**, **Calendar**, **Board**, **Import**, **File manager**, **Invoice**, **Signing**, **Inbox**, **Pricing**, **Record page**, **Forms**, **Protected page** |
+| Sample pages | **Projects** (a complete feature with real rows, per tenant), **Multi-step form**, **Infinite scroll** (a list that loads as you scroll), **Article** (write, paste text with pictures, preview), **Background tasks**, **Other systems** (a question, long work and news, with Python), **Tickets**, **Calendar**, **Board**, **Import**, **File manager**, **Invoice**, **Signing**, **Inbox**, **Pricing**, **Record page**, **Forms**, **Protected page** |
 
 ## The dashboard
 

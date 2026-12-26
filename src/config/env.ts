@@ -37,6 +37,10 @@ const envSchema = z.object({
   ),
   SMTP_USER: emptyToUndefined,
   SMTP_PASS: emptyToUndefined,
+  /** Timed jobs run in this server. Set to false on all but one server when several run. */
+  CRON_ENABLED: z.preprocess((value) => value !== "false" && value !== false, z.boolean()),
+  /** Lets the scheduler of the host start a job at /api/cron/<name>. Vercel sends it by itself. */
+  CRON_SECRET: emptyToUndefined,
   /** No default: mail services refuse a sender from a domain that is not yours. */
   SMTP_FROM: emptyToUndefined,
   R2_ACCOUNT_ID: emptyToUndefined,
@@ -55,6 +59,12 @@ const envSchema = z.object({
   /** The Python service in services/automation, see docs/guide/other-systems.md. Read by src/config/systems.ts */
   AUTOMATION_URL: emptyToUndefined,
   AUTOMATION_SECRET: emptyToUndefined,
+  /** Payments, see src/config/payments.ts. The keys stay here, never in the database. */
+  STRIPE_SECRET_KEY: emptyToUndefined,
+  STRIPE_WEBHOOK_SECRET: emptyToUndefined,
+  XENDIT_SECRET_KEY: emptyToUndefined,
+  /** Xendit sends it back with every message, so a message from anyone else is refused. */
+  XENDIT_CALLBACK_TOKEN: emptyToUndefined,
   /** Set by Vercel. The error log keeps them, to know which version failed. */
   VERCEL_GIT_COMMIT_SHA: emptyToUndefined,
   VERCEL_ENV: emptyToUndefined,
@@ -87,6 +97,8 @@ function loadEnv() {
     SMTP_PORT: process.env.SMTP_PORT,
     SMTP_USER: process.env.SMTP_USER,
     SMTP_PASS: process.env.SMTP_PASS,
+    CRON_ENABLED: process.env.CRON_ENABLED,
+    CRON_SECRET: process.env.CRON_SECRET,
     SMTP_FROM: process.env.SMTP_FROM,
     R2_ACCOUNT_ID: process.env.R2_ACCOUNT_ID,
     R2_ACCESS_KEY_ID: process.env.R2_ACCESS_KEY_ID,
@@ -102,6 +114,10 @@ function loadEnv() {
     SSO_JWKS_URL: process.env.SSO_JWKS_URL,
     AUTOMATION_URL: process.env.AUTOMATION_URL,
     AUTOMATION_SECRET: process.env.AUTOMATION_SECRET,
+    STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
+    STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
+    XENDIT_SECRET_KEY: process.env.XENDIT_SECRET_KEY,
+    XENDIT_CALLBACK_TOKEN: process.env.XENDIT_CALLBACK_TOKEN,
     VERCEL_GIT_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA,
     VERCEL_ENV: process.env.VERCEL_ENV,
   });

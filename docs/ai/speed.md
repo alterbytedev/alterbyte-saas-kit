@@ -106,3 +106,11 @@ The distance between the app and its database, a cold start, a slow connection, 
 not in `tests/speed/response.speed.ts`. On Vercel, keep the database in the region of
 the functions. For a page that feels slow with these numbers in order, measure in the
 browser before you change code.
+
+## Real visitors
+
+`WebVitals` (`src/components/providers/web-vitals.tsx`, in the root layout) sends LCP, INP, CLS, FCP and TTFB
+to `/api/analytics/vitals`, in one request when a person leaves or hides the page. The route checks the report with `src/lib/vitals.ts` and writes one line
+to the server log: `{"kind":"web-vital","name":"LCP","value":1234,"rating":"good","path":"/home"}`. Find the slow
+pages there. Nothing names a person: no address, no cookie. To send them to a monitoring service, change only the
+route. Compare with `npm run speed`, which measures the app itself.

@@ -22,11 +22,14 @@ The app checks them when it starts and names any that are missing.
 | `APP_URL` | When deployed | Public address, without a slash at the end. Used in email links. On Vercel, a missing or `localhost` address becomes the production domain (on Preview, the address of the branch). Set it when the site has several domains |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | When deployed | First super admin, with a first tenant. Created by the first build |
 | `BETTER_AUTH_URL` | No | Only if sign-in runs on another address than `APP_URL` |
+| `CRON_ENABLED` | No | `true` by default: timed jobs run in this server, see [Background tasks](./background-tasks.md#timed-jobs). `false` on all but one server when several run the app |
+| `CRON_SECRET` | On Vercel | Lets Vercel start the timed jobs. Make one with `openssl rand -hex 32` |
 | `DB_PORT` | No | Only on your computer: port of the PostgreSQL in Docker, `5432` when left out |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | For email | While developing without them, emails are printed in the terminal. A deployed site needs them: people cannot verify their email or get a reset link otherwise. `SMTP_FROM` is the sender, on a domain that your mail service has verified |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` | For files | Cloudflare R2 storage |
 | `R2_PUBLIC_URL` | No | Public address of the bucket |
 | `SSO_NAME`, `SSO_ISSUER`, `SSO_CLIENT_ID`, `SSO_CLIENT_SECRET`, `SSO_LOGIN_URL`, `SSO_PUBLIC_KEY`, `SSO_JWKS_URL` | For single sign-on | Which ones, and what to do in the other website: [Single sign-on](./single-sign-on.md) |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `XENDIT_SECRET_KEY`, `XENDIT_CALLBACK_TOKEN` | For payments | The keys of the provider you chose in the site settings: [Payments](./payments.md) |
 | `AUTOMATION_URL`, `AUTOMATION_SECRET` | For a Python service | Where it is and the secret both sides have: [Other systems](./other-systems.md#start-the-python-service) |
 
 ## Commands

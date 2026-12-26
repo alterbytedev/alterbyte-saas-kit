@@ -3,6 +3,7 @@
 import {
   getPathAfterLogin,
   RESET_PASSWORD_PATH,
+  TWO_FACTOR_PATH,
   VERIFY_EMAIL_PATH,
 } from "@/config/auth-paths";
 import { auth } from "./better-auth";
@@ -18,6 +19,7 @@ import {
   loginSchema,
   resetPasswordWithTokenSchema,
   signupSchema,
+  twoFactorCodeSchema,
 } from "@/lib/validation/user";
 import { isSignupAllowed } from "./services/tenancy.service";
 import { isForgotPasswordEnabled } from "./site-config";
@@ -98,8 +100,9 @@ export async function login(formData: FormData): Promise<ActionResult> {
 
   const { email, password, callbackUrl } = parsed.data;
 
+  let result: Awaited<ReturnType<typeof auth.api.signInEmail>>;
   try {
-    await auth.api.signInEmail({
+    result = await auth.api.signInEmail({
       body: {
         email,
         password,
@@ -113,10 +116,34 @@ export async function login(formData: FormData): Promise<ActionResult> {
     return { error: await explain(e, "Could not sign you in.") };
   }
 
+  // The password is right, but the second step is not done yet: its cookie is already set.
+  if ("twoFactorRedirect" in result && result.twoFactorRedirect) {
+    redirect(`${TWO_FACTOR_PATH}?${new URLSearchParams(callbackUrl ? { callbackUrl } : {})}`);
+  }
+
   const user = await getAuthUser();
   if (user && !user.emailVerified) {
     redirect(VERIFY_EMAIL_PATH);
   }
+  redirect(getPathAfterLogin(callbackUrl));
+}
+
+/** The second step: an app code, or else a backup code. Only someone who passed the password gets here. */
+export async function verifyTwoFactor(formData: FormData): Promise<ActionResult> {
+  const parsed = parseForm(twoFactorCodeSchema, formData);
+  if (!parsed.success) return parsed;
+
+  const { code, callbackUrl } = parsed.data;
+  const headerList = await headers();
+  try {
+    // One check per try: each wrong one counts for the lock of the account.
+    if (/^\d{6}$/.test(code)) await auth.api.verifyTOTP({ body: { code }, headers: headerList });
+    else await auth.api.verifyBackupCode({ body: { code }, headers: headerList });
+  } catch (e) {
+    if (e instanceof APIError && e.statusCode < 500) return { error: e.message || "That code is not right" };
+    return { error: await explain(e, "Could not check the code.") };
+  }
+
   redirect(getPathAfterLogin(callbackUrl));
 }
 

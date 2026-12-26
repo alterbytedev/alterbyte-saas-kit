@@ -45,6 +45,7 @@ describe("Auth (Better Auth)", () => {
       email: "a@b.com",
       emailVerified: true,
       superAdmin: true,
+      twoFactorEnabled: false,
       sessionId: "sess-1",
     });
   });

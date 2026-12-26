@@ -18,6 +18,10 @@ from `@/components/layout`, the charts and the two editors from `@/components/ui
 | Any list of records | `DataTable` |
 | A list that grows to thousands of rows, searched and paged by the server | `ServerTable` with `useServerTable`: same columns as `DataTable`, with `sortable` instead of `sortValue`. Backend: [backend.md](./backend.md#route-handlers) |
 | Fixed comparison or matrix | `Table` inside a `rounded-lg border` box |
+| Questions and answers that open one by one | `Accordion`, plain `details` and `summary`: works without script |
+| Stars from 1 to 5 for a rating, also in a `Form` | `StarRating`, radio buttons under the stars |
+| A line above the page that stays closed once a person closes it | `Banner` with an `id` for its own memory in the browser |
+| A button that takes the person back to the top of a long page | `BackToTop`, already in the root layout. Cookie line: `CookieNotice` in `src/components/layout` |
 | Act on several rows at once | `DataTable` with `bulkActions` |
 | Export rows on screen | `downloadCsv` from `src/lib/csv.ts` |
 | A few headline figures | `StatGroup`, once per page at most; `change` and `trend` for movement |
@@ -90,6 +94,7 @@ from `@/components/layout`, the charts and the two editors from `@/components/ui
 | Navigation | `Link` or `ButtonLink`, never `next/link` |
 | Path to a page below a menu entry | `Breadcrumbs` |
 | Jump to a page of results | `PageNumbers`; `DataTable` has its own pager |
+| A list that loads more as you scroll, with a button for the keyboard | `InfiniteList` with `useInfiniteList`, cursor API. It takes functions, so use it from a client component. Sample: `infinite` |
 | Parts of one thing | `Tabs` |
 | Article, help page, terms | `Prose`, with `SectionNav` when long |
 
@@ -152,7 +157,10 @@ Parts and finished screens to copy from, at `/dashboard/samples` in the running 
 | Folders with preview, move and delete | `documents` |
 | Page behind a permission | `protected` |
 | A whole feature: server paging and search through an API, add, edit, detail page, per tenant | `projects` |
+| A list that loads more as you scroll, with a button for the keyboard | `infinite` |
 | A public form that anyone sends without signing in, and its answers for the team | `survey` |
+| Plans, payment with the provider the admin chose, and the payments of the tenant | `billing` |
+| Accordion, star rating and banner | `components` |
 
 Copy a sample into your feature folder and change it there. Never import from
 `samples`.

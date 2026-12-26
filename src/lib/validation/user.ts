@@ -41,3 +41,18 @@ export const forgotPasswordRequestSchema = z.object({ email: emailSchema });
 export const resetPasswordWithTokenSchema = z
   .object({ token: z.string().min(1, "This reset link is invalid or has expired"), ...passwordPair })
   .refine(samePasswords, notTheSame);
+
+/** The second step at sign-in: an app code, or one of the backup codes. */
+export const twoFactorCodeSchema = z.object({
+  code: z.string().trim().min(6, "Enter the code from your app or a backup code").max(32),
+  callbackUrl: z.string().optional(),
+});
+
+/** Asks for the password before the second step is turned on or off. */
+export const passwordConfirmSchema = z.object({
+  password: z.string().min(1, "Enter your password"),
+});
+
+export const passkeyNameSchema = z.object({
+  name: z.string().trim().max(60, "Use at most 60 characters").optional(),
+});

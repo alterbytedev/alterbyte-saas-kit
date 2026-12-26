@@ -3,7 +3,7 @@
 import { useTenantWords } from "@/components/providers/tenant-words-provider";
 import { DescriptionList, DetailPanel, Status } from "@/components/ui";
 import { formatDate } from "@/lib/utils";
-import { ChangeRoleButton, DeleteUserButton, SuperAdminButton, SendResetLinkButton } from "./UserActions";
+import { ChangeRoleButton, DeleteUserButton, LookAsButton, SuperAdminButton, SendResetLinkButton } from "./UserActions";
 import { getRoleLabel, type UserRow } from "./users";
 
 export function UserStatus({ verified }: { verified: boolean }) {
@@ -45,6 +45,7 @@ export function UserDetails({ user, currentUserId, onClose }: UserDetailsProps) 
       </p>
       <div className="flex flex-wrap gap-2">
         {user.membership && !user.superAdmin && <ChangeRoleButton user={user} />}
+        {!isCurrentUser && !user.superAdmin && <LookAsButton user={user} />}
         <SendResetLinkButton user={user} />
         <SuperAdminButton user={user} disabled={isCurrentUser} />
         <DeleteUserButton user={user} disabled={isCurrentUser} onDeleted={onClose} />

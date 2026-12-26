@@ -129,9 +129,25 @@ Never edit a migration that ran already, and never `migrate reset` a database wi
 - Limits on attempts are in `RATE_LIMITS` in `src/lib/server/rate-limit.ts` and counted in the database. `checkAuthRateLimit` covers the `/api/auth` paths, for forms and direct calls; the route helpers above include the API limit. Another action that can be abused: `checkRateLimit`.
 - A page that loads something from an outside address (script, font, frame, request) needs that address in the Content-Security-Policy in `next.config.ts`. Add only the one address, never `*`.
 
+## Second step, passkeys and looking as someone else
+
+- Both are **off** until an admin switches them on in Site settings (`twoFactorEnabled`, `passkeyEnabled` in `SiteConfig`). The check is in `hooks.before` in `better-auth.ts`: a new second step or a new passkey is refused while it is off. People who already have a second step keep needing it, so an admin cannot lock them out.
+- Second step: the better-auth `twoFactor` plugin. Sign-in with the password goes on to `/login/two-factor` (`verifyTwoFactor` in `auth-actions.ts`): six digits are a code of the app, anything else is a backup code. Paths that ask for the own password again share one limit (`ASKS_PASSWORD` in `rate-limit.ts`). The account settings show it with `SecuritySettings`.
+- Passkeys: the `passkey` plugin from `@better-auth/passkey`. Its origin and name come from `BETTER_AUTH_URL` and `siteConfig`. The sign-in button is `PasskeyButton`.
+- The browser side is `authClient` in `src/lib/auth-client.ts`. Use it only in client components; the server decides what is allowed.
+- Looking as someone else (impersonation): `impersonation()` in `impersonation.ts`. Only a super admin starts it, never as another super admin, and each start is in the activity log of the tenant (`member.impersonated`). The signed cookie `impersonator` holds the session of the super admin **and** the one it was made for: it is worth nothing in any other session. Signing out ends both. Nobody can change a passkey or second step of someone else this way. `ImpersonationBanner` shows above every dashboard page while it runs.
+
 ## Files
 
 - Upload through `putObject`, `getSignedUrlForKey` (private files), `getPublicUrl` (files everyone may see) and `deleteObject` in `src/lib/server/r2.ts`. Store the key in PostgreSQL, never the file.
 - Read an upload with `readUpload` from `src/lib/server/file-check.ts`: it checks the size and the real type from the first bytes. Save it with the type it returns, never the one the browser sent. Build the key yourself; never use the file name as the path.
 - Text with pictures, and a picture from another website: [rich-text.md](./rich-text.md). Never `fetch` an address that a user gave; `fetchPicture` is the safe way.
 - Vercel refuses a body above 4.5 MB. Larger files need a signed address, so the browser sends them to the bucket directly.
+
+## Live updates
+
+Send a message to the browsers that watch a page with `publish` from `src/lib/server/live.ts`, after the change
+is saved. A route that streams uses `liveStream(request, channel)` in the same file, guarded like any route.
+In the browser, `useLiveUpdates(url, onMessage, onReconnect)` from `src/hooks/use-live-updates.ts` reconnects by itself; read again in `onReconnect`, because messages in between are gone. The
+bus lives in one server process: with several servers, move it to PostgreSQL LISTEN/NOTIFY or a broker first.
+The sample is `survey` (the answers page refreshes when a new one arrives).

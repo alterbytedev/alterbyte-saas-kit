@@ -5,19 +5,24 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { genericOAuth } from "better-auth/plugins/generic-oauth";
+import { twoFactor } from "better-auth/plugins/two-factor";
+import { passkey } from "@better-auth/passkey";
+import { impersonation } from "./impersonation";
 import { hashPassword, verifyPassword } from "./password";
 import { prisma } from "./prisma";
 import { checkAuthRateLimit } from "./rate-limit";
 import { env } from "@/config/env";
 import { sso } from "@/config/sso";
+import { siteConfig } from "@/config/site";
 import { MAX_NAME, SIGNUP_CLOSED } from "@/lib/validation/user";
+
 import { sendInBackground, sendPasswordResetEmail, sendVerificationEmailLink } from "./email";
 import { reportError } from "./report-error";
 import { recordError } from "./services/error.service";
 import { notify, PASSWORD_CHANGED } from "./services/notification.service";
 import { getRefusal, getSsoSession, SSO_PROVIDER } from "./services/sso.service";
 import { isSignupAllowed, joinOnlyTenant } from "./services/tenancy.service";
-import { isForgotPasswordEnabled } from "./site-config";
+import { isForgotPasswordEnabled, isPasskeyAllowed, isTwoFactorAllowed } from "./site-config";
 import { getSsoProvider } from "./sso-provider";
 
 /** When APP_URL uses `localhost` but the user opens `127.0.0.1` (or the reverse), POST /sign-out fails CSRF origin checks unless both are trusted. */
@@ -37,6 +42,8 @@ function alternateLoopbackOrigin(url: string): string | null {
   }
   return null;
 }
+
+const TURNED_OFF = "This is turned off for this site. Ask an admin to allow it.";
 
 const siblingLoopbackOrigin = alternateLoopbackOrigin(env.BETTER_AUTH_URL);
 
@@ -77,8 +84,15 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
-  // nextCookies has to be the last one.
-  plugins: [...(sso ? [genericOAuth({ config: [getSsoProvider(sso)] })] : []), nextCookies()],
+  plugins: [
+    ...(sso ? [genericOAuth({ config: [getSsoProvider(sso)] })] : []),
+    // Both are off for everyone until an admin allows them, see isTwoFactorAllowed and isPasskeyAllowed.
+    twoFactor({ issuer: siteConfig.name }),
+    impersonation(),
+    passkey({ rpName: siteConfig.name, rpID: new URL(env.BETTER_AUTH_URL).hostname, origin: new URL(env.BETTER_AUTH_URL).origin }),
+    // nextCookies has to be the last one.
+    nextCookies(),
+  ],
   advanced: { backgroundTasks: { handler: sendInBackground } },
   hooks: {
     // Here and not in the forms, because /api/auth can be called without them.
@@ -94,6 +108,13 @@ export const auth = betterAuth({
       }
       if (ctx.path === "/sign-up/email" && !(await isSignupAllowed(ctx.body?.email))) {
         throw new APIError("FORBIDDEN", { message: SIGNUP_CLOSED });
+      }
+      // Only new ones are refused: people who added a second step keep needing it, so an admin cannot lock them out.
+      if (ctx.path === "/two-factor/enable" && !(await isTwoFactorAllowed())) {
+        throw new APIError("FORBIDDEN", { message: TURNED_OFF });
+      }
+      if (ctx.path.startsWith("/passkey/") && !(await isPasskeyAllowed())) {
+        throw new APIError("FORBIDDEN", { message: TURNED_OFF });
       }
     }),
   },

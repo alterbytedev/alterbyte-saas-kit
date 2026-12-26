@@ -25,7 +25,7 @@ function untilClosed(source: string, start: number) {
 describe("server actions", () => {
   /** For people who are not signed in yet. */
   // Anyone may send an answer to the public survey; the tenant and a rate limit protect it.
-  const open = ["src/lib/server/auth-actions.ts", "src/app/survey/[tenant]/actions.ts"];
+  const open = ["src/lib/server/auth-actions.ts", "src/app/survey/[tenant]/actions.ts", "src/lib/i18n/actions.ts"];
   const files = code.filter(({ path, source }) => /^["']use server["']/m.test(source) && !open.includes(path));
   const guard = /\b(withActionPermission|require\w+)\(/;
   const actions = files.flatMap(({ path, source }) => {
@@ -53,9 +53,15 @@ describe("API routes", () => {
     "src/app/api/auth/[...all]/route.ts",
     "src/app/api/errors/route.ts",
     "src/app/api/health/route.ts",
+    "src/app/api/openapi.json/route.ts",
+    "src/app/api/analytics/vitals/route.ts",
+    // The secret of the scheduler lets it in.
+    "src/app/api/cron/[job]/route.ts",
     "src/app/api/sso/logout/route.ts",
     "src/app/api/tasks/[id]/callback/route.ts",
     "src/app/api/webhooks/[sender]/route.ts",
+    "src/app/api/payments/stripe/route.ts",
+    "src/app/api/payments/xendit/route.ts",
     "src/app/sso/route.ts",
   ];
 

@@ -1,4 +1,6 @@
 import { z } from "zod";
+import type { Locale } from "@/lib/i18n";
+import { translate } from "@/lib/i18n/messages";
 
 export const MAX_COMMENT = 1000;
 
@@ -15,22 +17,24 @@ export const RECOMMEND = [
   { value: "no", label: "No" },
 ] as const;
 
-/** The answers of the public survey. The browser and the server check them with this one schema. */
-export const surveySchema = z.object({
-  name: z.string().trim().max(60, "Use at most 60 characters").optional(),
-  email: z.string().trim().email("Enter an email like name@example.com").optional(),
-  satisfaction: z.coerce
-    .number("Choose a rating from 1 to 5")
-    .int("Choose a rating from 1 to 5")
-    .min(1, "Choose a rating from 1 to 5")
-    .max(5, "Choose a rating from 1 to 5"),
-  favorites: z.array(z.enum(FAVORITES.map(({ value }) => value), "Choose one of the options")).optional(),
-  recommend: z.enum(RECOMMEND.map(({ value }) => value), "Choose one answer"),
-  comment: z.string().trim().max(MAX_COMMENT, `Use at most ${MAX_COMMENT} characters`).optional(),
-  consent: z.preprocess((value) => value === "on", z.literal(true, "Tick the box to send your answers")),
-});
+const makeSchema = (locale: Locale) => {
+  const max = (count: number) => translate(locale, "survey.error.max", { max: String(count) });
+  const rating = translate(locale, "survey.error.satisfaction");
+  return z.object({
+    name: z.string().trim().max(60, max(60)).optional(),
+    email: z.string().trim().email(translate(locale, "survey.error.email")).optional(),
+    satisfaction: z.coerce.number(rating).int(rating).min(1, rating).max(5, rating),
+    favorites: z.array(z.enum(FAVORITES.map(({ value }) => value), translate(locale, "survey.error.option"))).optional(),
+    recommend: z.enum(RECOMMEND.map(({ value }) => value), translate(locale, "survey.error.recommend")),
+    comment: z.string().trim().max(MAX_COMMENT, max(MAX_COMMENT)).optional(),
+    consent: z.preprocess((value) => value === "on", z.literal(true, translate(locale, "survey.error.consent"))),
+  });
+};
 
-export type SurveyForm = z.infer<typeof surveySchema>;
+/** The answers of the public survey, with the errors in each language. The browser and the server check them with this one schema. */
+export const surveySchemas: Record<Locale, ReturnType<typeof makeSchema>> = { en: makeSchema("en"), id: makeSchema("id") };
+
+export type SurveyForm = z.infer<ReturnType<typeof makeSchema>>;
 
 /** What is saved. Empty text is saved as "", never as null. */
 export interface SurveyInput {
