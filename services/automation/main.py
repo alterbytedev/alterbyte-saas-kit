@@ -7,10 +7,13 @@ Guide:    docs/guide/other-systems.md
 
 import logging
 import os
+import threading
+import time
 from collections import OrderedDict
 from collections.abc import Callable
 from typing import Annotated, Any
 
+import httpx
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
@@ -50,17 +53,49 @@ def is_new(message_id: str) -> bool:
     return True
 
 
+# How often the end of a task is sent while the app does not answer, one minute apart.
+END_ATTEMPTS = 30
+
+
+def tell_end(callback: Callback, status: str, **news: Any) -> None:
+    """The news that may not get lost: hours of work are behind it."""
+    for attempt in range(1, END_ATTEMPTS + 1):
+        try:
+            return report(callback, status, **news)
+        except httpx.HTTPError:
+            if attempt == END_ATTEMPTS:
+                raise
+            time.sleep(60)
+
+
 def run_task(callback: Callback, work: Callable[[Callable[[int], None]], Any]) -> None:
-    """Does long work after the answer, and tells the app how it goes."""
+    """Does long work and tells the app how it goes."""
+
+    def progress(percent: int) -> None:
+        try:
+            report(callback, "running", done=percent)
+        except httpx.HTTPError:
+            # The app is being updated, or the network is gone for a moment. The next news follows.
+            log.warning("The app did not take the progress, the work goes on")
+
     try:
-        work(lambda percent: report(callback, "running", done=percent))
-        report(callback, "succeeded")
+        try:
+            work(progress)
+        except TaskOver:
+            raise
+        except Exception:
+            log.exception("The task failed")
+            # People read this sentence. The details are in the log.
+            tell_end(callback, "failed", error="The calculation did not work. Try again later.")
+        else:
+            tell_end(callback, "succeeded")
     except TaskOver:
         log.info("The task was stopped in the app")
-    except Exception:
-        log.exception("The task failed")
-        # People read this sentence. The details are in the log.
-        report(callback, "failed", error="The calculation did not work. Try again later.")
+
+
+def start_long(callback: Callback, work: Callable[[Callable[[int], None]], Any]) -> None:
+    """A thread of its own: work of hours must not use up the threads that answer requests."""
+    threading.Thread(target=run_task, args=(callback, work), daemon=True).start()
 
 
 @app.get("/health")
@@ -81,16 +116,18 @@ def summary(_: SignedId, asked: Amounts) -> dict[str, float]:
     return jobs.summarize(asked.amounts)
 
 
-class Forecast(BaseModel):
-    months: int = Field(ge=1, le=120)
+class Job(BaseModel):
+    seconds: int = Field(ge=1, le=4 * 60 * 60)
     callback: Callback
 
 
-@app.post("/forecasts", status_code=202)
-def start_forecast(message_id: SignedId, asked: Forecast, background: BackgroundTasks) -> dict[str, bool]:
-    """Long: the app gets an answer at once, and news while it goes on."""
+@app.post("/jobs", status_code=202)
+def start_job(message_id: SignedId, asked: Job) -> dict[str, bool]:
+    """Long: the app gets an answer at once, and news while it goes on. Short, medium and long are
+    the same work with another number of seconds.
+    """
     if is_new(message_id):
-        background.add_task(run_task, asked.callback, lambda progress: jobs.forecast(asked.months, progress))
+        start_long(asked.callback, lambda progress: jobs.run_for(asked.seconds, progress))
     return {"accepted": True}
 
 

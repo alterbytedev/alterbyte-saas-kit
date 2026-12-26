@@ -14,8 +14,14 @@ def summarize(amounts: list[float]) -> dict[str, float]:
     }
 
 
-def forecast(months: int, on_progress: Callable[[int], None], seconds_per_month: float = 1) -> None:
-    """Stands in for long work. `on_progress` gets the percentage that is finished."""
-    for month in range(1, months + 1):
-        time.sleep(seconds_per_month)
-        on_progress(month * 100 // months)
+def run_for(seconds: int, on_progress: Callable[[int], None]) -> None:
+    """Stands in for work that takes `seconds`, from five seconds to hours. `on_progress` gets the
+    percentage that is finished, at least once a minute: without news the app gives up after an hour.
+    """
+    step = min(max(seconds / 20, 1), 60)
+    done = 0.0
+    while done < seconds:
+        wait = min(step, seconds - done)
+        time.sleep(wait)
+        done += wait
+        on_progress(int(done * 100 // seconds))

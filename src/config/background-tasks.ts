@@ -2,7 +2,7 @@ import "server-only";
 
 import type { TaskKind } from "@/lib/server/task-kind";
 // samples:start
-import { salesForecast } from "@/app/dashboard/samples/systems/kinds";
+import { longJob, mediumJob, shortJob } from "@/app/dashboard/samples/systems/kinds";
 import { orderExport, sampleReport } from "@/app/dashboard/samples/tasks/kinds";
 // samples:end
 
@@ -14,6 +14,8 @@ export const taskKinds: Readonly<Record<string, TaskKind>> = {
   // samples:start
   "sample-report": sampleReport,
   "sample-export": orderExport,
-  "sample-forecast": salesForecast,
+  "sample-short": shortJob,
+  "sample-medium": mediumJob,
+  "sample-long": longJob,
   // samples:end
 };

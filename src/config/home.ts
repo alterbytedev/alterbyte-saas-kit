@@ -126,27 +126,27 @@ def delivery_days(_: SignedId, parcel: Parcel):
       },
       {
         tab: "Long work",
-        text: "A forecast, an import, a model. The app shows the progress, and the bell rings at the end.",
+        text: "A forecast, an import, a model, of seconds or of hours. The app shows the progress, and the bell rings at the end.",
         messages: [
-          { from: "app", text: "Make a forecast of 12 months" },
+          { from: "app", text: "Do this job of 3 hours" },
           { from: "service", text: "Accepted" },
           { from: "service", text: "50% done" },
           { from: "service", text: "Finished" },
         ],
-        appCode: `await callSystem(automation, "/forecasts", {
+        appCode: `await callSystem(automation, "/jobs", {
   answer: z.object({
     accepted: z.literal(true),
   }),
-  body: { months: input.months, callback },
+  body: { seconds: input.seconds, callback },
   key: \`task-\${id}-\${attempt}\`,
 });`,
-        serviceCode: `def forecast(months, on_progress):
-    for month in range(1, months + 1):
-        calculate(month)
-        on_progress(month * 100 // months)
-
-# The app hears every step, the end
-# and a failure.`,
+        serviceCode: `def run_for(seconds, on_progress):
+    step = min(max(seconds / 20, 1), 60)
+    done = 0.0
+    while done < seconds:
+        time.sleep(min(step, seconds - done))
+        done += step
+        on_progress(min(int(done * 100 / seconds), 100))`,
       },
       {
         tab: "News",
