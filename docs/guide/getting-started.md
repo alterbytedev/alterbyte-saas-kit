@@ -28,6 +28,7 @@ The app checks them when it starts and names any that are missing.
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` | For files | Cloudflare R2 storage |
 | `R2_PUBLIC_URL` | No | Public address of the bucket |
 | `SSO_NAME`, `SSO_ISSUER`, `SSO_CLIENT_ID`, `SSO_CLIENT_SECRET`, `SSO_LOGIN_URL`, `SSO_PUBLIC_KEY`, `SSO_JWKS_URL` | For single sign-on | Which ones, and what to do in the other website: [Single sign-on](./single-sign-on.md) |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `XENDIT_SECRET_KEY`, `XENDIT_CALLBACK_TOKEN` | For payments | The keys of the provider you chose in the site settings: [Payments](./payments.md) |
 | `AUTOMATION_URL`, `AUTOMATION_SECRET` | For a Python service | Where it is and the secret both sides have: [Other systems](./other-systems.md#start-the-python-service) |
 
 ## Commands

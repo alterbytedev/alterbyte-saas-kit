@@ -51,6 +51,15 @@ the way between systems. A queue, gRPC or a second database needs a measured rea
 - **An id in it is not a right.** Query with `tenantId` and the id together. From a tool of others, find the tenant by an id that we saved, never by one it sends.
 - A type without an event is accepted and ignored. Data that does not fit is in the error log.
 
+## Payments
+
+- Two providers: **Stripe** (dollars, one-time payments and subscriptions) and **Xendit** (rupiah, one-time payments only, through an invoice). The admin picks one in Site settings (`paymentProvider`). The keys are in the environment, never in the database: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `XENDIT_SECRET_KEY`, `XENDIT_CALLBACK_TOKEN`. `providerKeysSet` only tells whether they are there.
+- Plans are in `src/config/payments.ts`. Each has a dollar price in cents and a rupiah price.
+- `startPayment` in `payment.service.ts` makes a `Payment` row first, then asks the provider for a page to pay on. The reference it sends is `<tenantId>.<random>`, so each message from the provider names the tenant: every change to a row carries `tenantId` in its `where`.
+- Messages come in at `POST /api/payments/stripe` (checked by the signature) and `POST /api/payments/xendit` (checked by the callback token). Both have no session and no rate limit, on purpose: the check is what lets them in.
+- Stripe subscriptions: `checkout.session.completed` activates one, `customer.subscription.updated` and `deleted` keep its status. Xendit has no subscriptions here.
+- The user guide for the keys and the webhook addresses: [Payments](../guide/payments.md).
+
 ## Tests
 
 | What | Where |

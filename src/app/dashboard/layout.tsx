@@ -13,6 +13,7 @@ import { isMultiTenant } from "@/lib/server/site-config";
 import { findTenant } from "@/lib/server/tenant";
 import { DashboardToasts } from "@/components/dashboard/DashboardToasts";
 import { Suspense } from "react";
+import { ImpersonationBanner } from "@/components/dashboard/ImpersonationBanner";
 
 export default async function DashboardLayout({
   children,
@@ -49,6 +50,7 @@ export default async function DashboardLayout({
               notifications={notifications.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() }))}
             />
             <main className="w-full max-w-400 flex-1 p-4 md:px-5 print:p-0">
+              <ImpersonationBanner email={user.email} />
               <InvitesForMe invites={invites} current={tenant?.name} />
               {children}
             </main>

@@ -58,6 +58,8 @@ describe("API routes", () => {
     "src/app/api/sso/logout/route.ts",
     "src/app/api/tasks/[id]/callback/route.ts",
     "src/app/api/webhooks/[sender]/route.ts",
+    "src/app/api/payments/stripe/route.ts",
+    "src/app/api/payments/xendit/route.ts",
     "src/app/sso/route.ts",
   ];
 

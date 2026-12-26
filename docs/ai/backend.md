@@ -129,6 +129,14 @@ Never edit a migration that ran already, and never `migrate reset` a database wi
 - Limits on attempts are in `RATE_LIMITS` in `src/lib/server/rate-limit.ts` and counted in the database. `checkAuthRateLimit` covers the `/api/auth` paths, for forms and direct calls; the route helpers above include the API limit. Another action that can be abused: `checkRateLimit`.
 - A page that loads something from an outside address (script, font, frame, request) needs that address in the Content-Security-Policy in `next.config.ts`. Add only the one address, never `*`.
 
+## Second step, passkeys and looking as someone else
+
+- Both are **off** until an admin switches them on in Site settings (`twoFactorEnabled`, `passkeyEnabled` in `SiteConfig`). The check is in `hooks.before` in `better-auth.ts`: a new second step or a new passkey is refused while it is off. People who already have a second step keep needing it, so an admin cannot lock them out.
+- Second step: the better-auth `twoFactor` plugin. Sign-in with the password goes on to `/login/two-factor` (`verifyTwoFactor` in `auth-actions.ts`). The account settings show it with `SecuritySettings`.
+- Passkeys: the `passkey` plugin from `@better-auth/passkey`. Its origin and name come from `BETTER_AUTH_URL` and `siteConfig`. The sign-in button is `PasskeyButton`.
+- The browser side is `authClient` in `src/lib/auth-client.ts`. Use it only in client components; the server decides what is allowed.
+- Looking as someone else (impersonation): `impersonation()` in `impersonation.ts`. Only a super admin starts it, never as another super admin, and each start is written to the log. The original session is kept in a signed cookie `impersonator` and comes back with `stopImpersonating`. `ImpersonationBanner` shows above every dashboard page while it runs.
+
 ## Files
 
 - Upload through `putObject`, `getSignedUrlForKey` (private files), `getPublicUrl` (files everyone may see) and `deleteObject` in `src/lib/server/r2.ts`. Store the key in PostgreSQL, never the file.

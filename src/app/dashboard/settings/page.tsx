@@ -1,18 +1,24 @@
 import type { Metadata } from "next";
 import { ChangePassword } from "@/components/dashboard/ChangePassword";
+import { SecuritySettings } from "@/components/dashboard/SecuritySettings";
 import { UserStatus } from "@/components/dashboard/platform/UserDetails";
 import { Page } from "@/components/layout/Page";
 import { SettingsSection } from "@/components/layout/SettingsSection";
 import { DescriptionList } from "@/components/ui/description-list";
 import { requirePageAccess } from "@/lib/server/auth";
-import { readTenantWords } from "@/lib/server/site-config";
+import { isPasskeyAllowed, isTwoFactorAllowed, readTenantWords } from "@/lib/server/site-config";
 import { findTenant } from "@/lib/server/tenant";
 
 export const metadata: Metadata = { title: "Account settings" };
 
 export default async function SettingsPage() {
   const user = await requirePageAccess("/dashboard/settings");
-  const [tenant, words] = await Promise.all([findTenant(user.id), readTenantWords()]);
+  const [tenant, words, twoFactorAllowed, passkeyAllowed] = await Promise.all([
+    findTenant(user.id),
+    readTenantWords(),
+    isTwoFactorAllowed(),
+    isPasskeyAllowed(),
+  ]);
 
   return (
     <Page
@@ -34,6 +40,7 @@ export default async function SettingsPage() {
         />
       </SettingsSection>
       <ChangePassword />
+      <SecuritySettings twoFactorAllowed={twoFactorAllowed} passkeyAllowed={passkeyAllowed} />
     </Page>
   );
 }

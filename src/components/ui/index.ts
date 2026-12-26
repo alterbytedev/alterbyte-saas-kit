@@ -134,3 +134,7 @@ export { PrintButton } from "./print-button";
 export { SignaturePad } from "./signature-pad";
 export { Chat, type ChatMessage } from "./chat";
 export { Comments, type Comment } from "./comments";
+export { BackToTop } from "./back-to-top";
+export { Banner } from "./banner";
+export { Accordion, type AccordionItem } from "./accordion";
+export { StarRating } from "./star-rating";

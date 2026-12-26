@@ -5,6 +5,7 @@ import { Page } from "@/components/layout/Page";
 import { requirePageAccess } from "@/lib/server/auth";
 import { countPeopleWithoutTenant } from "@/lib/server/services/tenancy.service";
 import { getSiteConfig } from "@/lib/server/site-config";
+import { providerKeysSet } from "@/config/payments";
 
 export const metadata: Metadata = { title: "Site settings" };
 
@@ -18,7 +19,10 @@ export default async function SiteSettingsPage() {
       description="Changes apply to everyone right away."
     >
       <TenancySetting multiTenant={siteConfig.multiTenant} waiting={waiting} />
-      <SiteSettings siteConfig={siteConfig} />
+      <SiteSettings
+        siteConfig={siteConfig}
+        keysSet={{ stripe: providerKeysSet("stripe"), xendit: providerKeysSet("xendit") }}
+      />
     </Page>
   );
 }

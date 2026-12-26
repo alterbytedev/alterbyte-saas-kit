@@ -3,6 +3,8 @@ import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { Toaster } from "sonner";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { WebVitals } from "@/components/providers/web-vitals";
+import { CookieNotice } from "@/components/layout/CookieNotice";
+import { BackToTop } from "@/components/ui";
 import { env } from "@/config/env";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
@@ -36,6 +38,8 @@ export default function RootLayout({
     <html lang="en" className={`${plexSans.variable} ${plexMono.variable}`}>
       <body className="text-sm antialiased">
         <QueryProvider>{children}</QueryProvider>
+        <BackToTop />
+        <CookieNotice />
         <WebVitals />
         <Toaster position="top-right" richColors />
       </body>

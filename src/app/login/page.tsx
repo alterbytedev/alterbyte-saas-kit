@@ -3,10 +3,11 @@ import { LoginForm } from "@/components/auth/login-form";
 import { AuthLink } from "@/components/auth/auth-link";
 import { AuthPageLayout } from "@/components/auth/auth-page-layout";
 import { SsoButton } from "@/components/auth/sso-button";
+import { PasskeyButton } from "@/components/auth/passkey-button";
 import { Callout } from "@/components/ui";
 import { SSO_ERRORS } from "@/config/auth-paths";
 import { sso } from "@/config/sso";
-import { isForgotPasswordEnabled, isSignupEnabled } from "@/lib/server/site-config";
+import { isForgotPasswordEnabled, isPasskeyAllowed, isSignupEnabled } from "@/lib/server/site-config";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -22,6 +23,7 @@ export default async function LoginPage({
 }) {
   const signupEnabled = await isSignupEnabled();
   const forgotPasswordEnabled = await isForgotPasswordEnabled();
+  const passkeyEnabled = await isPasskeyAllowed();
   const params = await searchParams;
 
   return (
@@ -55,6 +57,7 @@ export default async function LoginPage({
         </Callout>
       )}
       {sso && <SsoButton name={sso.name} callbackUrl={params.callbackUrl} />}
+      {passkeyEnabled && <PasskeyButton callbackUrl={params.callbackUrl} />}
       <LoginForm showForgotPassword={forgotPasswordEnabled} callbackUrl={params.callbackUrl} />
     </AuthPageLayout>
   );

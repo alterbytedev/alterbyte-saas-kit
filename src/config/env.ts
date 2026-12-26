@@ -57,6 +57,12 @@ const envSchema = z.object({
   /** The Python service in services/automation, see docs/guide/other-systems.md. Read by src/config/systems.ts */
   AUTOMATION_URL: emptyToUndefined,
   AUTOMATION_SECRET: emptyToUndefined,
+  /** Payments, see src/config/payments.ts. The keys stay here, never in the database. */
+  STRIPE_SECRET_KEY: emptyToUndefined,
+  STRIPE_WEBHOOK_SECRET: emptyToUndefined,
+  XENDIT_SECRET_KEY: emptyToUndefined,
+  /** Xendit sends it back with every message, so a message from anyone else is refused. */
+  XENDIT_CALLBACK_TOKEN: emptyToUndefined,
   /** Set by Vercel. The error log keeps them, to know which version failed. */
   VERCEL_GIT_COMMIT_SHA: emptyToUndefined,
   VERCEL_ENV: emptyToUndefined,
@@ -104,6 +110,10 @@ function loadEnv() {
     SSO_JWKS_URL: process.env.SSO_JWKS_URL,
     AUTOMATION_URL: process.env.AUTOMATION_URL,
     AUTOMATION_SECRET: process.env.AUTOMATION_SECRET,
+    STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
+    STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
+    XENDIT_SECRET_KEY: process.env.XENDIT_SECRET_KEY,
+    XENDIT_CALLBACK_TOKEN: process.env.XENDIT_CALLBACK_TOKEN,
     VERCEL_GIT_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA,
     VERCEL_ENV: process.env.VERCEL_ENV,
   });
