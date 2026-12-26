@@ -132,10 +132,10 @@ Never edit a migration that ran already, and never `migrate reset` a database wi
 ## Second step, passkeys and looking as someone else
 
 - Both are **off** until an admin switches them on in Site settings (`twoFactorEnabled`, `passkeyEnabled` in `SiteConfig`). The check is in `hooks.before` in `better-auth.ts`: a new second step or a new passkey is refused while it is off. People who already have a second step keep needing it, so an admin cannot lock them out.
-- Second step: the better-auth `twoFactor` plugin. Sign-in with the password goes on to `/login/two-factor` (`verifyTwoFactor` in `auth-actions.ts`). The account settings show it with `SecuritySettings`.
+- Second step: the better-auth `twoFactor` plugin. Sign-in with the password goes on to `/login/two-factor` (`verifyTwoFactor` in `auth-actions.ts`): six digits are a code of the app, anything else is a backup code. Paths that ask for the own password again share one limit (`ASKS_PASSWORD` in `rate-limit.ts`). The account settings show it with `SecuritySettings`.
 - Passkeys: the `passkey` plugin from `@better-auth/passkey`. Its origin and name come from `BETTER_AUTH_URL` and `siteConfig`. The sign-in button is `PasskeyButton`.
 - The browser side is `authClient` in `src/lib/auth-client.ts`. Use it only in client components; the server decides what is allowed.
-- Looking as someone else (impersonation): `impersonation()` in `impersonation.ts`. Only a super admin starts it, never as another super admin, and each start is written to the log. The original session is kept in a signed cookie `impersonator` and comes back with `stopImpersonating`. `ImpersonationBanner` shows above every dashboard page while it runs.
+- Looking as someone else (impersonation): `impersonation()` in `impersonation.ts`. Only a super admin starts it, never as another super admin, and each start is in the activity log of the tenant (`member.impersonated`). The signed cookie `impersonator` holds the session of the super admin **and** the one it was made for: it is worth nothing in any other session. Signing out ends both. Nobody can change a passkey or second step of someone else this way. `ImpersonationBanner` shows above every dashboard page while it runs.
 
 ## Files
 
@@ -148,6 +148,6 @@ Never edit a migration that ran already, and never `migrate reset` a database wi
 
 Send a message to the browsers that watch a page with `publish` from `src/lib/server/live.ts`, after the change
 is saved. A route that streams uses `liveStream(request, channel)` in the same file, guarded like any route.
-In the browser, `useLiveUpdates(url, onMessage)` from `src/hooks/use-live-updates.ts` reconnects by itself. The
+In the browser, `useLiveUpdates(url, onMessage, onReconnect)` from `src/hooks/use-live-updates.ts` reconnects by itself; read again in `onReconnect`, because messages in between are gone. The
 bus lives in one server process: with several servers, move it to PostgreSQL LISTEN/NOTIFY or a broker first.
 The sample is `survey` (the answers page refreshes when a new one arrives).

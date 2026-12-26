@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { SettingsBody, SettingsSection } from "@/components/layout/SettingsSection";
-import { Button, Callout, Form, FormField, Input, QrCode, SubmitButton } from "@/components/ui";
+import { Button, Callout, CopyButton, Form, FormField, InlineCode, Input, QrCode, SubmitButton } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
 import { passkeyNameSchema, passwordConfirmSchema, twoFactorCodeSchema } from "@/lib/validation/user";
 import { parseForm, type ActionResult } from "@/lib/forms";
@@ -11,12 +11,15 @@ interface SecuritySettingsProps {
   /** Allowed by an admin in the site settings. */
   twoFactorAllowed: boolean;
   passkeyAllowed: boolean;
+  /** Whether this person has a second step now. */
+  hasTwoFactor: boolean;
 }
 
 /** Second step and passkeys. Each one shows only when the site allows it, or when this person already uses it. */
-export function SecuritySettings({ twoFactorAllowed, passkeyAllowed }: SecuritySettingsProps) {
+export function SecuritySettings({ twoFactorAllowed, passkeyAllowed, hasTwoFactor }: SecuritySettingsProps) {
   const { data: session, refetch } = authClient.useSession();
-  const twoFactorOn = session?.user.twoFactorEnabled === true;
+  // Until the browser has asked, what the server knew.
+  const twoFactorOn = session ? session.user.twoFactorEnabled === true : hasTwoFactor;
 
   return (
     <>
@@ -60,7 +63,9 @@ function DisableTwoFactor({ onChanged }: { onChanged: () => void }) {
       <FormField name="password" label="Password">
         <Input type="password" autoComplete="current-password" />
       </FormField>
-      <SubmitButton variant="outline">Turn off second step</SubmitButton>
+      <div className="flex justify-end">
+        <SubmitButton variant="outline">Turn off second step</SubmitButton>
+      </div>
     </Form>
   );
 }
@@ -87,7 +92,9 @@ function EnableTwoFactor({ onChanged }: { onChanged: () => void }) {
         <FormField name="password" label="Password">
           <Input type="password" autoComplete="current-password" />
         </FormField>
-        <SubmitButton>Start</SubmitButton>
+        <div className="flex justify-end">
+          <SubmitButton>Start</SubmitButton>
+        </div>
       </Form>
     );
   }
@@ -108,16 +115,24 @@ function EnableTwoFactor({ onChanged }: { onChanged: () => void }) {
           }}
           className="grid flex-1 gap-4"
         >
-          <p className="text-muted-foreground">Scan the code, then enter the 6-digit code it shows.</p>
+          <p className="text-muted-foreground">
+            Scan the code, then enter the 6 digits your app shows. On this phone? Type this key in the app instead:{" "}
+            <InlineCode>{new URL(setup.totpURI).searchParams.get("secret")}</InlineCode>
+          </p>
           <FormField name="code" label="Code from the app">
             <Input inputMode="numeric" autoComplete="one-time-code" />
           </FormField>
-          <SubmitButton>Turn on</SubmitButton>
+          <div className="flex justify-end">
+            <SubmitButton>Turn on</SubmitButton>
+          </div>
         </Form>
       </div>
       <section aria-labelledby="backup-codes">
-        <h3 id="backup-codes" className="font-medium">Backup codes</h3>
-        <p className="text-muted-foreground">Each works once if you lose the app. They are shown only now.</p>
+        <div className="flex items-center justify-between gap-4">
+          <h3 id="backup-codes" className="font-medium">Backup codes</h3>
+          <CopyButton text={setup.backupCodes.join("\n")} type="button" variant="outline" size="sm">Copy</CopyButton>
+        </div>
+        <p className="text-muted-foreground">Each works once if you lose the app. They are shown only now, so copy them before you turn it on.</p>
         <ul className="mt-2 grid grid-cols-2 gap-1 font-mono text-sm sm:grid-cols-3">
           {setup.backupCodes.map((code) => (
             <li key={code}>{code}</li>
@@ -171,7 +186,9 @@ function Passkeys() {
         <FormField name="name" label="Name (optional)" hint="For example: my laptop">
           <Input />
         </FormField>
-        <SubmitButton>Add a passkey</SubmitButton>
+        <div className="flex justify-end">
+          <SubmitButton>Add a passkey</SubmitButton>
+        </div>
       </Form>
     </div>
   );

@@ -74,66 +74,70 @@ export function SiteSettings({ siteConfig, keysSet }: { siteConfig: SiteConfig; 
   }
 
   return (
-    <SettingsSection title="Accounts" description="How people get in.">
-      {getSettings(siteConfig).map(({ field, title, description, on, off }) => (
-        <SettingsRow key={field} title={title} description={description}>
+    <>
+      <SettingsSection title="Accounts" description="How people get in.">
+        {getSettings(siteConfig).map(({ field, title, description, on, off }) => (
+          <SettingsRow key={field} title={title} description={description}>
+            <span className="max-sm:hidden">
+              <Status tone={values[field] ? "success" : "neutral"}>{values[field] ? on : off}</Status>
+            </span>
+            <Switch
+              aria-label={title}
+              checked={values[field]}
+              onCheckedChange={(checked) => save({ [field]: checked })}
+              disabled={pending}
+            />
+          </SettingsRow>
+        ))}
+        {!multiTenant && (
+          <SettingsRow title="Role of new people" description="For whoever signs up. An invitation decides its own role.">
+            <NativeSelect
+              aria-label="Role of new people"
+              value={values.newUserRole}
+              disabled={pending}
+              onChange={(event) => save({ newUserRole: event.target.value })}
+            >
+              {NEW_USER_ROLES.map((role) => (
+                <NativeSelectOption key={role} value={role}>
+                  {roles[role]}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </SettingsRow>
+        )}
+      </SettingsSection>
+      <SettingsSection title="Payments" description="Who takes the money of your customers.">
+        <SettingsRow
+          title="Payment provider"
+          description={
+            values.paymentProvider === "none"
+              ? "Nothing is charged. Pick Stripe for cards abroad, or Xendit for rupiah in Indonesia. Keys go in the environment."
+              : values.paymentProvider === "xendit"
+                ? "Rupiah, one-time payments. Keys: XENDIT_SECRET_KEY and XENDIT_CALLBACK_TOKEN."
+                : "Dollars, one-time payments and subscriptions. Keys: STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET."
+          }
+        >
           <span className="max-sm:hidden">
-            <Status tone={values[field] ? "success" : "neutral"}>{values[field] ? on : off}</Status>
+            {values.paymentProvider !== "none" && (
+              <Status tone={keysSet[values.paymentProvider as PaymentProvider] ? "success" : "warning"}>
+                {keysSet[values.paymentProvider as PaymentProvider] ? "Keys set" : "Keys missing"}
+              </Status>
+            )}
           </span>
-          <Switch
-            aria-label={title}
-            checked={values[field]}
-            onCheckedChange={(checked) => save({ [field]: checked })}
-            disabled={pending}
-          />
-        </SettingsRow>
-      ))}
-      {!multiTenant && (
-        <SettingsRow title="Role of new people" description="For whoever signs up. An invitation decides its own role.">
           <NativeSelect
-            aria-label="Role of new people"
-            value={values.newUserRole}
+            aria-label="Payment provider"
+            value={values.paymentProvider}
             disabled={pending}
-            onChange={(event) => save({ newUserRole: event.target.value })}
+            onChange={(event) => save({ paymentProvider: event.target.value })}
           >
-            {NEW_USER_ROLES.map((role) => (
-              <NativeSelectOption key={role} value={role}>
-                {roles[role]}
+            {PAYMENT_PROVIDERS.map((provider) => (
+              <NativeSelectOption key={provider} value={provider}>
+                {provider === "none" ? "None" : PROVIDER_NAMES[provider]}
               </NativeSelectOption>
             ))}
           </NativeSelect>
         </SettingsRow>
-      )}
-      <SettingsRow
-        title="Payment provider"
-        description={
-          values.paymentProvider === "none"
-            ? "Nothing is charged. Pick Stripe for cards abroad, or Xendit for rupiah in Indonesia. Keys go in the environment."
-            : values.paymentProvider === "xendit"
-              ? "Rupiah, one-time payments. Keys: XENDIT_SECRET_KEY and XENDIT_CALLBACK_TOKEN."
-              : "Dollars, one-time payments and subscriptions. Keys: STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET."
-        }
-      >
-        <span className="max-sm:hidden">
-          {values.paymentProvider !== "none" && (
-            <Status tone={keysSet[values.paymentProvider as PaymentProvider] ? "success" : "warning"}>
-              {keysSet[values.paymentProvider as PaymentProvider] ? "Keys set" : "Keys missing"}
-            </Status>
-          )}
-        </span>
-        <NativeSelect
-          aria-label="Payment provider"
-          value={values.paymentProvider}
-          disabled={pending}
-          onChange={(event) => save({ paymentProvider: event.target.value })}
-        >
-          {PAYMENT_PROVIDERS.map((provider) => (
-            <NativeSelectOption key={provider} value={provider}>
-              {provider === "none" ? "None" : PROVIDER_NAMES[provider]}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </SettingsRow>
-    </SettingsSection>
+      </SettingsSection>
+    </>
   );
 }

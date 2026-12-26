@@ -3,6 +3,7 @@ import { LoginForm } from "@/components/auth/login-form";
 import { AuthLink } from "@/components/auth/auth-link";
 import { AuthPageLayout } from "@/components/auth/auth-page-layout";
 import { SsoButton } from "@/components/auth/sso-button";
+import { OrPassword } from "@/components/auth/or-password";
 import { PasskeyButton } from "@/components/auth/passkey-button";
 import { Callout } from "@/components/ui";
 import { SSO_ERRORS } from "@/config/auth-paths";
@@ -58,6 +59,7 @@ export default async function LoginPage({
       )}
       {sso && <SsoButton name={sso.name} callbackUrl={params.callbackUrl} />}
       {passkeyEnabled && <PasskeyButton callbackUrl={params.callbackUrl} />}
+      {(sso || passkeyEnabled) && <OrPassword />}
       <LoginForm showForgotPassword={forgotPasswordEnabled} callbackUrl={params.callbackUrl} />
     </AuthPageLayout>
   );

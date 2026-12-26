@@ -13,7 +13,10 @@ export function LocaleSwitch({ current, label }: { current: Locale; label: strin
       aria-label={label}
       defaultValue={current}
       disabled={pending}
-      onChange={(event) => start(() => void setLocale(event.target.value))}
+      onChange={(event) => {
+        const { value } = event.target;
+        start(() => setLocale(value));
+      }}
     >
       {LOCALES.map((locale) => (
         <NativeSelectOption key={locale} value={locale}>

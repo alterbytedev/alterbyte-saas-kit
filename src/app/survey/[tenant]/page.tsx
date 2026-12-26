@@ -7,7 +7,9 @@ import { LocaleSwitch } from "@/components/providers/locale-switch";
 import { SurveyForm } from "./SurveyForm";
 
 // Answers of one company: not for search engines.
-export const metadata: Metadata = { title: "Customer feedback", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: translate(await currentLocale(), "survey.title"), robots: { index: false, follow: false } };
+}
 
 /** Public: no sign-in, no sidebar. A top bar with the name of the company and a language choice, and one centred form. */
 export default async function PublicSurveyPage({ params }: { params: Promise<{ tenant: string }> }) {
@@ -17,7 +19,7 @@ export default async function PublicSurveyPage({ params }: { params: Promise<{ t
   const locale = await currentLocale();
 
   return (
-    <div className="min-h-dvh bg-muted/30">
+    <div lang={locale} className="min-h-dvh bg-muted/30">
       <header className="border-b bg-background">
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-4 py-3">
           <span className="font-semibold">{tenant.name}</span>

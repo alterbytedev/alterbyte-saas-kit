@@ -9,12 +9,16 @@ The `Dockerfile` in the root builds one image. Use it on any server that runs Do
 
 ```bash
 docker build -t saas-kit .
-docker run --env-file .env -p 3000:3000 saas-kit
+docker run -d --name saas-kit --restart unless-stopped -v "$PWD/.env:/app/.env:ro" -p 3000:3000 saas-kit
+docker logs -f saas-kit
 ```
 
-- The database is not in the image: set `DATABASE_URL` in `.env` to a PostgreSQL you run or buy.
-- On every start the image brings the database schema up to date, before the app answers.
-- Build and run it once on your server before you rely on it: the image is not tested in CI.
+- **`.env`** is mounted as a file. `--env-file` would keep the quotes around a value as part of it. The app runs as user 1000, who must be able to read the file.
+- **The database** is not in the image: set `DATABASE_URL` to a PostgreSQL you run or buy. Inside a container `localhost` is the container itself. A database on the same server is `host.docker.internal`, with `--add-host=host.docker.internal:host-gateway` in the command.
+- **Set `APP_URL`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`** before the first start, as in the table of [settings](./getting-started.md#settings).
+- Every start first updates the database, and makes the first super admin when there is none.
+- https: put a web server such as Caddy or Nginx in front of port 3000.
+- A new version: `git pull`, build again, `docker rm -f saas-kit`, and the same `docker run`.
 
 ## On your own server
 
@@ -177,6 +181,8 @@ sudo rm -rf /opt/alterbyte && sudo userdel alterbyte
    SMTP_USER=resend
    SMTP_PASS=re_AbCd1234_example
    SMTP_FROM=noreply@example.com
+   # For the timed jobs. The output of: openssl rand -hex 32
+   CRON_SECRET=replace-with-the-output-of-openssl-too
    ```
 
 3. **Import the repository** at [vercel.com/new](https://vercel.com/new).

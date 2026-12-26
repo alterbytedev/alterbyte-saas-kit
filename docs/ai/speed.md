@@ -109,8 +109,8 @@ browser before you change code.
 
 ## Real visitors
 
-`WebVitals` (`src/components/providers/web-vitals.tsx`, in the root layout) sends LCP, INP, CLS, FCP and TTFB of
-each page to `/api/analytics/vitals`. The route checks the report with `src/lib/vitals.ts` and writes one line
+`WebVitals` (`src/components/providers/web-vitals.tsx`, in the root layout) sends LCP, INP, CLS, FCP and TTFB
+to `/api/analytics/vitals`, in one request when a person leaves or hides the page. The route checks the report with `src/lib/vitals.ts` and writes one line
 to the server log: `{"kind":"web-vital","name":"LCP","value":1234,"rating":"good","path":"/home"}`. Find the slow
 pages there. Nothing names a person: no address, no cookie. To send them to a monitoring service, change only the
 route. Compare with `npm run speed`, which measures the app itself.

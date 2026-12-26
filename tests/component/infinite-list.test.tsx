@@ -11,6 +11,7 @@ interface Row {
 let root: Root;
 let container: HTMLElement;
 let observed: ((entries: { isIntersecting: boolean }[]) => void) | null;
+let observing = 0;
 const fetchMock = vi.fn();
 
 const pages: Record<string, unknown> = {
@@ -41,12 +42,17 @@ const render = () => {
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   observed = null;
+  observing = 0;
   class FakeObserver {
     constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
       observed = callback;
     }
-    observe() {}
-    disconnect() {}
+    observe() {
+      observing += 1;
+    }
+    disconnect() {
+      observing -= 1;
+    }
   }
   vi.stubGlobal("IntersectionObserver", FakeObserver);
   fetchMock.mockReset();
@@ -114,6 +120,9 @@ describe("InfiniteList", () => {
     await flush();
     expect(text()).toContain("Too many requests");
     expect(button("Try again")).toBeTruthy();
+    // The end of the list is still in view. Only the button may ask again.
+    expect(observing).toBe(0);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("shows the empty text when there are no rows", async () => {

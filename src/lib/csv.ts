@@ -12,10 +12,12 @@ export function toCsv(rows: CsvValue[][]): string {
   return rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
 }
 
+/** For a file: the mark at the start makes Excel read it as UTF-8. */
+export const toCsvFile = (rows: CsvValue[][]): string => `\uFEFF${toCsv(rows)}`;
+
 /** Saves rows as a CSV file in the browser. The first row holds the headers. */
 export function downloadCsv(fileName: string, rows: CsvValue[][]): void {
-  // The mark at the start makes Excel read the file as UTF-8.
-  const blob = new Blob(["\uFEFF", toCsv(rows)], { type: "text/csv" });
+  const blob = new Blob([toCsvFile(rows)], { type: "text/csv" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;

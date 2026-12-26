@@ -16,7 +16,6 @@ import { sso } from "@/config/sso";
 import { siteConfig } from "@/config/site";
 import { MAX_NAME, SIGNUP_CLOSED } from "@/lib/validation/user";
 
-const TURNED_OFF = "This is turned off for this site. Ask an admin to allow it.";
 import { sendInBackground, sendPasswordResetEmail, sendVerificationEmailLink } from "./email";
 import { reportError } from "./report-error";
 import { recordError } from "./services/error.service";
@@ -43,6 +42,8 @@ function alternateLoopbackOrigin(url: string): string | null {
   }
   return null;
 }
+
+const TURNED_OFF = "This is turned off for this site. Ask an admin to allow it.";
 
 const siblingLoopbackOrigin = alternateLoopbackOrigin(env.BETTER_AUTH_URL);
 
@@ -83,7 +84,6 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
-  // nextCookies has to be the last one.
   plugins: [
     ...(sso ? [genericOAuth({ config: [getSsoProvider(sso)] })] : []),
     // Both are off for everyone until an admin allows them, see isTwoFactorAllowed and isPasskeyAllowed.

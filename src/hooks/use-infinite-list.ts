@@ -25,7 +25,7 @@ export function useInfiniteList<T>(url: string) {
   });
 
   const sentinel = useRef<HTMLDivElement>(null);
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
+  const { hasNextPage, isFetchingNextPage, isError, fetchNextPage } = query;
 
   // Keep the latest fetchNextPage for the observer, so the observer is not made again on every render.
   const fetchRef = useRef(fetchNextPage);
@@ -35,7 +35,8 @@ export function useInfiniteList<T>(url: string) {
 
   useEffect(() => {
     const element = sentinel.current;
-    if (!element || !hasNextPage || typeof IntersectionObserver === "undefined") return;
+    // After an error only the button tries again: the end is still in view, so this would ask without a pause.
+    if (!element || !hasNextPage || isError || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(
       (entries) => {
         // Not cancelling a page in flight: the same page is never asked for twice.
@@ -45,7 +46,7 @@ export function useInfiniteList<T>(url: string) {
     );
     observer.observe(element);
     return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage]);
+  }, [hasNextPage, isFetchingNextPage, isError]);
 
   const items = query.data?.pages.flatMap((page) => page.items) ?? [];
   return {

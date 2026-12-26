@@ -1,8 +1,8 @@
 import "server-only";
 
-import { timingSafeEqual } from "node:crypto";
 import { env } from "@/config/env";
 import type { Plan } from "@/config/payments";
+import { isSameSecret } from "../signature";
 
 const API = "https://api.xendit.co/v2/invoices";
 
@@ -37,7 +37,5 @@ export async function createXenditInvoice(plan: Plan, reference: string, email: 
 export function isXenditMessage(token: string | null): boolean {
   const expected = env.XENDIT_CALLBACK_TOKEN;
   if (!expected || !token) return false;
-  const a = Buffer.from(token);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
+  return isSameSecret(token, expected);
 }

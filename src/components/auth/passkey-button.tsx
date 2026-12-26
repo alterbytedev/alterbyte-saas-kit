@@ -26,7 +26,7 @@ export function PasskeyButton({ callbackUrl }: { callbackUrl?: string }) {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="mb-4 space-y-4">
       {error && <Callout variant="destructive">{error}</Callout>}
       <Button type="button" variant="outline" className="w-full" disabled={pending} onClick={signIn}>
         Sign in with a passkey

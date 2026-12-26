@@ -39,11 +39,12 @@ show English text until they are moved to the dictionary.
 
 ## Search engines and install
 
-- `src/app/robots.ts` lets search engines in on `/` and keeps `/dashboard`, `/api`, `/sso`, `/survey` and the
-  account links out. A page with private answers also sets `robots: { index: false }` in its own metadata.
+- `src/app/robots.ts` lets search engines in on `/` and keeps `/dashboard`, `/api`, `/sso`, `/survey`, the
+  sign-in pages and the account links out. A page with private answers also sets `robots: { index: false }` in its own metadata.
 - `src/app/sitemap.ts` lists the public pages. Add a page to its list when it should be found.
-- Full addresses come from `APP_URL`, which is also in the sign-in emails.
-- `src/app/manifest.ts` makes the site installable (name, colours, icon in `public/icons/app.svg`).
+- Full addresses come from `APP_URL`, read when the page is asked for, not at build time.
+- `src/app/manifest.ts` makes the site installable (name, colours, icons in `public/icons`).
+  Another brand: replace those PNG files and `src/app/apple-icon.png` too; `maskable` keeps the mark away from the edge.
   There is no offline cache yet; a service worker is a separate change.
 
 ## Samples

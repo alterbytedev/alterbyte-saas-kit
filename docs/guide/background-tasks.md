@@ -129,4 +129,6 @@ server process, once per process, and never twice at once. The cleanup of old ra
 - Make every job safe to repeat: it can run again after a restart.
 - Errors go to the error log and the next run tries again.
 - With several servers, each runs the jobs: turn `CRON_ENABLED` off on all but one.
-- Serverless hosts do not keep a process alive: use the host's own scheduler for these jobs.
+- Vercel keeps no process alive, so the timers are off there. `vercel.json` has one line per job, which Vercel asks for at
+  `/api/cron/<name>`. Set `CRON_SECRET` there, or it is refused. The free plan of Vercel runs a job once a day at most.
+- Another host without a running server: let its scheduler ask for the same address, with `Authorization: Bearer <CRON_SECRET>`.

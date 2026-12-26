@@ -384,7 +384,7 @@ model Passkey {
   @@map("Passkey")
 }
 
-/// A payment or a subscription of a tenant, made with the provider chosen in the site settings. See payments.service.ts
+/// A payment or a subscription of a tenant, made with the provider chosen in the site settings. See payment.service.ts
 model Payment {
   id             String   @id @default(cuid())
   tenantId       String
@@ -394,12 +394,12 @@ model Payment {
   planId         String
   /// "payment" (once) or "subscription" (repeats, Stripe only)
   mode           String
-  /// "pending", "paid", "active", "canceled" or "failed"
+  /// "pending", "paid", "active", "ending" (runs until the month is over), "past_due", "canceled" or "failed"
   status         String   @default("pending")
   /// In the smallest unit of the currency: cents, or whole rupiah
   amount         Int
   currency       String
-  /// Checkout session (Stripe) or invoice (Xendit), so a message from the provider finds its row
+  /// Our own reference, given to the provider, so a message from the provider finds its row
   externalId     String   @unique
   /// Stripe only: the subscription, once it exists
   subscriptionId String?

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_LOCALE, LOCALES, parseLocale } from "@/lib/i18n";
+import { DEFAULT_LOCALE, parseLocale } from "@/lib/i18n";
 import { translate } from "@/lib/i18n/messages";
 
 describe("languages", () => {
@@ -10,13 +10,14 @@ describe("languages", () => {
   });
 
   it("translates a key in every language", () => {
-    expect(translate("en", "survey.send")).toBe("Send answers");
-    expect(translate("id", "survey.send")).toBe("Kirim jawaban");
-    for (const locale of LOCALES) expect(translate(locale, "survey.title")).not.toBe("");
+    expect(translate("en", "locale.label")).toBe("Language");
+    expect(translate("id", "locale.label")).toBe("Bahasa");
   });
 
+  // samples:start
   it("fills in the values between braces", () => {
     expect(translate("en", "survey.intro", { company: "Acme" })).toContain("team of Acme.");
     expect(translate("id", "survey.intro", { company: "Acme" })).toContain("tim Acme");
   });
+  // samples:end
 });

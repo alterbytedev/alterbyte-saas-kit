@@ -1,11 +1,12 @@
 import "server-only";
 
 import { cache } from "react";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { PATH_HEADER, VERIFY_EMAIL_PATH, WELCOME_PATH } from "@/config/auth-paths";
 import { dashboardNav, type DashboardPath } from "@/config/nav";
 import { isAllowed, type Permission } from "@/lib/rbac";
 import { auth } from "./better-auth";
+import { IMPERSONATOR_COOKIE } from "./impersonation";
 import { getPermissions } from "./permissions";
 import { recordError } from "./services/error.service";
 import { findTenant } from "./tenant";
@@ -36,9 +37,18 @@ export type AuthUser = {
   /** Runs the platform: opens the pages for users, roles, settings and errors. */
   superAdmin: boolean;
   emailVerified: boolean;
+  /** Asked for a code after the password. */
+  twoFactorEnabled: boolean;
   /** The session this request came with. */
   sessionId: string;
 };
+
+/** Whether a super admin looks at the site as the person who is signed in. */
+export async function isImpersonated(): Promise<boolean> {
+  // Most people never have the cookie, so they do not wait for the check.
+  if (!(await cookies()).has(IMPERSONATOR_COOKIE)) return false;
+  return (await auth.api.isImpersonating({ headers: await headers() })).active;
+}
 
 /** Read once per page, however many parts of it ask. */
 export const getAuthUser = cache(async (): Promise<AuthUser | null> => {
@@ -49,12 +59,14 @@ export const getAuthUser = cache(async (): Promise<AuthUser | null> => {
     email: string;
     emailVerified: boolean;
     superAdmin?: boolean | null;
+    twoFactorEnabled?: boolean | null;
   };
   return {
     id: u.id,
     email: u.email,
     superAdmin: u.superAdmin === true,
     emailVerified: u.emailVerified,
+    twoFactorEnabled: u.twoFactorEnabled === true,
     sessionId: session.session.id,
   };
 });

@@ -8,7 +8,7 @@ import { Button } from "./button";
 import { PopupContainerContext } from "./popup-container";
 
 const modalVariants = cva(
-  "fixed m-0 overflow-y-auto overscroll-contain border-border bg-background p-0 text-left text-foreground shadow-lg transition-[translate,opacity,display,overlay] transition-discrete duration-200 backdrop:bg-foreground/40 motion-reduce:transition-none",
+  "fixed m-0 overflow-y-auto whitespace-normal overscroll-contain border-border bg-background p-0 text-left text-foreground shadow-lg transition-[translate,opacity,display,overlay] transition-discrete duration-200 backdrop:bg-foreground/40 motion-reduce:transition-none",
   {
     variants: {
       side: {

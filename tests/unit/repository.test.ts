@@ -25,6 +25,7 @@ const ROOT: Record<string, string> = {
   "docker-compose.yml": "PostgreSQL on your computer",
   ".dockerignore": "What the image build leaves out",
   "Dockerfile": "Image for a server, see deployment.md",
+  "vercel.json": "Timed jobs on Vercel, which reads them only here",
   docs: "Documents",
   "eslint.config.mjs": "Code style",
   "next.config.ts": "Next.js",
@@ -106,7 +107,7 @@ describe.runIf(hasGit)("the repository", () => {
     /** Next.js finds these by their name. */
     const byName = /^src\/(middleware|instrumentation(-client)?)\.ts$|^src\/app\/(.*\/)?(page|layout|route|loading|error|global-error|not-found|template|default|icon|apple-icon|opengraph-image|sitemap|robots|manifest)\.tsx?$/;
     /** Offered for the next feature, also when the samples that show them are gone. See docs/ai/components.md. */
-    const offered = /^src\/components\/(ui\/|dashboard\/tasks\/TaskList)/;
+    const offered = /^src\/(components\/(ui\/|dashboard\/tasks\/TaskList|providers\/locale-switch)|hooks\/use-live-updates|lib\/server\/locale)/;
     const unused = code.filter((path) => path.startsWith("src/") && !byName.test(path) && !offered.test(path) && !used.has(path));
     expect(unused, "Delete it. Git remembers").toEqual([]);
   });

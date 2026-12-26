@@ -44,4 +44,4 @@ A task that failed by silence (`SILENT`) wakes up when news comes after all. Any
 
 A job that runs on a timer is a cron pattern in `src/config/cron.ts`. `startCron` in `src/lib/server/cron.ts` starts
 them once per server process, from `src/instrumentation.ts`. Each run must be safe to repeat. Turn them off on
-all but one server with `CRON_ENABLED=false`. The guide is in [background-tasks.md](../guide/background-tasks.md#timed-jobs).
+all but one server with `CRON_ENABLED=false`. On Vercel `/api/cron/[job]` runs them: a new job also needs a line in `vercel.json`. The guide is in [background-tasks.md](../guide/background-tasks.md#timed-jobs).

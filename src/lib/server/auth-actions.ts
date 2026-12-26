@@ -136,9 +136,9 @@ export async function verifyTwoFactor(formData: FormData): Promise<ActionResult>
   const { code, callbackUrl } = parsed.data;
   const headerList = await headers();
   try {
-    await auth.api.verifyTOTP({ body: { code }, headers: headerList }).catch(() =>
-      auth.api.verifyBackupCode({ body: { code }, headers: headerList })
-    );
+    // One check per try: each wrong one counts for the lock of the account.
+    if (/^\d{6}$/.test(code)) await auth.api.verifyTOTP({ body: { code }, headers: headerList });
+    else await auth.api.verifyBackupCode({ body: { code }, headers: headerList });
   } catch (e) {
     if (e instanceof APIError && e.statusCode < 500) return { error: e.message || "That code is not right" };
     return { error: await explain(e, "Could not check the code.") };

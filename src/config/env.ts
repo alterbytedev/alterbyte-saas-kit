@@ -39,6 +39,8 @@ const envSchema = z.object({
   SMTP_PASS: emptyToUndefined,
   /** Timed jobs run in this server. Set to false on all but one server when several run. */
   CRON_ENABLED: z.preprocess((value) => value !== "false" && value !== false, z.boolean()),
+  /** Lets the scheduler of the host start a job at /api/cron/<name>. Vercel sends it by itself. */
+  CRON_SECRET: emptyToUndefined,
   /** No default: mail services refuse a sender from a domain that is not yours. */
   SMTP_FROM: emptyToUndefined,
   R2_ACCOUNT_ID: emptyToUndefined,
@@ -95,6 +97,8 @@ function loadEnv() {
     SMTP_PORT: process.env.SMTP_PORT,
     SMTP_USER: process.env.SMTP_USER,
     SMTP_PASS: process.env.SMTP_PASS,
+    CRON_ENABLED: process.env.CRON_ENABLED,
+    CRON_SECRET: process.env.CRON_SECRET,
     SMTP_FROM: process.env.SMTP_FROM,
     R2_ACCOUNT_ID: process.env.R2_ACCOUNT_ID,
     R2_ACCESS_KEY_ID: process.env.R2_ACCESS_KEY_ID,

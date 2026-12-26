@@ -14,14 +14,18 @@ describe("API document", () => {
     const doc = buildOpenApi("https://app.example.com");
     expect(doc.openapi).toBe("3.1.0");
     expect(pathsOf(doc)["/api/health"].get.security).toEqual([]);
+    // samples:start
     expect(pathsOf(doc)["/api/samples/survey/export"].get.security).toEqual([{ session: [] }]);
+    // samples:end
   });
 
+  // samples:start
   it("names the query parameters that the route reads", () => {
     const doc = buildOpenApi("https://app.example.com");
     const names = pathsOf(doc)["/api/samples/photos"].get.parameters.map((parameter) => parameter.name);
     expect(names).toEqual(["cursor"]);
   });
+  // samples:end
 
   it("has a unique entry for each method and path", () => {
     const keys = apiOperations.map((operation) => `${operation.method} ${operation.path}`);

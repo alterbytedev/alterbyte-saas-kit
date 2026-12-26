@@ -11,3 +11,7 @@ export const vitalSchema = z.object({
   path: z.string().max(200).startsWith("/", "The path starts with /"),
 });
 
+/** One page sends all its measurements together, when the person leaves it. */
+export const vitalsSchema = z.array(vitalSchema).min(1).max(20);
+
+export type Vital = z.infer<typeof vitalSchema>;

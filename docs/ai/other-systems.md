@@ -57,7 +57,8 @@ the way between systems. A queue, gRPC or a second database needs a measured rea
 - Plans are in `src/config/payments.ts`. Each has a dollar price in cents and a rupiah price.
 - `startPayment` in `payment.service.ts` makes a `Payment` row first, then asks the provider for a page to pay on. The reference it sends is `<tenantId>.<random>`, so each message from the provider names the tenant: every change to a row carries `tenantId` in its `where`.
 - Messages come in at `POST /api/payments/stripe` (checked by the signature) and `POST /api/payments/xendit` (checked by the callback token). Both have no session and no rate limit, on purpose: the check is what lets them in.
-- Stripe subscriptions: `checkout.session.completed` activates one, `customer.subscription.updated` and `deleted` keep its status. Xendit has no subscriptions here.
+- Stripe subscriptions: `checkout.session.completed` activates one, `customer.subscription.updated` and `deleted` keep its status. `canceled` is final, because messages can come in the wrong order. Xendit has no subscriptions here.
+- Status of a `Payment`: `pending`, `paid`, `active`, `ending` (runs until the paid month is over), `past_due` (the card failed, Stripe tries again), `canceled`, `failed`. A running subscription (`LIVE_SUBSCRIPTION`) cannot be bought twice, and its tenant cannot be deleted before `cancelSubscription`.
 - The user guide for the keys and the webhook addresses: [Payments](../guide/payments.md).
 
 ## Tests

@@ -1,35 +1,14 @@
 "use client";
 
-import { useSyncExternalStore, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { X } from "lucide-react";
+import { useDismissed } from "@/hooks/use-dismissed";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 
-const EVENT = "banner-change";
-
-/** Whether this person has closed the banner. Kept in this browser only. */
-function useDismissed(id: string): [boolean, () => void] {
-  const key = `banner:${id}`;
-  const dismissed = useSyncExternalStore(
-    (notify) => {
-      window.addEventListener(EVENT, notify);
-      return () => window.removeEventListener(EVENT, notify);
-    },
-    () => window.localStorage.getItem(key) === "closed",
-    () => false,
-  );
-  return [
-    dismissed,
-    () => {
-      window.localStorage.setItem(key, "closed");
-      window.dispatchEvent(new Event(EVENT));
-    },
-  ];
-}
-
 /** A line above the page for news or a warning. Closing it hides it for good in this browser. */
 export function Banner({ id, children, tone = "info" }: { id: string; children: ReactNode; tone?: "info" | "warning" }) {
-  const [dismissed, dismiss] = useDismissed(id);
+  const [dismissed, dismiss] = useDismissed(`banner:${id}`);
   if (dismissed) return null;
   return (
     <div

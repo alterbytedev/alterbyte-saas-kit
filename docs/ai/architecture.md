@@ -27,7 +27,7 @@ who signs up is in it. It is the same code with one row: never write a second pa
 | `src/components/layout/` | Page frame: `Page`, `ContentSection`, `SettingsSection`, sidebar, navbar, `QuickSearch` (Ctrl+K), `Notifications` (the bell) |
 | `src/components/dashboard/` | Parts of one feature: `platform/` for super admins, `tenant/` for the people of a tenant |
 | `src/config/` | `env.ts` (checked settings), `background-tasks.ts` (all work that can go on in the background), `nav.ts` (every dashboard page with its permissions), `site.ts`, `auth-paths.ts`, `sso.ts` (the other website people can come from), `systems.ts` (other systems this app calls), `webhooks.ts` (messages it accepts) |
-| `src/hooks/` | `useServerAction`, `useAutoSave`, `useServerTable`, `useBackgroundTasks`, `useRefreshList`, `useCrudList`, `useToday`, and for layout `useMediaQuery` and `useElementWidth` |
+| `src/hooks/` | `useServerAction`, `useAutoSave`, `useServerTable`, `useBackgroundTasks`, `useRefreshList`, `useCrudList`, `useToday`, `useDismissed` (closed for good, in this browser), and for layout `useMediaQuery` and `useElementWidth` |
 | `src/lib/server/` | Server-only code |
 | `src/lib/server/services/` | Business logic and database queries |
 | `src/lib/validation/` | Zod schemas and the types made from them |

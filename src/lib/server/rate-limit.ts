@@ -25,6 +25,8 @@ export const RATE_LIMITS = {
   "admin-reset": { max: 20, seconds: 60 * MINUTE },
   "tenant-invite": { max: 20, seconds: 60 * MINUTE },
   "browser-error": { max: 20, seconds: MINUTE },
+  /** Page speed reports. Apart from "api", so measuring never blocks the app of a busy office. */
+  "web-vital": { max: 120, seconds: MINUTE },
   // samples:start
   /** Answers to the public survey from one address. */
   survey: { max: 5, seconds: 15 * MINUTE },
@@ -81,6 +83,16 @@ async function isOwnAddress(address: string, email: string): Promise<boolean> {
   );
 }
 
+/** Paths that check the password of someone who is signed in. */
+const ASKS_PASSWORD = new Set([
+  "/change-password",
+  "/verify-password",
+  "/two-factor/enable",
+  "/two-factor/disable",
+  "/two-factor/get-totp-uri",
+  "/two-factor/generate-backup-codes",
+]);
+
 /**
  * The limit for a Better Auth path, or nothing when the path has none. Runs inside
  * Better Auth, so it counts our forms and direct calls to /api/auth alike.
@@ -103,7 +115,7 @@ export async function checkAuthRateLimit(
   }
   if (path === "/sign-up/email") checks.push(["signup", address]);
   if (path === "/send-verification-email") checks.push(["resend-email", address]);
-  if (path === "/change-password" || path === "/verify-password") {
+  if (ASKS_PASSWORD.has(path)) {
     checks.push(["own-password", (headers && getSessionCookie(headers)) || address]);
   }
   if (path === "/request-password-reset") checks.push(["forgot-password", address]);

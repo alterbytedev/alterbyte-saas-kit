@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -9,7 +10,7 @@ import manifest from "@/app/manifest";
 describe("search engines and install", () => {
   it("keeps the dashboard, the API and the surveys out of search", () => {
     const rules = robots().rules as { disallow: string[]; allow: string };
-    for (const path of ["/dashboard", "/api", "/survey"]) expect(rules.disallow).toContain(path);
+    for (const path of ["/dashboard", "/api", "/survey", "/login"]) expect(rules.disallow).toContain(path);
     expect(rules.allow).toBe("/");
   });
 
@@ -23,6 +24,7 @@ describe("search engines and install", () => {
   it("is installable as a standalone app", () => {
     const app = manifest();
     expect(app.display).toBe("standalone");
-    expect(app.icons?.[0]).toMatchObject({ src: "/icons/app.svg" });
+    expect(app.icons?.map(({ sizes, purpose }) => `${sizes} ${purpose ?? "any"}`)).toEqual(["192x192 any", "512x512 any", "512x512 maskable"]);
+    for (const { src } of app.icons ?? []) expect(existsSync(`public${src}`), src).toBe(true);
   });
 });

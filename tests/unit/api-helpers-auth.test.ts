@@ -18,6 +18,7 @@ const baseUser = {
   id: "cuuserplaceholder123456789",
   email: "t@example.com",
   emailVerified: true,
+  twoFactorEnabled: false,
   sessionId: "s1",
   superAdmin: false,
 } as const;

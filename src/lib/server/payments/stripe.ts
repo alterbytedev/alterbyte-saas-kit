@@ -8,7 +8,7 @@ let client: Stripe | undefined;
 
 function stripe(): Stripe {
   if (!env.STRIPE_SECRET_KEY) throw new Error("STRIPE_SECRET_KEY is not set");
-  client ??= new Stripe(env.STRIPE_SECRET_KEY);
+  client ??= new Stripe(env.STRIPE_SECRET_KEY, { timeout: 15_000 });
   return client;
 }
 
@@ -37,11 +37,18 @@ export async function createStripeCheckout(plan: Plan, reference: string, email:
   return session.url;
 }
 
+/** Stops the next charge. What is paid already stays until the end of the month. */
+export async function endStripeSubscription(subscriptionId: string): Promise<void> {
+  await stripe().subscriptions.update(subscriptionId, { cancel_at_period_end: true });
+}
+
 /** Checks that the message really comes from Stripe. Throws when it does not. */
 export function readStripeEvent(body: string, signature: string): Stripe.Event {
   if (!env.STRIPE_WEBHOOK_SECRET) throw new Error("STRIPE_WEBHOOK_SECRET is not set");
+  // Outside the try: a missing key is our mistake, not a wrong signature.
+  const { webhooks } = stripe();
   try {
-    return stripe().webhooks.constructEvent(body, signature, env.STRIPE_WEBHOOK_SECRET);
+    return webhooks.constructEvent(body, signature, env.STRIPE_WEBHOOK_SECRET);
   } catch {
     // Whatever Stripe says about it, the answer is the same: not from Stripe.
     throw new Error("Wrong signature");

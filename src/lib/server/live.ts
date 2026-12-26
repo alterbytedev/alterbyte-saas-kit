@@ -27,6 +27,9 @@ export function liveStream(request: Request, channel: string): Response {
   let cleanup = () => {};
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
+      if (request.signal.aborted) return controller.close();
+      // Something at once, so the browser and the proxies between know that the stream is open.
+      controller.enqueue(encoder.encode(": open\n\n"));
       const onMessage = (message: unknown) => {
         controller.enqueue(encoder.encode(`event: message\ndata: ${JSON.stringify(message)}\n\n`));
       };

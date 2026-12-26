@@ -40,7 +40,7 @@ export default async function SettingsPage() {
         />
       </SettingsSection>
       <ChangePassword />
-      <SecuritySettings twoFactorAllowed={twoFactorAllowed} passkeyAllowed={passkeyAllowed} />
+      <SecuritySettings twoFactorAllowed={twoFactorAllowed} passkeyAllowed={passkeyAllowed} hasTwoFactor={user.twoFactorEnabled} />
     </Page>
   );
 }

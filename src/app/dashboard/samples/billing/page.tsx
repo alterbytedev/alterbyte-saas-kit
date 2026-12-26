@@ -4,13 +4,27 @@ import { ContentSection } from "@/components/layout/ContentSection";
 import { Callout, Status, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui";
 import { PLANS, providerKeysSet } from "@/config/payments";
 import { PROVIDER_NAMES, type PaymentProvider } from "@/config/payment-providers";
+import { formatDate } from "@/lib/utils";
 import { requirePageAccess } from "@/lib/server/auth";
 import { getActiveTenant } from "@/lib/server/tenant";
 import { getSiteConfig } from "@/lib/server/site-config";
-import { listPayments } from "@/lib/server/services/payment.service";
+import { LIVE_SUBSCRIPTION, listPayments } from "@/lib/server/services/payment.service";
 import { BuyButton } from "./BuyButton";
+import { CancelButton } from "./CancelButton";
 
 export const metadata: Metadata = { title: "Payments" };
+
+const STATUS: Record<string, { label: string; tone: "success" | "warning" | "destructive" | "neutral" }> = {
+  pending: { label: "Waiting for payment", tone: "neutral" },
+  paid: { label: "Paid", tone: "success" },
+  active: { label: "Active", tone: "success" },
+  ending: { label: "Ends after this month", tone: "neutral" },
+  past_due: { label: "Card did not work", tone: "warning" },
+  canceled: { label: "Ended", tone: "neutral" },
+  failed: { label: "Not paid", tone: "destructive" },
+};
+
+const planName = (id: string) => PLANS.find((plan) => plan.id === id)?.name ?? id;
 
 const money = (amount: number, currency: string) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: currency === "IDR" ? 0 : 2 }).format(
@@ -70,22 +84,24 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
               <TableRow>
                 <TableHead>Date</TableHead>
                 <TableHead>Plan</TableHead>
-                <TableHead>Provider</TableHead>
-                <TableHead>Amount</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead>Amount</TableHead>
+                <TableHead>Provider</TableHead>
+                <TableHead><span className="sr-only">Actions</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {payments.map((payment) => (
                 <TableRow key={payment.id}>
-                  <TableCell>{payment.createdAt.toLocaleDateString("en-US")}</TableCell>
-                  <TableCell>{PLANS.find((plan) => plan.id === payment.planId)?.name ?? payment.planId}</TableCell>
-                  <TableCell>{PROVIDER_NAMES[payment.provider as PaymentProvider] ?? payment.provider}</TableCell>
-                  <TableCell>{money(payment.amount, payment.currency)}</TableCell>
+                  <TableCell>{formatDate(payment.createdAt)}</TableCell>
+                  <TableCell>{planName(payment.planId)}</TableCell>
                   <TableCell>
-                    <Status tone={payment.status === "paid" || payment.status === "active" ? "success" : payment.status === "failed" || payment.status === "canceled" ? "destructive" : "neutral"}>
-                      {payment.status}
-                    </Status>
+                    <Status tone={(STATUS[payment.status] ?? STATUS.pending).tone}>{(STATUS[payment.status] ?? STATUS.pending).label}</Status>
+                  </TableCell>
+                  <TableCell>{money(payment.amount, payment.currency)}</TableCell>
+                  <TableCell>{PROVIDER_NAMES[payment.provider as PaymentProvider] ?? payment.provider}</TableCell>
+                  <TableCell className="text-right">
+                    {LIVE_SUBSCRIPTION.includes(payment.status) && <CancelButton paymentId={payment.id} planName={planName(payment.planId)} />}
                   </TableCell>
                 </TableRow>
               ))}

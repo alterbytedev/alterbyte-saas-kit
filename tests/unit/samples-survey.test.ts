@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { db, checkRateLimit } = vi.hoisted(() => ({
+const { db, checkRateLimit, locale } = vi.hoisted(() => ({
+  locale: { value: "" },
   db: {
     tenant: { findUnique: vi.fn() },
     surveyResponse: { create: vi.fn(), count: vi.fn(), aggregate: vi.fn(), findMany: vi.fn() },
@@ -9,12 +10,12 @@ const { db, checkRateLimit } = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers(), cookies: async () => ({ get: () => locale.value && { value: locale.value } }) }));
 vi.mock("@/lib/server/prisma", () => ({ prisma: db }));
 vi.mock("@/lib/server/rate-limit", () => ({ checkRateLimit, getClientIdentifier: () => "1.2.3.4" }));
 
 import { sendSurvey } from "@/app/survey/[tenant]/actions";
-import { surveySchema, toSurveyInput } from "@/app/dashboard/samples/survey/schema";
+import { surveySchemas, toSurveyInput } from "@/app/dashboard/samples/survey/schema";
 
 const TENANT = "cabcdefghijklmnopqrstuvwx";
 
@@ -29,24 +30,31 @@ function answers(extra: Record<string, string | string[]> = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  locale.value = "";
   checkRateLimit.mockResolvedValue({ allowed: true });
   db.tenant.findUnique.mockResolvedValue({ id: TENANT, name: "Alterbyte" });
 });
 
 describe("survey answers", () => {
   it("needs a rating, a recommendation and consent", () => {
-    expect(surveySchema.safeParse({ satisfaction: 0, recommend: "yes", consent: true }).success).toBe(false);
-    expect(surveySchema.safeParse({ satisfaction: 3, recommend: "maybe", consent: false }).success).toBe(false);
-    expect(surveySchema.safeParse({ satisfaction: 3, recommend: "later", consent: true }).success).toBe(false);
+    expect(surveySchemas.en.safeParse({ satisfaction: 0, recommend: "yes", consent: true }).success).toBe(false);
+    expect(surveySchemas.en.safeParse({ satisfaction: 3, recommend: "maybe", consent: false }).success).toBe(false);
+    expect(surveySchemas.en.safeParse({ satisfaction: 3, recommend: "later", consent: true }).success).toBe(false);
   });
 
   it("keeps name, email and comment optional, and saves empty text as empty", () => {
-    const parsed = surveySchema.parse({ satisfaction: 5, recommend: "no", consent: "on" });
+    const parsed = surveySchemas.en.parse({ satisfaction: 5, recommend: "no", consent: "on" });
     expect(toSurveyInput(parsed)).toEqual({ name: "", email: "", satisfaction: 5, favorites: [], recommend: "no", comment: "" });
   });
 });
 
 describe("sendSurvey", () => {
+  it("says what is wrong in the language of the person", async () => {
+    locale.value = "id";
+    const result = await sendSurvey(TENANT, answers({ recommend: "" }));
+    expect(result).toMatchObject({ fieldErrors: { recommend: "Pilih satu jawaban" } });
+  });
+
   it("saves an answer for the tenant of the link", async () => {
     db.surveyResponse.create.mockResolvedValue({});
     const result = await sendSurvey(TENANT, answers({ favorites: ["price", "quality"] }));

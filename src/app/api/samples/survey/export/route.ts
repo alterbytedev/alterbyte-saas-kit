@@ -1,5 +1,5 @@
 import { withPermissionAndRateLimit } from "@/lib/server/api-helpers";
-import { toCsv } from "@/lib/csv";
+import { toCsvFile } from "@/lib/csv";
 import { getActiveTenant } from "@/lib/server/tenant";
 import { FAVORITES } from "@/app/dashboard/samples/survey/schema";
 import { listSurveyResponses } from "@/app/dashboard/samples/survey/survey.service";
@@ -22,7 +22,7 @@ export const GET = withPermissionAndRateLimit(["samples:survey"], async (_reques
       response.comment,
     ]),
   ];
-  return new Response(toCsv(rows), {
+  return new Response(toCsvFile(rows), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": 'attachment; filename="customer-survey.csv"',
