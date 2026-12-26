@@ -67,6 +67,7 @@ export { Form } from "./form";
 export { FormField, FormError } from "./form-field";
 export type { FormFieldProps } from "./form-field";
 export { Pagination } from "./pagination";
+export { InfiniteList } from "./infinite-list";
 export { Skeleton, CardSkeleton, TableSkeleton } from "./skeleton";
 export type { PaginationProps } from "./pagination";
 export {

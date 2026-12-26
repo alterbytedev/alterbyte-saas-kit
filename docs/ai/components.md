@@ -90,6 +90,7 @@ from `@/components/layout`, the charts and the two editors from `@/components/ui
 | Navigation | `Link` or `ButtonLink`, never `next/link` |
 | Path to a page below a menu entry | `Breadcrumbs` |
 | Jump to a page of results | `PageNumbers`; `DataTable` has its own pager |
+| A list that loads more as you scroll, with a button for the keyboard | `InfiniteList` with `useInfiniteList`, cursor API. Sample: `infinite` |
 | Parts of one thing | `Tabs` |
 | Article, help page, terms | `Prose`, with `SectionNav` when long |
 
@@ -152,6 +153,7 @@ Parts and finished screens to copy from, at `/dashboard/samples` in the running 
 | Folders with preview, move and delete | `documents` |
 | Page behind a permission | `protected` |
 | A whole feature: server paging and search through an API, add, edit, detail page, per tenant | `projects` |
+| A list that loads more as you scroll, with a button for the keyboard | `infinite` |
 | A public form that anyone sends without signing in, and its answers for the team | `survey` |
 
 Copy a sample into your feature folder and change it there. Never import from

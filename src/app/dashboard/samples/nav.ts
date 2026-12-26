@@ -4,6 +4,7 @@ import {
   CalendarRange,
   BadgeEuro,
   Cable,
+  ArrowDownToLine,
   ChartColumn,
   ClipboardList,
   FileStack,
@@ -131,6 +132,13 @@ export const sampleComponents = [
 
 /** Finished screens made from them. */
 export const samplePages = [
+  {
+    href: "/dashboard/samples/infinite",
+    label: "Infinite scroll",
+    icon: ArrowDownToLine,
+    about: "A list that loads the next page as you scroll, with a button for the keyboard",
+    uses: ["InfiniteList", "useInfiniteList"],
+  },
   {
     href: "/dashboard/samples/wizard",
     label: "Multi-step form",

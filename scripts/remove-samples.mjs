@@ -62,6 +62,7 @@ for (const path of [
   "src/app/dashboard/samples",
   "src/app/api/samples",
   "src/app/survey",
+  "public/samples",
   "tests/unit/samples-survey.test.ts",
   "docs/guide/samples.md",
   "docs/specs/projects-feature",
