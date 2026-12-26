@@ -38,6 +38,8 @@ bell stay the same.
 
 ## Start the Python service
 
+The short way, with one `.env` for both sides, is in the [README](../../README.md#connect-your-python-service-fastapi).
+
 You need Python 3.11 or newer. Do this once:
 
 1. Make a secret. Both sides get the same one:

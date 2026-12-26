@@ -18,12 +18,13 @@ charts and forms.
 ## Contents
 
 1. [Start on your computer](#start-on-your-computer)
-2. [Working with AI](#working-with-ai): three prompts from idea to feature
-3. [Go online](#go-online): your own server, Vercel or Docker
-4. [Features](#features) and [security](#security)
-5. [Tech stack](#tech-stack), [project structure](#project-structure) and [everyday commands](#everyday-commands)
-6. [Tests](#tests)
-7. [Documentation](#documentation), and [when something goes wrong](./docs/guide/getting-started.md#problems)
+2. [Connect your Python service](#connect-your-python-service-fastapi): one secret for both sides
+3. [Working with AI](#working-with-ai): three prompts from idea to feature
+4. [Go online](#go-online): your own server, Vercel or Docker
+5. [Features](#features) and [security](#security)
+6. [Tech stack](#tech-stack), [project structure](#project-structure) and [everyday commands](#everyday-commands)
+7. [Tests](#tests)
+8. [Documentation](#documentation), and [when something goes wrong](./docs/guide/getting-started.md#problems)
 
 ## Start on your computer
 
@@ -123,6 +124,124 @@ The app runs on a server? Run this on your own computer, then open http://localh
 ```bash
 ssh -L 3000:localhost:3000 user@your-server
 ```
+
+## Connect your Python service (FastAPI)
+
+The app (Next.js) and the Python service in `services/automation` (FastAPI) talk over HTTP. Both sign what they
+send with **one secret**, so strangers are refused. You write no signing code: it is there on both sides.
+
+```text
+Dashboard button ─► server action ─► callSystem ── signed ──► FastAPI route (SignedId) ─► jobs.py
+        bell, progress bar ◄──────── signed ───────────────── report() / send_event()
+```
+
+You need Python 3.11 or newer (on Ubuntu and Debian also `sudo apt-get install -y python3-venv`).
+
+### 1. Make the secret, once
+
+In the root of the project. This adds two lines to your `.env`:
+
+```bash
+echo 'AUTOMATION_URL="http://localhost:8000"' >> .env
+echo "AUTOMATION_SECRET=\"whsec_$(openssl rand -base64 32)\"" >> .env
+```
+
+| Setting | Next.js reads it | FastAPI reads it |
+| --- | --- | --- |
+| `AUTOMATION_SECRET` | Yes, to sign and to check | Yes, **the same value** |
+| `AUTOMATION_URL` | Yes: where Python is | No |
+| `APP_URL` (there already) | Yes | Yes: where to send news back |
+
+The secret stays on the server. Never put it in code, in git or in a name that starts with `NEXT_PUBLIC_`.
+
+### 2. Start FastAPI, in a second terminal
+
+```bash
+cd services/automation
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+
+# FastAPI does not read .env by itself. This takes only the two settings it needs.
+set -a; eval "$(grep -E '^(APP_URL|AUTOMATION_SECRET)=' ../../.env)"; set +a
+.venv/bin/uvicorn main:app --port 8000 --reload
+```
+
+Next time you only need the last two commands.
+
+### 3. Start the app again, and try it
+
+Stop `npm run dev` and start it again, so it reads the new settings. Running it with `screen`?
+`screen -S alterbyte -X quit`, then start it as above.
+
+```bash
+curl http://localhost:8000/health      # {"status":"ok"}
+```
+<!-- samples:start -->
+Then sign in, open **Other systems** in the menu and press **Calculate**, or start the short, medium or long job.
+<!-- samples:end -->
+
+### 4. Add your own
+
+Python, at the end of `services/automation/main.py`:
+
+```python
+class Order(BaseModel):
+    kilos: float = Field(gt=0)
+
+
+@app.post("/shipping-price")
+def shipping_price(_: SignedId, order: Order) -> dict[str, float]:
+    return {"price": round(5 + order.kilos * 1.2, 2)}
+```
+
+TypeScript, in an `actions.ts` next to your page:
+
+```ts
+"use server";
+
+import { z } from "zod";
+import { automation } from "@/config/systems";
+import type { ActionResult } from "@/lib/forms";
+import { showRules, withActionPermission } from "@/lib/server/action-helpers";
+import { callSystem } from "@/lib/server/call-system";
+
+export async function getShippingPrice(kilos: number): Promise<ActionResult<{ price: number }>> {
+  // Use the permission of your own page here.
+  return withActionPermission(["app:dashboard"], async () => {
+    if (!automation) return { error: "The Python service is not set up." };
+    const system = automation;
+    const ask = async () => ({
+      data: await callSystem(system, "/shipping-price", {
+        answer: z.object({ price: z.number() }),
+        body: { kilos: z.number().positive().parse(kilos) },
+      }),
+    });
+    return (await showRules(ask)) as ActionResult<{ price: number }>;
+  });
+}
+```
+
+`SignedId` in Python and `callSystem` in TypeScript do the signing. A route without `SignedId` is open to everyone.
+
+### Online
+
+Set the same `AUTOMATION_SECRET` on both hosts, another one than on your computer.
+
+| Where | Settings |
+| --- | --- |
+| The app (Vercel, or `/opt/alterbyte/.env` on your server) | `AUTOMATION_URL` (https) and `AUTOMATION_SECRET` |
+| The Python host | `AUTOMATION_SECRET` and `APP_URL` |
+
+### When it does not work
+
+| You see | Do |
+| --- | --- |
+| "The Python service is not set up" | The two lines are not in `.env`, or the app was not started again |
+| "Automation does not answer now" | Is FastAPI running? `curl` the health address |
+| `KeyError: 'AUTOMATION_SECRET'` when Python starts | Run the `set -a` line in the same terminal |
+| Python answers 401 | The secret differs, or a clock is more than five minutes wrong. Start both again |
+
+Long work, news from Python and going online step by step: [Other systems](./docs/guide/other-systems.md).
 
 ## Working with AI
 
