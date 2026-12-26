@@ -120,3 +120,13 @@ itself and survives new versions. The table, the screen and the notifications st
 Try it at `/dashboard/samples/tasks`: one that works, one that fails halfway, and one that another
 system does.
 <!-- samples:end -->
+
+## Timed jobs
+
+Work on a timer (cron pattern) is in `src/config/cron.ts`, by name. Each one runs in the
+server process, once per process, and never twice at once. The cleanup of old rate-limit counts runs every ten minutes.
+
+- Make every job safe to repeat: it can run again after a restart.
+- Errors go to the error log and the next run tries again.
+- With several servers, each runs the jobs: turn `CRON_ENABLED` off on all but one.
+- Serverless hosts do not keep a process alive: use the host's own scheduler for these jobs.

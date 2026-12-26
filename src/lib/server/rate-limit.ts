@@ -67,9 +67,7 @@ export async function checkRateLimit(
   const count = row?.count ?? 1;
 
   // A new count is a good moment to clear out the old ones.
-  if (count === 1) {
-    await prisma.$executeRaw`DELETE FROM "RateLimit" WHERE "resetAt" <= now()`;
-  }
+  if (count === 1) await deleteExpiredRateLimits();
   return { allowed: count <= max };
 }
 
@@ -124,4 +122,9 @@ export async function checkAuthRateLimit(
 export async function checkApiRateLimit(request: Request): Promise<{ error?: string }> {
   const { allowed } = await checkRateLimit("api", getClientIdentifier(request.headers));
   return allowed ? {} : { error: "Too many requests. Please try again in a minute." };
+}
+
+/** Removes the counts whose time is over. Also run every ten minutes by the scheduler. */
+export async function deleteExpiredRateLimits(): Promise<number> {
+  return prisma.$executeRaw`DELETE FROM "RateLimit" WHERE "resetAt" <= now()`;
 }

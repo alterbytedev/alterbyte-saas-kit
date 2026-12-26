@@ -39,3 +39,9 @@ How to make one, with code to copy: [the guide](../guide/background-tasks.md). T
 
 `/api/tasks/[id]/callback` is open to the internet. It believes only the token of the newest start of that task.
 A task that failed by silence (`SILENT`) wakes up when news comes after all. Any other end is final.
+
+## Timed jobs
+
+A job that runs on a timer is a cron pattern in `src/config/cron.ts`. `startCron` in `src/lib/server/cron.ts` starts
+them once per server process, from `src/instrumentation.ts`. Each run must be safe to repeat. Turn them off on
+all but one server with `CRON_ENABLED=false`. The guide is in [background-tasks.md](../guide/background-tasks.md#timed-jobs).

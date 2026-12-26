@@ -2,6 +2,11 @@ import type { Instrumentation } from "next";
 
 export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
+    const { env } = await import("@/config/env");
+    if (env.CRON_ENABLED) {
+      const { startCron } = await import("@/lib/server/cron");
+      startCron();
+    }
     const { recordError } = await import("@/lib/server/services/error.service");
     // Outside any request, such as work that goes on after the answer was sent.
     process.on("unhandledRejection", (error) => {

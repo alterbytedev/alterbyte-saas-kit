@@ -37,6 +37,8 @@ const envSchema = z.object({
   ),
   SMTP_USER: emptyToUndefined,
   SMTP_PASS: emptyToUndefined,
+  /** Timed jobs run in this server. Set to false on all but one server when several run. */
+  CRON_ENABLED: z.preprocess((value) => value !== "false" && value !== false, z.boolean()),
   /** No default: mail services refuse a sender from a domain that is not yours. */
   SMTP_FROM: emptyToUndefined,
   R2_ACCOUNT_ID: emptyToUndefined,
