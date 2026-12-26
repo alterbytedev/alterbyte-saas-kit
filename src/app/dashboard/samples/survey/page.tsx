@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ExternalLink } from "lucide-react";
+import { Download, ExternalLink } from "lucide-react";
 import { ButtonLink, StatGroup, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui";
 import { Page } from "@/components/layout/Page";
 import { ContentSection } from "@/components/layout/ContentSection";
@@ -25,9 +25,14 @@ export default async function SurveyPage() {
       title="Customer feedback"
       description="Answers from the public survey. Anyone can send one, without signing in."
       actions={
-        <ButtonLink href={`/survey/${tenant.id}`} variant="outline" target="_blank" rel="noopener">
-          Open the form <ExternalLink />
-        </ButtonLink>
+        <>
+          <ButtonLink href="/api/samples/survey/export" variant="outline" download>
+            Download CSV <Download />
+          </ButtonLink>
+          <ButtonLink href={`/survey/${tenant.id}`} variant="outline" target="_blank" rel="noopener">
+            Open the form <ExternalLink />
+          </ButtonLink>
+        </>
       }
     >
       <StatGroup
