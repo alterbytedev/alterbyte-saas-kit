@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { getPublicTenant } from "@/app/dashboard/samples/survey/survey.service";
 import { SurveyForm } from "./SurveyForm";
 
-export const metadata: Metadata = { title: "Customer feedback" };
+// Answers of one company: not for search engines.
+export const metadata: Metadata = { title: "Customer feedback", robots: { index: false, follow: false } };
 
 /** Public: no sign-in, no sidebar. A top bar with the name of the company and one centred form. */
 export default async function PublicSurveyPage({ params }: { params: Promise<{ tenant: string }> }) {

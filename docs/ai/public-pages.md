@@ -28,6 +28,15 @@ anyone may send must limit how often it is sent.
 - After it is sent, replace the form with one line of thanks; do not clear it silently.
 - Save what was sent as it was sent, with the tenant. Never save headers, addresses or the browser.
 
+## Search engines and install
+
+- `src/app/robots.ts` lets search engines in on `/` and keeps `/dashboard`, `/api`, `/sso`, `/survey` and the
+  account links out. A page with private answers also sets `robots: { index: false }` in its own metadata.
+- `src/app/sitemap.ts` lists the public pages. Add a page to its list when it should be found.
+- Full addresses come from `APP_URL`, which is also in the sign-in emails.
+- `src/app/manifest.ts` makes the site installable (name, colours, icon in `public/icons/app.svg`).
+  There is no offline cache yet; a service worker is a separate change.
+
 ## Samples
 
 <!-- samples:start -->
