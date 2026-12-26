@@ -131,12 +131,13 @@ stands right below it; every other block names its own period. Use the blocks of
 
 ## Homepage
 
-Text lives in `src/config/home.ts` only, never in the components of
-`src/components/home`. A new kind of block gets a field in `HomeContent` and a
+Text lives in `src/config/home.ts` only, and the features in `home-features.ts` next
+to it, never in the components of `src/components/home`. A new kind of block gets a field in `HomeContent` and a
 component that takes it as `content` and shows nothing when its list is empty.
 Pictures of the product are built from the real components with sample data, as
-one `role="img"` with a label. When a feature is added or removed, check whether
-this text is still true.
+one `role="img"` with a label. The homepage names every feature: add a new one as an item in the area it belongs to,
+and take a removed one out. About eight tabs is the limit; more items in a tab is better
+than another tab. Text in a closed tab stays in the page (`keepMounted`).
 
 ## Sign-in and message page
 

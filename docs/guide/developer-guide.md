@@ -316,15 +316,16 @@ It is not switched on. To add it:
 ## Change the homepage
 
 All text of `/home` is in `src/config/home.ts`: titles, features, steps, questions
-and buttons. Edit it there and the page follows.
+and buttons. The features, one tab for each area, are in `src/config/home-features.ts`
+next to it. Edit them there and the page follows.
 
 | To | Do |
 | --- | --- |
 | Add, remove or reorder a feature, step or question | Change its list. A row is one block with a title and a text |
-| Hide a whole part | Empty its list: `items: []`, or `steps: []` for the setup part |
+| Hide a whole part | Empty its main list: `areas: []`, `talks: []`, `prompts: []`, `steps: []`, or `items: []` for the questions |
 | Change a button | Edit `actions`. The first one is filled. Links to `/signup` hide while sign-up is closed |
 | Change the name, menu or GitHub link | `src/config/site.ts` |
-| Change a picture of a screen | `src/components/home/ProductPreview.tsx` and `FeaturePreviews.tsx`, in the same folder |
+| Change a picture of a screen | `src/components/home/ProductPreview.tsx`, and `PreviewScreens.tsx` in the same folder for those in the tabs. A new one also gets a name in `FeaturePreviews.tsx` |
 
 Only promise what the app does. Someone who signs up will look for it.
 

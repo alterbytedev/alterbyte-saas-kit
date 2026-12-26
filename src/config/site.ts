@@ -2,12 +2,13 @@
 export const siteConfig = {
   name: "Alterbyte",
   description:
-    "Accounts, roles, tenants and an admin console, ready for your product on day one.",
+    "Tenants, sign-in, payments, background work and a link to Python, ready for your product on day one.",
   githubUrl: "https://github.com/alterbytedev/alterbyte-saas-kit",
 } as const;
 
 export const marketingNavLinks = [
   { href: "/home#features", label: "Features" },
+  { href: "/home#systems", label: "Python link" },
   { href: "/home#start", label: "Get started" },
   { href: "/home/userguide", label: "Developer guide" },
   { href: "/dashboard", label: "Dashboard" },

@@ -1,7 +1,46 @@
+import { homeAreas } from "./home-features";
 import { siteConfig } from "./site";
 
-/** The small screens drawn in `src/components/home/FeaturePreviews.tsx`. */
-export type PreviewName = "members" | "roles" | "activity" | "error";
+/** The small screens drawn in `src/components/home/PreviewScreens.tsx`. */
+export type PreviewName =
+  | "members"
+  | "roles"
+  | "secondStep"
+  | "signInSettings"
+  | "payments"
+  | "provider"
+  | "tasks"
+  | "bell"
+  | "chart"
+  | "feed"
+  | "editor"
+  | "files"
+  | "survey"
+  | "answers"
+  | "error"
+  | "speed";
+
+export interface HomeItem {
+  title: string;
+  text: string;
+}
+
+/** One tab with features. A phone shows only the first preview. */
+export interface HomeArea extends HomeItem {
+  /** Short: two of them stand next to each other on a phone. */
+  tab: string;
+  previews: [PreviewName, PreviewName];
+  items: HomeItem[];
+}
+
+/** One way the app and the other system talk, with the code of both sides. */
+export interface HomeTalk {
+  tab: string;
+  text: string;
+  messages: { from: "app" | "service"; text: string }[];
+  appCode: string;
+  serviceCode: string;
+}
 
 export interface HomeLink {
   label: string;
@@ -13,8 +52,9 @@ export interface HomeContent {
   /** Title in the browser tab and in search results. */
   pageTitle: string;
   hero: { title: string; text: string; actions: HomeLink[] };
-  features: { title: string; text: string; items: { title: string; text: string; preview: PreviewName }[] };
-  included: { title: string; text: string; items: { title: string; text: string }[] };
+  features: { title: string; text: string; areas: HomeArea[] };
+  systems: { title: string; text: string; app: string; service: string; talks: HomeTalk[]; items: HomeItem[] };
+  building: { title: string; text: string; prompts: { title: string; prompt: string }[]; items: HomeItem[] };
   start: { title: string; text: string; steps: string[]; codeTitle: string; code: string; link: HomeLink };
   questions: { title: string; items: { question: string; answer: string }[] };
   closing: { title: string; text: string; actions: HomeLink[] };
@@ -24,10 +64,10 @@ const createAccount: HomeLink = { label: "Create account", href: "/signup" };
 const getCode: HomeLink = { label: "Get the code", href: siteConfig.githubUrl };
 
 /**
- * All text of the homepage. Change it here; the design follows.
+ * All text of the homepage. Change it here; the design follows. The features are in `home-features.ts`.
  *
- * - Add, remove or reorder `items` and `steps` freely.
- * - Empty a list (`items: []`) to hide that whole part of the page.
+ * - Add, remove or reorder `areas`, `talks`, `items` and `steps` freely.
+ * - Empty the main list of a part (`areas: []`, `talks: []`, `prompts: []`, `steps: []`) to hide that whole part of the page.
  * - The first action is the filled button. Links to /signup disappear by
  *   themselves while sign-up is closed in Site settings.
  * - Name, menu and footer links are in `site.ts`.
@@ -39,53 +79,116 @@ export const homeContent: HomeContent = {
 
   hero: {
     title: "Start your business app with the hard parts done",
-    text: "Accounts, roles, tenants, an activity log and error tracking, already working together. Your team adds the pages that make the product yours.",
+    text: "Customers, sign-in, payments, background work, notifications and a link to your Python scripts, already working together. Your team adds the pages that make the product yours.",
     actions: [createAccount, getCode],
   },
 
   features: {
-    title: "What your customers will ask for first",
-    text: "These parts take weeks to build and are hard to add later. Here they are in place from the first day.",
+    title: "Everything that is already in it",
+    text: "These parts take months to build and are hard to add later. Pick an area to see what you get.",
+    areas: homeAreas,
+  },
+
+  systems: {
+    title: "Your app and your Python scripts, talking to each other",
+    text: "People use the app, in TypeScript. Next to it runs a Python service for calculations, models and automation. They send each other signed messages, in both directions.",
+    app: "The app, TypeScript",
+    service: "Your service, Python",
+    talks: [
+      {
+        tab: "Quick question",
+        text: "Someone is waiting for the answer: a price, a check, a calculation.",
+        messages: [
+          { from: "app", text: "How many days is this delivery?" },
+          { from: "service", text: "1 day" },
+        ],
+        appCode: `const { days } = await callSystem(
+  automation,
+  "/delivery-days",
+  {
+    answer: z.object({ days: z.number() }),
+    body: { country, kilos },
+  }
+);`,
+        serviceCode: `@app.post("/delivery-days")
+def delivery_days(_: SignedId, parcel: Parcel):
+    days = jobs.delivery_days(
+        parcel.country, parcel.kilos
+    )
+    return {"days": days}`,
+      },
+      {
+        tab: "Long work",
+        text: "A forecast, an import, a model. The app shows the progress, and the bell rings at the end.",
+        messages: [
+          { from: "app", text: "Make a forecast of 12 months" },
+          { from: "service", text: "Accepted" },
+          { from: "service", text: "50% done" },
+          { from: "service", text: "Finished" },
+        ],
+        appCode: `await callSystem(automation, "/forecasts", {
+  answer: z.object({
+    accepted: z.literal(true),
+  }),
+  body: { months: input.months, callback },
+  key: \`task-\${id}-\${attempt}\`,
+});`,
+        serviceCode: `def forecast(months, on_progress):
+    for month in range(1, months + 1):
+        calculate(month)
+        on_progress(month * 100 // months)
+
+# The app hears every step, the end
+# and a failure.`,
+      },
+      {
+        tab: "News",
+        text: "A script finds something, also at night. The app hears it, saves it and tells the right people.",
+        messages: [
+          { from: "service", text: "Only 3 desk lamps left" },
+          { from: "app", text: "Received" },
+        ],
+        appCode: `export const stockLow = defineEvent({
+  data: stockSchema,
+  handle: async (stock) => () =>
+    notify([stock.userId], {
+      title: \`\${stock.product} is almost sold out\`,
+    }),
+});`,
+        serviceCode: `send_event(
+    "stock.low",
+    {
+        "userId": user_id,
+        "product": "Desk lamp",
+        "left": 3,
+    },
+    event_id=f"stock-{day}",
+)`,
+      },
+    ],
     items: [
-      {
-        title: "Every customer in their own tenant",
-        text: "A tenant has its own admins, operators and viewers, who join with an emailed invitation. They see its data, and nobody else does.",
-        preview: "members",
-      },
-      {
-        title: "You decide who can open what",
-        text: "Give a role access page by page, in the app itself. The server checks it on every page, action and API route.",
-        preview: "roles",
-      },
-      {
-        title: "A record of who changed what",
-        text: "Tenant admins see changes to members and data in their tenant, for the last 90 days.",
-        preview: "activity",
-      },
-      {
-        title: "An error ID instead of a screenshot",
-        text: "A user passes on a short code. You search for it and see the line of code, the steps before it and how often it happened.",
-        preview: "error",
-      },
+      { title: "Signed both ways", text: "Each side checks that a message is real and recent. Strangers are refused." },
+      { title: "Handled once", text: "The same message sent twice, after a lost connection, does no harm." },
+      { title: "Tools of others too", text: "Call any API with its key and receive its webhooks in the same way." },
+      { title: "API document", text: "An OpenAPI file of the routes that others may call, for Postman or a code generator." },
+      { title: "Not only Python", text: "The messages are plain HTTP with JSON, so any language can join." },
+      { title: "Ready to run", text: "The Python service comes with examples, tests and its own Docker file." },
     ],
   },
 
-  included: {
-    title: "Also in the box",
-    text: "The groundwork around it, connected and tested.",
+  building: {
+    title: "From idea to feature in three prompts",
+    text: "The project has rules that AI agents read by themselves, so new pages look and work like the rest. For Claude Code, Cursor and Codex.",
+    prompts: [
+      { title: "Agree on what it is", prompt: "Make a spec for invoices. Viewers look, operators add and change." },
+      { title: "Build it in small steps", prompt: "Next task of invoices." },
+      { title: "Have it checked", prompt: "Review this branch." },
+    ],
     items: [
-      { title: "Accounts", text: "Sign-up, sign-in, email verification and password reset, with limits on repeated attempts." },
-      { title: "Admin console", text: "Create tenants, choose their admins, see every user, decide what each role can do, and open or close public sign-up." },
-      { title: "Components", text: "Tables, forms, charts, calendars, boards, a PDF viewer and CSV import, on phone and desktop." },
-      { title: "Writing", text: "An empty page for articles that saves by itself. Paste text from a website and its pictures come along." },
-      { title: "Notifications", text: "A bell tells people about invitations, another role or a changed password." },
-      { title: "Single sign-on", text: "People from another website of yours come in with one click, and are signed out with it." },
-      { title: "Background tasks", text: "Long work goes on when people leave the page. They see how far it is, pause it, and hear when it is done." },
-      { title: "Other systems", text: "Call your own Python service or a tool of others, and receive their news, signed and handled once." },
-      { title: "Quick search", text: "Ctrl+K opens any page by typing a part of its name." },
-      { title: "Forms", text: "One set of rules checks each field in the browser and again on the server." },
-      { title: "File storage", text: "Optional uploads to Cloudflare R2." },
-      { title: "Ready for AI agents", text: "Short rules, five skills and a feature generator take Codex, Cursor and Claude from your idea to a tested feature." },
+      { title: "Five skills", text: "Fixed steps for a feature, its next task, a bug, a review and another system." },
+      { title: "Feature generator", text: "One command writes a list with its table, page, forms, access and tests. No AI needed." },
+      { title: "Tests that watch the rules", text: "Access, data of tenants, layout, speed and use with a keyboard are checked." },
+      { title: "Guides for people", text: "Clear documents for every part, from the first start to a new version online." },
     ],
   },
 
@@ -116,15 +219,19 @@ npm run dev`,
     items: [
       {
         question: "What is not included?",
-        answer: "Billing. It depends on your product and your customers, so it is left for you to choose.",
+        answer: "SAML, and working without internet. Payments are in it, but you bring your own Stripe or Xendit account.",
       },
       {
         question: "Where can I run it?",
-        answer: "The guide covers Vercel with a PostgreSQL database such as Neon. It is a standard Next.js app, so other Node.js hosts can run it too.",
+        answer: "On Vercel, on your own Ubuntu or Debian server with one script, or anywhere that runs Docker. It needs a PostgreSQL database; the script installs one.",
       },
       {
         question: "Do I need an email service?",
         answer: "Not while developing: emails are printed in your terminal. A public site needs one, for verification and password reset links.",
+      },
+      {
+        question: "Do I have to use all of it?",
+        answer: "No. Payments, passkeys, the second step, single sign-on, file storage and the Python service stay off until you set them up.",
       },
       {
         question: "May I use it for a commercial product?",

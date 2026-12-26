@@ -5,9 +5,11 @@ const { isSignupEnabled } = vi.hoisted(() => ({ isSignupEnabled: vi.fn() }));
 vi.mock("@/lib/server/site-config", () => ({ isSignupEnabled }));
 
 import HomePage from "@/app/home/page";
-import { Features, Included } from "@/components/home/Features";
+import { Building } from "@/components/home/Building";
+import { Features } from "@/components/home/Features";
 import { Questions } from "@/components/home/Questions";
 import { Start } from "@/components/home/Start";
+import { Systems } from "@/components/home/Systems";
 import { homeContent } from "@/config/home";
 import { marketingNavLinks } from "@/config/site";
 
@@ -19,13 +21,15 @@ async function show(signupEnabled: boolean) {
 }
 
 describe("homepage", () => {
-  it("shows all text of home.ts, and its links to parts of the page work", async () => {
+  it("shows all text, also of closed tabs, and its links to parts of the page work", async () => {
     const page = await show(true);
-    const { hero, features, included, start, questions } = homeContent;
+    const { hero, features, systems, building, start, questions } = homeContent;
     expect(page.querySelector("h1")?.textContent).toBe(hero.title);
     const texts = [
-      ...features.items.map(({ title }) => title),
-      ...included.items.map(({ title }) => title),
+      ...features.areas.flatMap(({ title, items }) => [title, ...items.map((item) => item.text)]),
+      ...systems.talks.flatMap(({ text, messages }) => [text, ...messages.map((message) => message.text)]),
+      ...[...systems.items, ...building.items].map(({ text }) => text),
+      ...building.prompts.map(({ prompt }) => prompt),
       ...start.steps,
       ...questions.items.map(({ answer }) => answer),
     ];
@@ -36,6 +40,10 @@ describe("homepage", () => {
     }
   });
 
+  it("says that the areas stand below each other, so the up and down keys work", async () => {
+    expect((await show(true)).querySelector("#features [role=tablist]")?.getAttribute("aria-orientation")).toBe("vertical");
+  });
+
   it("does not offer sign-up while it is closed", async () => {
     expect((await show(true)).querySelector('a[href="/signup"]')).not.toBeNull();
     expect((await show(false)).querySelector('a[href="/signup"]')).toBeNull();
@@ -44,8 +52,9 @@ describe("homepage", () => {
   it("hides a part without items", () => {
     const html = renderToStaticMarkup(
       <>
-        <Features content={{ ...homeContent.features, items: [] }} />
-        <Included content={{ ...homeContent.included, items: [] }} />
+        <Features content={{ ...homeContent.features, areas: [] }} />
+        <Systems content={{ ...homeContent.systems, talks: [] }} />
+        <Building content={{ ...homeContent.building, prompts: [] }} />
         <Start content={{ ...homeContent.start, steps: [] }} />
         <Questions content={{ ...homeContent.questions, items: [] }} />
       </>

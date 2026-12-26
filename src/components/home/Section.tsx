@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { ButtonLink } from "@/components/ui/button-link";
-import type { HomeLink } from "@/config/home";
+import type { HomeItem, HomeLink } from "@/config/home";
 import { cn } from "@/lib/utils";
 
 /** Page width and side padding shared by the header, footer and every section. */
@@ -40,6 +40,20 @@ export function SectionHeading({ title, description }: SectionHeadingProps) {
         <p className="mt-3 text-base text-pretty text-muted-foreground">{description}</p>
       )}
     </div>
+  );
+}
+
+/** Features as a list to scan, with a line above each. */
+export function ItemList({ items, className }: { items: HomeItem[]; className?: string }) {
+  return (
+    <dl className={cn("grid gap-x-10 md:grid-cols-2", className)}>
+      {items.map(({ title, text }) => (
+        <div key={title} className="border-t border-border py-4">
+          <dt className="text-base font-medium">{title}</dt>
+          <dd className="mt-0.5 text-base text-pretty text-muted-foreground">{text}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
