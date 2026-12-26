@@ -135,3 +135,11 @@ Never edit a migration that ran already, and never `migrate reset` a database wi
 - Read an upload with `readUpload` from `src/lib/server/file-check.ts`: it checks the size and the real type from the first bytes. Save it with the type it returns, never the one the browser sent. Build the key yourself; never use the file name as the path.
 - Text with pictures, and a picture from another website: [rich-text.md](./rich-text.md). Never `fetch` an address that a user gave; `fetchPicture` is the safe way.
 - Vercel refuses a body above 4.5 MB. Larger files need a signed address, so the browser sends them to the bucket directly.
+
+## Live updates
+
+Send a message to the browsers that watch a page with `publish` from `src/lib/server/live.ts`, after the change
+is saved. A route that streams uses `liveStream(request, channel)` in the same file, guarded like any route.
+In the browser, `useLiveUpdates(url, onMessage)` from `src/hooks/use-live-updates.ts` reconnects by itself. The
+bus lives in one server process: with several servers, move it to PostgreSQL LISTEN/NOTIFY or a broker first.
+The sample is `survey` (the answers page refreshes when a new one arrives).
