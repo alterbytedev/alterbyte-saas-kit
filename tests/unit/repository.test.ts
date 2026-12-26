@@ -23,6 +23,8 @@ const ROOT: Record<string, string> = {
   "README.md": "Start for people",
   "components.json": "Settings of shadcn/ui",
   "docker-compose.yml": "PostgreSQL on your computer",
+  ".dockerignore": "What the image build leaves out",
+  "Dockerfile": "Image for a server, see deployment.md",
   docs: "Documents",
   "eslint.config.mjs": "Code style",
   "next.config.ts": "Next.js",

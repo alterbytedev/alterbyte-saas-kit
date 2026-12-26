@@ -3,6 +3,19 @@
 Put the app online, on [your own server](#on-your-own-server) or on [Vercel](#on-vercel).
 What each setting means is in [Getting started](./getting-started.md#settings).
 
+## With Docker
+
+The `Dockerfile` in the root builds one image. Use it on any server that runs Docker.
+
+```bash
+docker build -t saas-kit .
+docker run --env-file .env -p 3000:3000 saas-kit
+```
+
+- The database is not in the image: set `DATABASE_URL` in `.env` to a PostgreSQL you run or buy.
+- On every start the image brings the database schema up to date, before the app answers.
+- Build and run it once on your server before you rely on it: the image is not tested in CI.
+
 ## On your own server
 
 **You need**
