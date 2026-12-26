@@ -245,3 +245,8 @@ Do that on both sides, and then take the old one out.
 | Python answers 401 | The secret differs, or a clock is more than five minutes wrong |
 | Long work stays at 0% | Python cannot reach `APP_URL`. Look in its log |
 | News does not arrive | The type is not in `src/config/webhooks.ts`, or it answered 400: see **Errors** |
+
+## The API document
+
+`/api/openapi.json` describes the routes that other systems may call, in OpenAPI 3.1. Add a route to the
+list in `src/config/api-docs.ts` when someone starts calling it. Import it into Postman, Insomnia or a code generator.

@@ -53,6 +53,7 @@ describe("API routes", () => {
     "src/app/api/auth/[...all]/route.ts",
     "src/app/api/errors/route.ts",
     "src/app/api/health/route.ts",
+    "src/app/api/openapi.json/route.ts",
     "src/app/api/sso/logout/route.ts",
     "src/app/api/tasks/[id]/callback/route.ts",
     "src/app/api/webhooks/[sender]/route.ts",

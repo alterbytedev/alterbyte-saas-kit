@@ -24,6 +24,7 @@ const marked = [
   "docs/ai/public-pages.md",
   "docs/guide/developer-guide.md",
   "src/lib/server/rate-limit.ts",
+  "src/config/api-docs.ts",
   "docs/guide/other-systems.md",
   "tests/e2e/pages.spec.ts",
   "tests/speed/fill.sql",

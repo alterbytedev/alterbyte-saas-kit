@@ -59,3 +59,9 @@ the way between systems. A queue, gRPC or a second database needs a measured rea
 | A message: what `handle` saves, for the right tenant | A unit test of the event |
 | Python | `services/automation/test_automation.py`, with `npm run test:automation` |
 | Both together | `tests/e2e`, with the real Python service. Playwright starts it |
+
+## Describe the API
+
+The routes other systems call are listed in `src/config/api-docs.ts`. `/api/openapi.json` builds an
+OpenAPI 3.1 document from that list, with the Zod schemas for query and body. A route that is not in the
+list is not in the document: add it when another system starts to call it. Sign-in is noted as a session cookie.
