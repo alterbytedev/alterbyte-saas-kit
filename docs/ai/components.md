@@ -94,7 +94,7 @@ from `@/components/layout`, the charts and the two editors from `@/components/ui
 | Navigation | `Link` or `ButtonLink`, never `next/link` |
 | Path to a page below a menu entry | `Breadcrumbs` |
 | Jump to a page of results | `PageNumbers`; `DataTable` has its own pager |
-| A list that loads more as you scroll, with a button for the keyboard | `InfiniteList` with `useInfiniteList`, cursor API. Sample: `infinite` |
+| A list that loads more as you scroll, with a button for the keyboard | `InfiniteList` with `useInfiniteList`, cursor API. It takes functions, so use it from a client component. Sample: `infinite` |
 | Parts of one thing | `Tabs` |
 | Article, help page, terms | `Prose`, with `SectionNav` when long |
 
