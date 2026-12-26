@@ -29,7 +29,8 @@ describe("homepage", () => {
       ...features.areas.flatMap(({ title, items }) => [title, ...items.map((item) => item.text)]),
       ...systems.talks.flatMap(({ text, messages }) => [text, ...messages.map((message) => message.text)]),
       ...[...systems.items, ...building.items].map(({ text }) => text),
-      ...building.prompts.map(({ prompt }) => prompt),
+      ...building.steps.flatMap(({ prompts, runs }) => [...prompts, ...runs]),
+      building.shortcut.command,
       ...start.steps,
       ...questions.items.map(({ answer }) => answer),
     ];
@@ -54,7 +55,7 @@ describe("homepage", () => {
       <>
         <Features content={{ ...homeContent.features, areas: [] }} />
         <Systems content={{ ...homeContent.systems, talks: [] }} />
-        <Building content={{ ...homeContent.building, prompts: [] }} />
+        <Building content={{ ...homeContent.building, steps: [] }} />
         <Start content={{ ...homeContent.start, steps: [] }} />
         <Questions content={{ ...homeContent.questions, items: [] }} />
       </>

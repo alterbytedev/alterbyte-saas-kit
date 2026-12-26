@@ -23,7 +23,8 @@ Changed:\n${list(changed)}
 Next:
   1. npx prisma format && npm run db:migrate -- --name add_${slug.replaceAll("-", "_")}
   2. npx prisma generate && npm run typecheck && npx vitest run tests/unit/${slug}.test.ts
-  3. Change only what the spec says differently, see "After the generator" in docs/ai/features.md.`);
+  3. npm run generate:spec ${slug}, and name the table on its "Data" line. No spec yet? npm run check asks for it.
+  4. Change only what the spec says differently, see "After the generator" in docs/ai/features.md.`);
 } catch (error) {
   console.error(`Nothing was written. ${error instanceof Error ? error.message : error}
 

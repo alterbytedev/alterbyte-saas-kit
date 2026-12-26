@@ -54,7 +54,14 @@ export interface HomeContent {
   hero: { title: string; text: string; actions: HomeLink[] };
   features: { title: string; text: string; areas: HomeArea[] };
   systems: { title: string; text: string; app: string; service: string; talks: HomeTalk[]; items: HomeItem[] };
-  building: { title: string; text: string; prompts: { title: string; prompt: string }[]; items: HomeItem[] };
+  building: {
+    title: string;
+    text: string;
+    /** One step: what a person types, and what the AI does with it. */
+    steps: { title: string; prompts: string[]; runs: string[] }[];
+    shortcut: { text: string; command: string };
+    items: HomeItem[];
+  };
   start: { title: string; text: string; steps: string[]; codeTitle: string; code: string; link: HomeLink };
   questions: { title: string; items: { question: string; answer: string }[] };
   closing: { title: string; text: string; actions: HomeLink[] };
@@ -67,7 +74,7 @@ const getCode: HomeLink = { label: "Get the code", href: siteConfig.githubUrl };
  * All text of the homepage. Change it here; the design follows. The features are in `home-features.ts`.
  *
  * - Add, remove or reorder `areas`, `talks`, `items` and `steps` freely.
- * - Empty the main list of a part (`areas: []`, `talks: []`, `prompts: []`, `steps: []`) to hide that whole part of the page.
+ * - Empty the main list of a part (`areas: []`, `talks: []`, `steps: []`) to hide that whole part of the page.
  * - The first action is the filled button. Links to /signup disappear by
  *   themselves while sign-up is closed in Site settings.
  * - Name, menu and footer links are in `site.ts`.
@@ -177,17 +184,41 @@ def delivery_days(_: SignedId, parcel: Parcel):
   },
 
   building: {
-    title: "From idea to feature in three prompts",
-    text: "The project has rules that AI agents read by themselves, so new pages look and work like the rest. For Claude Code, Cursor and Codex.",
-    prompts: [
-      { title: "Agree on what it is", prompt: "Make a spec for invoices. Viewers look, operators add and change." },
-      { title: "Build it in small steps", prompt: "Next task of invoices." },
-      { title: "Have it checked", prompt: "Review this branch." },
+    title: "From idea to feature in three steps",
+    text: "You write what you want in your own words. The project has rules that tell Claude Code, Cursor and Codex which steps to follow, and which scripts to run.",
+    steps: [
+      {
+        title: "Agree on what it is",
+        prompts: ["Make a spec for invoices: number, customer, amount, due date.", "OK"],
+        runs: [
+          "Starts the spec with npm run generate:spec",
+          "Asks at most three questions, and waits",
+          "After your OK, splits the work into tasks",
+        ],
+      },
+      {
+        title: "Build it in small steps",
+        prompts: ["Next task of invoices."],
+        runs: [
+          "First builds the list with npm run generate:feature",
+          "Changes what your spec says differently, and tests it",
+          "Stops after one task",
+        ],
+      },
+      {
+        title: "Have it checked",
+        prompts: ["Review this branch."],
+        runs: ["Reads what changed", "Lists the mistakes", "Repairs the ones you choose"],
+      },
     ],
+    shortcut: {
+      text: "Only a simple list? One command writes the table, page, forms, access and tests, without AI:",
+      command: "npm run generate:feature invoice number:text amount:money",
+    },
     items: [
       { title: "Five skills", text: "Fixed steps for a feature, its next task, a bug, a review and another system." },
-      { title: "Feature generator", text: "One command writes a list with its table, page, forms, access and tests. No AI needed." },
-      { title: "Tests that watch the rules", text: "Access, data of tenants, layout, speed and use with a keyboard are checked." },
+      { title: "Specs you can read", text: "Before code there is one page that says what will be built, and who may use it." },
+      { title: "Tests that watch the rules", text: "Access, data of tenants, layout, speed and use with a keyboard are checked. A new table without a spec fails." },
       { title: "Guides for people", text: "Clear documents for every part, from the first start to a new version online." },
     ],
   },

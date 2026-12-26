@@ -91,6 +91,9 @@ npx prisma format && npm run db:migrate -- --name add_project
 npm run dev
 ```
 
+A new table also needs a [spec](../specs/README.md) that names it, or `npm run check` fails:
+`npm run generate:spec project`.
+
 <!-- samples:start -->
 A complete version is in `src/app/dashboard/samples/projects`, with status, due
 date, owner, edit, a detail page, search and paging in the database, and an API
@@ -322,7 +325,7 @@ next to it. Edit them there and the page follows.
 | To | Do |
 | --- | --- |
 | Add, remove or reorder a feature, step or question | Change its list. A row is one block with a title and a text |
-| Hide a whole part | Empty its main list: `areas: []`, `talks: []`, `prompts: []`, `steps: []`, or `items: []` for the questions |
+| Hide a whole part | Empty its main list: `areas: []`, `talks: []`, `steps: []`, or `items: []` for the questions |
 | Change a button | Edit `actions`. The first one is filled. Links to `/signup` hide while sign-up is closed |
 | Change the name, menu or GitHub link | `src/config/site.ts` |
 | Change a picture of a screen | `src/components/home/ProductPreview.tsx`, and `PreviewScreens.tsx` in the same folder for those in the tabs. A new one also gets a name in `FeaturePreviews.tsx` |

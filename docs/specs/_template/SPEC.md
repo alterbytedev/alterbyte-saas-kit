@@ -49,7 +49,7 @@ Each AC should be testable (manual, unit, or e2e). Map tests in the PR or in `te
 
 <!-- Follow the order in docs/ai/features.md. -->
 
-- **Data:** <!-- Prisma model(s)? New migration? -->
+- **Data:** <!-- Each new table between backticks, such as `Invoice`: `npm run check` looks for it here. Or none -->
 - **Validation:** `src/lib/validation/` — <!-- schema file(s) -->
 - **Services:** `src/lib/server/services/` — <!-- service module(s) -->
 - **API:** `src/app/api/` — <!-- routes -->

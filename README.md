@@ -141,12 +141,14 @@ Output: a list with search. A button marks an invoice as paid.
 Who: viewers look, operators add and change, admins delete.
 ```
 
-The AI proposes a spec, asks at most three questions, and waits. Read it and change what you want. Then, in the
+The AI runs `npm run generate:spec`, fills in the spec, asks at most three questions, and waits. Read it and change what you want. Then, in the
 same session:
 
 ```text
-OK, split it into tasks.
+OK
 ```
+
+It splits the work into tasks.
 
 ### 2. Build it
 
@@ -189,6 +191,9 @@ Each needs one prompt:
 | Only a simple list | None | `npm run generate:feature invoice number:text amount:money`, in the terminal. [All options](./docs/guide/developer-guide.md#add-a-list-people-can-edit) |
 
 Stuck after two tries? Start a new session with Opus.
+
+You do not run any script yourself: the AI does. `npm run check` fails on a new table that no spec names, also when
+you used `generate:feature` without AI.
 
 The AI picks the right skill by itself: `build-feature`, `next-task`, `review-change`, `fix-bug` or
 `connect-system`. How they work, and how to add a rule of your own: [Working with AI agents](./docs/guide/ai-agents.md).

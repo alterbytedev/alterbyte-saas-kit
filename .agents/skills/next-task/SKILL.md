@@ -19,6 +19,7 @@ Do not explore the rest of the app. Missing something? Search for that one name.
 
 | You find | Do |
 | --- | --- |
+| A `generate:feature` command that is not the one on the "Start" line of the spec | Run the one of the spec: the user agreed to that one |
 | A path or name that changed | Use the new one, and write it in the notes |
 | It needs a table, permission, page or package that the spec does not name | **Stop** and ask |
 | It asks for something the rules in `AGENTS.md` forbid | **Stop** and say which rule |
