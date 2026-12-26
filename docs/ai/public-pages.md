@@ -28,6 +28,15 @@ anyone may send must limit how often it is sent.
 - After it is sent, replace the form with one line of thanks; do not clear it silently.
 - Save what was sent as it was sent, with the tenant. Never save headers, addresses or the browser.
 
+## Languages
+
+The site has two languages, English and Bahasa Indonesia (`src/lib/i18n`). The choice is a cookie named `locale`,
+read on the server with `currentLocale()` (`src/lib/server/locale.ts`). Put every new text of a translated page in
+`src/lib/i18n/messages.ts` with a key in both languages; the type makes a missing key a compile error. Show the
+text with `translate(locale, key, values)`. `LocaleSwitch` (`src/components/providers/locale-switch.tsx`) lets the
+person choose; its action is `src/lib/i18n/actions.ts`, which accepts only a known language. Other pages still
+show English text until they are moved to the dictionary.
+
 ## Search engines and install
 
 - `src/app/robots.ts` lets search engines in on `/` and keeps `/dashboard`, `/api`, `/sso`, `/survey` and the

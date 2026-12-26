@@ -4,6 +4,8 @@ import { useContext, useState, type ReactNode } from "react";
 import { Choice, Form, FormError, FormField, Input, SubmitButton, Textarea } from "@/components/ui";
 import { FormContext } from "@/components/ui/form-field";
 import { FAVORITES, RECOMMEND, surveySchema } from "@/app/dashboard/samples/survey/schema";
+import type { Locale } from "@/lib/i18n";
+import { translate } from "@/lib/i18n/messages";
 import { sendSurvey } from "./actions";
 
 /** A group of radio buttons or checkboxes with one legend and one error for the group. */
@@ -28,14 +30,14 @@ const RATINGS = [
 ];
 
 /** The public survey. One question at a time is too slow for a phone; all of them fit on one screen. */
-export function SurveyForm({ tenantId }: { tenantId: string }) {
+export function SurveyForm({ tenantId, locale }: { tenantId: string; locale: Locale }) {
   const [sent, setSent] = useState(false);
 
   if (sent) {
     return (
       <section aria-live="polite" className="space-y-2 py-6 text-center">
-        <h2 className="text-xl font-semibold">Thank you</h2>
-        <p className="text-muted-foreground">Your answers were sent. They help us improve.</p>
+        <h2 className="text-xl font-semibold">{translate(locale, "survey.thanks.title")}</h2>
+        <p className="text-muted-foreground">{translate(locale, "survey.thanks.text")}</p>
       </section>
     );
   }
@@ -82,9 +84,9 @@ export function SurveyForm({ tenantId }: { tenantId: string }) {
       </ChoiceGroup>
 
       <SubmitButton size="lg" className="w-full sm:w-auto">
-        Send answers
+        {translate(locale, "survey.send")}
       </SubmitButton>
-      <p className="text-xs text-muted-foreground">Fields marked * are required.</p>
+      <p className="text-xs text-muted-foreground">{translate(locale, "survey.required")}</p>
     </Form>
   );
 }

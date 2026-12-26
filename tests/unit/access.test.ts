@@ -25,7 +25,7 @@ function untilClosed(source: string, start: number) {
 describe("server actions", () => {
   /** For people who are not signed in yet. */
   // Anyone may send an answer to the public survey; the tenant and a rate limit protect it.
-  const open = ["src/lib/server/auth-actions.ts", "src/app/survey/[tenant]/actions.ts"];
+  const open = ["src/lib/server/auth-actions.ts", "src/app/survey/[tenant]/actions.ts", "src/lib/i18n/actions.ts"];
   const files = code.filter(({ path, source }) => /^["']use server["']/m.test(source) && !open.includes(path));
   const guard = /\b(withActionPermission|require\w+)\(/;
   const actions = files.flatMap(({ path, source }) => {
