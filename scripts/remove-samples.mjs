@@ -21,7 +21,9 @@ const marked = [
   "docs/README.md",
   "docs/guide/background-tasks.md",
   "docs/ai/components.md",
+  "docs/ai/public-pages.md",
   "docs/guide/developer-guide.md",
+  "src/lib/server/rate-limit.ts",
   "docs/guide/other-systems.md",
   "tests/e2e/pages.spec.ts",
   "tests/speed/fill.sql",
@@ -59,6 +61,8 @@ for (const { file, path, before, after } of cleaned) {
 for (const path of [
   "src/app/dashboard/samples",
   "src/app/api/samples",
+  "src/app/survey",
+  "tests/unit/samples-survey.test.ts",
   "docs/guide/samples.md",
   "docs/specs/projects-feature",
   "tests/unit/samples-projects.test.ts",

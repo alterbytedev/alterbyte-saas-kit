@@ -5,6 +5,7 @@ import {
   BadgeEuro,
   Cable,
   ChartColumn,
+  ClipboardList,
   FileStack,
   FileText,
   FileUp,
@@ -257,6 +258,15 @@ export const protectedSample = {
   actions: { "samples:run": { label: "Use the button on the protected page", from: "admin" } },
 } as const;
 
+/** A public page: anyone can open the form without signing in. This page shows its answers to the team. */
+export const surveySample = {
+  href: "/dashboard/samples/survey",
+  label: "Customer survey",
+  icon: ClipboardList,
+  permission: "samples:survey",
+  from: "viewer",
+} as const;
+
 const permission = "samples:view" as const;
 const from = "viewer" as const;
 
@@ -277,4 +287,5 @@ export const samplesNav = [
     ],
   },
   { label: "Sample pages", items: [projectsSample, ...samplePages.map(toItem), protectedSample] },
+  { label: "Public pages", items: [surveySample] },
 ] as const satisfies readonly NavSection[];

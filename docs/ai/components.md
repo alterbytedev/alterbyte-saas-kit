@@ -152,6 +152,7 @@ Parts and finished screens to copy from, at `/dashboard/samples` in the running 
 | Folders with preview, move and delete | `documents` |
 | Page behind a permission | `protected` |
 | A whole feature: server paging and search through an API, add, edit, detail page, per tenant | `projects` |
+| A public form that anyone sends without signing in, and its answers for the team | `survey` |
 
 Copy a sample into your feature folder and change it there. Never import from
 `samples`.

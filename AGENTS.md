@@ -52,6 +52,7 @@ Read only the files that match the task.
 | Writing or changing any code | [docs/ai/maintainability.md](./docs/ai/maintainability.md) |
 | Calling another system or API, receiving a webhook, work in Python or another language, connecting a tool of others | [docs/ai/other-systems.md](./docs/ai/other-systems.md) |
 | Building or rearranging a whole page, adding it to the menu | [docs/ai/page-patterns.md](./docs/ai/page-patterns.md) |
+| Public pages and forms without sign-in, a survey, a form for visitors | [docs/ai/public-pages.md](./docs/ai/public-pages.md) |
 | Fixing a bug, testing, finishing a task | [docs/ai/quality.md](./docs/ai/quality.md) |
 | Text with formatting, an editor, an article, pasting, pictures from other websites | [docs/ai/rich-text.md](./docs/ai/rich-text.md) |
 | Reading data, a loop over a list, a pattern, a new page, service function or table, choosing between two ways, anything slow | [docs/ai/speed.md](./docs/ai/speed.md) |
@@ -59,8 +60,7 @@ Read only the files that match the task.
 <!-- rules:end -->
 
 <!-- samples:start -->
-Working examples of every component and of whole screens are in `src/app/dashboard/samples`.
-Copy the closest one instead of starting from zero. Never import from that folder: it gets deleted.
+Working examples of every component and of whole screens are in `src/app/dashboard/samples`. Copy the closest one; never import from it, it gets deleted.
 <!-- samples:end -->
 
 ## Commands

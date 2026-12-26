@@ -25,6 +25,10 @@ export const RATE_LIMITS = {
   "admin-reset": { max: 20, seconds: 60 * MINUTE },
   "tenant-invite": { max: 20, seconds: 60 * MINUTE },
   "browser-error": { max: 20, seconds: MINUTE },
+  // samples:start
+  /** Answers to the public survey from one address. */
+  survey: { max: 5, seconds: 15 * MINUTE },
+  // samples:end
   api: { max: 300, seconds: MINUTE },
 } as const;
 
