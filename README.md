@@ -212,11 +212,12 @@ sudo ./scripts/install-production.sh
 
 | Area | Included |
 | --- | --- |
-| **Accounts** | Sign-up, by invitation or open to everyone. Email verification, password reset, settings |
+| **Accounts** | Sign-up, by invitation or open to everyone. Email verification, password reset, settings. Second step and passkeys, off until you turn them on |
 | **Single sign-on** | One click from another website of yours: Keycloak, Auth0, Entra, Laravel, WordPress, Next.js or Firebase |
 | **Roles** | Tenant admin, Operator and Viewer. You choose what each one can do |
 | **Tenants** | Every customer has their own people and data. Or one tenant only, with one switch |
 | **Background tasks** | Long work with progress, pause and try again. It goes on when people leave the page |
+| **Payments** | Stripe (dollars, subscriptions) or Xendit (rupiah), chosen in the site settings |
 | **Activity log** | Who did what, kept for 90 days |
 | **Notifications** | A bell for invitations, changed roles and a changed password |
 | **Platform pages** | For super admins: tenants, users, site settings, error log |
@@ -224,9 +225,10 @@ sudo ./scripts/install-production.sh
 | **Interface** | Tables, charts, forms, calendars, boards, file upload, PDF viewer, CSV import, signatures. For desktop and phone |
 | **Writing** | An editor that saves by itself. Paste text with pictures from a website or Google Docs |
 | **Other systems** | Call other systems and receive their messages safely. With a Python service to start from |
+| **Public pages** | A homepage, forms without sign-in, two languages, a sitemap, and installing as an app |
 | **Optional** | Email (SMTP) and file storage (Cloudflare R2) |
 
-Not included: billing, SAML, and more than one other website for single sign-on.
+Not included: SAML, working offline, and more than one other website for single sign-on.
 
 ## Security
 

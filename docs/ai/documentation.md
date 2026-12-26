@@ -50,7 +50,7 @@ made untrue, and add what is new. One fact in one place.
 
 | You changed | Update |
 | --- | --- |
-| What a screen or feature does, a setting, a command | The guide in `docs/guide`; the feature list in `README.md` and the homepage text in `src/config/home.ts` when people can see it |
+| What a screen or feature does, a setting, a command | The guide in `docs/guide`; the feature list in `README.md` and the homepage text in `src/config/home.ts` and `home-features.ts` when people can see it |
 | A rule, a helper, a component, a pattern | The matching file in `docs/ai`. Replace the old rule, do not add a second one. Code examples there too |
 | The order of work, or what has to be asked first | The skill in `.agents/skills`, then `npm run docs:sync` |
 | A feature with a spec | `status`, the criteria and the technical approach of its `SPEC.md` |

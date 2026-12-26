@@ -14,6 +14,7 @@ const marked = [
   "prisma/schema.prisma",
   "src/app/dashboard/page.tsx",
   "src/config/background-tasks.ts",
+  "src/config/home-features.ts",
   "src/config/nav.ts",
   "src/config/webhooks.ts",
   "AGENTS.md",
