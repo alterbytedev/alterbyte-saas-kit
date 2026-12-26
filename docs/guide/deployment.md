@@ -201,3 +201,10 @@ Files, single sign-on and a Python service have [settings of their own](./gettin
 - The build makes the admin once. After that the account is yours: change the password in the app. Another `ADMIN_PASSWORD` does nothing any more.
 - The build updates the database, so the database has to be reachable from where you build.
 - Something does not work? See [Problems](./getting-started.md#problems).
+
+## Monitoring
+
+- **Speed of the pages as visitors feel it**: each page sends its measurements to the server log, one line each.
+  Search the log for `web-vital` to find the slow pages.
+- **Errors**: they are in the error log of the app (see [Errors](./errors.md)).
+- **Timed jobs**: they write to the log when they fail (see [Background tasks](./background-tasks.md#timed-jobs)).
