@@ -8,17 +8,18 @@
 ![Speed test passed](https://img.shields.io/badge/speed_test-passed-brightgreen)
 
 A starting point for business web apps: sign-in, roles and permissions, tenants with an activity log,
-and a dashboard with ready-made tables, charts and forms.
+payments, work in the background, a link to your Python scripts, and a dashboard with ready-made tables,
+charts and forms.
 
 > **⚡ Fast, also when it is full.** With 20,000 people and 50,000 projects in the database, a page of a list
-> takes 8 ms and a search in all people 69 ms. All 140 speed tests pass:
+> takes 19 ms in the database and a search in all people 54 ms. All speed tests pass:
 > [what was measured](./docs/guide/testing.md#speed).
 
 ## Contents
 
 1. [Start on your computer](#start-on-your-computer)
 2. [Working with AI](#working-with-ai): three prompts from idea to feature
-3. [Go online](#go-online): your own server, or Vercel
+3. [Go online](#go-online): your own server, Vercel or Docker
 4. [Features](#features) and [security](#security)
 5. [Tech stack](#tech-stack), [project structure](#project-structure) and [everyday commands](#everyday-commands)
 6. [Tests](#tests)
@@ -213,23 +214,26 @@ On a server it is this, and the script tells you what is left to do:
 sudo ./scripts/install-production.sh
 ```
 
+Any other server that runs Docker: [one image](./docs/guide/deployment.md#with-docker).
+
 ## Features
 
 | Area | Included |
 | --- | --- |
-| **Accounts** | Sign-up, by invitation or open to everyone. Email verification, password reset, settings. Second step and passkeys, off until you turn them on |
+| **Accounts** | Sign-up, by invitation or open to everyone. Email verification, password reset, settings. [Second step and passkeys](./docs/guide/sign-in-security.md), off until you turn them on |
 | **Single sign-on** | One click from another website of yours: Keycloak, Auth0, Entra, Laravel, WordPress, Next.js or Firebase |
 | **Roles** | Tenant admin, Operator and Viewer. You choose what each one can do |
 | **Tenants** | Every customer has their own people and data. Or one tenant only, with one switch |
-| **Background tasks** | Long work with progress, pause and try again. It goes on when people leave the page |
+| **Background tasks** | Work of seconds or hours, with progress, pause and try again. It goes on when people leave the page |
+| **Timed jobs and live updates** | Work on a timer, and pages that change by themselves |
 | **Payments** | Stripe (dollars, subscriptions) or Xendit (rupiah), chosen in the site settings |
 | **Activity log** | Who did what, kept for 90 days |
 | **Notifications** | A bell for invitations, changed roles and a changed password |
-| **Platform pages** | For super admins: tenants, users, site settings, error log |
+| **Platform pages** | For super admins: tenants, users, roles, site settings, error log, and looking at the site as someone else |
 | **Error tracking** | An error ID for users, the failing line of code for you, and a report to paste into an AI |
 | **Interface** | Tables, charts, forms, calendars, boards, file upload, PDF viewer, CSV import, signatures. For desktop and phone |
 | **Writing** | An editor that saves by itself. Paste text with pictures from a website or Google Docs |
-| **Other systems** | Call other systems and receive their messages safely. With a Python service to start from |
+| **Other systems** | Call other systems and receive their messages safely. With a Python service to start from, and an API document at `/api/openapi.json` |
 | **Public pages** | A homepage, forms without sign-in, two languages, a sitemap, and installing as an app |
 | **Optional** | Email (SMTP) and file storage (Cloudflare R2) |
 
@@ -238,8 +242,8 @@ Not included: SAML, working offline, and more than one other website for single 
 ## Security
 
 - Passwords are hashed with Argon2id.
-- Every page, API route and server action checks access on the server. The few open ones need a signature or a token, or only take error reports and health checks.
-- Sign-in, sign-up, password reset and the API are rate limited.
+- Every page, API route and server action checks access on the server. The open ones need a signature or a token, or are meant for everyone: the health check, error and speed reports, the API document and public forms, with a limit on how often.
+- Sign-in, sign-up, password reset and the API are rate limited. A second step and passkeys can be turned on.
 - Pages have security headers, with a Content Security Policy.
 - Input is checked in the browser and again on the server.
 - The error log removes passwords, tokens and email addresses.

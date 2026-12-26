@@ -200,7 +200,7 @@ after every change: a running site keeps the old values.
 - [ ] Run the functions close to the database: **Settings > Functions**.
 - [ ] After you add your own domain, change `APP_URL` and deploy again.
 
-Files, single sign-on and a Python service have [settings of their own](./getting-started.md#settings), all optional.
+Files, payments, single sign-on and a Python service have [settings of their own](./getting-started.md#settings), all optional.
 
 ## Good to know
 

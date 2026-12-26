@@ -38,7 +38,7 @@ from `@/components/layout`, the charts and the two editors from `@/components/ui
 | What happened, newest first; comments | `Timeline` |
 | A place with no records yet | `EmptyState` |
 | Loading | `Skeleton` in the shape of the content; `Spinner` for a short wait in a small spot |
-| Questions and answers, optional detail | `Disclosure` |
+| One optional detail to open | `Disclosure` |
 | Details of the selected row | `DetailPanel` |
 | Create or edit form | `SidePanel` |
 | One short question or field | `Modal`, `size` from `sm` to `xl` |

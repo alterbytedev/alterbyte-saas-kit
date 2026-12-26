@@ -86,6 +86,7 @@ For work on your own computer, the other system has to reach `APP_URL`.
 
 ### Work of an hour or more
 
+[The Python service](./other-systems.md#seconds-or-hours) has an example of seconds and of hours.
 This app does not wait for it, so the time does not matter and the token stays good until the task is
 over. What the other system has to do:
 

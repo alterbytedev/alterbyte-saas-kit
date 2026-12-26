@@ -85,7 +85,8 @@ people stay.
 
 Tenant admins see **Activity** on the Tenant page: who
 changed what and when, newest first (times are UTC), with **Newer** and **Older** to move through it. It stays fast with hundreds of thousands of entries. It covers members and
-invitations, the name of the tenant, and, in the sample, projects. Entries
+invitations, the tenant and its name, a super admin who looked at the site as one of its people, and, in the
+sample, projects. Entries
 are kept for 90 days and removed when the tenant writes a new one. Deleting
 a tenant deletes its log. The entry keeps the email of the person, also
 after their account is gone.

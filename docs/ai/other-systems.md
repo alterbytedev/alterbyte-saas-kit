@@ -33,6 +33,7 @@ the way between systems. A queue, gRPC or a second database needs a measured rea
 - Both sides sign with one secret: `signature.ts` here, `services/automation/signing.py` there. The same example is in both tests. Change both or none.
 - **It never touches our database.** Send what it needs along, or give it an answer in a route that checks `readSignedId`. Else the rules of tenants and roles are passed by.
 - **It is a second front door.** Every address there depends on `signed`, except `/health`.
+- Long work goes through `start_long` in `main.py`, a thread of its own, never `BackgroundTasks`: that uses the threads that answer requests. It reports at least once a minute, goes on when the app is away for a moment, and sends the end again until it arrives.
 - Python: the work in `jobs.py` without anything about the web, types everywhere, a Pydantic model for what comes in, everything it tells the app through `app_client.py`. A new package gets a fixed version in `requirements.txt`; ask first.
 
 ## A tool of others

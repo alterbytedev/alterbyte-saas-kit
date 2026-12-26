@@ -54,15 +54,15 @@ page                 steps  queries  slowest ms  html kB  js kB  reads whole tab
 Above a limit it stops and says what is slow, which questions went to the database, and
 what usually helps. Each column is explained in [speed.md](../ai/speed.md#what-it-measures).
 
-The last results, of December 2026, with 20,000 people, 200,000 log entries and 50,000 projects on one
+The last results, of December 2026, with 20,000 people, 200,000 log entries, 50,000 projects, 50,000 survey answers and 40,000 payments on one
 processor core:
 
 | Measured | Result | Limit |
 | --- | --- | --- |
-| Slowest database question of a page | 13 ms (overview of the whole platform: 43 ms) | 100 ms |
-| One page of a list with 50,000 rows | 8 ms | 100 ms |
-| Search in all 20,000 people | 69 ms | 100 ms |
-| Screen reacts to typing and clicking, on a 4× slower device | 88 to 176 ms | 300 ms |
+| Slowest database question of a page | 18 ms (overview of the whole platform: 28 ms) | 100 ms |
+| One page of a list with 50,000 rows | 19 ms | 100 ms |
+| Search in all 20,000 people | 54 ms | 100 ms |
+| Screen reacts to typing and clicking, on a 4× slower device | 56 to 184 ms | 300 ms |
 
 ## What is covered
 
@@ -78,6 +78,11 @@ processor core:
 | Single sign-on: tokens that are wrong, old, stolen or for another website, who may come in, signing out there | `tests/unit/sso.test.ts`, `tests/e2e/sso.spec.ts` |
 | Background tasks: pause, go on after a failure, whose they are, news of another system | `tests/unit/background-task.test.ts` |
 | Other systems: signatures, trying again, messages that come twice | `tests/unit/systems.test.ts`, `services/automation/test_automation.py` |
+| Payments: who may pay, messages of Stripe and Xendit, cancelling | `tests/unit/payments.test.ts` |
+| Looking as someone else: who may, and going back | `tests/unit/impersonation.test.ts` |
+| Timed jobs, live updates, the API document | `tests/unit/cron.test.ts`, `live.test.ts`, `openapi.test.ts` |
+| Two languages, search engines, speed reports of visitors | `tests/unit/i18n.test.ts`, `seo.test.ts`, `vitals.test.ts` |
+| A new table has a spec, and a spec is filled in | `tests/unit/specs.test.ts` |
 | Notifications: who is told, who may read them | `tests/unit/notification.test.ts`, `tenant.test.ts` |
 | The activity log: who, what, 90 days | `tests/unit/activity.test.ts` |
 | Every dashboard page is protected and listed | `tests/unit/pages.test.ts` |
@@ -101,5 +106,5 @@ processor core:
 | A clean repository: nothing made by a tool, no secrets, unused files or packages, and a `.gitignore` that is right | `tests/unit/repository.test.ts` |
 | Documents: links, rule files, skills, components, helpers and hooks that have no description | `tests/unit/docs.test.ts` |
 
-Not covered yet: uploading and deleting files (`src/lib/server/r2.ts`). Add tests
-when you change these, and always for payment, sign-in and who can see which data.
+Not covered yet: uploading and deleting files (`src/lib/server/r2.ts`), and the screens of the second step and
+passkeys. Add tests when you change these, and always for payment, sign-in and who can see which data.
