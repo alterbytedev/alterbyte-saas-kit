@@ -177,13 +177,14 @@ model Tenant {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  members       TenantMember[]
-  invites       TenantInvite[]
-  activity      ActivityLog[]
-  notifications Notification[]
-  tasks         BackgroundTask[]
+  members         TenantMember[]
+  invites         TenantInvite[]
+  activity        ActivityLog[]
+  notifications   Notification[]
+  tasks           BackgroundTask[]
   // samples:start
-  projects      Project[]
+  projects        Project[]
+  surveyResponses SurveyResponse[]
   // samples:end
 }
 
@@ -310,6 +311,28 @@ model Project {
 
   @@index([tenantId, createdAt])
   @@index([ownerId])
+}
+
+// samples:end
+
+// samples:start
+/// One answer to the public customer survey of a tenant. Anyone may send one, so the answers are kept as they came.
+model SurveyResponse {
+  id           String   @id @default(cuid())
+  tenantId     String
+  name         String   @default("")
+  email        String   @default("")
+  /// 1 to 5
+  satisfaction Int
+  /// "yes", "maybe" or "no"
+  recommend    String
+  favorites    String[]
+  comment      String   @default("")
+  createdAt    DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
 }
 
 // samples:end
