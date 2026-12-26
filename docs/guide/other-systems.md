@@ -38,6 +38,8 @@ bell stay the same.
 
 ## Start the Python service
 
+The short way, with one `.env` for both sides, is in the [README](../../README.md#connect-your-python-service-fastapi).
+
 You need Python 3.11 or newer. Do this once:
 
 1. Make a secret. Both sides get the same one:
@@ -120,8 +122,8 @@ find the reason under **Errors**.
            on_progress(index * 100 // len(rows))
    ```
 
-2. Its address answers at once and goes on after that. Copy `start_forecast` in `main.py`: `run_task`
-   sends the progress, the end and a failure to the app.
+2. Its address answers at once and goes on after that. Copy `start_job` in `main.py`: `start_long` runs
+   the work in a thread of its own, and `run_task` sends the progress, the end and a failure to the app.
 
 3. In the app, [a background task](./background-tasks.md) with `start`:
 
@@ -136,6 +138,32 @@ find the reason under **Errors**.
    ```
 
 `key` makes trying again safe: Python does the same key once.
+
+### Seconds or hours
+
+Short and long work are built the same: `run_for` in `jobs.py` stands in for your work, and takes the number
+of seconds it gets.
+
+<!-- samples:start -->
+| Button at `/dashboard/samples/systems` | Takes | News |
+| --- | --- | --- |
+| Short | 5 seconds | Every second |
+| Medium | 10 seconds | Every second |
+| Long | 20 seconds | Every second |
+
+The same task runs for hours when you give it the seconds, and then tells how far it is every minute:
+
+```ts
+start("sample-long", { seconds: 3 * 60 * 60 });
+```
+<!-- samples:end -->
+
+For work of hours, `run_task` already does what is needed:
+
+- Its own thread, so the service keeps answering.
+- News at least once a minute. The app only gives up after an hour **without** news.
+- The app not reachable, for example while it is deployed? The work goes on, and the end is sent again for half an hour.
+- **Cancel** in the app stops it at the next news.
 
 The work runs inside the service. When that restarts, the work is lost; the app notices after an hour
 without news and offers **Try again**. Is that not good enough? Then let the service put its work in a queue of its own.

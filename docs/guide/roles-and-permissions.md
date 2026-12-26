@@ -50,6 +50,7 @@ out who should not have had it.
 - **Add user** makes an account without a tenant, for example for another super admin. It emails a link to choose a password, valid for 7 days. Everyone else is better invited to a tenant.
 - Nobody can set or see someone else's password. **Send reset link** emails the person a link to choose a new one, which also signs them out everywhere. Both need `SMTP_*`.
 - Someone who has not verified their email cannot use the dashboard or its actions.
+- A super admin can [look at the site as someone else](./sign-in-security.md#look-as-someone-else), to see what that person sees.
 
 ## Add a page with permissions
 

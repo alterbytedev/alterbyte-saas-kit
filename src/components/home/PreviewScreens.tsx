@@ -319,8 +319,8 @@ export function ErrorId() {
 }
 
 const speeds = [
-  { page: "A page of a list", time: "8 ms" },
-  { page: "Search in all people", time: "69 ms" },
+  { page: "A page of a list", time: "19 ms" },
+  { page: "Search in all people", time: "54 ms" },
 ];
 
 export function Speed() {
@@ -335,7 +335,7 @@ export function Speed() {
       ))}
       <Row>
         <span className="font-medium">Speed tests</span>
-        <Status tone="success">140 passed</Status>
+        <Status tone="success">Passed</Status>
       </Row>
     </ul>
   );

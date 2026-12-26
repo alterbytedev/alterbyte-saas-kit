@@ -29,9 +29,9 @@ test("Python answers, works in the background and sends news", async ({ page, re
   });
 
   await test.step("long work, with progress", async () => {
-    await page.getByRole("button", { name: "Sales forecast", exact: true }).click();
+    await page.getByRole("button", { name: "Long, 20 seconds" }).click();
     const newest = main.getByRole("listitem").first();
-    await expect(newest.getByText(/^[1-9]0%$/)).toBeVisible({ timeout: 30_000 });
+    await expect(newest.getByText(/^[1-9]?[05]%$/)).toBeVisible({ timeout: 30_000 });
     await expect(newest.getByText("Done")).toBeVisible({ timeout: 30_000 });
   });
 

@@ -9,6 +9,7 @@
 | [Developer guide](./guide/developer-guide.md) | Add pages, data and forms, with code you can copy |
 | [Roles and permissions](./guide/roles-and-permissions.md) | Decide what each role can see and do, and who runs the platform |
 | [Tenants](./guide/tenants.md) | Understand whose data is whose, invite people, and who does what |
+| [Second step and passkeys](./guide/sign-in-security.md) | Ask more at sign-in, and look at the site as someone else |
 | [Single sign-on](./guide/single-sign-on.md) | Let people of another website of yours in without a password, and out again |
 | [Single sign-on: examples](./guide/single-sign-on-examples.md) | Copy the code for Keycloak, Laravel, WordPress, Next.js or Firebase, or a prompt for all others |
 | [Background tasks](./guide/background-tasks.md) | Let long work go on in the background, step by step, with code you can copy |

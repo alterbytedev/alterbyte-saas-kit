@@ -21,7 +21,8 @@ A page or action checks who the user is and what they sent, calls a function in
 `src/lib/server/services`, and that function talks to the database.
 
 It comes with sign-in, roles, user management, site settings and
-[tenants](./tenants.md). It does not come with billing.
+[tenants](./tenants.md), [payments](./payments.md), [background tasks](./background-tasks.md) and a link to
+[other systems](./other-systems.md).
 
 ## Add a page
 
@@ -169,7 +170,9 @@ make 300 requests a minute.
 
 The app ships with `GET /api/health`, which answers `{ "status": "ok" }`, and
 `/api/auth/*`, which belongs to Better Auth. `POST /api/errors` receives errors
-from the browser for the [error log](./errors.md).
+from the browser for the [error log](./errors.md). Also there: the routes of the bell, background tasks,
+payments, webhooks and single sign-on. The ones that others may call are described at `/api/openapi.json`;
+add yours to the list in `src/config/api-docs.ts`.
 
 ### Long lists
 
@@ -305,6 +308,29 @@ export const POST = withPermissionAndRateLimit(["documents:edit"], async (reques
 `FileViewer` shows a PDF, picture, CSV or text file. Give it the address of a
 route that checks access and answers with the file. Vercel refuses uploads above
 4.5 MB; larger files have to go to the bucket directly.
+
+## Public pages
+
+Pages outside `/dashboard` are open to everyone, so they check for themselves what they show. A form that anyone
+may send also limits how often. The rules are in [public-pages.md](../ai/public-pages.md).
+
+| You want | Where |
+| --- | --- |
+| A page in English and Indonesian | Texts in `src/lib/i18n/messages.ts`, the choice with `LocaleSwitch` |
+| A page that search engines find | Add it in `src/app/sitemap.ts`. `src/app/robots.ts` keeps the private ones out |
+| Another name, colour or icon for the installed app | `src/app/manifest.ts` and `public/icons`. There is no offline use |
+| How fast pages open for visitors | Search the server log for `web-vital` |
+
+## Pages that change by themselves
+
+After saving, call `publish` from `src/lib/server/live.ts`. A route answers with `liveStream`, and the page listens
+with `useLiveUpdates`. It works with one server process; [the rules](../ai/backend.md#live-updates) say what
+several servers need.
+
+## Timed jobs
+
+Add a name, a cron pattern and the work in `src/config/cron.ts`; on Vercel also a line in `vercel.json`. See
+[Background tasks](./background-tasks.md#timed-jobs).
 
 ## Add Google sign-in
 

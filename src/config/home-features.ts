@@ -127,7 +127,7 @@ export const homeAreas: HomeArea[] = [
       { title: "Your own server", text: "One script sets up the database, https and a backup every night." },
       { title: "Vercel", text: "Import the repository, paste the settings, and every push goes online." },
       { title: "Docker", text: "One image for any server that runs containers." },
-      { title: "Tested with a full database", text: "140 speed tests with 20,000 people and 50,000 projects." },
+      { title: "Tested with a full database", text: "Every page and function is measured with 20,000 people and 50,000 projects." },
       { title: "Health check", text: "One address that tells your monitoring whether the site is up." },
     ],
   },

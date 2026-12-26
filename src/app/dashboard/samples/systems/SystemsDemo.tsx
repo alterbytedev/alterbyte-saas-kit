@@ -44,10 +44,12 @@ export function SystemsDemo() {
       </div>
       <ContentSection
         title="Long, or without being asked"
-        description="A forecast takes ten seconds and tells how far it is. The stock check answers later, in the bell."
+        description="Python works for 5, 10 or 20 seconds and tells how far it is. Work of hours goes the same way. The stock check answers later, in the bell."
       >
         <div className="mb-4 flex flex-wrap gap-2">
-          <Button disabled={list.isBusy} onClick={() => start("sample-forecast")}><Play />Sales forecast</Button>
+          <Button disabled={list.isBusy} onClick={() => start("sample-short")}><Play />Short, 5 seconds</Button>
+          <Button variant="outline" disabled={list.isBusy} onClick={() => start("sample-medium")}><Play />Medium, 10 seconds</Button>
+          <Button variant="outline" disabled={list.isBusy} onClick={() => start("sample-long")}><Play />Long, 20 seconds</Button>
           <Button variant="outline" loading={pending} onClick={() => run(checkStock, "Asked. Watch the bell.")}><PackageSearch />Check the stock</Button>
         </div>
         <TaskList {...list} />
