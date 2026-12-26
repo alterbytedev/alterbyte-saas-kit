@@ -15,6 +15,7 @@ const EXAMPLES: Record<string, string> = {
   "/dashboard/platform/errors/[id]": "/dashboard/platform/errors/e1",
   // samples:start
   "/dashboard/samples/projects/[id]": "/dashboard/samples/projects/p5",
+  "/survey/[tenant]": "/survey/t0",
   // samples:end
 };
 
@@ -25,8 +26,14 @@ const pages = globSync("src/app/**/page.tsx").map(toRoute).sort();
 pages.push("/dashboard?view=real");
 // samples:end
 const lists = globSync("src/app/api/**/route.ts")
-  .filter((file) => /export (const|async function) GET\b/.test(readFileSync(file, "utf8")))
+  .filter((file) => {
+    const source = readFileSync(file, "utf8");
+    // A live stream never ends, so there is nothing to time.
+    return /export (const|async function) GET\b/.test(source) && !source.includes("liveStream(");
+  })
   .map(toRoute)
+  // Not a list: it runs a timed job for the scheduler of the host, which has the secret.
+  .filter((route) => route !== "/api/cron/[job]")
   // Better Auth answers this one.
   .filter((route) => !route.startsWith("/api/auth/"))
   .sort();
