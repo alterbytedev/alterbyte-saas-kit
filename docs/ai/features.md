@@ -9,7 +9,11 @@ read_when: A new feature, with or without its own table
 Write a spec first for new tables, APIs, dashboard areas or flows with several
 steps. Skip it for fixes, text and small changes.
 
-- `npm run generate:spec <slug>` creates `SPEC.md` and `TASKS.md` in `docs/specs/<slug>`.
+- `npm run generate:spec <slug>` creates `SPEC.md` and `TASKS.md` in `docs/specs/<slug>`. Asked for a spec? Always
+  start with this command, also for something small. Never write the file by hand.
+- The **Start** line holds the whole `generate:feature` command, or "by hand, because …". Task 1 runs that command
+  as it is: the user agreed to these fields.
+- `tests/unit/specs.test.ts` fails `npm run check` on a new table that no spec names, and on a spec that is not filled in.
 - No spec and not a small change: draft it, then agree on scope with the user before touching `prisma/schema.prisma`.
 - Build only what the spec says. If the scope changes, change the spec first.
 - Each `AC-*` row is one thing to build and to check. Map tests to them.

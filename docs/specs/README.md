@@ -2,7 +2,7 @@
 
 A spec says what a feature must do before anyone builds it. Write one for new
 tables, APIs, dashboard areas or flows with several steps. Small fixes do not
-need one.
+need one. A new table always does: `npm run check` fails without it.
 
 ## Steps
 
@@ -13,6 +13,7 @@ need one.
    ```
 
 2. Fill in the `SPEC.md` in `docs/specs/project-tags`: the problem, what is in and out of scope, requirements, how to check them, and who may access what.
+   Name each new table between backticks on the "Data" line, and fill in the "Start" line.
 3. Set `status: ready` when you agree with it.
 4. Split it into tasks in `TASKS.md`, next to it. Each is one thing that works when it is done, small enough for one session of an AI agent. Only one task? Delete the file.
 5. Build them one by one, or [ask an AI agent to](../guide/ai-agents.md#save-tokens). If the scope changes, change the spec first.

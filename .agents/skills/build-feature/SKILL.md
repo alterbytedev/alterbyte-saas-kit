@@ -15,19 +15,21 @@ These are the steps. The rules are in `docs/ai`, and win when something here dif
 
 | It needs | Do |
 | --- | --- |
+| Someone asked for a spec ("make a spec for …") | Step 2, however small it is |
 | No new table, page, permission or flow of several steps | Go to step 3. No spec |
 | Any of these, or you doubt | Step 2 |
 
 ## 2. Write the spec, then stop
 
-1. Run `npm run generate:spec <slug>` and fill in every part, as [features.md](../../../docs/ai/features.md) says. No template comments left.
+1. **First** run `npm run generate:spec <slug>`. Never write `SPEC.md` by hand, and no code before it is there. Then fill in every part, as [features.md](../../../docs/ai/features.md) says.
 2. Decide what the rules already decide. Ask only what changes the result, three questions at most, each with your proposal.
 3. It must say: which role may see and change it, whose rows they are (tenant or person), what people see when it is empty or fails, which existing screen it will look like, and what you will not build.
-4. **Stop.** Show a short summary with the questions, and wait. No code and no change to `prisma/schema.prisma` before the user agrees. Then set `status: ready`.
+4. Run `npx vitest run tests/unit/specs.test.ts` and repair what it says.
+5. **Stop.** Show a short summary with the questions, and wait. No code and no change to `prisma/schema.prisma` before the user agrees. Then set `status: ready`.
 
 Already a spec with `status: ready`? The user agreed. Go on.
 
-**After the yes: split it.** Fill in `TASKS.md` next to the spec, as [Tasks](../../../docs/ai/features.md#2-tasks) says, and
+**After the yes: split it.** A plain "OK" is enough, do not wait to be asked. Fill in `TASKS.md` next to the spec, as [Tasks](../../../docs/ai/features.md#2-tasks) says, and
 **stop** again. Tell the user: each task goes in a new session with the words "next task of <slug>", and a
 smaller model can do it. Only one task, or the user wants it all now? Then go on here.
 
