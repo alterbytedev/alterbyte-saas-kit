@@ -18,7 +18,7 @@ charts and forms.
 ## Contents
 
 1. [Start on your computer](#start-on-your-computer)
-2. [Settings](#settings-env): what every value in `.env` is for
+2. [Settings](#settings-env): every value in `.env`, and which are required
 3. [Connect your Python service](#connect-your-python-service-fastapi): one secret for both sides
 4. [Working with AI](#working-with-ai): three prompts from idea to feature
 5. [Go online](#go-online): your own server, Vercel or Docker
@@ -128,28 +128,29 @@ ssh -L 3000:localhost:3000 user@your-server
 
 ## Settings (.env)
 
-All settings are in one file, `.env`. Start with a copy of [.env.example](./.env.example). On your computer only the
-first three are needed. Changed one? Start the app again.
+Copy [.env.example](./.env.example) to `.env`. It has an example for every setting.
 
-| Setting | For | Get it | Example |
-| --- | --- | --- | --- |
-| `DATABASE_URL` | The database. **Required** | Docker gives the example; online: your host, such as Neon | `postgresql://postgres:postgres@localhost:5432/nextjs_saas` |
-| `BETTER_AUTH_SECRET` | Signs sign-ins. **Required**. Changing it signs everyone out | `openssl rand -base64 32` | 44 random characters |
-| `APP_URL` | Address of your site. **Required** online | Your domain, without a slash at the end | `https://app.example.com` |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The first super admin. Online | Choose them | `you@example.com` |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Sending email. Without it, emails print in the terminal | A mail service, such as [Resend](https://resend.com) | `smtp.resend.com`, `587` |
-| `AUTOMATION_URL`, `AUTOMATION_SECRET` | The [Python service](#connect-your-python-service-fastapi) | `echo "whsec_$(openssl rand -base64 32)"` | `http://localhost:8000` |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | [Payments](./docs/guide/payments.md) with Stripe | Stripe dashboard | `sk_test_...`, `whsec_...` |
-| `XENDIT_SECRET_KEY`, `XENDIT_CALLBACK_TOKEN` | Payments with Xendit | Xendit dashboard | `xnd_development_...` |
-| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL` | File uploads | Cloudflare R2. The public address is optional | `my-files` |
-| `SSO_*` | [Single sign-on](./docs/guide/single-sign-on.md) from your other website | The guide says which ones | `https://id.company.com/realms/main` |
-| `CRON_SECRET` | **Only on Vercel**: proves that Vercel starts your timed jobs | `openssl rand -hex 32` | 64 random characters |
-| `CRON_ENABLED` | Timed jobs in this server. `false` on all but one server when several run | Leave it out | `true` |
-| `DB_PORT` | Port 5432 is taken on your computer. Change `DATABASE_URL` too | | `5433` |
-| `BETTER_AUTH_URL` | Only when sign-in runs on another address than the app | | |
+**Yes** = the app does not work without it. **Online** = needed on a live site, not on your computer.
 
-**Where to put them online:** on Vercel under **Settings > Environment Variables**, then deploy again. On your own
-server in `/opt/alterbyte/.env`, then `sudo systemctl restart alterbyte`.
+| Setting | Required | For |
+| --- | --- | --- |
+| `DATABASE_URL` | **Yes** | PostgreSQL address |
+| `BETTER_AUTH_SECRET` | **Yes** | Signs sign-ins. Make one: `openssl rand -base64 32` |
+| `APP_URL` | Online | Address of your site, such as `https://app.example.com` |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Online | First super admin |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Online | Sending email |
+| `AUTOMATION_URL`, `AUTOMATION_SECRET` | No | [Python service](#connect-your-python-service-fastapi) |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | No | [Payments](./docs/guide/payments.md) with Stripe |
+| `XENDIT_SECRET_KEY`, `XENDIT_CALLBACK_TOKEN` | No | Payments with Xendit |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL` | No | File uploads (Cloudflare R2) |
+| `SSO_*` | No | [Single sign-on](./docs/guide/single-sign-on.md) |
+| `CRON_SECRET` | No | Vercel only: lets Vercel start timed jobs |
+| `CRON_ENABLED` | No | `false` turns timed jobs off in this server |
+| `DB_PORT` | No | Another database port on your computer |
+| `BETTER_AUTH_URL` | No | Sign-in on another address than the app |
+
+Online, set them on Vercel under **Settings > Environment Variables** and deploy again, or in
+`/opt/alterbyte/.env` on your own server and run `sudo systemctl restart alterbyte`.
 
 ## Connect your Python service (FastAPI)
 
